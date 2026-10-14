@@ -1,0 +1,32 @@
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+env/
+
+# Environment and Secrets (CRITICAL: Never commit API keys or credentials)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Build and IDE
+.next/
+dist/
+build/
+.vscode/
+.idea/
+
+# Temporary and Scratch
+*.log
+scratch/
+
+# Identity and Environment Pins
+.account
+.envrc
