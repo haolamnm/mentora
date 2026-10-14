@@ -1,0 +1,47 @@
+# Mentora
+
+Connecting university students with peer tutors by course. Search tutors, book sessions, share notes, and practice with an AI study assistant.
+
+Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
+
+## Context
+
+- **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
+- **Core Loop**: Search by course code -> Pick open slot -> Run session -> AI generates review summary and flashcards.
+- **Constraints**: 5-week MVP target before midterms, non-critical web app, decoupled APIs.
+- **Process Model**: Scrum (strict 2-3 week sprints, daily standups, sprint planning, review and retro).
+- **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
+
+## Team (Group 09)
+
+| Student ID | Full Name | Role | Email |
+| :---: | :--- | :--- | :--- |
+| 24127034 | Lam Chi Hao | Team Lead | lchao2420@clc.fitus.edu.vn |
+| 24127342 | Nguyen Pham Tuan Dat | Data Engineer & Tester | nptdat2429@clc.fitus.edu.vn |
+| 24127345 | Nguyen Minh Duc | Full Stack Engineer | nmduc2417@clc.fitus.edu.vn |
+| 24127346 | Van Phu Duc | Data Engineer & Tester | vpduc2423@clc.fitus.edu.vn |
+| 24127567 | Le Nguyen Anh Tri | Full Stack Engineer | lnatri2431@clc.fitus.edu.vn |
+
+## Document Ownership
+
+| Document | Location | Author | Reviewer | Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| `vision_document.md` | `docs/requirements/` | Tri Le, Hao Lam | Hao Lam | Problem statement, 9 functional groups, non-functional requirements |
+| `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 3 user personas, high-level use case model, 5 core specifications |
+| `existing_app_survey.md` | `docs/management/` | Dat Nguyen | Hao Lam | Wyzant and Preply teardowns, comparative matrix, adopted UX patterns |
+| `project_plan.md` | `docs/management/` | Duc Van, Dat Nguyen | Hao Lam | 4-sprint WBS schedule, Mermaid Gantt timeline, 5-point risk matrix |
+| `team_contract.md` | `docs/management/` | Duc Van | Hao Lam | Team governance, 4h SLA, Meet and Messenger comms, conflict tiers |
+| `tool_and_scrum_setup.md` | `docs/management/` | Dat Nguyen | Hao Lam | Jira Cloud sprint board (MEN-1 to MEN-9), Git branch and commit rules |
+| `weekly_reports.md` | `docs/management/` | Hao Lam | Team (All) | Master meeting minutes + individual logs in `weekly_reports/` (W1, W2, template) |
+| `ai_usage_appendix.md` | `docs/management/` | Team (All) | Hao Lam | Tool audit log, prompt history, student account verification |
+| `software_architecture_document.md` | `docs/analysis-and-design/` | Hao Lam | Dat Nguyen | 3-tier architecture, system layers, PostgreSQL RLS, relational ERD |
+| `ui_design.md` | `docs/analysis-and-design/` | Tri Le | Hao Lam | Design tokens, WCAG 2.1 AA palette, 5 screen layout wireframes |
+| `test_plan.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Test levels (unit, integration, E2E), schedule, coverage targets |
+| `test_cases.md` | `docs/test/` | Dat Nguyen, Duc Van | Hao Lam | Test cases for auth, course search, slot booking, AI prompt guards |
+| `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
+
+## Structure
+
+- `src/`: Application source code.
+- `docs/`: Requirements, management, architecture, and test specifications.
+- `scripts/`: Markdown to PDF build utilities (`build_docs.sh`, `build_docs.ps1`, `md2pdf.py`).
