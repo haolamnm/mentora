@@ -30,12 +30,12 @@ flowchart TD
     end
 
     subgraph Edge [Cloudflare Edge - Free Tier]
-        Pages["Cloudflare Pages<br>(Next.js 15 Static & SSR Edge)"]
+        Pages["Cloudflare Pages<br>(Next.js 16 Static & SSR Edge)"]
         Worker["Cloudflare Worker<br>(API Gateway, Rate Limiting & Auth Filter)"]
     end
 
     subgraph Backend [DigitalOcean - GitHub Student Pack / Free Container]
-        API["FastAPI 0.115 (Python 3.14)<br>Uvicorn ASGI App"]
+        API["FastAPI 0.143 (Python 3.14)<br>Uvicorn ASGI App"]
         PromptGuard["Prompt Guard<br>(System Rules & Input Sanitizer)"]
         AuthModule["JWT Auth & University Domain Validator"]
     end
@@ -57,7 +57,7 @@ flowchart TD
     API --> AuthModule
     API --> PromptGuard
 
-    API -- SQLAlchemy 2.0 / asyncpg --> DB
+    API -- SQLAlchemy 2.1 / asyncpg --> DB
     API -- Presigned Upload URL --> Pages
     Pages -. Direct PDF Upload / Download .-> R2
 
@@ -71,10 +71,10 @@ flowchart TD
 
 | Layer | Technology | Free / Student Tier Provider | Why We Picked It |
 |---|---|---|---|
-| **Frontend** | Next.js 15 (React 19, Tailwind CSS 4, TypeScript 5) | Cloudflare Pages | Fast global CDN, unlimited free requests, seamless preview branches. |
+| **Frontend** | Next.js 16 (React 19, Tailwind CSS 4, TypeScript 7) | Cloudflare Pages | Fast global CDN, unlimited free requests, seamless preview branches. |
 | **Edge Gateway** | Cloudflare Workers | Cloudflare Workers (Free) | 100,000 free requests/day for reverse proxying, CORS, and early domain filtering. |
-| **Backend API** | FastAPI 0.115 (Python 3.14, Pydantic v2) | DigitalOcean App Platform / Droplet | $200 free credit via GitHub Student Developer Pack. Native async performance. |
-| **Database** | PostgreSQL 16 (SQLAlchemy 2.0 + asyncpg) | Supabase (Free Tier) | 500 MB storage, built-in backups, connection pooling, and Row-Level Security. |
+| **Backend API** | FastAPI 0.143 (Python 3.14, Pydantic v2) | DigitalOcean App Platform / Droplet | $200 free credit via GitHub Student Developer Pack. Native async performance. |
+| **Database** | PostgreSQL 16 (SQLAlchemy 2.1 + asyncpg) | Supabase (Free Tier) | 500 MB storage, built-in backups, connection pooling, and Row-Level Security. |
 | **File Storage** | Cloudflare R2 (`boto3` presigned URLs) | Cloudflare R2 (Free Tier) | 10 GB storage and $0 egress fees. Avoids AWS S3 bandwidth bills. |
 | **AI Companion** | Google Gemini API (Gemini 4 Argon & 3.8 Flash) | Google AI Studio (Free) | 15 free requests per minute, high reasoning quality, no credit card required. |
 
