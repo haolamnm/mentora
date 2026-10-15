@@ -13,18 +13,18 @@
 ## 1. Design Philosophy & Brand Identity
 *Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
 
-Mentora's visual design bridges the gap between **rigorous university academics** and **approachable peer-to-peer collaboration**. Students navigating rigorous university coursework often feel overwhelmed by high-friction platforms or impersonal forums. Mentora replaces anxiety with clarity, empowerment, and warmth.
+Mentora's visual design bridges the gap between **rigorous learning goals** and **approachable peer-to-peer mentorship**. Learners of all ages—from high-school students preparing for exams to professionals switching careers—often feel overwhelmed by high-friction platforms or impersonal forums. Mentora replaces anxiety with clarity, empowerment, and warmth.
 
 ### 1.1 Brand Mascot: Meowtor 🐱 (The Academic Cat Companion)
 Inspired by the charisma, resourcefulness, and sharp wit of a golden-coin cat mascot (reminiscent of Meowth with an academic graduation upgrade), **Meowtor** serves as the interactive guide across the platform. Meowtor is not an intrusive AI bot that interrupts video calls; instead, Meowtor acts as an empathetic study mentor:
-- **Pre-Session:** Computes mutual compatibility percentages, highlights syllabus overlap, and helps mentees draft structured Study Briefs.
+- **Pre-Session:** Computes mutual compatibility percentages, highlights goal alignment, and helps learners draft structured Study Briefs.
 - **Post-Session:** Synthesizes raw collaborative notes into executive summaries, generates a 3-day adaptive study plan, and creates active-recall flashcards.
 - **Mascot Persona:** Encouraging, witty, slightly mischievous yet academically disciplined. Meowtor's signature golden coin represents earned academic mastery and peer reputation tokens.
 
 ### 1.2 Core Design Principles
-1. **Academic Clarity Over Clutter:** Interfaces prioritize high-density information (syllabi, schedules, formula notation) without visual noise. Generous whitespace and a disciplined 8pt grid prevent cognitive fatigue.
-2. **Mutual Transparency & Trust:** Profiles clearly distinguish verified student credentials from unverified self-claims. Mentors explicitly state their teaching boundaries (*Mentor Scope*), eliminating mismatched expectations upfront.
-3. **Privacy-Preserving Assurance:** Visual cues prominently display privacy states. Students are continuously reassured that their 1-on-1 video sessions feature **strictly zero audio/video recording or transcription eavesdropping**.
+1. **Goal Clarity Over Clutter:** Interfaces prioritize high-density information (learning objectives, schedules, progress metrics) without visual noise. Generous whitespace and a disciplined 8pt grid prevent cognitive fatigue.
+2. **Mutual Transparency & Trust:** Profiles clearly distinguish verified credentials from unverified self-claims. Mentors explicitly state their mentoring boundaries (*Mentoring Focus*), eliminating mismatched expectations upfront.
+3. **Privacy-Preserving Assurance:** Visual cues prominently display privacy states. Learners are continuously reassured that their 1-on-1 video sessions feature **strictly zero audio/video recording or transcription eavesdropping**.
 4. **Zero-Latency & High Accessibility (a11y):** All UI elements conform to **WCAG 2.1 AA** standards, featuring high contrast ratios (minimum 4.5:1 for body text), complete keyboard focusability, and lightweight rendering with zero heavy 3D assets.
 
 ---
@@ -32,30 +32,33 @@ Inspired by the charisma, resourcefulness, and sharp wit of a golden-coin cat ma
 ## 2. Design Tokens & System Variables
 *Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen*
 
-Mentora leverages **Tailwind CSS 4** with CSS variable design tokens. The color scheme harmonizes Mentora's primary Academic Midnight Navy with the Meowtor mascot palette: Warm Cream, Koban Gold, Tawny Ochre, and Iris Blue.
+Mentora leverages **Tailwind CSS 4** with CSS variable design tokens. The color scheme is intentionally **clean, bright, and friendly** for a broad learner audience (including high-school students and goal-driven learners), while still feeling trustworthy and academic. The system combines a fresh **Indigo** brand foundation with the **Meowtor Gold/Cream** mascot accents.
 
 ### 2.1 Color Palette & Contrast Tokens
 
 | Token Name | Hex Code | RGB | Role / Usage | WCAG Contrast (vs Background) |
 | :--- | :---: | :---: | :--- | :---: |
-| `color-brand-midnight` | `#0F172A` | `15, 23, 42` | Primary dark background, high-contrast headings | 15.8:1 on light canvas (AAA) |
-| `color-brand-indigo` | `#1E3A8A` | `30, 58, 138` | Primary academic brand, active states, key headers | 9.2:1 on light canvas (AAA) |
-| `color-brand-electric` | `#2563EB` | `37, 99, 235` | Interactive CTAs, text hyperlinks, focus outlines | 4.8:1 on white (AA) |
-| `color-meowtor-gold` | `#F59E0B` | `245, 158, 11` | Koban gold coin accent, AI match %, highlight badges | 8.4:1 on midnight (AAA) |
-| `color-meowtor-amber` | `#D97706` | `217, 119, 6` | Gold shadow, interactive hover on gold tokens | 4.6:1 on white (AA) |
-| `color-meowtor-cream` | `#FBF5E6` | `251, 245, 230` | Meowtor body card background, warm alert callouts | Surface tint (AA) |
-| `color-meowtor-tawny` | `#92400E` | `146, 64, 14` | Mascot tail accent, warm borders, mentor badges | 6.8:1 on cream (AAA) |
-| `color-meowtor-coral` | `#FDA4AF` | `253, 164, 175` | Inner ear blush, favorite bookmark heart fills | Decorative / Accent |
-| `color-surface-canvas` | `#F8FAFC` | `248, 250, 252` | Global application canvas background | Neutral Base |
+| `color-surface-canvas` | `#F9FAFB` | `249, 250, 251` | Global application canvas background | Neutral Base |
 | `color-surface-card` | `#FFFFFF` | `255, 255, 255` | Elevated card surfaces, modal dialog containers | Neutral Elevated |
-| `color-text-main` | `#1E293B` | `30, 41, 59` | Primary body typography, table contents | 12.6:1 on white (AAA) |
-| `color-text-muted` | `#64748B` | `100, 116, 139` | Secondary captions, timestamps, disabled labels | 4.6:1 on white (AA) |
-| `color-status-success` | `#10B981` | `16, 185, 129` | Verified badge, slot available, grade A proof | 4.7:1 on dark / light |
+| `color-text-main` | `#0F172A` | `15, 23, 42` | Primary body typography, headings | 16.1:1 on white (AAA) |
+| `color-text-muted` | `#475569` | `71, 85, 105` | Secondary captions, timestamps, helper text | 7.5:1 on white (AAA) |
+| `color-brand-indigo` | `#4F46E5` | `79, 70, 229` | Primary brand, active states, key headers | 8.6:1 on white (AAA) |
+| `color-brand-indigo-hover` | `#4338CA` | `67, 56, 202` | Primary hover/pressed state | 10.0:1 on white (AAA) |
+| `color-brand-indigo-soft` | `#EEF2FF` | `238, 242, 255` | Soft brand surface, selected states | Surface tint |
+| `color-brand-electric` | `#2563EB` | `37, 99, 235` | Interactive CTAs, links, focus outlines | 4.8:1 on white (AA) |
+| `color-meowtor-gold` | `#FBBF24` | `251, 191, 36` | Koban gold accent, AI match %, highlight badges | 9.9:1 on midnight (AAA) |
+| `color-meowtor-amber` | `#D97706` | `217, 119, 6` | Gold shadow, interactive hover on gold tokens | 4.6:1 on white (AA) |
+| `color-meowtor-cream` | `#FFF7E6` | `255, 247, 230` | Meowtor card background, warm alert callouts | Surface tint |
+| `color-meowtor-coral` | `#FB7185` | `251, 113, 133` | Favorite/bookmark accents, friendly highlights | Decorative / Accent |
+| `color-meowtor-peach` | `#FFEDD5` | `255, 237, 213` | Soft warm surfaces for tips and prompts | Surface tint |
+| `color-goal-emerald` | `#10B981` | `16, 185, 129` | Verified proof, success states, completed goals | 4.7:1 on dark / light |
+| `color-goal-sky` | `#0EA5E9` | `14, 165, 233` | Study plans, roadmaps, scheduling cues | 3.9:1 on white (AA large) |
+| `color-goal-violet` | `#8B5CF6` | `139, 92, 246` | Career/adaptive plan accents, AI insights | 5.9:1 on white (AA) |
 | `color-status-danger` | `#EF4444` | `239, 68, 68` | Slot locked, cancel session, validation error | 4.5:1 on white (AA) |
 
 ### 2.2 Typography Tokens
 
-The system utilizes **Inter** for clean readability across desktop and mobile screens, and **JetBrains Mono** for code snippets, LaTeX equations, and course codes.
+The system utilizes **Inter** for clean readability across desktop and mobile screens, and **JetBrains Mono** for code snippets, LaTeX equations, and technical notations.
 
 ```
 Display:         32px / 40px (Bold, tracking -0.02em)   -- Hero headlines, Match score %
@@ -65,7 +68,7 @@ Heading 3 (H3):  15px / 22px (SemiBold)                 -- Sub-headers, Tab labe
 Body Large:      14px / 20px (Regular & Medium)         -- Bio text, session descriptions
 Body Medium:     13px / 18px (Regular)                  -- Default content, form inputs
 Microcopy/Badge: 11px / 16px (Medium & SemiBold)        -- Status chips, tags, timestamps
-Monospace Code:  12px / 18px (Regular, JetBrains Mono)  -- LaTeX, course codes, code blocks
+Monospace Code:  12px / 18px (Regular, JetBrains Mono)  -- LaTeX, technical notations, code blocks
 ```
 
 ### 2.3 Spacing, Grid & Elevation
@@ -80,18 +83,40 @@ Monospace Code:  12px / 18px (Regular, JetBrains Mono)  -- LaTeX, course codes, 
 - **Elevation Shadows:**
   - `shadow-sm`: `0 1px 2px 0 rgba(15, 23, 42, 0.05)` (Default card state).
   - `shadow-md`: `0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)` (Hover card state).
-  - `shadow-lg`: `0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05)` (Active modals, Meowtor dock).
+
+### 2.4 Iconography System & Vector Mascot Specification
+
+- **Icon Set — Reicon (`https://reicon.dev`):**
+  - Mentora strictly adopts **Reicon** (`reicon-react`), an open-source, pixel-perfect SVG icon library handcrafted on an obsessive 24px grid.
+  - Replaces all generic emojis with semantic, consistent vector primitives.
+  - Visual weights: `Outline` (stroke width 1.5px) for default navigation and interactive action buttons; `Filled` for active tabs, saved bookmarks, and verified identity badges.
+  - Key icon mappings:
+    - *Feed / Home:* `Home`
+    - *Discovery / Match Cards:* `Cards`
+    - *Learner / Mentor Profile:* `User`, `Profile`
+    - *Smart Booking / Calendar:* `Calendar`, `Clock`
+    - *Live Study Room:* `Video`, `Mic`, `Camera`, `ScreenShare`
+    - *Post-Session Synthesis:* `Flash`, `MedalStar`, `Restart`
+    - *Verification & Safety:* `Verify`, `ShieldCheck`, `ShieldTick`
+
+- **Custom Mascot Design — Meowtor AI (Zero Copyright Risk):**
+  - **Plagiarism & IP Shield:** Mentora completely replaces copyrighted third-party cartoon graphics with an original, bespoke SVG vector mascot designed in-house.
+  - **Visual Anatomy:**
+    - *Body Canvas:* Warm cream `#FBF5E6` / `#FFFDF7` with soft ear accents.
+    - *Koban Medallion:* Golden oval coin `#F59E0B` embossed with an open academic book and star emblem on the forehead, symbolizing earned academic insight.
+    - *Academic Attributes:* Deep collegiate blue collar (`#1E3A8A`) and tilted mortarboard cap.
+    - *Scalability:* 100% scalable SVG vector rendering (`meowtor-avatar.svg` and `meowtor.svg`) with sub-millisecond load times and zero pixelation on high-DPI displays.
 
 ---
 
 ## 3. Responsive App Shell & Navigation Architecture
 *Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
 
-Mentora employs an adaptive dual-mode app shell designed for university students switching seamlessly between their role as a **Learner (Mentee)** and a **Peer Mentor**.
+Mentora employs an adaptive dual-mode app shell designed for learners of all ages switching seamlessly between their role as a **Learner (Mentee)** and a **Peer Mentor**.
 
 ```
 +-----------------------------------------------------------------------------------+
-|  [Logo: Mentora 🐱]   [Search Courses, Tutors...]   (Role: Mentee v) [Bell] [Avatar] |
+|  [Logo: Mentora 🐱]   [Search Goals, Mentors...]   (Role: Mentee v) [Bell] [Avatar] |
 +------------------+----------------------------------------------------------------+
 |  [v] Discovery   |                                                                |
 |  [ ] My Sessions |                     MAIN CONTENT VIEWPORT                      |
@@ -104,9 +129,11 @@ Mentora employs an adaptive dual-mode app shell designed for university students
 |  "94% Match with |                                              [ Meowtor 🐱 ]    |
 |   Minh Duc!"     |                                              [ Quick Dock ]    |
 +------------------+----------------------------------------------------------------+
-|  (c) 2026 Mentora Platform - High-Performance Zero-Cost Student Mentorship Network |
+|  (c) 2026 Mentora Platform - Goal-Driven Peer Mentorship Network |
 +-----------------------------------------------------------------------------------+
 ```
+
+![Academic Social Feed Interface](screenshots/screen0_feed.png)
 
 ### 3.1 Navigation Framework
 - **Desktop (>= 1024px):** Fixed left navigation sidebar (240px width), sticky top app bar (64px height), flexible content canvas, and a floating Meowtor AI Quick Dock in the bottom-right corner.
@@ -116,7 +143,7 @@ Mentora employs an adaptive dual-mode app shell designed for university students
   3. *Meowtor AI* (Cat mascot icon with unread badge)
   4. *Messages* (Chat bubble)
   5. *Profile* (User avatar)
-- **Role Switcher Dropdown:** Positioned in the top navigation bar, allowing verified mentors to switch instantly between "Student View" (booking tutors, studying) and "Mentor Studio" (managing open slots, reviewing student briefs, earnings/reputation).
+- **Role Switcher Dropdown:** Positioned in the top navigation bar, allowing verified mentors to switch instantly between "Learner View" (booking mentors, studying) and "Mentor Studio" (managing open slots, reviewing learner briefs, earnings/reputation).
 
 ---
 
@@ -125,69 +152,87 @@ Mentora employs an adaptive dual-mode app shell designed for university students
 
 The following 5 screens define Mentora's primary end-to-end user experience, supporting the 9 functional requirements described in the Vision Document.
 
-### 4.1 Screen 1: Academic Profile & Mentor Portfolio (LinkedIn-Style Showcase)
-**Purpose:** Provides a transparent, verifiable academic portfolio where peer mentors showcase verified university grades, student badges, and explicitly declare their teaching boundaries (*Mentor Scope*).
+### 4.1 Screen 1: Mentor Profile & Mentoring Focus (Goal-Driven Showcase)
+**Purpose:** Provides a transparent, verifiable mentor profile where mentors can support **any clear learning goal** (school subjects, exam prep, study-abroad orientation, career switching, portfolio building, interview practice, etc.). Mentors write their mentoring intent in natural language, and **Meowtor AI structures it into a clear Mentoring Focus** so mentees immediately understand fit.
 
 ```
 +-----------------------------------------------------------------------------------+
 | [<- Back to Discovery]                                       [Bookmark] [Share]   |
 | +-------------------------------------------------------------------------------+ |
-| | [Avatar: 96x96]  LAM NGUYEN HOANG HAO              [VERIFIED TUTOR BADGE (V)] | |
-| |                  HCMUS - Computer Science (Year 3)  GPA: 3.82 / 4.0           | |
+| | [Avatar: 96x96]  LAM NGUYEN HOANG HAO              [VERIFIED MENTOR BADGE (V)]| |
+| |                  HCMUS - Computer Science (Year 3)                            | |
+| |                  Focus: CS fundamentals, exam prep, study-abroad orientation  | |
 | |                  * 4.95 / 5.0 (42 sessions)  |  Reputation Rank: Top 5%       | |
 | |                  Rate: 0 VND (Peer Exchange) or 50,000 VND / 60 min           | |
 | +-------------------------------------------------------------------------------+ |
 |                                                                                   |
-| [Tab: Overview]    [Tab: Scope & Subjects]    [Tab: Verified Badges]    [Reviews] |
+| [Tab: Overview]    [Tab: Mentoring Focus]    [Tab: Verified Proof]    [Reviews]   |
 | --------------------------------------------------------------------------------- |
 |                                                                                   |
-| +-- [MENTOR SCOPE (Teaching Boundaries)] ---------------------------------------+ |
-| | [V] CAN TEACH:                                                                | |
-| |   * CS162: Data Structures & Algorithms (Grade: 9.8/10 - Verified Transcript)  | |
-| |   * MTH251: Discrete Mathematics (Logic, Graph Theory, Combinatorics)          | |
-| |   * C++ / Python Pointer Debugging & Memory Optimization                      | |
-| | [X] WILL NOT TEACH / OUT OF SCOPE:                                            | |
-| |   * Machine Learning / Deep Learning courses (Not yet completed)              | |
+| +-- [MENTORING FOCUS (AI-STRUCTURED BY MEOWTOR)] -------------------------------+ |
+| | Raw mentor statement (free text):                                             | |
+| | "I can help students build strong CS fundamentals, prepare for Data           | |
+| |  Structures exams, and also guide younger students who are exploring CS       | |
+| |  as a major or considering studying abroad in Japan."                         | |
+| |                                                                               | |
+| | Meowtor AI extracted focus tags:                                              | |
+| |   [Academic] CS162: Data Structures & Algorithms                              | |
+| |   [Academic] Discrete Math foundations (logic, graphs, combinatorics)         | |
+| |   [Skill] C++ / Python debugging & memory optimization                        | |
+| |   [Orientation] CS major exploration for high-school students                 | |
+| |   [Study Abroad] Japan study-abroad roadmap & preparation                     | |
+| |                                                                               | |
+| | Proficiency levels:                                                           | |
+| |   * Data Structures: Advanced (Verified transcript: 9.8/10)                   | |
+| |   * Study Abroad Orientation: Intermediate (Personal experience + mentoring)  | |
+| +-------------------------------------------------------------------------------+ |
+|                                                                                   |
+| +-- [OUT OF SCOPE / BOUNDARIES] ------------------------------------------------+ |
+| | [X] WILL NOT SUPPORT:                                                         | |
+| |   * Machine Learning / Deep Learning project mentoring (not yet experienced)  | |
 | |   * Writing entire homework assignments or graded exam take-homes             | |
 | +-------------------------------------------------------------------------------+ |
 |                                                                                   |
-| +-- [VERIFIED TRANSCRIPT BADGES] ------------------+ +-- [SESSION AVAILABILITY] + |
-| | [V] Data Structures: A+ (Official HCMUS Portal)  | | This Week: 4 slots open  | |
-| | [V] Computer Systems: A  (Spring 2025)           | | Next: Fri 19:00 - 20:00  | |
-| | [V] Top 10 Hackathon Finalist 2025               | | [Book a Session Now >]   | |
-| +--------------------------------------------------+ +--------------------------+ |
+| +-- [VERIFIED PROOF & CREDENTIALS] ------------------+ +-- [SESSION AVAILABILITY] + |
+| | [V] Data Structures: A+ (Official HCMUS Portal)    | | This Week: 4 slots open  | |
+| | [V] Computer Systems: A  (Spring 2025)             | | Next: Fri 19:00 - 20:00  | |
+| | [V] Top 10 Hackathon Finalist 2025                 | | [Book a Session Now >]   | |
+| +----------------------------------------------------+ +--------------------------+ |
 |                                                                                   |
-| +-- [STUDENT TESTIMONIALS] -----------------------------------------------------+ |
+| +-- [LEARNER TESTIMONIALS] -----------------------------------------------------+ |
 | | "Hao explained AVL Tree rotations with ASCII visual diagrams in 20 minutes!   | |
 | |  Passed my midterm with an 8.5 thanks to him." - Minh Duc (HCMUS K23)         | |
 | +-------------------------------------------------------------------------------+ |
 +-----------------------------------------------------------------------------------+
 ```
 
+![Screen 1: Mentor Scope Portfolio](screenshots/screen1_profile.png)
+
 #### Component & Interaction Details:
-- **Verified Badges:** Highlighted with emerald green border and checkmark; hovering triggers a tooltip showing verification timestamp and institution issuer.
-- **Mentor Scope Box:** Distinct dual-column card (Emerald green for "Can Teach", Slate red for "Out of Scope") to prevent scope creep and academic integrity violations.
+- **Goal-Agnostic Mentoring Focus:** Mentors describe what they can help with in free text (academic, exam prep, study abroad, career, skills, etc.), and Meowtor AI converts it into structured tags and categories for fast scanning.
+- **Verified Proof:** Proof blocks are flexible (transcript, certificates, awards, portfolio links, work experience) instead of being limited to GPA.
+- **Mentor Scope Box:** Distinct dual-column card (Emerald green for "Can Support", Slate red for "Out of Scope") to prevent scope creep and mismatched expectations.
 - **Booking CTA Button:** High-contrast Meowtor Gold button fixed to viewport bottom on mobile, triggering Screen 3 (Calendar Dispatcher).
 
 ---
 
-### 4.2 Screen 2: Discovery & Match Cards (Tinder-Style Mutual Matching)
-**Purpose:** Accelerates tutor discovery through swipeable/browsable cards driven by Meowtor's mutual compatibility algorithm.
+### 4.2 Screen 2: Discovery & Match Cards (Goal-Driven Matching)
+**Purpose:** Accelerates mentor discovery through swipeable/browsable cards driven by Meowtor's goal-based compatibility algorithm. Learners can filter by any learning goal—academic subjects, exam prep, study abroad, career skills, and more.
 
 ```
 +-----------------------------------------------------------------------------------+
-|  DISCOVER MENTORS                      [Filters: Course v] [Time v] [Uni: All v]  |
-|  Active Filters: [CS162: Data Structures x] [Available Weekend x]  (Clear All)    |
+|  DISCOVER MENTORS                      [Filters: Goal v] [Time v] [Level: All v]  |
+|  Active Filters: [CS162: Data Structures x] [Weekend Available x]  (Clear All)    |
 +-----------------------------------------------------------------------------------+
 |                                                                                   |
 |               +---------------------------------------------------+               |
 |               |  [MEOWTOR COMPATIBILITY MATCH: 94% EXCELLENT!]    |               |
-|               |  🐱 "Hao matches your CS162 syllabus & free Sat!" |               |
+|               |  🐱 "Hao matches your CS162 goal & free Sat!"     |               |
 |               +---------------------------------------------------+               |
 |               | [Mentor Photo / Avatar]    Hao Lam (Year 3, HCMUS) |              |
-|               |                            GPA: 3.82 | A+ in CS162 |              |
+|               |                            Focus: CS Fundamentals  |              |
 |               | ------------------------------------------------- |              |
-|               | Key Strengths: AVL Trees, Graphs, Complexity O(n) |              |
+|               | Mentoring Focus: AVL Trees, Graphs, Exam Prep     |              |
 |               | Schedule Overlap: Saturday 14:00 - 18:00 (Matches)|              |
 |               | Teaching Style: Socratic questioning & live code  |              |
 |               | Hourly Rate: Free Peer Credit or 50k VND / hr     |              |
@@ -202,8 +247,11 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 +-----------------------------------------------------------------------------------+
 ```
 
+![Screen 2: Mutual Compatibility Match Cards](screenshots/screen2_discover.png)
+
 #### Component & Interaction Details:
-- **Meowtor Match Ribbon:** Prominently displays the compatibility percentage with Koban gold background (`#F59E0B`), giving immediate feedback on syllabus fit.
+- **Meowtor Match Ribbon:** Prominently displays the compatibility percentage with Koban gold background (`#FBBF24`), giving immediate feedback on goal alignment.
+- **Goal-Based Filters:** Learners can filter by any learning objective (academic subjects, exam prep, study abroad, career skills, etc.), not just course codes.
 - **Multi-Touch Gestures:** On touchscreen/mobile devices, users can swipe right to save/book, or swipe left to pass to the next card.
 - **Keyboard Shortcuts:** `Left Arrow` (Pass), `Right Arrow` (Save), `Spacebar` (Quick Book).
 
@@ -214,7 +262,7 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 
 ```
 +-----------------------------------------------------------------------------------+
-| BOOKING SESSION WITH: Hao Lam (CS162 - Data Structures)                           |
+| BOOKING SESSION WITH: Hao Lam (CS162 - Data Structures Exam Prep)                 |
 +-----------------------------------------------------------------------------------+
 | 1. SELECT AVAILABLE TIME SLOT (Week: Oct 19 - Oct 25, 2026)                       |
 |                                                                                   |
@@ -225,9 +273,9 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 |  20:30       [      ]   [      ]   [      ]   [      ]   [      ]   [20:30-21:30]*|
 |  * = Available Slot (Click to Lock)                                               |
 +-----------------------------------------------------------------------------------+
-| 2. MENTEE STUDY BRIEF (Assisted by Meowtor AI)                                    |
+| 2. LEARNER STUDY BRIEF (Assisted by Meowtor AI)                                   |
 |                                                                                   |
-|  Topic / Question:                                                                |
+|  Learning Goal / Topic:                                                           |
 |  [ Understanding Red-Black Tree recoloring & AVL rotation cases             ]     |
 |                                                                                   |
 |  🐱 Meowtor Suggestion:                                                          |
@@ -244,9 +292,11 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 +-----------------------------------------------------------------------------------+
 ```
 
+![Screen 3: Smart Booking Matrix](screenshots/screen3_booking.png)
+
 #### Component & Interaction Details:
-- **Conflict-Free Slot Lock:** Once a mentee clicks a slot, a 10-minute pessimistic hold lock is placed on the backend database via Supabase Row-Level Security, preventing other students from booking the same slot simultaneously.
-- **Meowtor Pre-Session Suggestion:** Analyzes the student's selected topic and suggests relevant syllabus questions to streamline preparation.
+- **Conflict-Free Slot Lock:** Once a learner clicks a slot, a 10-minute pessimistic hold lock is placed on the backend database via Supabase Row-Level Security, preventing other learners from booking the same slot simultaneously.
+- **Meowtor Pre-Session Suggestion:** Analyzes the learner's selected goal/topic and suggests relevant materials to streamline preparation.
 - **Instant Meeting Link:** Upon confirmation, the backend generates a Google Meet / Zoom link and dispatches calendar invitations (`.ics`) to both parties.
 
 ---
@@ -270,7 +320,7 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 | +-------------------------------------+ |   1. Rotate left on child node          |
 | +-------------------------------------+ |   2. Rotate right on parent node        |
 | |                                     | |                                         |
-| |        [Mentee Video Feed]          | | ```cpp                                  |
+| |        [Learner Video Feed]         | | ```cpp                                  |
 | |        Anh Tri (Mic: ON, Cam: ON)   | | Node* rotateRight(Node* y) {            |
 | |                                     | |     Node* x = y->left;                  |
 | +-------------------------------------+ |     y->left = x->right;                 |
@@ -285,10 +335,12 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 +-----------------------------------------------------------------------------------+
 ```
 
+![Screen 4: Private Study Room](screenshots/screen4_study_room.png)
+
 #### Component & Interaction Details:
 - **Privacy Shield Header:** Explicit green banner assuring users of complete call confidentiality. Video and audio stream peer-to-peer or via Google Meet without backend ingestion.
 - **Collaborative Markdown Editor:** Instant two-way synchronization via lightweight Operational Transformation or WebSocket events.
-- **Quick-Tagging Actions:** Mentees can click "*Mark as Key Takeaway*" to instruct Meowtor which paragraphs to prioritize for the post-session flashcards.
+- **Quick-Tagging Actions:** Learners can click "*Mark as Key Takeaway*" to instruct Meowtor which paragraphs to prioritize for the post-session flashcards.
 
 ---
 
@@ -331,10 +383,12 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 +-----------------------------------------------------------------------------------+
 ```
 
+![Screen 5: Post-Session Synthesis](screenshots/screen5_post_session.png)
+
 #### Component & Interaction Details:
 - **Interactive Flashcard Carousel:** Clicking the card flips it with a smooth 3D CSS transition (`transform: rotateY(180deg)`), revealing the answer and algorithm diagram.
-- **Adaptive Spaced Repetition Scheduling:** Rating buttons (Hard, Good, Easy) adjust the next review date in the student's study calendar.
-- **Multi-Dimensional Peer Review:** Mentees rate specific competencies (clarity, patience, punctuality), feeding the tutor's verified reputation badges.
+- **Adaptive Spaced Repetition Scheduling:** Rating buttons (Hard, Good, Easy) adjust the next review date in the learner's study calendar.
+- **Multi-Dimensional Peer Review:** Learners rate specific competencies (clarity, patience, punctuality), feeding the mentor's verified reputation badges.
 
 ---
 
@@ -347,8 +401,8 @@ The following Mermaid diagrams illustrate the key state transitions and interact
 
 ```mermaid
 stateDiagram-v2
-    [*] --> BrowseCards: Mentee enters Discovery (Screen 2)
-    BrowseCards --> FilterApplied: Select course code or schedule filter
+    [*] --> BrowseCards: Learner enters Discovery (Screen 2)
+    BrowseCards --> FilterApplied: Select goal or schedule filter
     FilterApplied --> BrowseCards: Results updated
     BrowseCards --> ViewProfile: Click Mentor Card (Screen 1)
     ViewProfile --> CalendarDispatcher: Click "Book a Session" (Screen 3)
@@ -360,7 +414,7 @@ stateDiagram-v2
         SlotLocked --> FillBrief: Complete Study Brief & Meowtor suggestions
         FillBrief --> Confirmed: Click "Confirm & Book"
         SlotLocked --> Expired: Timer exceeds 10 minutes
-        Expired --> SelectSlot: Lock released to other students
+        Expired --> SelectSlot: Lock released to other learners
     }
     
     Confirmed --> StudyRoomReady: Calendar invite & Meet link dispatched
@@ -372,32 +426,32 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Mentee as Student (Mentee)
+    actor Learner as Learner (Mentee)
     actor Mentor as Peer Mentor
     participant Room as Study Room UI (Screen 4)
     participant Engine as Realtime Note Sync
     participant AI as Meowtor AI Engine (Gemini)
     participant Dashboard as Post-Session Dashboard (Screen 5)
 
-    Mentee->>Room: Join Study Room via verified link
+    Learner->>Room: Join Study Room via verified link
     Mentor->>Room: Join Study Room via verified link
     Note over Room: P2P Video Call active (Google Meet)<br/>Zero server-side audio recording
-    Mentee->>Engine: Types question & notes into shared scratchpad
+    Learner->>Engine: Types question & notes into shared scratchpad
     Mentor->>Engine: Live edits C++ code & marks key takeaways
-    Mentee->>Room: Clicks "End Session"
+    Learner->>Room: Clicks "End Session"
     Room->>AI: Dispatches finalized collaborative markdown notes
     AI->>AI: Synthesizes core takeaways (Gemini Flash)
     AI->>AI: Generates 3-day adaptive plan & 4 flashcards
     AI->>Dashboard: Renders Post-Session Dashboard (Screen 5)
-    Mentee->>Dashboard: Reviews summary & tests active-recall cards
-    Mentee->>Dashboard: Submits multi-dimensional rating for Mentor
+    Learner->>Dashboard: Reviews summary & tests active-recall cards
+    Learner->>Dashboard: Submits multi-dimensional rating for Mentor
 ```
 
 ### 5.3 Active-Recall Spaced Repetition Loop
 
 ```mermaid
 flowchart LR
-    Card["Flashcard Rendered<br>(Screen 5)"] --> Flip["Student Clicks<br>to Flip Card"]
+    Card["Flashcard Rendered<br>(Screen 5)"] --> Flip["Learner Clicks<br>to Flip Card"]
     Flip --> Rate{"Self Assessment<br>Rating"}
     Rate -- "1. Hard" --> D1["Reschedule in<br>24 Hours"]
     Rate -- "2. Good" --> D2["Reschedule in<br>3 Days"]
@@ -412,7 +466,7 @@ flowchart LR
 ## 6. Accessibility (a11y) & Usability Standards
 *Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen*
 
-Mentora is designed to ensure equitable access for all university students, regardless of device capabilities or visual impairments.
+Mentora is designed to ensure equitable access for all learners, regardless of age, educational background, device capabilities, or visual impairments.
 
 ### 6.1 WCAG 2.1 AA Compliance Checklist
 - **Color Contrast:** All body text meets or exceeds a **4.5:1** contrast ratio against backgrounds. Large headings and interactive button labels meet or exceed **3:1**.
@@ -422,7 +476,7 @@ Mentora is designed to ensure equitable access for all university students, rega
 - **Screen Reader Support (ARIA):** Modals, match cards, and calendar grids include explicit ARIA roles (`role="dialog"`, `aria-live="polite"` for Meowtor synthesis streaming, `aria-expanded` for accordion drawers).
 
 ### 6.2 Low-Bandwidth & Device Performance Optimization
-- **Zero Heavy Assets:** Mentora avoids resource-intensive 3D WebGL mascots or bloated animations that drain student phone batteries. Meowtor is rendered via lightweight vector SVGs and clean CSS transitions.
+- **Zero Heavy Assets:** Mentora avoids resource-intensive 3D WebGL mascots or bloated animations that drain device batteries. Meowtor is rendered via lightweight vector SVGs and clean CSS transitions.
 - **Edge-First Font Loading:** `Inter` and `JetBrains Mono` are preloaded via Cloudflare Edge CDN with `font-display: swap`, ensuring instant text rendering without layout shifts (CLS < 0.05).
 - **Responsive Breakpoint Matrix:**
   - `sm` (Mobile portrait): `640px`

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+  <defs>
+    <!-- Gradients & Shadows for clean depth -->
+    <linearGradient id="creamBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7" />
+      <stop offset="100%" stop-color="#F5EBD7" />
+    </linearGradient>
+    <linearGradient id="goldCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="innerEar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBCFE8" />
+      <stop offset="100%" stop-color="#F472B6" />
+    </linearGradient>
+    <linearGradient id="scholarCollar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Circular background badge for crisp avatar display -->
+  <circle cx="60" cy="60" r="58" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2" />
+
+  <!-- Scholar Collar & Tie (Bottom) -->
+  <g id="collar">
+    <path d="M 38 102 C 48 114, 72 114, 82 102 C 78 96, 42 96, 38 102 Z" fill="url(#scholarCollar)" />
+    <!-- Golden medal badge on collar -->
+    <circle cx="60" cy="106" r="5" fill="url(#goldCoin)" stroke="#B45309" stroke-width="1" />
+    <path d="M 57 106 L 63 106 M 60 103 L 60 109" stroke="#78350F" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+
+  <!-- Left Ear -->
+  <g id="leftEar">
+    <path d="M 22 48 C 18 25, 34 10, 44 22 C 48 26, 42 42, 38 46 Z" fill="url(#creamBody)" stroke="#78350F" stroke-width="2.2" stroke-linejoin="round" />
+    <!-- Ear Tip (Dark Tawny Accent) -->
+    <path d="M 25 32 C 23 23, 31 12, 38 17 C 35 22, 28 27, 25 32 Z" fill="#78350F" />
+    <!-- Inner Pink Ear -->
+    <path d="M 30 38 C 28 29, 36 21, 40 26 C 41 31, 36 38, 30 38 Z" fill="url(#innerEar)" opacity="0.85" />
+  </g>
+
+  <!-- Right Ear -->
+  <g id="rightEar">
+    <path d="M 98 48 C 102 25, 86 10, 76 22 C 72 26, 78 42, 82 46 Z" fill="url(#creamBody)" stroke="#78350F" stroke-width="2.2" stroke-linejoin="round" />
+    <!-- Ear Tip (Dark Tawny Accent) -->
+    <path d="M 95 32 C 97 23, 89 12, 82 17 C 85 22, 92 27, 95 32 Z" fill="#78350F" />
+    <!-- Inner Pink Ear -->
+    <path d="M 90 38 C 92 29, 84 21, 80 26 C 79 31, 84 38, 90 38 Z" fill="url(#innerEar)" opacity="0.85" />
+  </g>
+
+  <!-- Head Base -->
+  <g id="head" filter="url(#softShadow)">
+    <ellipse cx="60" cy="62" rx="36" ry="32" fill="url(#creamBody)" stroke="#78350F" stroke-width="2.2" />
+  </g>
+
+  <!-- Rosy Cheeks -->
+  <ellipse cx="36" cy="68" rx="6" ry="3" fill="#FCA5A5" opacity="0.45" />
+  <ellipse cx="84" cy="68" rx="6" ry="3" fill="#FCA5A5" opacity="0.45" />
+
+  <!-- Whiskers (Left & Right) -->
+  <g stroke="#78350F" stroke-width="1.8" stroke-linecap="round">
+    <!-- Left Whiskers -->
+    <line x1="32" y1="63" x2="12" y2="60" />
+    <line x1="31" y1="68" x2="10" y2="69" />
+    <line x1="33" y1="73" x2="14" y2="78" />
+    <!-- Right Whiskers -->
+    <line x1="88" y1="63" x2="108" y2="60" />
+    <line x1="89" y1="68" x2="110" y2="69" />
+    <line x1="87" y1="73" x2="106" y2="78" />
+  </g>
+
+  <!-- Big Academic Eyes -->
+  <g id="eyes">
+    <!-- Left Eye -->
+    <g transform="translate(42, 58)">
+      <ellipse cx="0" cy="0" rx="8" ry="10" fill="#0F172A" />
+      <ellipse cx="0" cy="1" rx="7" ry="8" fill="#1E293B" />
+      <ellipse cx="1" cy="2" rx="5" ry="5.5" fill="#B45309" />
+      <ellipse cx="0" cy="3" rx="3.5" ry="4" fill="#0F172A" />
+      <!-- Catchlights -->
+      <circle cx="-2.5" cy="-3.5" r="3" fill="#FFFFFF" />
+      <circle cx="2.5" cy="2.5" r="1.3" fill="#FFFFFF" />
+      <!-- Eyebrow -->
+      <path d="M -7 -13 Q -2 -17 5 -12" fill="none" stroke="#78350F" stroke-width="1.8" stroke-linecap="round" />
+    </g>
+
+    <!-- Right Eye -->
+    <g transform="translate(78, 58)">
+      <ellipse cx="0" cy="0" rx="8" ry="10" fill="#0F172A" />
+      <ellipse cx="0" cy="1" rx="7" ry="8" fill="#1E293B" />
+      <ellipse cx="-1" cy="2" rx="5" ry="5.5" fill="#B45309" />
+      <ellipse cx="0" cy="3" rx="3.5" ry="4" fill="#0F172A" />
+      <!-- Catchlights -->
+      <circle cx="-2.5" cy="-3.5" r="3" fill="#FFFFFF" />
+      <circle cx="2.5" cy="2.5" r="1.3" fill="#FFFFFF" />
+      <!-- Eyebrow -->
+      <path d="M -5 -12 Q 2 -17 7 -13" fill="none" stroke="#78350F" stroke-width="1.8" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- Cute Cat Nose & Mouth -->
+  <g id="muzzle">
+    <!-- Tiny Triangular Nose -->
+    <polygon points="60,67 57,64 63,64" fill="#E11D48" stroke="#78350F" stroke-width="0.8" stroke-linejoin="round" />
+    <!-- W-Shaped Smiling Mouth -->
+    <path d="M 54 70 Q 57 74 60 70 Q 63 74 66 70" fill="none" stroke="#78350F" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+
+  <!-- Meowtor Academic Koban Gold Coin on Forehead -->
+  <g id="kobanCoin" filter="url(#softShadow)">
+    <!-- Vertical Oval Gold Coin -->
+    <ellipse cx="60" cy="38" rx="10" ry="14" fill="url(#goldCoin)" stroke="#92400E" stroke-width="2" />
+    <!-- Inner Rim -->
+    <ellipse cx="60" cy="38" rx="7.5" ry="11.5" fill="none" stroke="#FDE68A" stroke-width="1" opacity="0.8" />
+    <!-- Academic Open Book Emblem engraved on Koban Coin -->
+    <path d="M 56 36 Q 60 38 60 42 Q 60 38 64 36" fill="none" stroke="#78350F" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M 56 34 L 56 40 M 64 34 L 64 40 M 60 38 L 60 42" stroke="#78350F" stroke-width="1" stroke-linecap="round" />
+    <circle cx="60" cy="33" r="1.2" fill="#78350F" />
+  </g>
+</svg>

@@ -155,6 +155,24 @@ def convert_file(src, dst):
             story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#cbd5e1'), spaceBefore=6, spaceAfter=6))
             continue
 
+        img_match = re.match(r'^!\[(.*?)\]\((.*?)\)$', s)
+        if img_match:
+            alt_text, img_rel_path = img_match.group(1), img_match.group(2)
+            img_full_path = os.path.normpath(os.path.join(os.path.dirname(src), img_rel_path))
+            if os.path.exists(img_full_path):
+                try:
+                    from PIL import Image as PILImage
+                    with PILImage.open(img_full_path) as im:
+                        w, h = im.size
+                    scale = min(max_img_w / w, max_img_h / h, 1.0)
+                    story.append(Image(img_full_path, width=w * scale, height=h * scale))
+                    if alt_text:
+                        story.append(Paragraph(f"<i>Figure: {alt_text}</i>", meta_s))
+                    story.append(Spacer(1, 6))
+                    continue
+                except Exception as e:
+                    print(f"Warning: could not process image {img_full_path}: {e}")
+
         if s.startswith('# '):
             story.append(Paragraph(s[2:].strip(), title_s))
         elif s.startswith('## '):
