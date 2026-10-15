@@ -82,7 +82,7 @@ def convert_file(src, dst):
     tmp_files = []
     page_w, page_h = letter
     max_img_w = page_w - 1.5 * inch
-    max_img_h = page_h - 1.5 * inch
+    max_img_h = min(500, page_h - 2.5 * inch)
 
     for line in lines:
         raw = line.rstrip('\r\n')
