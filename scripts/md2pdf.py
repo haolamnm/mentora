@@ -1,13 +1,60 @@
 #!/usr/bin/env python3
-"""Minimal Markdown to PDF converter using reportlab."""
+"""Minimal Markdown to PDF converter using reportlab.
+
+Renders ```mermaid fenced blocks to PNG via the kroki.io public API and
+embeds them as images. If rendering fails (e.g. offline), the mermaid
+source is printed as a code block instead.
+"""
+import base64
 import os
 import re
+import struct
 import sys
+import tempfile
+import urllib.error
+import urllib.request
+import zlib
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
+
+KROKI_MERMAID_URL = "https://kroki.io/mermaid/png/"
+
+def render_mermaid_png(source):
+    """POST mermaid source to kroki.io and return PNG bytes, or None on failure."""
+    try:
+        payload = base64.urlsafe_b64encode(
+            zlib.compress(source.encode("utf-8"), 9)
+        ).decode("ascii")
+        req = urllib.request.Request(
+            KROKI_MERMAID_URL + payload,
+            headers={"User-Agent": "mentora-md2pdf"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = resp.read()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            return None
+        return data
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError) as e:
+        print(f"  [warn] mermaid render failed: {e}")
+        return None
+
+def mermaid_to_image(png_bytes, tmp_dir, max_w, max_h):
+    """Scale PNG to fit (max_w, max_h) and return a reportlab Image flowable."""
+    w, h = struct.unpack(">II", png_bytes[16:24])
+    scale = min(max_w / w, max_h / h)
+    fd, path = tempfile.mkstemp(suffix=".png", dir=tmp_dir)
+    with os.fdopen(fd, "wb") as f:
+        f.write(png_bytes)
+    return Image(path, width=w * scale, height=h * scale), path
+
+def escape_code(lines):
+    return "<br/>".join(
+        l.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace(' ', '&nbsp;')
+        for l in lines
+    )
 
 def convert_file(src, dst):
     print(f"Converting: {src} -> {dst}")
@@ -30,7 +77,12 @@ def convert_file(src, dst):
     with open(src, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
-    story, in_code, code_buf, in_table, tbl_buf = [], False, [], False, []
+    story, in_code, code_buf, code_lang = [], False, [], None
+    in_table, tbl_buf = False, []
+    tmp_files = []
+    page_w, page_h = letter
+    max_img_w = page_w - 1.5 * inch
+    max_img_h = page_h - 1.5 * inch
 
     for line in lines:
         raw = line.rstrip('\r\n')
@@ -39,15 +91,27 @@ def convert_file(src, dst):
         if s.startswith('```'):
             if in_code:
                 in_code = False
-                story.append(Paragraph("<br/>".join(code_buf), code_s))
+                if code_lang == 'mermaid':
+                    png = render_mermaid_png("\n".join(code_buf))
+                    if png:
+                        img, img_path = mermaid_to_image(png, tempfile.gettempdir(), max_img_w, max_img_h)
+                        tmp_files.append(img_path)
+                        story.append(img)
+                        story.append(Spacer(1, 6))
+                    else:
+                        story.append(Paragraph(escape_code(code_buf), code_s))
+                else:
+                    story.append(Paragraph(escape_code(code_buf), code_s))
                 code_buf = []
+                code_lang = None
             else:
                 in_code = True
+                code_lang = s[3:].strip().lower()
                 code_buf = []
             continue
 
         if in_code:
-            code_buf.append(raw.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace(' ', '&nbsp;'))
+            code_buf.append(raw)
             continue
 
         if s.startswith('|') and s.endswith('|'):
@@ -119,8 +183,20 @@ def convert_file(src, dst):
 
     doc.build(story)
 
+    for path in tmp_files:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if len(sys.argv) > 1:
+        for arg in sys.argv[1:]:
+            src = os.path.abspath(arg)
+            dst = os.path.splitext(src)[0] + '.pdf'
+            convert_file(src, dst)
+        return
     docs_dir = os.path.join(root, 'docs')
     for dirpath, _, filenames in os.walk(docs_dir):
         for f in filenames:
