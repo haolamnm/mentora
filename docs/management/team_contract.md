@@ -5,58 +5,9 @@
 **Author:** Duc Van  
 **Review:** Hao Lam  
 **Edit:** Dat Nguyen, Tri Le, Duc Nguyen  
-**Version:** 1.0  
+**Version:** 1.1
+**Status:** Approved
 **Effective:** 2026-10-01 to 2026-12-31  
-
----
-
-## Visual Overview & Workflow
-
-
-
-### 1. Task Lifecycle Flowchart
-
-```mermaid
-flowchart TD
-    classDef startEnd fill:#2B4C7E,stroke:#1B2A4A,stroke-width:2px,color:#FFFFFF;
-    classDef process fill:#C87D55,stroke:#8B4E2B,stroke-width:2px,color:#FFFFFF;
-    classDef decision fill:#6C5B7B,stroke:#352D39,stroke-width:2px,color:#FFFFFF;
-    classDef success fill:#4A7C59,stroke:#2D5036,stroke-width:2px,color:#FFFFFF;
-
-    Start(["Task / Feature Assigned"])
-    Branch["Create Branch<br/>feature/* or fix/*"]
-    Start --> Branch
-
-    Dev["Development and Unit Testing"]
-    Branch --> Dev
-
-    Commit["Commit Code<br/>feat: | fix: | docs:"]
-    Dev --> Commit
-
-    InternalDeadline{"Internal Deadline<br/>(24-48h Buffer)"}
-    Commit --> InternalDeadline
-
-    InternalDeadline -- "On Track" --> PR["Submit Pull Request to develop"]
-    InternalDeadline -- "Delayed / Blocked" --> Notify["Notify Team Immediately<br/>Reallocate Full-Stack Tasks"]
-    Notify --> PR
-
-    Review{"Peer Review<br/>(Requires 1 or more Approvals)"}
-    PR --> Review
-
-    Review -- "Changes Requested" --> Dev
-    Review -- "Approved" --> Merge["Merge PR into develop"]
-
-    Jira["Update Jira Ticket and Documentation"]
-    Merge --> Jira
-
-    Done(["Task Completed"])
-    Jira --> Done
-
-    class Start,Done startEnd
-    class Branch,Dev,Commit,PR,Notify,Jira process
-    class InternalDeadline,Review decision
-    class Merge success
-```
 
 ---
 
@@ -67,11 +18,11 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 
 | Team Member | Primary Role / Focus Area | Key Responsibilities & Expectations |
 | :--- | :--- | :--- |
-| **Le Nguyen Anh Tri** | **Fullstack Developer & Project Manager** |  |
-| **Nguyen Minh Duc** | **Fullstack Developer** | |
-| **Lam Chi Hao** | **AI Engineer & Tech Lead** |  |
-| **Nguyen Pham Tuan Dat** | **Data Engineer & Tester** | |
-| **Van Phu Duc** | **Data Engineer & Tester** |  |
+| **Le Nguyen Anh Tri** | **Fullstack Developer & Project Manager** | Coordinate milestones and team decisions; lead product vision, UI design, and frontend prototype; review sprint progress and unblock work. |
+| **Nguyen Minh Duc** | **Fullstack Developer** | Lead personas and use cases; implement and test user-facing workflows across frontend and backend; review requirements against the product vision. |
+| **Lam Chi Hao** | **AI Engineer & Tech Lead** | Lead architecture and Meowtor AI design; maintain repository and documentation build workflow; integrate, review, and test cross-cutting changes. |
+| **Nguyen Pham Tuan Dat** | **Data Engineer & Tester** | Lead existing-app research and Jira task records; contribute data design, test cases, and verification evidence; keep process documentation aligned with actual work. |
+| **Van Phu Duc** | **Data Engineer & Tester** | Lead the team contract and project-plan drafts; contribute data design, test planning, and quality review; track risks and delivery commitments. |
 
 *Note: While primary owners lead their respective domain design, all members contribute actively to frontend, backend, and testing implementation across the project lifecycle. The Project Manager (Tri) owns process governance and final arbitration; the Tech Lead (Hao) owns architecture decisions.*
 
@@ -92,7 +43,7 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 3. Work Schedule and Deadlines
-* **Sprint Organization:** Development runs in 1-week Sprints configured on Jira. *Sprint 1 (PA1, 2026-10-01 to 2026-10-18) ran as an elongated inception sprint; 1-week sprints apply from Sprint 2 onward.*
+* **Sprint Organization:** Each project assignment (PA1 through PA5) is one sprint of approximately 2–3 weeks, with one planning meeting, two Scrum meetings during the sprint, and one review meeting. PA1 work ran from 2026-10-01 through the 2026-10-16 submission; the initial Jira board was set up late, on 2026-10-15, so its active PA1 sprint dates and historical issue timestamps do not establish when earlier work began. Plan subsequent PA sprints in Jira before work starts.
 * **Buffer Policy:** Internal completion targets are set **24 to 48 hours prior** to official course submission deadlines to ensure adequate time for cross-testing, integration, and document compilation.
 * **Availability Windows:**
   * Primary development hours: Weekday Evenings (19:00 – 23:00) and Weekends.
@@ -106,8 +57,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
   * **Branch Structure:** Use `feature/<feature-name>`, `fix/<bug-name>`, or `docs/<doc-name>` (e.g., `feature/tutor-search`, `feature/ai-quiz-generator`).
   * **Commit Standards:** Strictly adhere to Conventional Commits (e.g., `feat:`, `fix:`, `docs:`, `refactor:`).
 * **Code Review Procedure:**
-  * Direct commits to `main` or `develop` branches are **strictly forbidden**.
-  * Every Pull Request (PR) must be reviewed and approved by **at least 1 peer** prior to merging into `develop`.
+  * Direct commits to `main` are **strictly forbidden**.
+  * Every Pull Request (PR) must be reviewed and approved by **at least 1 peer** prior to merging into `main`.
 * **Documentation & Testing Requirements:**
   * REST APIs, schema definitions, and major technical decisions must be kept up-to-date in the team repository/wiki.
   * Feature branches must include relevant unit or integration tests before PR creation.
@@ -150,10 +101,60 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ### 9. Sign-off & Adoption
 This contract was adopted with unanimous (5/5) team consent at the Sprint 1 Retrospective on **2026-10-14**.
 
-| Full Name | Role in Contract 
-| :--- | :--- 
-| Le Nguyen Anh Tri | Fullstack Developer 
-| Nguyen Minh Duc | Fullstack Developer 
-| Lam Chi Hao | AI Engineer & Tech Lead 
-| Nguyen Pham Tuan Dat | Data Engineer & Tester 
-| Van Phu Duc | Data Engineer & Tester 
+All five members approved the responsibility, sprint, and branch clarifications on **2026-10-16**. These amendments are effective from that date under the unanimous-consent rule in Section 8.
+
+| Full Name | Role in Contract |
+| :--- | :--- |
+| Le Nguyen Anh Tri | Fullstack Developer |
+| Nguyen Minh Duc | Fullstack Developer |
+| Lam Chi Hao | AI Engineer & Tech Lead |
+| Nguyen Pham Tuan Dat | Data Engineer & Tester |
+| Van Phu Duc | Data Engineer & Tester |
+
+---
+
+## Appendix: Task Lifecycle Workflow
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    classDef startEnd fill:#2B4C7E,stroke:#1B2A4A,stroke-width:2px,color:#FFFFFF;
+    classDef process fill:#C87D55,stroke:#8B4E2B,stroke-width:2px,color:#FFFFFF;
+    classDef decision fill:#6C5B7B,stroke:#352D39,stroke-width:2px,color:#FFFFFF;
+    classDef success fill:#4A7C59,stroke:#2D5036,stroke-width:2px,color:#FFFFFF;
+
+    Start(["Task / Feature Assigned"])
+    Branch["Create Branch<br/>feature/* or fix/*"]
+    Start --> Branch
+
+    Dev["Development and Unit Testing"]
+    Branch --> Dev
+
+    Commit["Commit Code<br/>feat: | fix: | docs:"]
+    Dev --> Commit
+
+    InternalDeadline{"Internal Deadline<br/>(24-48h Buffer)"}
+    Commit --> InternalDeadline
+
+    InternalDeadline -- "On Track" --> PR["Submit Pull Request to main"]
+    InternalDeadline -- "Delayed / Blocked" --> Notify["Notify Team Immediately<br/>Reallocate Full-Stack Tasks"]
+    Notify --> PR
+
+    Review{"Peer Review<br/>(Requires 1 or more Approvals)"}
+    PR --> Review
+
+    Review -- "Changes Requested" --> Dev
+    Review -- "Approved" --> Merge["Merge PR into main"]
+
+    Jira["Update Jira Ticket and Documentation"]
+    Merge --> Jira
+
+    Done(["Task Completed"])
+    Jira --> Done
+
+    class Start,Done startEnd
+    class Branch,Dev,Commit,PR,Notify,Jira process
+    class InternalDeadline,Review decision
+    class Merge success
+```

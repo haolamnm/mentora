@@ -5,8 +5,8 @@
 **Author:** Duc Nguyen  
 **Review:** Hao Lam  
 **Edit:** Dat Nguyen, Tri Le  
-**Version:** 1.2  
-**Date:** 2026-10-15  
+**Version:** 1.3
+**Date:** 2026-10-16
 
 ---
 
@@ -34,7 +34,7 @@ flowchart LR
 
 | ID | Actor | Type | Summary |
 | :--- | :--- | :--- | :--- |
-| **AC-1** | Student / Mentee | Primary | High-school student (cấp 3) or university student seeking subject guidance, exam prep, and study materials from verified peer mentors. |
+| **AC-1** | Student / Mentee | Primary | Student in grades 10-12 (cấp 3) or at university seeking subject guidance, exam prep, and study materials from verified peer mentors. |
 | **AC-2** | Peer Mentor / Tutor | Primary | High-achieving university student or top high-school student who showcases credentials, defines a mentorship scope, delivers 1-on-1 sessions, and earns reputation. |
 | **AC-3** | Platform Administrator | Secondary | System manager who verifies academic credentials, supervises community standards, and maintains the global course catalogue. |
 | **AC-4** | Google (OAuth, Gemini, Meet) | Supporting System | External service providing SSO, Socratic AI inference, and video conference links. |
@@ -53,7 +53,20 @@ flowchart LR
 | **Access environment** | Responsive web app on Chrome (laptop, 1440x900) and Safari (mobile); expects FCP < 1.5s and ≤ 3 clicks from a match card to a confirmed booking. |
 | **Success criteria** | Booked a compatible mentor in one sitting; left the session with a 3-day study plan and 3–5 flashcards. |
 
-### 1.3 Persona: Linh Nguyen — Peer Mentor / Tutor (AC-2)
+### 1.3 Persona: An Pham — University Student / Mentee (AC-1)
+
+| Attribute | Description |
+| :--- | :--- |
+| **Name / Age** | An Pham, 19 |
+| **Role** | First-year university student taking introductory programming and calculus |
+| **Account** | Personal Google account used for Google SSO |
+| **Context** | New to university course pacing and struggling to connect lecture material with assignments and exam topics. |
+| **Goals** | Find a mentor who has passed the same university course, compare teaching styles and schedules, and leave each session with a concrete study plan. |
+| **Frustrations** | Generic tutoring profiles do not identify course coverage; lecture notes alone do not reveal where their understanding breaks down. |
+| **Access environment** | Laptop for course search and study sessions; mobile browser for schedule checks and flashcard review. |
+| **Success criteria** | Books a mentor for the correct course and can explain a difficult concept independently after the session. |
+
+### 1.4 Persona: Linh Nguyen — Peer Mentor / Tutor (AC-2)
 
 | Attribute | Description |
 | :--- | :--- |
@@ -67,7 +80,7 @@ flowchart LR
 | **Access environment** | Desktop browser for schedule and material management; mobile for booking notifications. |
 | **Success criteria** | No calendar conflicts, verified badges displayed on profile, growing rating average and material download counts. |
 
-### 1.4 Persona: Thao Le — Platform Administrator (AC-3)
+### 1.5 Persona: Thao Le — Platform Administrator (AC-3)
 
 | Attribute | Description |
 | :--- | :--- |
@@ -81,7 +94,7 @@ flowchart LR
 | **Access environment** | Desktop-first admin console; WCAG 2.1 AA compliant UI. |
 | **Success criteria** | Credential review turnaround < 24 hours; zero unverified profiles visible in search results. |
 
-### 1.5 User Environment
+### 1.6 User Environment
 
 | Dimension | Specification |
 | :--- | :--- |
@@ -94,7 +107,7 @@ flowchart LR
 | **AI** | Meowtor (Google Gemini) invoked only before/after sessions; responses stream < 800 ms. |
 | **Accessibility** | WCAG 2.1 AA color contrast, readable typography, full keyboard navigation. |
 
-### 1.6 User Tasks Summary
+### 1.7 User Tasks Summary
 
 | ID | Actor | Task | Priority |
 | :--- | :--- | :--- | :--- |
@@ -126,61 +139,25 @@ flowchart LR
 ### 2.1 Flow A — Student: Discover, Book, Learn & Retain
 
 ```mermaid
-flowchart TD
-    A1["Open Mentora"] --> A2["Sign in with Google<br>(any Google account)"]
-    A2 -->|First login| A2E["Onboarding: choose role &<br>school level (THPT / ĐH)"]
-    A2 -->|Returning| A3["Student Dashboard"]
-    A2E --> A3
-    A3 --> A4["Search mentors by subject,<br>school level, grades, verified badges, reviews"]
-    A4 --> A5["Browse compatibility cards<br>(Meowtor match %)"]
-    A5 --> A6{"Compatible mentor found?"}
-    A6 -->|No| A4
-    A6 -->|Yes| A7["Open mentor profile<br>(≤ 3 clicks to booking)"]
-    A7 --> A8["Draft Study Brief with Meowtor"]
-    A8 --> A9["Pick 30/60-min slot"]
-    A9 --> A10{"Slot free?"}
-    A10 -->|409 Conflict| A9
-    A10 -->|Confirmed| A11["Booking confirmed +<br>Google Meet link + calendar sync"]
-    A11 --> A12["Join private study room<br>(video + shared markdown notepad)"]
-    A12 --> A13["Socratic Q&A with Meowtor"]
-    A13 --> A14["Session ends: wrap-up notes submitted"]
-    A14 --> A15["Meowtor generates summary,<br>3-day plan, 3-5 flashcards"]
-    A15 --> A16["Rate mentor<br>(clarity / patience / punctuality)"]
-    A16 --> A17["Progress dashboard updated"]
+flowchart LR
+    A1["Discover<br>Sign in; choose level;<br>match by subject or course"] --> A2["Book<br>Study brief; slot;<br>resolve conflicts"]
+    A2 --> A3["Learn and retain<br>Private session; summary;<br>flashcards; review"]
 ```
 
 ### 2.2 Flow B — Mentor: Publish Scope, Accept & Deliver
 
 ```mermaid
-flowchart TD
-    B1["Sign in with Google (SSO)"] --> B2["Create / claim Tutor Profile"]
-    B2 --> B3["Set credentials, grades, certificates,<br>course coverage & Mentee Scope"]
-    B3 --> B4["Admin verifies credentials<br>(badge appears when approved)"]
-    B4 --> B5["Publish weekly availability<br>(recurring slots)"]
-    B5 --> B6["Receive booking request +<br>mentee Study Brief"]
-    B6 --> B7{"Slot conflict?"}
-    B7 -->|Yes| B8["Suggest alternative slot<br>(Meowtor conflict resolver)"]
-    B8 --> B6
-    B7 -->|No| B9["Accept → conflict-free lock,<br>Meet link generated"]
-    B9 --> B10["Run 1-on-1 session in study room"]
-    B10 --> B11["Submit wrap-up notes"]
-    B11 --> B12["Meowtor archives session →<br>flashcards + study plan for mentee"]
-    B12 --> B13["Receive rating &<br>update reputation badges"]
-    B13 --> B14["Upload course resource<br>(direct-to-R2 PDF)"]
+flowchart LR
+    B1["Publish<br>Profile; credentials;<br>scope; availability"] --> B2["Accept and teach<br>Review brief; resolve slot;<br>run private session"]
+    B2 --> B3["Reflect and share<br>Submit notes; receive review;<br>upload resources"]
 ```
 
 ### 2.3 Flow C — Administrator: Verify & Moderate
 
 ```mermaid
-flowchart TD
-    C1["Sign in to Admin Dashboard<br>(role-based access)"] --> C2["Review pending credential submissions"]
-    C2 --> C3{"Authentic?"}
-    C3 -->|Yes| C4["Approve → verified badge on profile"]
-    C3 -->|No| C5["Reject with reason → user notified"]
-    C4 --> C6["Maintain global course catalogue"]
-    C6 --> C7["Triage reported profiles / resources"]
-    C7 --> C8["Warn, hide, or suspend"]
-    C8 --> C9["Monitor metrics:<br>signups, bookings, completion rate"]
+flowchart LR
+    C1["Verify mentors<br>Review credentials;<br>approve or reject"] --> C2["Maintain trust<br>Moderate reports;<br>update catalogue"]
+    C2 --> C3["Monitor progress<br>Signups; bookings;<br>session completion"]
 ```
 
 ---
@@ -588,7 +565,7 @@ flowchart TB
 
 | Use Case | Vision Doc Feature (Section 3) | Architecture Workflow (Section 4) |
 | :--- | :--- | :--- |
-| UC-01 | 3.1 Authentication & Role-Based Access Control | 4.1 Student Login *(SAD section still titled "Domain Gate" — pending alignment)* |
+| UC-01 | 3.1 Authentication & Role-Based Access Control | 4.1 Student Login and Role Onboarding |
 | UC-02 | 3.2 Mentor Discovery & Mutual Compatibility Matching | — |
 | UC-03 | 3.3 Interactive Booking & Smart Calendar Dispatcher | 4.2 Booking a Peer Tutoring Session |
 | UC-04 | 3.4 Private Study Room & 3.5 Meowtor AI Cat Companion | 4.3 Socratic AI Companion |
