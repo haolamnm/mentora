@@ -5,8 +5,8 @@
 **Author:** Hao Lam  
 **Review:** Dat Nguyen, Duc Van  
 **Edit:** Tri Le, Duc Nguyen  
-**Version:** 1.1  
-**Date:** 2026-10-14  
+**Version:** 1.2
+**Date:** 2026-10-16
 
 ---
 
@@ -16,7 +16,7 @@
 Mentora is built for zero out-of-pocket hosting costs ($0/month) using student and free tiers. We deliberately avoid expensive cloud providers like AWS or GCP that charge credit cards for unexpected spikes. 
 
 Instead, Mentora runs on:
-1. **Cloudflare Pages & Workers (Free Tier):** Worldwide edge CDN for the web app, with lightweight edge workers for API routing, SSL termination, and student email domain checks.
+1. **Cloudflare Pages & Workers (Free Tier):** Worldwide edge CDN for the web app, with lightweight edge workers for API routing, SSL termination, and rate limiting.
 2. **DigitalOcean (GitHub Student Developer Pack):** $200 free student credit powering the FastAPI Python 3.14 backend container.
 3. **Supabase (Free Tier):** Managed PostgreSQL 16 database (500 MB) with Row-Level Security (RLS).
 4. **Cloudflare R2 (Free Tier):** 10 GB file storage with $0 egress fees, so students can download course cheat sheets without surprise bills.
@@ -37,7 +37,7 @@ flowchart TD
     subgraph Backend [DigitalOcean - GitHub Student Pack / Free Container]
         API["FastAPI 0.143 (Python 3.14)<br>Uvicorn ASGI App"]
         PromptGuard["Prompt Guard<br>(System Rules & Input Sanitizer)"]
-        AuthModule["JWT Auth & University Domain Validator"]
+        AuthModule["Google Identity, JWT Auth & Role Onboarding"]
     end
 
     subgraph Storage [Database & Object Storage - Free Tier]
@@ -72,7 +72,7 @@ flowchart TD
 | Layer | Technology | Free / Student Tier Provider | Why We Picked It |
 |---|---|---|---|
 | **Frontend** | Next.js 16 (React 19, Tailwind CSS 4, TypeScript 7) | Cloudflare Pages | Fast global CDN, unlimited free requests, seamless preview branches. |
-| **Edge Gateway** | Cloudflare Workers | Cloudflare Workers (Free) | 100,000 free requests/day for reverse proxying, CORS, and early domain filtering. |
+| **Edge Gateway** | Cloudflare Workers | Cloudflare Workers (Free) | 100,000 free requests/day for reverse proxying, CORS, and rate limiting. |
 | **Backend API** | FastAPI 0.143 (Python 3.14, Pydantic v2) | DigitalOcean App Platform / Droplet | $200 free credit via GitHub Student Developer Pack. Native async performance. |
 | **Database** | PostgreSQL 16 (SQLAlchemy 2.1 + asyncpg) | Supabase (Free Tier) | 500 MB storage, built-in backups, connection pooling, and Row-Level Security. |
 | **File Storage** | Cloudflare R2 (`boto3` presigned URLs) | Cloudflare R2 (Free Tier) | 10 GB storage and $0 egress fees. Avoids AWS S3 bandwidth bills. |
@@ -154,8 +154,8 @@ erDiagram
 
 Here is how the main user actions flow through our zero-cost architecture:
 
-### 4.1 Student Login & University Domain Gate
-Only students with verified `@clc.fitus.edu.vn` Google accounts can access Mentora.
+### 4.1 Student Login and Role Onboarding
+Students in grades 10-12 and at university can sign in with a personal or school-issued Google account. On first login, they select their role and school level; the backend verifies the Google identity and stores the resulting profile.
 
 ```mermaid
 sequenceDiagram
@@ -166,19 +166,22 @@ sequenceDiagram
     participant API as FastAPI (DigitalOcean)
     participant DB as PostgreSQL (Supabase)
 
-    Student->>Pages: Sign in with Google (@clc.fitus.edu.vn)
+    Student->>Pages: Sign in with Google (any account)
     Pages->>Worker: Forward Google OAuth token
-    Worker->>Worker: Check domain suffix == "@clc.fitus.edu.vn"
-    alt Invalid non-university email
-        Worker-->>Pages: 403 Forbidden ("University email required")
-        Pages-->>Student: Show friendly error banner
-    else Valid University Email
-        Worker->>API: POST /api/auth/google-login
+    Worker->>API: POST /api/auth/google-login (rate limited)
+    API->>API: Verify Google token and OAuth state
+    alt Invalid token or suspended account
+        API-->>Pages: Deny login with a clear error
+        Pages-->>Student: Show sign-in error banner
+    else Verified identity
         API->>DB: Find or create user record
-        DB-->>API: User profile data
-        API-->>Worker: Issue secure JWT access token
-        Worker-->>Pages: Set HTTP-only auth cookie
-        Pages-->>Student: Redirect to student dashboard
+        DB-->>API: User profile and onboarding state
+        API-->>Pages: Issue JWT in HTTP-only auth cookie
+        alt First login
+            Pages-->>Student: Choose Student or Mentor and school level
+        else Returning user
+            Pages-->>Student: Open role-specific dashboard
+        end
     end
 ```
 
@@ -299,7 +302,7 @@ sequenceDiagram
 *Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van*
 
 - **Zero-cost guarantee:** Everything is hosted on free quotas (Cloudflare Pages, Cloudflare Workers, DigitalOcean Student Pack, Supabase, Cloudflare R2, Google AI Studio). No credit card overage risks.
-- **University domain lock:** All logins are verified at the Cloudflare Worker edge to restrict access to `@clc.fitus.edu.vn`.
+- **Open Google sign-in:** The backend verifies Google identity and enforces role-based access; personal and school-issued accounts can join, while first-time users select their school level during onboarding.
 - **Direct storage upload:** Files upload straight to Cloudflare R2 with temporary presigned URLs. The backend never handles raw file bytes in memory.
 - **Row-Level Security (RLS):** Supabase database policies isolate private student bookings and tutor earnings.
 - **No secrets in code:** All tokens, keys, and credentials are read from environment variables and excluded from Git.

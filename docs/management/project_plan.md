@@ -1,5 +1,5 @@
 # Software Development Plan (Project Plan)
-## Mentora - Peer Tutoring & Collaborative Study Platform
+## Mentora - Match Minds. Make Progress.
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Duc Van, Dat Nguyen  
