@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-This document defines the test cases for Mentora's feature set: authentication and roles, tutor discovery, tutor verification, session booking, mentor-assigned homework and deadlines, reminders, schedule management, study materials and workspace, reviews, and AI guardrails. It replaces the earlier "Mentor Matching Platform" draft, which described a different product (no in-app booking, unmet-demand flow).
+This document defines the test cases for Mentora's feature set: authentication and roles, tutor discovery, tutor verification, session booking, mentor-assigned homework and deadlines, reminders, schedule management, study materials and workspace, reviews, and AI guardrails. It replaces the earlier "Mentor Matching Platform" draft, which described a different product (no in-app booking, unmet-demand flow).vu
 
 ## 2. Test conventions
 
