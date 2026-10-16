@@ -43,6 +43,23 @@ These features are the main reference point for evaluating the existing platform
 | Wyzant | Professional tutoring marketplace with strong tutor profiles and reviews | Excellent filtering by subject, price, availability, and rating | Easy scheduling and tutor matching; users can compare profiles quickly | Strong trust signals through reviews, certifications, and profiles | Very polished UX, clear profile cards, strong trust layers | More expensive and not tailored for university peer-to-peer tutoring |
 | Preply | Online language learning marketplace with strong digital booking flow | Strong subject and tutor filters; search is highly optimized for conversion | Smooth lesson booking and session management through its web and mobile apps | Clear pricing and tutor cards; more standardized and user-friendly | Excellent onboarding, responsive design, high conversion UX | Focuses mostly on language tutoring and less on course-based academic tutoring |
 
+### 4.1 Reference Screenshots
+
+#### VietTutor
+![VietTutor reference screenshot](../surveyed_app/viettutor.png)
+
+#### Gia sư Dân Trí
+![Gia sư Dân Trí reference screenshot](../surveyed_app/giasu.png)
+
+#### Superprof
+![Superprof reference screenshot](../surveyed_app/superprof.png)
+
+#### Wyzant
+![Wyzant reference screenshot](../surveyed_app/wyzant.png)
+
+#### Preply
+![Preply reference screenshot](../surveyed_app/preply.png)
+
 ## **5. Key Findings**
 
 ### 5.1 Strong patterns in existing market leaders
