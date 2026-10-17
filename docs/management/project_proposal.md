@@ -42,7 +42,7 @@ Mentora supports three user roles:
 3. **Administrator (Verifier):** Platform staff who check mentor transcripts, manage the list of approved courses, review user reports, and ban abusive accounts.
 
 ### 2.2 Roles: Peer Mentor vs. AI Tool
-Mentora keeps a strict boundary between what the human mentor does and what the AI tool does:
+Following direct consultation and feedback from Teaching Assistant Mai Anh Tuan, Mentora establishes a strict separation of responsibilities between what the human mentor does and what the AI tool does:
 
 | Role Area | Human Peer Mentor | AI Assistant (LLM) |
 | :--- | :--- | :--- |
@@ -102,7 +102,7 @@ Administrators review mentor transcript submissions to verify course grades befo
 *Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
 
 ### 4.1 LLM Capabilities (Google Gemini Flash)
-Mentora uses Google Gemini Flash through direct API calls for text generation, not for traditional search filtering:
+Following TA feedback that AI features must provide genuine Generative AI value rather than basic search filtering or matching algorithms, Mentora integrates Google Gemini Flash via direct API calls for text generation:
 
 1. **AI Diagnostic Intake:** When a student picks a topic (e.g., "Recursion in C++"), the LLM asks 2–3 targeted questions to pinpoint if the confusion is about base cases, memory stack, or call flow. This creates an instant study brief for the mentor.
 2. **Session Notes Summary:** The LLM cleans up raw session notes into short, bulleted key takeaways.
