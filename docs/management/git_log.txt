@@ -1,3 +1,4 @@
+* e22b1d8 - Hao Lam (2026-10-17): build(pa1): rebuild pdfs, export git log, and add packaging script
 *   43974ff - Nguyen Minh Duc (2026-10-17): Merge pull request #19 from haolamnm/team-contract
 |\  
 | *   4398d38 - JohnZ9696 (2026-10-17): Resolve merge conflicts
