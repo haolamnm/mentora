@@ -2,16 +2,23 @@
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Group:** Group 09 - Mentora  
-**Date:** 2026-10-14  
+**Author:** Team (All)  
+**Review:** Hao Lam  
+**Edit:** Tri Le, Dat Nguyen  
+**Date:** 2026-10-17  
 
 ---
 
 ## 1. Declaration
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
 The team used Artificial Intelligence as an assistance tool during the preparation of Project Assignment 1 (PA1), in compliance with FIT-HCMUS guidelines. All outputs were verified, edited, and approved by the team.
 
 ---
 
 ## 2. Interaction Log
+*Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*
+
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -26,6 +33,7 @@ The team used Artificial Intelligence as an assistance tool during the preparati
 ---
 
 ## 3. Tool Accounts
+*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
 All 5 team members hold verified educational accounts:
 * **GitHub Copilot for Students**
