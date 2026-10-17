@@ -14,6 +14,8 @@
 ## Detailed Contract Provisions
 
 ### 1. Team Roles and Responsibilities
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 Due to course requirements and project scope, **all team members act as Full-Stack Engineers**. Individual leadership focus areas are defined below to set primary ownership:
 
 | Team Member | Primary Role / Focus Area | Key Responsibilities & Expectations |
@@ -29,6 +31,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 2. Communication Plan
+*Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
+
 * **Primary Communication Channels:**
   * **Discord/Messenger:** Daily task updates, asynchronous Q&A, rapid discussions.
   * **Jira:** Task assignment, sprint backlogs, task estimation, and issue status tracking.
@@ -43,6 +47,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 3. Work Schedule and Deadlines
+*Author: Duc Van | Review: Hao Lam | Edit: Duc Nguyen*
+
 * **Sprint Organization:** Each project assignment (PA1 through PA5) is one sprint of approximately 2–3 weeks, with one planning meeting, two Scrum meetings during the sprint, and one review meeting. PA1 work ran from 2026-10-01 through the 2026-10-16 submission; the initial Jira board was set up late, on 2026-10-15, so its active PA1 sprint dates and historical issue timestamps do not establish when earlier work began. Plan subsequent PA sprints in Jira before work starts.
 * **Buffer Policy:** Internal completion targets are set **24 to 48 hours prior** to official course submission deadlines to ensure adequate time for cross-testing, integration, and document compilation.
 * **Availability Windows:**
@@ -53,6 +59,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 4. Code and Documentation Standards
+*Author: Hao Lam | Review: Duc Van | Edit: Tri Le*
+
 * **Version Control Protocol:**
   * **Branch Structure:** Use `feature/<feature-name>`, `fix/<bug-name>`, or `docs/<doc-name>` (e.g., `feature/tutor-search`, `feature/ai-quiz-generator`).
   * **Commit Standards:** Strictly adhere to Conventional Commits (e.g., `feat:`, `fix:`, `docs:`, `refactor:`).
@@ -66,6 +74,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 5. Accountability and Performance
+*Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
+
 * **Performance Indicators:**
   * Timely ticket resolution on Jira.
   * Punctual attendance and active participation in weekly meetings.
@@ -78,6 +88,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 6. Decision-Making Process
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 * **Consensus First:** Architectural choices, technology selection, and scope alterations are discussed openly to achieve consensus.
 * **Majority Voting:** If consensus is not reached, decisions are decided by a **Majority Vote** (minimum 3 out of 5 votes).
 * **Final Determination:** In cases of deadlocks or tie votes regarding project timelines and assignment compliance, the Project Manager (**Tri**) holds the final binding decision.
@@ -85,6 +97,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 7. Conflict Resolution
+*Author: Duc Van | Review: Hao Lam | Edit: Duc Nguyen*
+
 1. **Direct Dialogue:** Affected individuals must attempt to resolve disagreements via direct communication within 24 hours.
 2. **Team Mediation:** Unresolved disputes are brought to a full team session for structured discussion and resolution based on project goals.
 3. **Instructor Escalation:** If internal resolution cannot be achieved, the team will seek advice and arbitration from the TA or Course Instructor.
@@ -92,6 +106,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 8. Review and Update Process
+*Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
+
 * **Living Document:** This Team Contract will adapt dynamically to team dynamics and course evolution.
 * **Review Schedule:** Mandatory contract review will take place after every major course milestone (e.g., PA1 completion, mid-term submission).
 * **Amendment Protocol:** Modifications to roles, protocols, or schedules require **unanimous consent (5/5 votes)** from all team members.
@@ -99,6 +115,8 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 9. Sign-off & Adoption
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 This contract was adopted with unanimous (5/5) team consent at the Sprint 1 Retrospective on **2026-10-14**.
 
 All five members approved the responsibility, sprint, and branch clarifications on **2026-10-16**. These amendments are effective from that date under the unanimous-consent rule in Section 8.
