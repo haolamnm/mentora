@@ -73,6 +73,8 @@ App: [VietTutor](https://viettutor.vn/)
 ![VietTutor consultation options](../surveyed_app/viettutor/userflow_4.png)
 *Figure 5. The consultation dialog offers contact channels including Zalo, phone hotlines, and Messenger.*
 
+*Figure 4.1: VietTutor landing interface displaying local subject categories and tutor listing cards. Users browse tutors by subject and city, but session booking relies on manual phone or message inquiries rather than automated calendar booking.*
+
 #### Gia sư Dân Trí
 **Key Features**
 
@@ -91,6 +93,8 @@ App: [Gia sư Dân Trí](https://giasudantri.vn/gioi-thieu/)
 
 ![Gia sư Dân Trí tutor qualifications and pricing](../surveyed_app/giasu/userflow_3.png)
 *Figure 9. The article continues with tutor qualifications, service commitments, a tuition table, and contact information for families seeking a tutor.*
+
+*Figure 4.2: Gia sư Dân Trí homepage showcasing grade-based and subject-based tutor directories. The platform uses a traditional agency inquiry form where students or parents submit requests for manual coordinator matching.*
 
 #### Superprof
 **Key Features**
@@ -114,6 +118,8 @@ App: [Superprof](https://www.superprof.vn/)
 ![Superprof messages and pending request](../surveyed_app/superprof/userflow_4.png)
 *Figure 14. The messaging area shows a pending tutor request and the student's message, allowing the student to follow up on the inquiry.*
 
+*Figure 4.3: Superprof search interface showing tutor cards with hourly rates, verified review ratings, and first-lesson-free badges. Students send direct lesson requests, but there is no specific university course syllabus tracking.*
+
 #### Wyzant
 **Key Features**
 
@@ -135,6 +141,8 @@ App: [Wyzant](https://www.wyzant.com/)
 
 ![Wyzant message and scheduling form](../surveyed_app/wyzant/userflow_4.png)
 *Figure 19. The contact form lets a student describe their tutoring goals, choose a lesson type, select an available time, and message the tutor.*
+
+*Figure 4.4: Wyzant tutor comparison page with rich filtering by subject, hourly rate, and student rating. Tutor profile cards display verified subject qualifications, total tutoring hours, and student reviews to build trust.*
 
 #### Preply
 **Key Features**
@@ -159,6 +167,8 @@ App: [Preply](https://preply.com/)
 *Figure 24. The checkout screen summarizes the selected tutor and trial lesson, shows the price and cancellation details, and provides payment options.*
 
 Together, these screenshots show representative key features and user-flow screens for each platform. The flows differ by service: some support online lesson requests and payment, while others direct families to consultation forms or contact channels.
+
+*Figure 4.5: Preply tutor search and instant booking flow with calendar availability filters. Students can filter tutors by open time slots and book trial lessons directly with automated timezone scheduling.*
 
 ## 5. Key Findings
 *Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
