@@ -30,3 +30,4 @@ scratch/
 # Identity and Environment Pins
 .account
 .envrc
+.commandcode/
