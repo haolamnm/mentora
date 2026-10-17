@@ -2,15 +2,16 @@
 ## Mentora - Process & Task Management
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Dat Nguyen (initial outline), Hao Lam (evidence update)
-**Review:** Pending team review of the evidence update
-**Edit:** Pending team edit
-**Version:** 1.1
-**Evidence updated:** 2026-10-16
+**Author:** Dat Nguyen, Hao Lam  
+**Review:** Hao Lam  
+**Edit:** Tri Le, Duc Van  
+**Version:** 1.2  
+**Date:** 2026-10-16  
 
 ---
 
 ## 1. Tools Used for PA1
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
 
 | Tool | Purpose | Verifiable evidence |
 | :--- | :--- | :--- |
@@ -22,12 +23,14 @@
 Moodle submission, class announcement access, and each member's AI coding account must be evidenced separately; this repository does not establish those accounts or the final Moodle upload.
 
 ## 2. One PA per Sprint
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van*
 
 PA1 is one course sprint, approximately 2026-10-01 through the 2026-10-16 submission. The [PA1 assignment](../pa1/pa1-2026.md) calls for one planning meeting, two Scrum meetings during the sprint, and one review. The [meeting minutes](weekly_reports.md) record planning on 2026-10-02, Scrum meetings on 2026-10-07 and 2026-10-12, and a review on 2026-10-14. Attendance and timing are team-reported; the two individual weekly reports do not separately document the October 12 meeting.
 
 The Jira board was set up on 2026-10-15, after much of the PA1 work. Its active sprint, [PA1 - Docs and Submission](https://clc-team-eg19w8mh.atlassian.net/jira/software/projects/SCRUM/boards/1), currently runs 2026-10-15 to 2026-10-29. That Jira date range is a late tracking and cleanup window, not proof that the earlier work was planned in Jira. Earlier references to `MEN-1` through `MEN-9` and an October 2 Jira setup in the meeting minutes do not match the current board records. For PA2 onward, create the one corresponding Jira sprint before work starts and use the course's approximate 2–3 week cadence.
 
 ## 3. PA1 Deliverables and Evidence
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Nguyen*
 
 The completed PA1 deliverables are linked to their Jira tasks and merged GitHub pull requests below.
 
@@ -42,6 +45,7 @@ The completed PA1 deliverables are linked to their Jira tasks and merged GitHub 
 Tasks for members without Jira access remain unassigned there until their accounts are available.
 
 ## 4. PA1 Tasks and Owners
+*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
 | Jira issue | Contributor | Work |
 | :--- | :--- | :--- |
