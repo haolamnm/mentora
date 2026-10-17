@@ -3,8 +3,13 @@
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Dat Nguyen  
+<<<<<<< HEAD
 **Review:** Tri Le, Duc Nguyen  
 **Edit:** Hao Lam, Duc Van  
+=======
+**Review:** Tri Le, Duc Nguyen, Duc Van, Hao Lam 
+**Edit:** Dat Nguyen  
+>>>>>>> origin/main
 **Version:** 1.1  
 **Date:** 2026-10-16
 
