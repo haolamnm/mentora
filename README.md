@@ -28,6 +28,7 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
+| `project_proposal.md` | `docs/management/` | Tri Le, Hao Lam | Hao Lam | PA1 Project Proposal: 3 roles, 9 functional groups, Mentor vs LLM boundaries |
 | `vision_document.md` | `docs/requirements/` | Tri Le, Hao Lam | Hao Lam | Problem statement, 9 functional groups, non-functional requirements |
 | `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 4 user personas, high-level use case model, 5 core specifications |
 | `existing_app_survey.md` | `docs/management/` | Dat Nguyen | Hao Lam | Wyzant and Preply teardowns, comparative matrix, adopted UX patterns |
