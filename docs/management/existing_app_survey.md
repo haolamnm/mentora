@@ -16,7 +16,7 @@ This survey reviews five existing tutoring platforms to identify strengths, weak
 ## 2. Mentora Product Features
 *Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
-Mentora is designed as a university-focused peer tutoring platform that supports student learning through course-based matching, structured study sessions, and AI-assisted guidance. The core features of Mentora include:
+Mentora is designed as a peer tutoring platform for upper-secondary students (grades 10–12) and university undergraduates that supports student learning through course-based matching, structured study sessions, and AI-assisted guidance. The core features of Mentora include:
 
 - Tutor discovery by course, subject, and availability.
 - Session booking and calendar management.
@@ -146,4 +146,4 @@ Based on the survey, Mentora should adopt the following design and product patte
 
 The surveyed applications show that successful tutoring platforms combine searchability, trust, and easy booking into a simple user journey. Local apps such as VietTutor and Gia sư Dân Trí are close to the market need but still rely on general matching patterns without as much digital optimization. International platforms such as Wyzant and Preply provide stronger examples of streamlined UX and trust-building.
 
-Mentora should not copy any single platform blindly, but instead combine the core advantages of these systems: course-based discovery, clear tutor profiles, transparent reviews, direct scheduling, homework and reminder support, and a modern digital experience. This combination will allow Mentora to serve university students more effectively than traditional manual tutoring systems while still remaining practical, affordable, and aligned with the academic context of the project.
+Mentora should not copy any single platform blindly, but instead combine the core advantages of these systems: course-based discovery, clear tutor profiles, transparent reviews, direct scheduling, homework and reminder support, and a modern digital experience. This combination will allow Mentora to serve upper-secondary and university students more effectively than traditional manual tutoring systems while still remaining practical, affordable, and aligned with the academic context of the project.
