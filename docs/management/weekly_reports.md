@@ -12,9 +12,9 @@
 ---
 
 Individual weekly reports and templates are located in `docs/management/weekly_reports/`:
-- [`docs/management/weekly_reports/2026-10-07_W1.md`](docs/management/weekly_reports/2026-10-07_W1.md): Week 1 Report (2026-10-01 to 2026-10-07)
-- [`docs/management/weekly_reports/2026-10-14_W2.md`](docs/management/weekly_reports/2026-10-14_W2.md): Week 2 Report (2026-10-08 to 2026-10-14)
-- [`docs/management/weekly_reports/_template.md`](docs/management/weekly_reports/_template.md): Reusable Weekly Report Template
+- [`docs/management/weekly_reports/2026-10-07_W1.md`](weekly_reports/2026-10-07_W1.md): Week 1 Report (2026-10-01 to 2026-10-07)
+- [`docs/management/weekly_reports/2026-10-14_W2.md`](weekly_reports/2026-10-14_W2.md): Week 2 Report (2026-10-08 to 2026-10-14)
+- [`docs/management/weekly_reports/_template.md`](weekly_reports/_template.md): Reusable Weekly Report Template
 
 ---
 
@@ -113,6 +113,7 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 
 ### 4.1 Sprint Review
 All deliverables completed on time and verified against rubric:
+- Project Proposal (`docs/management/project_proposal.md`)
 - Vision Document (`docs/requirements/vision_document.md`)
 - User Descriptions & Use Cases (`docs/requirements/use_cases.md`)
 - Existing App Survey (`docs/management/existing_app_survey.md`)
@@ -123,6 +124,6 @@ All deliverables completed on time and verified against rubric:
 - Automated build scripts (`scripts/build_docs.sh` & `.ps1`)
 
 ### 4.2 Sprint Retrospective
-- **Went Well:** Clean task ownership via Jira; Google Meet standups kept everyone aligned; rapid agreement on Socratic AI scope.
+- **Went Well:** Clean task ownership via Jira; Google Meet standups kept everyone aligned; timely consultation with TA Mai Anh Tuan to establish strict human mentor time/deadline management oversight versus LLM study assistant boundaries.
 - **Bottlenecks:** Initial debate on mobile vs responsive web resolved early in favor of web.
 - **Action for Sprint 2 (PA2):** Kick off Software Architecture Document (SAD) on October 19.
