@@ -4,7 +4,7 @@
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Duc Van, Dat Nguyen  
 **Review:** Hao Lam  
-**Edit:** Le Nguyen Anh Tri, Nguyen Minh Duc  
+**Edit:** Tri Le, Duc Nguyen  
 **Version:** 1.1  
 **Date:** 2026-10-16
 
