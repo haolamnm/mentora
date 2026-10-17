@@ -3,7 +3,7 @@
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Group:** 09  
-**Project:** Mentora - University Peer Tutoring & Socratic AI Platform  
+**Project:** Mentora - Match Minds. Make Progress.
 **Prepared by:** Hao Lam (Tech Lead)  
 **Date:** [YYYY-MM-DD]  
 

@@ -1,13 +1,15 @@
 # Mentora
 
-Connecting university students with peer tutors by course. Search tutors, book sessions, share notes, and practice with an AI study assistant.
+**Match Minds. Make Progress.**
+
+Connecting students in grades 10-12 and at university with peer mentors by subject or course. Search mentors, book sessions, share notes, and practice with an AI study assistant.
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
 ## Context
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
-- **Core Loop**: Search by course code -> Pick open slot -> Run session -> AI generates review summary and flashcards.
+- **Core Loop**: Search by school subject or university course -> Pick open slot -> Run session -> AI generates review summary and flashcards.
 - **Constraints**: 5-week MVP target before midterms, non-critical web app, decoupled APIs.
 - **Process Model**: Scrum (strict 2-3 week sprints, daily standups, sprint planning, review and retro).
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
@@ -26,8 +28,9 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
+| `project_proposal.md` | `docs/management/` | Tri Le, Hao Lam | Hao Lam | PA1 Project Proposal: 3 roles, 9 functional groups, Mentor vs LLM boundaries |
 | `vision_document.md` | `docs/requirements/` | Tri Le, Hao Lam | Hao Lam | Problem statement, 9 functional groups, non-functional requirements |
-| `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 3 user personas, high-level use case model, 5 core specifications |
+| `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 4 user personas, high-level use case model, 5 core specifications |
 | `existing_app_survey.md` | `docs/management/` | Dat Nguyen | Hao Lam | Wyzant and Preply teardowns, comparative matrix, adopted UX patterns |
 | `project_plan.md` | `docs/management/` | Duc Van, Dat Nguyen | Hao Lam | 4-sprint WBS schedule, Mermaid Gantt timeline, 5-point risk matrix |
 | `team_contract.md` | `docs/management/` | Duc Van | Hao Lam | Team governance, 4h SLA, Meet and Messenger comms, conflict tiers |
