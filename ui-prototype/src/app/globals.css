@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces & Canvas - Clean Flat Social Theme */
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-subtle: #f8fafc;
+
+  /* Structural Borders */
+  --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
+
+  /* Typography Colors */
+  --color-text-main: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+
+  /* Brand Palette - Deep Academic Blue & Solid Meowtor Gold (No Gradients) */
+  --color-brand-primary: #1e3a8a;
+  --color-brand-hover: #1e293b;
+  --color-meowtor-gold: #f59e0b;
+  --color-meowtor-amber: #d97706;
+  --color-meowtor-cream: #fffdf5;
+
+  /* Semantic Social Statuses */
+  --color-verified: #059669;
+  --color-verified-bg: #ecfdf5;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+}
+
+/* 3D Perspective for Flashcards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Clean Flat Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
