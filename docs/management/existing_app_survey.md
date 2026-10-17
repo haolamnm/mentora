@@ -4,17 +4,17 @@
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Dat Nguyen  
 **Review:** Tri Le, Duc Nguyen  
-**Edit:** Dat Nguyen  
+**Edit:** Hao Lam, Duc Van  
 **Version:** 1.1  
 **Date:** 2026-10-16
 
 ## 1. Objective
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 This survey reviews five existing tutoring platforms to identify strengths, weaknesses, and interaction patterns that can be adapted into Mentora. The goal is to understand how leading learning platforms help users discover tutors, verify expertise, book sessions, and build trust before making a purchase or commitment.
 
 ## 2. Mentora Product Features
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 Mentora is designed as a peer tutoring platform for upper-secondary students (grades 10–12) and university undergraduates that supports student learning through course-based matching, structured study sessions, and AI-assisted guidance. The core features of Mentora include:
 
@@ -30,7 +30,7 @@ Mentora is designed as a peer tutoring platform for upper-secondary students (gr
 These features are the main reference point for evaluating the existing platforms in this survey.
 
 ## 3. Surveyed Applications
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Nguyen*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 - [VietTutor](https://viettutor.vn/)
 - [Gia sư Dân Trí](https://giasudantri.vn/gioi-thieu/)
@@ -39,7 +39,7 @@ These features are the main reference point for evaluating the existing platform
 - [Preply](https://preply.com/)
 
 ## 4. Comparative Analysis
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 | App | Core positioning | Search and filtering | Booking flow | Pricing and trust | UI/UX strengths | Weaknesses for Mentora adoption |
 |---|---|---|---|---|---|---|
@@ -171,7 +171,7 @@ Together, these screenshots show representative key features and user-flow scree
 *Figure 4.5: Preply tutor search and instant booking flow with calendar availability filters. Students can filter tutors by open time slots and book trial lessons directly with automated timezone scheduling.*
 
 ## 5. Key Findings
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 ### 5.1 Strong patterns in existing market leaders
 The surveyed platforms share several common patterns that are highly relevant to Mentora:
@@ -204,7 +204,7 @@ Mentora should combine the best practices of these apps while avoiding their lim
 - Add AI-guided learning support (guidance only, no direct answers) as a differentiating feature beyond traditional tutor matching.
 
 ## 6. Comparative Observations by Dimension
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Nguyen*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 ### 6.1 Tutor discovery
 Superprof, Wyzant, and Preply perform best in this dimension because they reduce search effort and present trust signals quickly. VietTutor and Gia sư Dân Trí are more localized and practical, but their interfaces are less optimized for scalable digital experiences. Mentora should prioritize a course-based search model with clear filter options and relevant metadata.
@@ -222,7 +222,7 @@ The surveyed platforms are centered on discovery, trust, and booking. Mentora ex
 Preply and Superprof are strong in conversion because the user journey is simple and clear. Mentora can borrow this by reducing the number of clicks between search, profile review, and booking. The design should prioritize speed, clarity, and confidence.
 
 ## 7. Patterns Adopted for Mentora
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 Based on the survey, Mentora should adopt the following design and product patterns:
 
@@ -236,7 +236,7 @@ Based on the survey, Mentora should adopt the following design and product patte
 8. Feedback loop: Reviews and session history should improve tutor quality and user confidence.
 
 ## 8. Conclusion
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+*Author: Dat Nguyen | Review: Tri Le, Duc Nguyen | Edit: Hao Lam, Duc Van*
 
 The surveyed applications show that successful tutoring platforms combine searchability, trust, and easy booking into a simple user journey. Local apps such as VietTutor and Gia sư Dân Trí are close to the market need but still rely on general matching patterns without as much digital optimization. International platforms such as Wyzant and Preply provide stronger examples of streamlined UX and trust-building.
 
