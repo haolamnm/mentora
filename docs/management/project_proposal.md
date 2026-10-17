@@ -86,13 +86,13 @@ During sessions, mentor and mentee collaborate within an in-browser workspace de
 - **Zero-Barrier WYSIWYG Editor:** Real-time dual-cursor character co-authoring (<100ms sync latency) supporting rich formatting, checklists, LaTeX math equations (KaTeX), and code blocks.
 - **Interactive Stylus Whiteboard:** An embedded infinite canvas supporting stylus and touch input (Apple Pencil, tablets, mouse) for sketching geometric proofs, chemical structures, circuit diagrams, and brainstorm mind-maps in real time.
 
-### 3.5 Pre-Session Diagnostic Study Brief (Meowtor AI Feature 1)
+### 3.5 AI Diagnostic Intake (Core AI Feature 1)
 When booking a session, Meowtor asks the mentee 2–3 targeted diagnostic questions about their specific topic pain points (e.g., distinguishing base cases vs. call stacks in recursion). This structures an instant Study Brief for the mentor, eliminating manual back-and-forth messaging.
 
 ### 3.6 Post-Session Concept Synthesis
 Upon session conclusion, Meowtor converts raw collaborative notes into an executive concept summary highlighting key formulas, definitions, and mentor recommendations for fast exam revision.
 
-### 3.7 Practice Quiz and Active-Recall Flashcard Generator (Meowtor AI Feature 2)
+### 3.7 Practice Quiz and Flashcard Generator (Core AI Feature 2)
 Meowtor transforms session takeaways into 3–5 diagnostic self-assessment quiz questions and spaced-repetition flashcards (Hard, Good, Easy ratings). These are automatically added to the student's personal revision queue for spaced exam prep.
 
 ### 3.8 Ratings, Reputation Badges & Koban Rewards
