@@ -1,19 +1,20 @@
 # Weekly Scrum Reports & Meeting Minutes
-## Sprint 1 (PA1) - Mentora
+## Sprint 1-2 (PA1-PA2) - Mentora
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Hao Lam  
 **Review:** Dat Nguyen, Duc Van  
 **Edit:** Duc Nguyen, Tri Le  
-**Process:** Scrum (Sprint 1: 2026-10-01 to 2026-10-18)  
-**Version:** 1.0  
-**Date:** 2026-10-14  
+**Process:** Scrum (Sprint 1: 2026-10-01 to 2026-10-16; Sprint 2: 2026-10-17 to 2026-11-06)  
+**Version:** 1.1  
+**Date:** 2026-10-21  
 
 ---
 
 Individual weekly reports and templates are located in `docs/management/weekly_reports/`:
 - [`docs/management/weekly_reports/2026-10-07_W1.md`](weekly_reports/2026-10-07_W1.md): Week 1 Report (2026-10-01 to 2026-10-07)
 - [`docs/management/weekly_reports/2026-10-14_W2.md`](weekly_reports/2026-10-14_W2.md): Week 2 Report (2026-10-08 to 2026-10-14)
+- [`docs/management/weekly_reports/2026-10-21_W3.md`](weekly_reports/2026-10-21_W3.md): Week 3 Report (2026-10-15 to 2026-10-21)
 - [`docs/management/weekly_reports/_template.md`](weekly_reports/_template.md): Reusable Weekly Report Template
 
 ---
@@ -45,27 +46,27 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 
 ### Status Reports
 
-#### Hao Lam (AI Engineer / Tech Lead)
+### Hao Lam (AI Engineer / Tech Lead)
 - **Done:** Specified 9 Functional Groups and Non-Functional Requirements in Vision Document.
 - **To-do:** Draft Software Development Plan WBS and compile weekly minutes.
 - **Blockers:** None.
 
-#### Tri Le (Fullstack Developer & Project Manager)
+### Tri Le (Fullstack Developer & Project Manager)
 - **Done:** Completed Vision Document Section 1 (Introduction) and Section 2 (Positioning).
 - **To-do:** Review Use Case diagrams with Duc Nguyen.
 - **Blockers:** None.
 
-#### Duc Nguyen (Full Stack Engineer)
+### Duc Nguyen (Full Stack Engineer)
 - **Done:** Defined 3 user personas (Minh Tran, Linh Nguyen, Thao Le) and high-level use case model.
 - **To-do:** Complete detailed use case specifications for core workflows (`UC-01` to `UC-05`).
 - **Blockers:** None.
 
-#### Dat Nguyen (Data Engineer & Tester)
+### Dat Nguyen (Data Engineer & Tester)
 - **Done:** Completed survey teardown of Wyzant and Preply; configured Jira sprint board.
 - **To-do:** Complete comparative matrix and extract adopted UI/UX patterns.
 - **Blockers:** None.
 
-#### Duc Van (Data Engineer & Tester)
+### Duc Van (Data Engineer & Tester)
 - **Done:** Drafted Team Contract governance, meeting rules, and SLA.
 - **To-do:** Finalize Risk Management Matrix in Project Plan.
 - **Blockers:** None.
@@ -79,27 +80,27 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 
 ### Status Reports
 
-#### Hao Lam (AI Engineer / Tech Lead)
+### Hao Lam (AI Engineer / Tech Lead)
 - **Done:** Reviewed all team deliverables; updated Project Plan with Gantt timeline.
 - **To-do:** Lead Sprint Review and verify final PDF export scripts.
 - **Blockers:** None.
 
-#### Tri Le (Fullstack Developer & Project Manager)
+### Tri Le (Fullstack Developer & Project Manager)
 - **Done:** Finalized Vision Document review with Hao Lam.
 - **To-do:** Assist in reviewing team documentation consistency.
 - **Blockers:** None.
 
-#### Duc Nguyen (Full Stack Engineer)
+### Duc Nguyen (Full Stack Engineer)
 - **Done:** Finalized `use_cases.md` with 5 detailed core flows.
 - **To-do:** Assist Dat Nguyen on AI Usage Appendix prompt records.
 - **Blockers:** None.
 
-#### Dat Nguyen (Data Engineer & Tester)
+### Dat Nguyen (Data Engineer & Tester)
 - **Done:** Completed `existing_app_survey.md` with 4-dimensional comparative matrix.
 - **To-do:** Verify all Jira tickets reflect correct completion dates.
 - **Blockers:** None.
 
-#### Duc Van (Data Engineer & Tester)
+### Duc Van (Data Engineer & Tester)
 - **Done:** Finalized `team_contract.md` with unanimous agreement.
 - **To-do:** Verify Git repository cleanliness and pre-commit checks.
 - **Blockers:** None.
@@ -127,3 +128,91 @@ All deliverables completed on time and verified against rubric:
 - **Went Well:** Clean task ownership via Jira; Google Meet standups kept everyone aligned; timely consultation with TA Mai Anh Tuan to establish strict human mentor time/deadline management oversight versus LLM study assistant boundaries.
 - **Bottlenecks:** Initial debate on mobile vs responsive web resolved early in favor of web.
 - **Action for Sprint 2 (PA2):** Kick off Software Architecture Document (SAD) on October 19.
+
+---
+
+## 5. Sprint 2 Planning Meeting Minutes
+*Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen*  
+*Date: 2026-10-17 (20:00 - 21:30) | Channel: Google Meet*  
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
+
+### 5.1 Objectives
+1. Close PA1 and confirm that the submitted package, PDFs, and Git history are complete.
+2. Confirm the Sprint 2 window (`2026-10-17` to `2026-11-06`) and the PA2 deliverables.
+3. Assign Sprint 2 tasks with one owner and one reviewer per task.
+4. Establish the daily standup cadence, weekly sync, and escalation path.
+5. Set internal quality gates for Spec Kit initialization, PDF builds, and the PA2 package.
+
+### 5.2 Planning Decisions
+- **Sprint scope:** PA2 covers the project plan, vision document, Spec Kit initialization and training evidence, AI usage report, weekly reports, and Jira task evidence.
+- **Schedule:** Internal content freeze is `2026-11-04`; the PA2 package is submitted by `2026-11-06`, preserving the 24-48 hour buffer in the team contract.
+- **Task ownership:** Every Sprint 2 task must have an owner, a reviewer, a target date, and a Jira ticket. No work is marked Done without peer review.
+- **Spec Kit:** Artifacts must be initialized inside `/src`; each member completes the official training and submits evidence.
+- **Documentation baseline:** The project plan and vision document are treated as living drafts and are checked against the PA2 rubric before submission.
+- **Build and packaging:** `scripts/md2pdf.py` remains the PDF build path; diagram rendering must be verified before packaging.
+- **Standups:** Daily asynchronous updates are posted in Discord/Messenger by **20:00**; blockers are tagged for the one-hour response SLA. The weekly sync remains Wednesday evening.
+
+### 5.3 Task Allocation
+
+| ID | Task | Owner | Reviewer | Target date | Deliverable |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| S2-01 | Create the Sprint 2 Jira board, assign tasks, and record the planning minutes | Dat Nguyen | Tri Le | 2026-10-19 | Jira sprint and planning record |
+| S2-02 | Revise the project plan with the five-sprint schedule, build plan, and Sprint 3-5 backlogs | Duc Van | Hao Lam | 2026-10-21 | `project_plan.md` v1.2 |
+| S2-03 | Revise the vision document and add the needs and solutions matrix | Duc Nguyen | Tri Le | 2026-10-21 | `vision_document.md` v1.3 |
+| S2-04 | Initialize Spec Kit in `/src` and generate the project constitution | Tri Le | Hao Lam | 2026-10-27 | Spec Kit artifacts |
+| S2-05 | Complete Spec Kit training and collect evidence from every member | All | Tri Le | 2026-10-29 | Training log and screenshots |
+| S2-06 | Align the UI prototype and design specification with the revised vision | Tri Le | Duc Nguyen | 2026-10-24 | Updated prototype evidence |
+| S2-07 | Review the architecture document against the PA2 rubric and plan | Hao Lam | Duc Van | 2026-10-28 | Architecture review notes |
+| S2-08 | Capture Jira board evidence and assemble the weekly report package | Dat Nguyen | Hao Lam | 2026-11-03 | Jira screenshots and report |
+| S2-09 | Update the AI usage appendix with Sprint 2 entries | Hao Lam | Duc Van | 2026-11-03 | `ai_usage_appendix.md` |
+| S2-10 | Build PDFs, assemble `PA2-Group09`, and submit the package | Hao Lam | All | 2026-11-05 | PA2 submission package |
+
+### 5.4 Risks and Mitigations
+- **Spec Kit learning curve:** Pair sessions and a shared command checklist reduce setup errors.
+- **PDF and Mermaid rendering instability:** Cache rendered diagrams locally and verify every PDF before packaging.
+- **Schedule pressure from other courses:** Use asynchronous standups, keep tasks small, and protect the `2026-11-04` internal freeze.
+- **Terminology drift between documents:** Review the proposal, project plan, and vision together before submission.
+- **Scope creep into Sprint 3 coding:** Defer implementation work unless it is required for PA2 evidence.
+
+### 5.5 Action Items
+1. **Dat Nguyen:** create the Sprint 2 Jira board and confirm owners and dates by `2026-10-19`.
+2. **Tri Le:** confirm the Spec Kit commands and training links by `2026-10-20`.
+3. **Duc Nguyen:** complete the needs matrix draft by `2026-10-20`.
+4. **Duc Van:** complete the project plan revision by `2026-10-21`.
+5. **Hao Lam:** review the revised plan and vision and confirm the build path by `2026-10-22`.
+
+---
+
+## 6. Daily Standup Logs
+*Author: Duc Nguyen | Review: Tri Le | Edit: Hao Lam*  
+*Cadence: Daily asynchronous update in Discord/Messenger by 20:00. Blockers are tagged for the one-hour response SLA in the team contract.*
+
+### 6.1 2026-10-19 (Monday)
+
+| Member | Done | Next | Blockers |
+| :--- | :--- | :--- | :--- |
+| **Hao Lam** | Reviewed the PA2 rubric and audited the project plan and vision for missing sections. | Align the architecture document and build plan with PA2; review the Spec Kit setup. | PDF pipeline depends on an external Mermaid renderer; investigating a local fallback. |
+| **Tri Le** | Reviewed PA2 deliverables and mapped the Spec Kit initialization steps. | Initialize Spec Kit in `/src` and confirm the training evidence format. | Spec Kit training links and commands need confirmation. |
+| **Duc Nguyen** | Outlined the needs matrix and reviewed use-case alignment with the updated vision. | Draft 10-12 prioritized needs with concerns, workarounds, and solutions. | None. |
+| **Dat Nguyen** | Created the Sprint 2 Jira board and mapped the PA2 task list. | Assign owners and dates, then capture the baseline board state. | Jira dates need to be reconciled with the project plan. |
+| **Duc Van** | Reviewed the team contract and risk matrix for Sprint 2. | Update the project plan risks and confirm the sprint windows. | None. |
+
+### 6.2 2026-10-20 (Tuesday)
+
+| Member | Done | Next | Blockers |
+| :--- | :--- | :--- | :--- |
+| **Hao Lam** | Consolidated the Sprint 3-5 backlog into the project plan and checked the PDF build path. | Review the plan with Duc Van and align the architecture document. | Mermaid renderer instability; using a local render cache as a workaround. |
+| **Tri Le** | Confirmed the Spec Kit commands and training checklist; reviewed the UI prototype. | Run Spec Kit initialization after the plan review. | Waiting for the `/src` baseline to be confirmed. |
+| **Duc Nguyen** | Drafted the 12-need matrix with concerns, workarounds, and Mentora solutions. | Validate priorities and wording with Tri Le and Hao Lam. | None. |
+| **Dat Nguyen** | Verified Jira task owners and prepared the PA2 evidence checklist. | Capture the Jira board screenshot and update sprint dates. | None. |
+| **Duc Van** | Updated the project plan risks and sprint windows. | Cross-check the schedule against the Jira board. | None. |
+
+### 6.3 2026-10-21 (Wednesday)
+
+| Member | Done | Next | Blockers |
+| :--- | :--- | :--- | :--- |
+| **Hao Lam** | Committed the project plan with Sprint 3-5 backlogs; reviewed the vision matrix and rebuilt the project plan PDF. | Complete the architecture and PA2 alignment review. | None. |
+| **Tri Le** | Prepared the Spec Kit training summary template and reviewed the vision changes. | Initialize Spec Kit and collect training evidence. | Training screenshots are still pending from members. |
+| **Duc Nguyen** | Completed the vision document v1.3 needs matrix and regenerated the PDF. | Align the use cases with the updated vision terminology. | None. |
+| **Dat Nguyen** | Finalized the Sprint 2 Jira task list and owner-date mapping. | Attach Jira screenshots to the weekly report. | None. |
+| **Duc Van** | Completed the risk and schedule consistency pass. | Support PA2 package quality review. | None. |
