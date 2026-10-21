@@ -5,8 +5,8 @@
 **Author:** Tri Le, Hao Lam  
 **Review:** Hao Lam  
 **Edit:** Duc Nguyen, Dat Nguyen, Duc Van  
-**Version:** 1.2  
-**Date:** 2026-10-17  
+**Version:** 1.3  
+**Date:** 2026-10-21  
 
 ---
 
@@ -73,7 +73,6 @@ Mentora accommodates three primary user roles within its inclusive learning ecos
 *Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen*
 
 ### 2.1 Business Opportunity & Context
-### 2.1 Business Opportunity & Context
 Learners at all academic stages—from secondary (cấp 2) and high-school (cấp 3) students preparing for pivotal entrance examinations, to university students navigating demanding departmental coursework across any discipline (Economics, Law, Humanities, Medicine, Social Sciences, Languages, and STEM)—routinely encounter steep learning curves and academic roadblocks. However, existing options leave learners with polarized choices: either paying exorbitant hourly rates for generic private tutors on commercial marketplaces, or relying passively on generative AI models that output full answers—short-circuiting critical thinking and leading to exam failure. Furthermore, high-achieving students who excel in subjects lack a modern, social medium to showcase their academic credentials, build mentorship portfolios, and connect with learners who match their exact teaching styles across any field of study.
 
 Crucially, existing platforms blur the boundary between human pedagogy and artificial intelligence. Mentora firmly establishes that **human peer mentors own the educational relationship**—guiding roadmaps, managing session schedules, and curating course-specific materials—while **AI functions strictly as an active-learning booster**, generating quizzes and flashcards from co-authored notes to reinforce memory retention without supplanting human instruction. Mentora bridges this divide through an accessible, peer-driven social matching network centered around a focused, real-time shared workspace accessible to learners of any age or background.
@@ -99,6 +98,24 @@ Mentora differentiates itself by blending peer social networking, intelligent co
 | **That** | Enables mentors to manage availability, curate materials, and direct learning roadmaps; pairs learners via mutual compatibility matching; provides an intuitive two-person real-time Shared Markdown Workspace; and embeds Meowtor AI as a study booster for pre-session briefs and post-session quizzes/flashcards |
 | **Unlike** | **Knack Tutoring** (institution-locked B2B contracts restricted to partnered US campuses with no open social networking or integrated AI),<br>**Wyzant** (expensive commercial freelance marketplace disconnected from school curricula and peer culture), and<br>**Quizlet** (unidirectional flashcard repository focused on static rote memorization without live peer mentorship or collaborative workspaces) |
 | **Our product** | Combines the professional credibility of an academic portfolio with the intuitive discovery of mutual peer matching, an easy-to-use two-person collaborative Markdown workspace (Google Docs style), and the Meowtor AI companion for automated quiz/flashcard synthesis, accessible at student-friendly or zero-cost tiers. |
+
+### 2.4 Needs & Solutions Matrix
+The matrix below consolidates the recurring needs across learners, peer mentors, and platform administrators. Priority reflects MVP delivery scope: **High** means the need must be demonstrable in the five-week MVP; **Med** means it is important but may be narrowed or partially deferred; **Low** means it is a post-MVP enhancement.
+
+| Need | Priority | Concerns | Current Workarounds | Mentora Solution |
+| :--- | :--- | :--- | :--- | :--- |
+| **Find a trustworthy peer mentor for a specific course, level, or exam** | High | Discovery is fragmented across social posts and commercial directories; credentials, teaching scope, and local curriculum fit are hard to verify. | Facebook and Zalo study groups, friend referrals, university forums, and paid marketplaces such as Wyzant or Preply. | Verified academic profiles with course and level tags, explicit mentor scopes, peer reviews, and Meowtor compatibility cards. |
+| **Judge mutual fit before committing to a session** | High | Keyword bios and generic filters miss learning goals, teaching style, and schedule overlap, leading to mismatched or wasted sessions. | Manual profile reading, direct messages, trial sessions, and personal recommendations. | Semantic compatibility score with transparent rationale across goals, syllabus, teaching style, and availability. |
+| **Find a mentor who understands the local curriculum and exam format** | High | Global marketplaces and generic AI tools lack Vietnamese K-12 and university course context, exam structures, and grading expectations. | School referrals, local tutoring centers, subject-specific Facebook groups, and self-directed search. | Course-grounded mentor scopes, syllabus and exam tags, and local academic profiles. |
+| **Book a session without lengthy back-and-forth** | High | Scheduling happens across chat threads; timezone, availability, and double-booking conflicts cause friction and no-shows. | Messenger or Zalo threads, Google Calendar, spreadsheets, and manual reminders. | Mentor availability windows, one-click conflict-free booking, short pessimistic holds, automated room provisioning, and calendar sync. |
+| **Collaborate in a focused academic space without heavy video calls** | High | Video calls create fatigue, demand stable bandwidth, and raise privacy and recording concerns; notes often live in a separate app. | Zoom or Google Meet with screen sharing, Google Docs, chat, and whiteboard photos. | Two-person real-time Markdown workspace with an integrated whiteboard, no audio or video capture, and sub-100ms sync. |
+| **Keep notes, formulas, and diagrams organized in one place** | High | Notes are scattered across paper, documents, screenshots, and chat; math and code formatting is inconsistent. | Google Docs, Notion, paper notebooks, and photographed whiteboards. | Shared workspace with LaTeX and code formatting, checklists, topic tags, and pinned whiteboard snapshots. |
+| **Turn session notes into effective revision materials** | High | Rereading is passive; manually writing summaries, flashcards, and practice questions is time-consuming and often skipped. | ChatGPT summaries, manually built Quizlet decks, and handwritten review notes. | Executive summary, three-day adaptive study plan, active-recall flashcards, and diagnostic quiz generated from co-authored notes. |
+| **Ensure mentors are verified, content is moderated, and student data stays private** | High | Fake credentials, spam or unsafe content, session recordings, and AI training on transcripts can erode trust and discourage candid participation. | Manual admin checks, report buttons, deleting chat history, and avoiding sensitive sharing. | Admin verification and moderation, verified badges, Row-Level Security, TLS 1.3, no audio or video recording, and no public AI training on student data. |
+| **Build a credible tutoring portfolio and reputation** | Med | Informal testimonials and social profiles do not prove teaching quality; reviews can be gamed, and talented peers lack a professional academic portfolio. | LinkedIn, Facebook recommendations, tutoring-center profiles, and word-of-mouth. | Verified badges, multidimensional ratings, Koban reputation, and a public mentor portfolio with credentials and teaching scope. |
+| **Access affordable academic support** | Med | Commercial tutor rates and marketplace fees exclude many students; free alternatives lack accountability and personalization. | Paid tutors and centers, free YouTube lessons, self-study, and general-purpose AI chatbots. | Peer-to-peer mentoring with student-friendly or zero-cost access. |
+| **Access course-grounded resources and past papers** | Med | Resources are scattered, outdated, or paywalled; quality and copyright status vary across sources. | Facebook file dumps, Google Drive links, university LMS, and paid marketplaces. | Course-tagged repository with mentor-curated resources, previews, bookmarks, ratings, and zero-egress downloads. |
+| **Follow a long-term personalized learning roadmap** | Low | Sessions can feel disconnected; students may not see how topics build toward exam or course goals, and progress is hard to verify. | Self-made study plans, tutor advice, and generic online syllabi. | Mentor-designed roadmap with milestones, mastery checkpoints, progress tracking, and session alignment. |
 
 ---
 
