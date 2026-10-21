@@ -135,23 +135,6 @@ This decomposition follows the 10 functional groups in the project proposal and 
 ### **1.6 Schedule and Build Plan**
 The project follows five PA-aligned sprints. Dates below use the windows agreed in the team contract; exact submission times are confirmed at each Sprint Planning meeting.
 
-```mermaid
-gantt
-    title Mentora PA Sprint Schedule
-    dateFormat YYYY-MM-DD
-    axisFormat %b %d
-    section Sprint 1 PA1
-    Proposal and survey :done, s1, 2026-10-01, 2026-10-16
-    section Sprint 2 PA2
-    Project plan and Spec Kit :active, s2, 2026-10-17, 2026-11-06
-    section Sprint 3 PA3
-    Use cases and Auth FG :s3, 2026-11-07, 2026-11-27
-    section Sprint 4 PA4
-    Architecture and core FGs :s4, 2026-11-28, 2026-12-18
-    section Sprint 5 PA5
-    Completion testing demo :s5, 2026-12-19, 2026-12-31
-```
-
 #### 1.6.1 Sprint Calendar
 
 | Sprint | Assignment | Planned Window | Main Output |
