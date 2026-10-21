@@ -57,7 +57,7 @@ The project is developed by a five-member team. Each member is assigned responsi
 |---|---|---|
 | Hao Lam | Team Lead / Architecture | Project direction, architecture design, Git workflow, documentation integration, system coordination |
 | Dat Nguyen | Data Engineer & Tester | Requirement validation, survey analysis, Jira setup, testing, quality assurance |
-| Nguyen Minh Duc | Full Stack Engineer | Use case development, interface design support, feature implementation |
+| Duc Nguyen | Full Stack Engineer | Use case development, interface design support, feature implementation |
 | Duc Van | Data Engineer & Tester | Risk management, governance, documentation quality, testing coordination |
 | Tri Le | Full Stack Engineer | Frontend implementation, feature development, documentation review |
 
@@ -132,11 +132,15 @@ The project timeline is structured around weekly development cycles and mileston
 | Project kickoff and setup | Week 1 | Team structure, repo, Jira board, project baseline |
 | Requirement analysis and research | Week 1 - Week 2 | Vision, use cases, survey, project plan |
 | Design and high-level architecture | Week 2 | Software architecture document and design rationale |
-| Sprint 1: documentation | Week 1 - Week 2 | Vision, use cases, survey, project plan, architecture, Scrum setup |
-| Sprint 2: core implementation and testing | Week 3 - Week 4 | Auth, tutor discovery, booking with slot locking, homework, reminders, schedule; test execution |
-| Sprint 3: AI, polish, and demo | Week 5 | AI guardrails and features, defect fixes, final documentation, demo rehearsal |
+| Sprint 1 (PA1): proposal and baseline documents | 2026-10-01 - 2026-10-16 (reported) | Vision, use cases, survey, project plan, architecture, Scrum setup |
+| Sprint 2 (PA2): plan, vision, and Spec Kit | 2026-10-20 - 2026-10-27 (Jira; UTC) | Project-plan updates, Vision Document updates, Spec Kit setup and training evidence, Scrum and submission records |
+| Sprint 3 (PA3): use cases and architecture | Planned; dates TBD | Refined use cases and software architecture design |
+| Sprint 4 (PA4): implementation and testing | Planned; dates TBD | Core implementation, integration, and test execution |
+| Sprint 5 (PA5): demo and deployment | Planned; dates TBD | Final polish, deployment, documentation, and demo |
 
-The schedule is intentionally realistic for a five-person student team, balancing document delivery with technical implementation. Each milestone is reviewed in Scrum meetings to identify blockers early and adjust priorities where necessary.
+Sprint 1 dates are based on the team-reported PA1 schedule; Sprint 2 dates are the active Jira sprint dates. The Jira Sprint 2 window is one week, shorter than the course's approximate 2-3 week sprint cadence. Confirm the intended sprint duration with the team and update the Jira end date or plan before treating the remaining sprint dates as committed. Each sprint should be reviewed in Scrum meetings to identify blockers early and adjust priorities where necessary.
+
+The detailed Sprint 2 issue-level backlog, including assignees, reviewers, dates, and completion criteria, is maintained in Section 2.4 to avoid duplicate schedules.
 
 ### **1.7 Risk Management Matrix**
 The project involves several risks related to scheduling, technical complexity, and team coordination. The following risk matrix identifies the main issues and the mitigation strategies planned to reduce their impact.
@@ -243,30 +247,34 @@ flowchart TD
 ### **2.4 Sprint 2 Detailed Backlog**
 *Author: Duc Van | Review: Dat Nguyen | Edit: Hao Lam*
 
-Each row is one Jira issue. The Plan task column links the issue to the original PA2 work package, and the owner and reviewer follow the Sprint 2 Jira board.
+Each row is one Jira issue in the active **PA2 - Plan, Vision & SpecKit** sprint. Jira records all 18 issues as created on 2026-10-21 with their initial assignees. Owner names below use the team's agreed name mapping (Juanedas to Dat Nguyen; Van Phu Duc to Duc Van; Le Nguyen Anh Tri to Tri Le; Nguyen Minh Duc to Duc Nguyen). Reviewer, target due date, and Definition of Done are maintained here as the project plan; Jira does not currently record reviewer or due-date fields. Creation and assignment dates therefore reflect the Jira issue creation date. The sprint itself ends on 2026-10-27, so target dates after that day need explicit confirmation against the sprint boundary.
 
-| Jira key | Plan task | Task | Owner | Reviewer | Due date | Definition of Done |
-|---|---|---|---|---|---|---|
-| SCRUM-15 | PLAN-04 | PA2: Integrate Spec Kit and initialize `constitution.md` in `/src` | Hao Lam | Dat Nguyen | 2026-10-30 | `constitution.md` and Spec Kit artifacts present under `/src` |
-| SCRUM-16 | PLAN-05 | PA2: Compile Spec Kit tutorial training logs and evidence | Tri Le | Hao Lam | 2026-11-03 | Training log or summary submitted for every member |
-| SCRUM-17 | PLAN-01 | PA2: Define project deliverables and assumptions in plan | Duc Van | Hao Lam | 2026-10-24 | PA1-PA5 deliverables and 6-8 testable assumptions documented |
-| SCRUM-18 | PLAN-02 | PA2: Restructure project schedule into 5-Sprint Scrum rhythm | Duc Van | Dat Nguyen | 2026-10-27 | Five sprints with 2-3 week durations and Jira-aligned dates |
-| SCRUM-19 | PLAN-02 | PA2: Detail Sprint 2 task breakdown and assignments in plan | Dat Nguyen | Duc Van | 2026-10-27 | Sprint 2 tasks have owner, reviewer, due date, and Definition of Done |
-| SCRUM-20 | PLAN-02 | PA2: Define planned roadmap tasks for Sprints 3, 4 and 5 | Duc Nguyen | Dat Nguyen | 2026-10-27 | Sprint 3-5 roadmap task lists present |
-| SCRUM-21 | PLAN-02 | PA2: Establish multi-sprint software build plan (Build 1.0-5.0) | Hao Lam | Dat Nguyen | 2026-10-27 | Build plan B0-B4 defined with exit criteria |
-| SCRUM-22 | PLAN-06 | PA2: Update risk management matrix with Spec Kit and LLM entries | Duc Van | Hao Lam | 2026-10-29 | Existing risks retained; Spec Kit and LLM risks added with owners |
-| SCRUM-23 | PLAN-03 | PA2: Add formal IEEE and syllabus references in Vision Document | Tri Le | Hao Lam | 2026-11-03 | IEEE and syllabus references added |
-| SCRUM-24 | PLAN-03 | PA2: Add Stakeholder and User Summary tables | Tri Le | Hao Lam | 2026-11-03 | Stakeholder and user summary tables complete |
-| SCRUM-25 | PLAN-03 | PA2: Create key stakeholder and user needs matrix | Duc Nguyen | Hao Lam | 2026-11-03 | Stakeholder and user needs matrix complete |
-| SCRUM-26 | PLAN-03 | PA2: Write alternatives and competition section referencing PA1 | Dat Nguyen | Hao Lam | 2026-11-03 | Alternatives and competition section references the PA1 survey |
-| SCRUM-27 | PLAN-03 | PA2: Define Product Overview, perspective, and assumptions | Hao Lam | Tri Le | 2026-11-03 | Product overview, perspective, and assumptions complete |
-| SCRUM-28 | PLAN-03 | PA2: Draw 2 end-to-end Mermaid user workflow diagrams | Tri Le | Hao Lam | 2026-11-03 | Two end-to-end Mermaid user workflows complete |
-| SCRUM-29 | PLAN-08 | PA2: Document Sprint 2 Planning and Scrum meeting minutes | Duc Nguyen | Tri Le | 2026-11-05 | Sprint Planning and Scrum meeting minutes recorded |
-| SCRUM-30 | PLAN-08 | PA2: Manage Jira Sprint 2 board and capture progress evidence | Dat Nguyen | Tri Le | 2026-11-05 | Jira board assigned and progress evidence captured |
-| SCRUM-31 | PLAN-07 | PA2: Maintain Sprint 2 AI usage log and prompt history | Hao Lam | Dat Nguyen | 2026-11-05 | AI usage log and prompt history maintained |
-| SCRUM-32 | PLAN-09 | PA2: Recompile deliverable PDFs and package PA2 | Hao Lam | Team (All) | 2026-11-06 | Deliverable PDFs rebuilt and PA2 package verified |
+| Jira key | Plan task | Task | Owner | Reviewer | Created | Assigned | Target due date | Acceptance criteria / Definition of Done |
+|---|---|---|---|---|---|---|---|---|
+| SCRUM-15 | PLAN-04 | PA2: Integrate Spec Kit and initialize `constitution.md` in `/src` | Hao Lam | Dat Nguyen | 2026-10-21 | 2026-10-21 | 2026-10-30 | `constitution.md` and Spec Kit artifacts present under `/src` |
+| SCRUM-16 | PLAN-05 | PA2: Compile Spec Kit tutorial training logs and evidence | Tri Le | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | Training log or summary submitted for every member |
+| SCRUM-17 | PLAN-01 | PA2: Define project deliverables and assumptions in plan | Duc Van | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-10-24 | PA1-PA5 deliverables and 6-8 testable assumptions documented |
+| SCRUM-18 | PLAN-02 | PA2: Restructure project schedule into 5-Sprint Scrum rhythm | Duc Van | Dat Nguyen | 2026-10-21 | 2026-10-21 | 2026-10-27 | Five sprints with 2-3 week durations and Jira-aligned dates |
+| SCRUM-19 | PLAN-02 | PA2: Detail Sprint 2 task breakdown and assignments in plan | Dat Nguyen | Duc Van | 2026-10-21 | 2026-10-21 | 2026-10-27 | Sprint 2 tasks have owner, reviewer, due date, and Definition of Done |
+| SCRUM-20 | PLAN-02 | PA2: Define planned roadmap tasks for Sprints 3, 4 and 5 | Duc Nguyen | Dat Nguyen | 2026-10-21 | 2026-10-21 | 2026-10-27 | Sprint 3-5 roadmap task lists present |
+| SCRUM-21 | PLAN-02 | PA2: Establish multi-sprint software build plan (Build 1.0-5.0) | Hao Lam | Dat Nguyen | 2026-10-21 | 2026-10-21 | 2026-10-27 | Build plan B0-B4 defined with exit criteria |
+| SCRUM-22 | PLAN-06 | PA2: Update risk management matrix with Spec Kit and LLM entries | Duc Van | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-10-29 | Existing risks retained; Spec Kit and LLM risks added with owners |
+| SCRUM-23 | PLAN-03 | PA2: Add formal IEEE and syllabus references in Vision Document | Tri Le | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | IEEE and syllabus references added |
+| SCRUM-24 | PLAN-03 | PA2: Add Stakeholder and User Summary tables | Tri Le | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | Stakeholder and user summary tables complete |
+| SCRUM-25 | PLAN-03 | PA2: Create key stakeholder and user needs matrix | Duc Nguyen | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | Stakeholder and user needs matrix complete |
+| SCRUM-26 | PLAN-03 | PA2: Write alternatives and competition section referencing PA1 | Dat Nguyen | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | Alternatives and competition section references the PA1 survey |
+| SCRUM-27 | PLAN-03 | PA2: Define Product Overview, perspective, and assumptions | Hao Lam | Tri Le | 2026-10-21 | 2026-10-21 | 2026-11-03 | Product overview, perspective, and assumptions complete |
+| SCRUM-28 | PLAN-03 | PA2: Draw 2 end-to-end Mermaid user workflow diagrams | Tri Le | Hao Lam | 2026-10-21 | 2026-10-21 | 2026-11-03 | Two end-to-end Mermaid user workflows complete |
+| SCRUM-29 | PLAN-08 | PA2: Document Sprint 2 Planning and Scrum meeting minutes | Duc Nguyen | Tri Le | 2026-10-21 | 2026-10-21 | 2026-11-05 | Sprint Planning and Scrum meeting minutes recorded |
+| SCRUM-30 | PLAN-08 | PA2: Manage Jira Sprint 2 board and capture progress evidence | Dat Nguyen | Tri Le | 2026-10-21 | 2026-10-21 | 2026-11-05 | Sprint 2 board status is visible and a dated progress screenshot is included below |
+| SCRUM-31 | PLAN-07 | PA2: Maintain Sprint 2 AI usage log and prompt history | Hao Lam | Dat Nguyen | 2026-10-21 | 2026-10-21 | 2026-11-05 | AI usage log and prompt history maintained |
+| SCRUM-32 | PLAN-09 | PA2: Recompile deliverable PDFs and package PA2 | Hao Lam | Team (All) | 2026-10-21 | 2026-10-21 | 2026-11-06 | Deliverable PDFs rebuilt and PA2 package verified |
 
 Jira board: [SCRUM board](https://clc-team-eg19w8mh.atlassian.net/jira/software/projects/SCRUM/boards/1). Board access requires a team account.
+
+**Sprint 2 Jira board evidence (captured 2026-10-21):**
+
+![Jira Sprint 2 board showing issue status columns and assigned work](../assets/jira_sprint2.png)
 
 Sprint 3-5 remain task lists only, as PA2-2026 permits. Their tasks will be detailed at each Sprint Planning.
 

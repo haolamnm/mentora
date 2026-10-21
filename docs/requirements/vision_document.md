@@ -1,4 +1,4 @@
-# Vision Document
+﻿# Vision Document
 ## Mentora - Peer Tutoring & Collaborative Study Platform
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
@@ -145,7 +145,36 @@ Mentora operates across a broad spectrum of real-world physical and digital envi
 - **Physical & Social Study Contexts:** Tutoring sessions commonly occur during late-night exam prep hours, inside quiet university libraries where speaking aloud is strictly prohibited, or within shared student dorms. The text-driven collaborative workspace and unobtrusive Meowtor AI dock allow students to conduct highly productive mentoring sessions in complete silence without disturbing roommates or library peers.
 - **Interoperability & Cloud Services:** Mentora seamlessly interfaces with Google OAuth for single-click domain-gated authentication, Google Calendar / iCal for automated session scheduling and reminders, and Cloudflare R2 for zero-egress PDF cheat sheet downloads.
 
-### 3.4 Summary of Key Stakeholder and User Needs
+### 3.4 Alternatives and Competition
+*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+
+This section synthesizes the PA1 *Existing Application Survey* ([`existing_app_survey.md`](../management/existing_app_survey.md)), which compared **Wyzant, Preply, Superprof, Gia sư Dân Trí, and VietTutor**. The comparison below reflects the survey's observed product flows and stated findings; Mentora's entries describe planned capabilities, not claims that those capabilities are already implemented.
+
+#### 3.4.1 PA1 Survey Findings
+
+| Platform | Strengths observed in the survey | Limitations relevant to Mentora's target users |
+| :--- | :--- | :--- |
+| **Wyzant** | Detailed tutor profiles, reviews, credentials, and filters for subject, price, availability, and student level; supports tutor comparison and scheduling. | The survey identifies high cost, reliance on video calls, and limited course-grounded curriculum tracking as gaps for Mentora's Vietnamese student audience. |
+| **Preply** | Strong onboarding and conversion-focused search; lets learners specify exam goals, timelines, budgets, and tutor availability, with a streamlined lesson-booking flow. | Primarily oriented toward language tutoring; video-based lessons can cause screen fatigue, and the survey notes the absence of a collaborative whiteboard and syllabus tracking. |
+| **Superprof** | Broad tutor selection with clear subject, level, and budget search; tutor profiles show experience, ratings, and prices. | Discovery and booking rely on tutor inquiries and messaging; the survey finds less emphasis on university peer learning and course-based academic matching. |
+| **Gia sư Dân Trí** | Familiar local experience for Vietnamese families, with tutor categories by subject, grade, and area and clear service information. | The request and booking flow relies on contact and manual coordination, with limited real-time scheduling support. |
+| **VietTutor** | Local subject and regional search, browsable tutor and course information, and visible service packages and contact options. | The survey finds less emphasis on automated matching and efficient digital booking; consultation may continue through external contact channels. |
+
+#### 3.4.2 Synthesis and Mentora's Advantages
+
+The survey shows that existing services provide useful building blocks: international marketplaces make tutor profiles, reviews, filters, and online booking easier to use, while local services offer familiar categories and localized subject discovery. Across the five platforms, the survey identifies opportunities to better connect tutor discovery to a learner's specific course and goals, reduce manual scheduling, support collaboration during a session, and help learners retain material afterward.
+
+Mentora's proposed advantages address these opportunities as one connected learning flow:
+
+1. **Course- and goal-aware matching:** Meowtor is designed to match learner goals and course context with mentor subjects and availability, complementing profile-based browsing with a compatibility rationale.
+2. **Peer learning for local curricula:** The product targets Vietnamese secondary and university learners, with course and syllabus context for academic peer support across disciplines.
+3. **A collaborative alternative to video-first sessions:** A shared two-person workspace combines collaborative notes and a stylus-friendly whiteboard, supporting joint problem-solving without requiring a video call.
+4. **Less booking friction:** Mentor availability and conflict-aware booking are intended to replace contact-only coordination with a clearer path from discovery to a scheduled session.
+5. **Support beyond the session:** Meowtor is designed to turn session notes into summaries, study plans, quizzes, and flashcards. The human mentor remains responsible for teaching; AI supports review rather than replacing instruction.
+
+These differentiators are product goals derived from the PA1 survey, not assertions that Mentora has already delivered or validated them.
+
+### 3.5 Summary of Key Stakeholder and User Needs
 *Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
 
 The matrix below consolidates the recurring needs across learners, peer mentors, and platform administrators. Priority reflects MVP delivery scope: **High** means the need must be demonstrable in the five-week MVP; **Medium** means it is important but may be narrowed or partially deferred:
@@ -158,45 +187,6 @@ The matrix below consolidates the recurring needs across learners, peer mentors,
 | **Peer Mentor (Tutor)** | Managing weekly teaching hours and preventing double-booking without manual scheduling back-and-forth. | **High** | Interactive calendar dispatcher with automated 10-minute pessimistic slot locking (`FOR UPDATE SKIP LOCKED`) and calendar invite sync. |
 | **Peer Mentor (Tutor)** | Showcasing academic credentials and verified student reviews to build a recognized tutoring reputation. | **Medium** | Academic social network profile featuring verified course grades, badges, and multi-dimensional student feedback ratings. |
 | **Platform Administrator** | Preventing fraudulent claims of tutor academic credentials and ensuring community safety. | **High** | Mandatory transcript and certificate verification portal with admin audit approval workflows before mentor activation. |
-
-### 3.5 Alternatives and Competition
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
-
-To establish a defensible market position, Mentora synthesizes the empirical findings from the PA1 *Existing Application Survey* ([`existing_app_survey.md`](../management/existing_app_survey.md)), which surveyed 5 leading domestic and international tutoring solutions: **Wyzant, Preply, Superprof, Gia sư Dân Trí, and VietTutor**.
-
-#### 3.5.1 Evaluation of the 5 Surveyed Applications
-1. **Wyzant (US Commercial Marketplace):**
-   - *Strengths:* Exceptional search filtering by subject, hourly budget, and verified student reviews; polished profile showcase and dispute mediation.
-   - *Weaknesses for Mentora Target Audience:* Premium pricing ($30–$80/hour) completely unaffordable for Vietnamese K-12 and university students; relies heavily on high-bandwidth video conferencing; disconnected from Vietnamese university course syllabi; lacks automated post-session active recall tooling.
-2. **Preply (Global Language & Academic Marketplace):**
-   - *Strengths:* Best-in-class conversion UX, streamlined mobile scheduling, and transparent trial lesson booking.
-   - *Weaknesses for Mentora Target Audience:* Strongly oriented toward language instruction rather than STEM, economics, or general coursework; enforces video calling that induces camera fatigue; locks users into recurring subscription plans; lacks collaborative rich-text notes and whiteboard capabilities.
-3. **Superprof (Global Freelance Directory):**
-   - *Strengths:* Extensive global tutor directory across diverse disciplines with transparent hourly rates.
-   - *Weaknesses for Mentora Target Audience:* Booking relies on slow, inquiry-based messaging rather than real-time slot locking; tutor quality varies wildly due to weak academic verification; lacks an integrated academic study room or automated retention synthesis.
-4. **Gia sư Dân Trí (Traditional Vietnamese Tutoring Agency):**
-   - *Strengths:* Strong local brand trust among Vietnamese parents and secondary school families; familiar grade-level categorizations.
-   - *Weaknesses for Mentora Target Audience:* Traditional agency model relying on manual phone calls and coordinator intermediaries; zero real-time calendar slot reservation; no digital collaboration tools, interactive whiteboards, or AI study support.
-5. **VietTutor (Localized Vietnamese Course & Tutor Portal):**
-   - *Strengths:* Localized search by academic subjects and metropolitan regions (Ho Chi Minh City, Hanoi); accessible introductory packages.
-   - *Weaknesses for Mentora Target Audience:* Functions primarily as a static directory and contact lead-generation form; lacks algorithmic mutual compatibility matching; provides no real-time in-session collaborative workspace or post-session revision aids.
-
-#### 3.5.2 Multi-Dimensional Comparative Analysis Matrix
-
-| Platform | Target Audience | Matching Mechanism | In-Session Interaction | Pricing & Accessibility | Syllabus Alignment | Post-Session Retention |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **VietTutor** | Vietnamese K-12 & test-prep students | Static directory browsing by city & subject | Offline / external phone consultation | Local commercial rates (VND) | Broad national grade levels | None (external to platform) |
-| **Gia sư Dân Trí** | Vietnamese parents & K-12 pupils | Manual agency coordinator assignment | Offline home tutoring / external phone | Traditional agency commission | Vietnamese national textbook standards | None (manual tutor notes) |
-| **Superprof** | Global hobbyists & academic students | Keyword & category filters | Video calling or off-platform coordination | Free contact pass + tutor rate ($15–$50/hr) | General subject level only | None |
-| **Preply** | Global language learners | Keyword, price, availability filters | Video calling & chat | Subscription model ($15–$60/hr) | General language frameworks (CEFR) | Basic vocabulary flashcards |
-| **Wyzant** | US K-12 & college students | Multi-facet filter (reviews, hourly rate) | Proprietary video room & text chat | High commercial rates ($30–$80/hr) | US curriculum & AP/SAT prep | Manual tutor notes summary |
-| **Mentora (Our Product)** | **Vietnamese K-12 & university students across all faculties** | **Meowtor Semantic Compatibility Ribbon (% match) & Mutual Unlock** | **Distraction-Free 2-Person Workspace (WYSIWYG Markdown + Stylus Whiteboard)** | **$0 / month zero-cost student tier; Koban peer coins** | **Specific university course codes & K-12 exam syllabi** | **Automated Gemini synthesis: Concept summaries, 3-day plans, diagnostic quizzes & flashcards** |
-
-#### 3.5.3 Mentora's Competitive Edge (Core Differentiating Pillars)
-1. **Course-Grounded Semantic Compatibility Matching:** Rather than forcing learners to scroll through sterile directory cards or negotiate via chat, Meowtor computes a transparent compatibility score (e.g., 94% Match) based on natural language study blockers, syllabus overlap, and mutual calendar availability.
-2. **Distraction-Free Two-Person Shared Academic Workspace:** Mentora completely replaces awkward, high-bandwidth video conferencing with a zero-barrier WYSIWYG note editor and an integrated stylus whiteboard canvas. Keystrokes and pen strokes synchronize over WebSockets under 100ms with negligible data bandwidth (<15 KB/s).
-3. **Strict Pedagogical Separation (Human Authority vs. AI Study Buffer):** Mentora upholds academic integrity by ensuring the human peer mentor retains sole teaching authority, while Meowtor acts strictly as an active-learning buffer—generating diagnostic quizzes, spaced-repetition flashcards, and 3-day study schedules without solving homework or hallucinating lectures.
-4. **Zero-Cost Edge Infrastructure:** Mentora is architected to operate at zero server maintenance cost using modern edge services (Cloudflare Pages/Workers, Supabase free tier, Cloudflare R2 zero-egress storage), making high-quality mentorship freely accessible to every student.
 
 ---
 
