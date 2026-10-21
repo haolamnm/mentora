@@ -45,12 +45,12 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 
 ### Status Reports
 
-#### Hao Lam (AI Engineer / Tech Lead)
+#### Hao Lam (Team Lead & AI Architect)
 - **Done:** Specified 9 Functional Groups and Non-Functional Requirements in Vision Document.
 - **To-do:** Draft Software Development Plan WBS and compile weekly minutes.
 - **Blockers:** None.
 
-#### Tri Le (Fullstack Developer & Project Manager)
+#### Tri Le (Fullstack Developer)
 - **Done:** Completed Vision Document Section 1 (Introduction) and Section 2 (Positioning).
 - **To-do:** Review Use Case diagrams with Duc Nguyen.
 - **Blockers:** None.
@@ -79,12 +79,12 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 
 ### Status Reports
 
-#### Hao Lam (AI Engineer / Tech Lead)
+#### Hao Lam (Team Lead & AI Architect)
 - **Done:** Reviewed all team deliverables; updated Project Plan with Gantt timeline.
 - **To-do:** Lead Sprint Review and verify final PDF export scripts.
 - **Blockers:** None.
 
-#### Tri Le (Fullstack Developer & Project Manager)
+#### Tri Le (Fullstack Developer)
 - **Done:** Finalized Vision Document review with Hao Lam.
 - **To-do:** Assist in reviewing team documentation consistency.
 - **Blockers:** None.

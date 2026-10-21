@@ -3,7 +3,7 @@
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Group:** Group 09 - Mentora  
-**Lead Reviewer:** Le Nguyen Anh Tri (Fullstack Developer & Project Manager)  
+**Lead Reviewer:** Le Nguyen Anh Tri (Fullstack Developer)  
 **Contributors Reviewed:** Dat Nguyen (Section C Author), Van Phu Duc (Section D Author)  
 **Version:** 1.0  
 **Date:** 2026-10-17  
@@ -113,7 +113,7 @@ The undersigned team members confirm that the reviews and corrective action item
 
 | Review Role | Member Name | Student ID (MSSV) | Date of Review | Concurrence Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Lead Reviewer & Project Manager** | Le Nguyen Anh Tri | 24127567 | 2026-10-17 | **Approved** |
-| **Tech Lead & AI Engineer** | Lam Chi Hao | 24127568 | 2026-10-17 | **Approved** |
-| **Section C Author (Survey Lead)** | Nguyen Pham Tuan Dat | 24127569 | 2026-10-17 | **Acknowledged & Resolved** |
-| **Section D Author (Contract Lead)** | Van Phu Duc | 24127570 | 2026-10-17 | **Acknowledged & Approved** |
+| **Lead Reviewer (Fullstack Developer)** | Le Nguyen Anh Tri | 24127567 | 2026-10-17 | **Approved** |
+| **Team Lead & AI Architect** | Lam Chi Hao | 24127034 | 2026-10-17 | **Approved** |
+| **Section C Author (Survey Lead)** | Nguyen Pham Tuan Dat | 24127342 | 2026-10-17 | **Acknowledged & Resolved** |
+| **Section D Author (Contract Lead)** | Van Phu Duc | 24127346 | 2026-10-17 | **Acknowledged & Approved** |
