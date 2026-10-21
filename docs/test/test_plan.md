@@ -74,7 +74,7 @@ Record actual values before execution:
 - Environment: `Local / Development / Staging` (select actual value)
 - Frontend / Backend URL: `TBD`
 - Database and version: `TBD` (the architecture document and slides indicate PostgreSQL via Supabase; confirm)
-- AI model and configuration: `TBD` (slides indicate Gemini Flash with cached fallbacks; confirm)
+- AI model and configuration: `TBD` (LLM model with cached fallbacks; confirm)
 - Browser/device: `TBD`
 - Time zone of test server and test users: `TBD`
 - Test date: `TBD`

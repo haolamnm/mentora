@@ -20,13 +20,13 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 
 | Team Member | Primary Role / Focus Area | Key Responsibilities & Expectations |
 | :--- | :--- | :--- |
-| **Le Nguyen Anh Tri** | **Fullstack Developer & Project Manager** | Coordinate milestones and team decisions; lead product vision, UI design, and frontend prototype; review sprint progress and unblock work. |
+| **Lam Chi Hao** | **Team Lead & AI Architect** | Lead project direction, system architecture, and Meowtor AI design; maintain repository and documentation build workflow; coordinate sprint milestones and unblock team work. |
+| **Le Nguyen Anh Tri** | **Fullstack Developer** | Lead frontend implementation and UI prototype; implement user-facing features across frontend and backend; review sprint deliverables. |
 | **Nguyen Minh Duc** | **Fullstack Developer** | Lead personas and use cases; implement and test user-facing workflows across frontend and backend; review requirements against the product vision. |
-| **Lam Chi Hao** | **AI Engineer & Tech Lead** | Lead architecture and Meowtor AI design; maintain repository and documentation build workflow; integrate, review, and test cross-cutting changes. |
 | **Nguyen Pham Tuan Dat** | **Data Engineer & Tester** | Lead existing-app research and Jira task records; contribute data design, test cases, and verification evidence; keep process documentation aligned with actual work. |
 | **Van Phu Duc** | **Data Engineer & Tester** | Lead the team contract and project-plan drafts; contribute data design, test planning, and quality review; track risks and delivery commitments. |
 
-*Note: While primary owners lead their respective domain design, all members contribute actively to frontend, backend, and testing implementation across the project lifecycle. The Project Manager (Tri) owns process governance and final arbitration; the Tech Lead (Hao) owns architecture decisions.*
+*Note: While primary owners lead their respective domain design, all members contribute actively to frontend, backend, and testing implementation across the project lifecycle. The Team Lead (Hao) owns project governance, architecture decisions, and final arbitration; Tri leads frontend implementation and UI prototype.*
 
 ---
 
@@ -92,7 +92,7 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 
 * **Consensus First:** Architectural choices, technology selection, and scope alterations are discussed openly to achieve consensus.
 * **Majority Voting:** If consensus is not reached, decisions are decided by a **Majority Vote** (minimum 3 out of 5 votes).
-* **Final Determination:** In cases of deadlocks or tie votes regarding project timelines and assignment compliance, the Project Manager (**Tri**) holds the final binding decision.
+* **Final Determination:** In cases of deadlocks or tie votes regarding project timelines and assignment compliance, the Team Lead (**Hao**) holds the final binding decision.
 
 ---
 
@@ -123,9 +123,9 @@ All five members approved the responsibility, sprint, and branch clarifications 
 
 | Full Name | Role in Contract |
 | :--- | :--- |
+| Lam Chi Hao | Team Lead & AI Architect |
 | Le Nguyen Anh Tri | Fullstack Developer |
 | Nguyen Minh Duc | Fullstack Developer |
-| Lam Chi Hao | AI Engineer & Tech Lead |
 | Nguyen Pham Tuan Dat | Data Engineer & Tester |
 | Van Phu Duc | Data Engineer & Tester |
 
