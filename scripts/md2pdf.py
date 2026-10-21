@@ -8,6 +8,7 @@ submission cannot silently contain raw diagram source.
 import base64
 import hashlib
 import html
+import json
 import os
 import re
 import struct
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zlib
 from reportlab.lib.pagesizes import letter
@@ -55,7 +57,8 @@ def document_fonts():
     return ("Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique")
 
 def render_mermaid_png(source):
-    """POST mermaid source to kroki.io and return PNG bytes, or None on failure."""
+    """Render mermaid source to PNG bytes (via mermaid.ink or kroki.io), or None on failure."""
+    source = source.strip()
     cache_dir = os.path.join(tempfile.gettempdir(), "mentora-mermaid-cache")
     os.makedirs(cache_dir, exist_ok=True)
     cache_path = os.path.join(cache_dir, hashlib.sha256(source.encode("utf-8")).hexdigest() + ".png")
@@ -64,16 +67,32 @@ def render_mermaid_png(source):
             data = cached.read()
         if data[:8] == b"\x89PNG\r\n\x1a\n":
             return data
+
+    # 1. Try mermaid.ink first (fast, edge-accelerated CDN)
+    try:
+        encoded = base64.b64encode(json.dumps({"code": source, "mermaid": {"theme": "default"}}).encode()).decode()
+        url = f"https://mermaid.ink/img/{urllib.parse.quote(encoded)}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = resp.read()
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            with open(cache_path, "wb") as cached:
+                cached.write(data)
+            return data
+    except Exception as e:
+        print(f"  [info] mermaid.ink fallback to kroki: {e}")
+
+    # 2. Fallback to kroki.io
     payload = base64.urlsafe_b64encode(
         zlib.compress(source.encode("utf-8"), 9)
     ).decode("ascii")
-    for attempt in range(3):
+    for attempt in range(2):
         req = urllib.request.Request(
             KROKI_MERMAID_URL + payload,
             headers={"User-Agent": "mentora-md2pdf"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=12) as resp:
                 data = resp.read()
             if data[:8] != b"\x89PNG\r\n\x1a\n":
                 raise ValueError("renderer did not return a PNG")
@@ -81,9 +100,9 @@ def render_mermaid_png(source):
                 cached.write(data)
             return data
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
-            print(f"  [warn] mermaid render attempt {attempt + 1}/3 failed: {e}")
-            if attempt < 2:
-                time.sleep(attempt + 1)
+            print(f"  [warn] kroki render attempt {attempt + 1}/2 failed: {e}")
+            if attempt < 1:
+                time.sleep(1)
     return None
 
 def mermaid_to_image(png_bytes, tmp_dir, max_w, max_h):
