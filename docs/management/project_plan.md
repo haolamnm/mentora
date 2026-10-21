@@ -270,18 +270,107 @@ Jira board: [SCRUM board](https://clc-team-eg19w8mh.atlassian.net/jira/software/
 
 Sprint 3-5 remain task lists only, as PA2-2026 permits. Their tasks will be detailed at each Sprint Planning.
 
-### **2.5 Build Plan**
-*Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
+### **2.5 Multi-Sprint Software Build Plan**
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van, Tri Le*
 
-Builds are testing events, not automatic increments. A build becomes an increment only when the sprint Definition of Done is met.
+In accordance with Scrum principles and the PA2-2026 syllabus, software builds represent testable, deployable integration checkpoints rather than speculative snapshots. An increment is formally accepted into the baseline only when it satisfies the Sprint Definition of Done (DoD) and passes all automated verification gates.
 
-| Build | Sprint | Target date | Purpose | Exit criterion |
-|---|---|---|---|---|
-| B0 | Sprint 1 | 2026-10-16 | Documentation baseline | PA1 documents reviewed and merged |
-| B1 | Sprint 2 | 2026-11-06 | Repository, Spec Kit, and application skeleton | Builds locally, Spec Kit artifacts present, baseline tests pass |
-| B2 | Sprint 3 | 2026-11-27 | Core vertical slice | Authentication, discovery, and booking flows demonstrable |
-| B3 | Sprint 4 | 2026-12-18 | Release candidate | Planned features implemented and test suite passing |
-| B4 | Sprint 5 | 2026-12-31 | Final demo build | Demo flows work end to end; final package complete |
+The Mentora software release cycle spans 5 progressive builds mapped directly across Sprints 1 through 5:
+
+```mermaid
+flowchart LR
+    subgraph S1 ["Sprint 1 (PA1)"]
+        B0["Build 0.1 Proto<br/>(UI Prototype & Architecture)"]
+    end
+    subgraph S2 ["Sprint 2 (PA2)"]
+        B1["Build 0.2 Spec Baseline<br/>(Spec Kit & Scaffold Core)"]
+    end
+    subgraph S3 ["Sprint 3 (PA3)"]
+        B2["Build 0.3 Alpha<br/>(Discovery, Match & Booking)"]
+    end
+    subgraph S4 ["Sprint 4 (PA4)"]
+        B3["Build 0.4 Beta<br/>(Shared Workspace & AI Buffs)"]
+    end
+    subgraph S5 ["Sprint 5 (PA5)"]
+        B4["Build 1.0 Demo RC<br/>(Hardened Release Candidate)"]
+    end
+
+    B0 -->|Spec Scaffolding| B1
+    B1 -->|Vertical Slice Dev| B2
+    B2 -->|Real-time Collab| B3
+    B3 -->|QA & Hardening| B4
+```
+
+#### **2.5.1 Multi-Sprint Build Schedule Overview**
+
+| Build | Sprint / Phase | Target Date | Milestone Focus | Primary Artifact Bundle | Deployment Target | Exit Gate Criterion |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Build 0.1 Proto** | Sprint 1 (PA1) | 2026-10-16 | Requirements & UI Prototype Baseline | Interactive HTML/Tailwind Prototype (`ui-prototype/`), Architecture Baseline (`software_architecture_document.md`), Vision Document v1.2 | Local static preview, GitHub Pages | All PA1 documentation merged; interactive UI screens navigable; zero critical UX blockers |
+| **Build 0.2 Spec Baseline** | Sprint 2 (PA2) | 2026-11-06 | Specification-Driven Dev & Scaffolding | GitHub Spec Kit integration under `/src`, `constitution.md`, Project Plan v2, Vision Document v2, CI lint & test harness | GitHub Actions CI, Local Node.js 20 environment | `specify-cli` validated; constitution ratified; clean build with 0 TypeScript/ESLint errors |
+| **Build 0.3 Alpha** | Sprint 3 (PA3) | 2026-11-27 | Core Vertical Slice (Discovery & Booking) | Next.js 16 App Router, Google SSO gate, Meowtor Compatibility ribbons (% match), 10-minute pessimistic calendar booking | Cloudflare Pages Preview + Supabase Staging | End-to-end user journey: Mentee logs in, finds mentor by course code, locks slot, invite generated |
+| **Build 0.4 Beta** | Sprint 4 (PA4) | 2026-12-18 | Real-Time Collaboration & AI Study Buffs | Two-Person Shared Academic Workspace (WYSIWYG Markdown + Canvas Whiteboard), Gemini Flash Meowtor post-session summaries & quizzes | Vercel / Cloudflare Staging + Supabase Production | WebSocket note sync < 100ms; zero audio/video leaks; Meowtor generates valid JSON flashcard decks < 2.0s |
+| **Build 1.0 Final Demo RC** | Sprint 5 (PA5) | 2026-12-31 | Feature-Complete Release Candidate | Hardened production app, complete reputation & review loops, resource repository, full test suite (>80% coverage) | Production Public Edge URL + Archived Demo Package | Zero P0/P1 defects; rehearsal walkthrough completed within 10 min demo limit; archive < 20MB |
+
+---
+
+#### **2.5.2 Detailed Build Specifications & Exit Criteria**
+
+##### **1. Build 0.1 Proto (Sprint 1 / PA1 — Baseline)**
+- **Scope & Objectives:** Establish architectural viability and validate user experience patterns across secondary, high school, and university student cohorts.
+- **Artifacts:**
+  - Complete PA1 documentation suite (Vision, SAD, Project Plan, UI Design, Test Plan, Team Contract).
+  - High-fidelity interactive prototype screens covering Course Search, Mentor Match Cards, Slot Booking, and Distraction-Free Workspace.
+- **Verification & DoD Exit Criteria:**
+  - Design review sign-off by all 5 team members.
+  - Verification that the text-and-whiteboard paradigm successfully replaces high-bandwidth video conferencing.
+
+##### **2. Build 0.2 Spec Baseline (Sprint 2 / PA2 — Current Active Increment)**
+- **Scope & Objectives:** Implement Specification-Driven Development (SDD) via official Spec Kit tooling under `/src`, ratify operational invariants, and formalize Scrum governance.
+- **Artifacts:**
+  - Ratified `src/constitution.md` defining the 5 foundational engineering principles (Vendor neutrality, Zero-cost edge, Student privacy, Human-led pedagogy, Sub-100ms real-time sync).
+  - Official Spec Kit template registry (`src/.specify/templates/`) and workflow commands (`specify init`).
+  - Sprint 2 Jira backlog synchronization and updated `project_plan.md` and `vision_document.md`.
+- **Verification & DoD Exit Criteria:**
+  - Spec Kit CLI runs cleanly without dependency warnings.
+  - Automated PDF build pipeline (`scripts/md2pdf.py`) successfully builds all documentation without layout truncation.
+
+##### **3. Build 0.3 Alpha (Sprint 3 / PA3 — Core Vertical Slice)**
+- **Scope & Objectives:** Deliver the foundational user acquisition and matchmaking engine running live on cloud staging infrastructure.
+- **Artifacts:**
+  - Google SSO authentication with institutional domain detection (`@clc.fitus.edu.vn`, `@hcmus.edu.vn`).
+  - Course-grounded mentor discovery engine supporting multi-facet filtering (course codes, syllabus tags, availability).
+  - Meowtor Semantic Matching Ribbon displaying contextual compatibility match percentage (`% match`).
+  - Conflict-free interactive calendar dispatcher utilizing PostgreSQL pessimistic row locks (`FOR UPDATE SKIP LOCKED`) with 10-minute auto-release holds.
+- **Verification & DoD Exit Criteria:**
+  - Multi-facet search latency $< 300\text{ ms}$ across 1,000 synthetic tutor listings.
+  - Double-booking prevention tested under concurrent booking requests.
+  - Automated unit test suite passing with $\ge 75\%$ code coverage on authentication and booking controllers.
+
+##### **4. Build 0.4 Beta (Sprint 4 / PA4 — Collaboration & Retention Engine)**
+- **Scope & Objectives:** Unify live mentoring collaboration with automated post-session retention reinforcement.
+- **Artifacts:**
+  - Real-time Two-Person Shared Academic Workspace with dual-cursor presence, LaTeX math formatting, and rich-text editing.
+  - Integrated stylus-friendly Whiteboard canvas supporting freehand drawing, vector geometry, and formula sketching.
+  - Meowtor AI copilot post-session active recall pipelines: Executive concept summaries, 3-day adaptive study plans, and diagnostic quizzes/flashcard generator.
+  - Post-session review and Koban reputation coin allocation.
+- **Verification & DoD Exit Criteria:**
+  - Real-time character and stroke sync latency $< 100\text{ ms}$ over WebSocket connections.
+  - Strict zero audio/video surveillance verification (no WebRTC media tracks opened).
+  - AI prompt safety filters verified against prompt-injection and direct-answer leaks (OWASP LLM 2026).
+  - Meowtor output conforms $100\%$ to structured Pydantic schemas.
+
+##### **5. Build 1.0 Final Demo RC (Sprint 5 / PA5 — Final Release Candidate)**
+- **Scope & Objectives:** Production hardening, final user acceptance testing (UAT), security compliance audit, and live demo packaging.
+- **Artifacts:**
+  - Feature-complete Mentora web application deployed on Cloudflare Pages and Supabase.
+  - Curated course resource repository with Cloudflare R2 zero-egress PDF downloads.
+  - Complete automated test suite covering unit, integration, and end-to-end Cypress/Playwright regression flows.
+  - Rehearsed 10-minute presentation demo script and `PA5-Group09.zip` submission archive.
+- **Verification & DoD Exit Criteria:**
+  - $0$ unresolved Critical (P0) or High (P1) defects in Jira.
+  - End-to-end automated regression suite achieves $100\%$ pass rate.
+  - Lighthouse performance score $\ge 90$, Accessibility score $\ge 95$ (WCAG 2.2 AA compliant).
+  - Final submission bundle strictly respects the 20 MB size constraint.
 
 ### **2.6 Risk Management Matrix Update with Spec Kit & LLM entries**
 *Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
