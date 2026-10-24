@@ -3,9 +3,9 @@
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Tri Le, Hao Lam  
-**Review:** Hao Lam  
+**Review:** Hao Lam, Dat Nguyen  
 **Edit:** Duc Nguyen, Dat Nguyen, Duc Van  
-**Version:** 1.3  
+**Version:** 2.0 (PA2 Standards-Harmonized Edition)  
 **Date:** 2026-10-21  
 
 ---
@@ -14,7 +14,7 @@
 *Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
 
 ### 1.1 Purpose
-The purpose of this Vision Document is to define the high-level capabilities, user personas, market positioning, and structural boundaries of **Mentora** — a next-generation academic mentorship and peer-learning social network. This document establishes a unified product vision for project stakeholders, the development team, and academic evaluators.
+The purpose of this Vision Document is to define the high-level capabilities, user personas, market positioning, architectural boundaries, and user workflows of **Mentora** — a next-generation academic mentorship and peer-learning social network. This document establishes a unified product vision for project stakeholders, the development team, and academic evaluators for Project Assignment 2 (PA2) and subsequent development sprints.
 
 ### 1.2 Project Scope & Vision
 Mentora reconceptualizes academic tutoring by merging the professional credibility of a talent platform (like LinkedIn) with the intuitive, interest-aligned discovery of a modern matching network (like Tinder):
@@ -23,11 +23,11 @@ Mentora reconceptualizes academic tutoring by merging the professional credibili
 - **Clear Delineation of Roles (Peer Mentor vs. Meowtor AI Companion):**
   To maintain academic integrity and eliminate ambiguity regarding AI's role in the platform:
   - **Peer Mentor (Gia sư - Pedagogical Authority & Guide):** The human tutor is the sole instructor and educational authority. Mentors exclusively **manage their teaching schedules and availability**, **curate and supply course-grounded study materials** (past exam archives, curated cheat sheets, problem sets), and **architect personalized learning roadmaps** with tailored academic milestones.
-  - **Meowtor AI Copilot (Matching Engine, Study Booster & Logistics Assistant):** Powered by Google Gemini, Meowtor **strictly does not replace the human tutor or teach coursework**. It operates as an intelligent platform coordinator and academic "buffer" that supercharges productivity and retention across the entire session lifecycle: **evaluating semantic compatibility match scores (%)**, coordinating conflict-free calendar booking, assisting the student with pre-session Study Briefs, providing a passive in-session formatting dock, and synthesizing post-session notes into **executive summaries, 3-day adaptive study plans, active-recall flashcard decks, and diagnostic review quizzes**.
+  - **Meowtor AI Copilot (Matching Engine, Study Booster & Logistics Assistant):** Powered by Google Gemini Flash, Meowtor **strictly does not replace the human tutor or teach coursework**. It operates as an intelligent platform coordinator and academic "buffer" that supercharges productivity and retention across the entire session lifecycle: **evaluating semantic compatibility match scores (%)**, coordinating conflict-free calendar booking, assisting the student with pre-session Study Briefs, providing a passive in-session formatting dock, and synthesizing post-session notes into **executive summaries, 3-day adaptive study plans, active-recall flashcard decks, and diagnostic review quizzes**.
 
 | Dimension / Responsibility | Peer Mentor (Gia sư - Human Lead) | Meowtor AI Copilot (Matching & Study Buffer) |
 | :--- | :--- | :--- |
-| **Core Identity** | Verified student tutor, empathetic instructor, and subject expert | Intelligent mascot copilot powered by Google Gemini |
+| **Core Identity** | Verified student tutor, empathetic instructor, and subject expert | Intelligent mascot copilot powered by Google Gemini Flash |
 | **Teaching & Pedagogy** | **Directly teaches**, explains difficult concepts, guides problem-solving step-by-step | **Does NOT teach or lecture**; avoids generating direct homework solutions |
 | **Discovery & Matching** | Defines explicit Mentee Scope (Can Support vs. Out of Scope) & subjects | **Powers Semantic Compatibility Engine**: Analyzes mentee goals, computes match % (e.g., 94%), highlights schedule/subject overlap on Match Cards |
 | **Schedule & Time** | Manages personal availability, sets tutoring hours and limits | Automates conflict-free slot booking, calculates schedule overlap, sends reminders |
@@ -41,7 +41,7 @@ Mentora reconceptualizes academic tutoring by merging the professional credibili
 
 Mentora is executed as a 5-week Minimum Viable Product (MVP) aimed at deployment prior to midterm examination periods.
 
-### 1.3 Target Users & Operating Environment
+### 1.3 Target Users Overview
 Mentora accommodates three primary user roles within its inclusive learning ecosystem:
 1. **Learner / Mentee (Broad Multi-Level Spectrum):**
    - *Secondary & High School Students (Cấp 2 & Cấp 3):* Preparing for Grade 10 entrance exams, National High School Graduation (THPT Quốc Gia), university admissions, or standardized language tests (IELTS/TOEIC).
@@ -51,11 +51,19 @@ Mentora accommodates three primary user roles within its inclusive learning ecos
    - High-achieving senior students, top-scoring exam alumni, certified language achievers, or passionate peer educators across any academic discipline who wish to build a verified mentorship portfolio, manage their teaching availability, guide mentees through structured roadmaps, and earn peer-tutoring rewards.
 3. **Platform Administrator:** System managers responsible for verifying academic credentials, transcripts, and certificates, supervising community standards, managing universal subject and course catalogues, and reviewing platform metrics.
 
-**Operating Environment:**
-- **Client Application:** Highly responsive web application engineered with Next.js 16, Tailwind CSS 4, and TypeScript 7, optimized for both desktop viewports (dual-pane note-taking setups) and mobile viewports (browsing, scheduling, and flashcard review) across modern browsers (Chrome, Safari, Firefox, Edge). Designed with an intuitive, friendly WYSIWYG editor requiring zero technical markdown training. Real-time text collaboration is powered by lightweight WebSocket / CRDT synchronization (<100ms sync latency).
-- **Backend & Cloud Architecture:** Decoupled FastAPI REST service with edge distribution (Cloudflare CDN & Workers), Supabase PostgreSQL with Row-Level Security, and Cloudflare R2 zero-egress asset storage.
+### 1.4 References & Standards Alignment
+*Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
 
-### 1.4 Definitions, Acronyms, and Abbreviations
+The development of Mentora conforms to recognized international software engineering standards and academic course specifications:
+1. **IEEE Standard 830-1998 / ISO/IEC/IEEE 29148:2018:** Recommended Practice for Software Requirements Specifications and Systems and Software Engineering — Life cycle processes — Requirements engineering.
+2. **ISO/IEC 25010:2023:** Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQRE) — Product quality model (Safety, Security, Performance Efficiency, Usability).
+3. **W3C Web Content Accessibility Guidelines (WCAG) 2.2:** Level AA accessibility standards, focusing on Success Criterion 2.5.8 (Target Size minimum 24x24 CSS px) and Criterion 3.3.8 (Accessible Authentication).
+4. **Scrum Guide (2020 Edition):** Ken Schwaber and Jeff Sutherland, definition of empirical process control, sprint cycles, and Definition of Done.
+5. **NIST AI Risk Management Framework (AI RMF 1.0 / NIST AI 600-1) & OWASP Top 10 for LLM Applications (2025/2026 Edition):** Standards governing prompt injection prevention, data privacy, and mitigation of excessive agency in generative AI agents.
+6. **CSC13002 Course Specification:** Syllabus, project instructions (PA1-2026 through PA5-2026), and guidelines provided by the Department of Software Engineering, FIT-HCMUS.
+7. **Mentora PA1 Deliverables Baseline (2026-10-16):** Project Proposal, Existing Application Survey, Software Architecture Document v1.0, UI Prototype, and Test Plan v1.0.
+
+### 1.5 Definitions, Acronyms, and Abbreviations
 | Term / Acronym | Definition |
 | :--- | :--- |
 | **MVP** | Minimum Viable Product — initial functional release delivering core matching and session workflows. |
@@ -99,7 +107,47 @@ Mentora differentiates itself by blending peer social networking, intelligent co
 | **Unlike** | **Knack Tutoring** (institution-locked B2B contracts restricted to partnered US campuses with no open social networking or integrated AI),<br>**Wyzant** (expensive commercial freelance marketplace disconnected from school curricula and peer culture), and<br>**Quizlet** (unidirectional flashcard repository focused on static rote memorization without live peer mentorship or collaborative workspaces) |
 | **Our product** | Combines the professional credibility of an academic portfolio with the intuitive discovery of mutual peer matching, an easy-to-use two-person collaborative Markdown workspace (Google Docs style), and the Meowtor AI companion for automated quiz/flashcard synthesis, accessible at student-friendly or zero-cost tiers. |
 
-### 2.4 Needs & Solutions Matrix
+---
+
+## 3. Stakeholder and User Descriptions
+*Author: Tri Le, Duc Nguyen | Review: Hao Lam | Edit: Dat Nguyen, Duc Van*
+
+To ensure Mentora addresses the genuine needs of its diverse academic community, user descriptions and stakeholder roles are structured into standardized reference tables, operating narratives, and a synthesis of market alternatives below.
+
+### 3.1 Stakeholder Summary
+The primary stakeholders who influence or are affected by the design, delivery, and governance of Mentora are summarized in the table below:
+
+| Stakeholder Name | Represents | Role / Primary Responsibility |
+| :--- | :--- | :--- |
+| **Academic Faculty & Teaching Assistants (CSC13002 Course Staff)** | University Academic Evaluators | Establish academic rubrics, oversee sprint milestones, verify compliance with IEEE 830 / ISO 29148 / Scrum standards, and evaluate overall software engineering rigor. |
+| **Peer Mentors (Gia sư / Senior Students)** | High-Achieving Student Mentors | Exercise direct instructional authority; curate course materials; define availability; architect personalized study roadmaps; lead real-time co-authoring sessions. |
+| **Learners / Mentees** | Multi-Tier Student Learners (Cấp 2, Cấp 3, University) | Articulate learning goals and pain points; discover compatible tutors via Meowtor Match Cards; engage in collaborative note-taking and whiteboard exercises; test retention via quizzes. |
+| **Platform Administrators & Community Officers** | Mentora Operations & Safety Team | Verify tutor identity, transcripts, and credentials; supervise community standards; manage universal course taxonomies; review dispute logs and platform metrics under ISO 42001. |
+| **Software Engineering Team (Group 09 Developers)** | Development, QA & Architecture Staff | Design architecture, implement frontend and backend services, integrate LLM model prompts, manage database migrations, and maintain $0 operational infrastructure under Spec Kit. |
+
+### 3.2 User Summary
+Mentora supports diverse user personas characterized by differing levels of technical fluency, pedagogical expectations, and device platforms:
+
+| User Persona | Technical Literacy | Primary Platform & Device Environment |
+| :--- | :--- | :--- |
+| **Secondary & High-School Mentee**<br>*(e.g., Le Bao Linh - 11th Grader preparing for National High School Exams & IELTS)* | **Moderate Literacy:** Digital native comfortable with mobile chat and video streaming apps, but zero knowledge of Markdown, LaTeX, or developer tooling. | **Mobile & Tablet-First:** Apple iPad / Android Tablet with active stylus, mid-range laptop, or smartphone via mobile Safari / Chrome. Relies on visual drawing and handwriting. Compliant with WCAG 2.2 touch targets. |
+| **University Undergraduate Mentee**<br>*(e.g., Tran Minh Duc - 2nd Year Computer Science / Economics Student)* | **High Literacy:** Proficient with web applications, cloud file drives, collaborative documents, and basic syntax highlighting; values speed and keyboard shortcuts. | **Laptop / Desktop:** Windows 11 / macOS running Google Chrome or Mozilla Firefox; frequently operates on university Wi-Fi or student dorm connections. |
+| **High-Achieving Peer Mentor**<br>*(e.g., Nguyen Chi Huy - 4th Year Honor Student & Course Teaching Assistant)* | **High to Advanced Literacy:** Highly adept with academic notation, Markdown, LaTeX equations, C++/Python snippets, and digital whiteboard tooling. | **Dual-Monitor Desktop / Workstation or Laptop with Stylus Tablet:** Google Chrome / Edge on desktop for typing notes while using an external stylus tablet for live proofs. |
+| **Platform System Administrator**<br>*(e.g., Mentora Operations Lead & Verifier)* | **Expert Literacy:** Software engineering level; proficient with relational databases, administrative web portals, API monitoring, and dispute resolution dashboards. | **Desktop Web Workstation:** Modern evergreen desktop browser (Chrome, Safari, Firefox) with administrative access controls and role-based permissions. |
+
+### 3.3 User Environment Narrative
+Mentora operates across a broad spectrum of real-world physical and digital environments, each presenting unique usability and technological constraints:
+
+- **Hardware & Device Spectrum:** Users interact with Mentora across laptops, desktop workstations, tablets, and mobile smartphones. Because academic disciplines vary widely—from humanities essays to organic chemistry formulas and calculus proofs—Mentora avoids forcing typed text for all interactions. The Two-Person Shared Academic Workspace provides an integrated stylus-friendly whiteboard canvas, enabling secondary and university students to draw freehand diagrams, sketch circuits, or plot geometric proofs using Apple Pencils or Android styluses alongside typed notes.
+- **Mobile Touch Usability (WCAG 2.2 Alignment):** In strict adherence to **WCAG 2.2 Success Criterion 2.5.8 (Target Size)**, all interactive touch elements, swipe gestures on Tinder-style Match Cards, and calendar slot selectors enforce a minimum target size of 24x24 CSS pixels, ensuring effortless one-hand thumb or stylus interaction without misclicks. Furthermore, under Criterion 3.3.8 (Accessible Authentication), users authenticate via frictionless Google SSO without facing cognitive puzzle tests.
+- **Network Constraints & Low-Bandwidth Resilience:** Academic users frequently connect from congested university campus Wi-Fi networks, noisy coffee shops, or mobile 4G/5G connections with fluctuating latency and packet loss. Traditional tutoring platforms fail in these environments due to heavy, high-bandwidth video streams. Mentora intentionally eliminates video conferencing overhead by focusing on a lightweight, text-and-vector workspace. WebSocket and CRDT synchronization consumes less than 15 KB/s, guaranteeing responsive sub-100ms real-time co-authoring even under constrained 1 Mbps mobile hotspots.
+- **Operating System & Browser Ecosystem:** Mentora is delivered as a universal, zero-install Progressive Web Application (PWA) compatible with all modern evergreen web browsers (Google Chrome 120+, Apple Safari 17+, Mozilla Firefox 120+, and Microsoft Edge 120+). No local software installation, browser plugins, or elevated administrator rights are required, allowing students to access the platform seamlessly from shared library computers or personal devices.
+- **Physical & Social Study Contexts:** Tutoring sessions commonly occur during late-night exam prep hours, inside quiet university libraries where speaking aloud is strictly prohibited, or within shared student dorms. The text-driven collaborative workspace and unobtrusive Meowtor AI dock allow students to conduct highly productive mentoring sessions in complete silence without disturbing roommates or library peers.
+- **Interoperability & Cloud Services:** Mentora seamlessly interfaces with Google OAuth for single-click domain-gated authentication, Google Calendar / iCal for automated session scheduling and reminders, and Cloudflare R2 for zero-egress PDF cheat sheet downloads.
+
+### 3.4 Summary of Key Stakeholder and User Needs
+*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+
 The matrix below consolidates the recurring needs across learners, peer mentors, and platform administrators. Priority reflects MVP delivery scope: **High** means the need must be demonstrable in the five-week MVP; **Med** means it is important but may be narrowed or partially deferred; **Low** means it is a post-MVP enhancement.
 
 | Need | Priority | Concerns | Current Workarounds | Mentora Solution |
@@ -117,98 +165,320 @@ The matrix below consolidates the recurring needs across learners, peer mentors,
 | **Access course-grounded resources and past papers** | Med | Resources are scattered, outdated, or paywalled; quality and copyright status vary across sources. | Facebook file dumps, Google Drive links, university LMS, and paid marketplaces. | Course-tagged repository with mentor-curated resources, previews, bookmarks, ratings, and zero-egress downloads. |
 | **Follow a long-term personalized learning roadmap** | Low | Sessions can feel disconnected; students may not see how topics build toward exam or course goals, and progress is hard to verify. | Self-made study plans, tutor advice, and generic online syllabi. | Mentor-designed roadmap with milestones, mastery checkpoints, progress tracking, and session alignment. |
 
+### 3.5 Alternatives and Competition
+*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+
+To establish a defensible market position, Mentora synthesizes the empirical findings from the PA1 *Existing Application Survey* ([`existing_app_survey.md`](../management/existing_app_survey.md)), which surveyed 5 leading domestic and international tutoring solutions: **Wyzant, Preply, Superprof, Gia sư Dân Trí, and VietTutor**.
+
+#### 3.5.1 Evaluation of the 5 Surveyed Applications
+1. **Wyzant (US Commercial Marketplace):**
+   - *Strengths:* Exceptional search filtering by subject, hourly budget, and verified student reviews; polished profile showcase and dispute mediation.
+   - *Weaknesses for Mentora Target Audience:* Premium pricing ($30–$80/hour) completely unaffordable for Vietnamese K-12 and university students; relies heavily on high-bandwidth video conferencing; disconnected from Vietnamese university course syllabi; lacks automated post-session active recall tooling.
+2. **Preply (Global Language & Academic Marketplace):**
+   - *Strengths:* Best-in-class conversion UX, streamlined mobile scheduling, and transparent trial lesson booking.
+   - *Weaknesses for Mentora Target Audience:* Strongly oriented toward language instruction rather than STEM, economics, or general coursework; enforces video calling that induces camera fatigue; locks users into recurring subscription plans; lacks collaborative rich-text notes and whiteboard capabilities.
+3. **Superprof (Global Freelance Directory):**
+   - *Strengths:* Extensive global tutor directory across diverse disciplines with transparent hourly rates.
+   - *Weaknesses for Mentora Target Audience:* Booking relies on slow, inquiry-based messaging rather than real-time slot locking; tutor quality varies wildly due to weak academic verification; lacks an integrated academic study room or automated retention synthesis.
+4. **Gia sư Dân Trí (Traditional Vietnamese Tutoring Agency):**
+   - *Strengths:* Strong local brand trust among Vietnamese parents and secondary school families; familiar grade-level categorizations.
+   - *Weaknesses for Mentora Target Audience:* Traditional agency model relying on manual phone calls and coordinator intermediaries; zero real-time calendar slot reservation; no digital collaboration tools, interactive whiteboards, or AI study support.
+5. **VietTutor (Localized Vietnamese Course & Tutor Portal):**
+   - *Strengths:* Localized search by academic subjects and metropolitan regions (Ho Chi Minh City, Hanoi); accessible introductory packages.
+   - *Weaknesses for Mentora Target Audience:* Functions primarily as a static directory and contact lead-generation form; lacks algorithmic mutual compatibility matching; provides no real-time in-session collaborative workspace or post-session revision aids.
+
+#### 3.5.2 Multi-Dimensional Comparative Analysis Matrix
+
+| Platform | Target Audience | Matching Mechanism | In-Session Interaction | Pricing & Accessibility | Syllabus Alignment | Post-Session Retention |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **VietTutor** | Vietnamese K-12 & test-prep students | Static directory browsing by city & subject | Offline / external phone consultation | Local commercial rates (VND) | Broad national grade levels | None (external to platform) |
+| **Gia sư Dân Trí** | Vietnamese parents & K-12 pupils | Manual agency coordinator assignment | Offline home tutoring / external phone | Traditional agency commission | Vietnamese national textbook standards | None (manual tutor notes) |
+| **Superprof** | Global hobbyists & academic students | Keyword & category filters | Video calling or off-platform coordination | Free contact pass + tutor rate ($15–$50/hr) | General subject level only | None |
+| **Preply** | Global language learners | Keyword, price, availability filters | Video calling & chat | Subscription model ($15–$60/hr) | General language frameworks (CEFR) | Basic vocabulary flashcards |
+| **Wyzant** | US K-12 & college students | Multi-facet filter (reviews, hourly rate) | Proprietary video room & text chat | High commercial rates ($30–$80/hr) | US curriculum & AP/SAT prep | Manual tutor notes summary |
+| **Mentora (Our Product)** | **Vietnamese K-12 & university students across all faculties** | **Meowtor Semantic Compatibility Ribbon (% match) & Mutual Unlock** | **Distraction-Free 2-Person Workspace (WYSIWYG Markdown + Stylus Whiteboard)** | **$0 / month zero-cost student tier; Koban peer coins** | **Specific university course codes & K-12 exam syllabi** | **Automated Gemini synthesis: Concept summaries, 3-day plans, diagnostic quizzes & flashcards** |
+
+#### 3.5.3 Mentora's Competitive Edge (Core Differentiating Pillars)
+1. **Course-Grounded Semantic Compatibility Matching:** Rather than forcing learners to scroll through sterile directory cards or negotiate via chat, Meowtor computes a transparent compatibility score (e.g., 94% Match) based on natural language study blockers, syllabus overlap, and mutual calendar availability.
+2. **Distraction-Free Two-Person Shared Academic Workspace:** Mentora completely replaces awkward, high-bandwidth video conferencing with a zero-barrier WYSIWYG note editor and an integrated stylus whiteboard canvas. Keystrokes and pen strokes synchronize over WebSockets under 100ms with negligible data bandwidth (<15 KB/s).
+3. **Strict Pedagogical Separation (Human Authority vs. AI Study Buffer):** Mentora upholds academic integrity by ensuring the human peer mentor retains sole teaching authority, while Meowtor acts strictly as an active-learning buffer—generating diagnostic quizzes, spaced-repetition flashcards, and 3-day study schedules without solving homework or hallucinating lectures.
+4. **Zero-Cost Edge Infrastructure:** Mentora is architected to operate at zero server maintenance cost using modern edge services (Cloudflare Pages/Workers, Supabase free tier, Cloudflare R2 zero-egress storage), making high-quality mentorship freely accessible to every student.
+
 ---
 
-## 3. Product Features (9 Functional Groups)
+## 4. Product Overview
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
+### 4.1 Product Perspective
+Mentora operates as an independent, cloud-native academic social network and collaborative mentoring environment. It occupies a critical operational niche between informal, unorganized student communication channels (Zalo, Messenger, Discord) and formal institutional Learning Management Systems (Moodle, Canvas, Blackboard). 
+
+While institutional LMS platforms focus on administrative tasks—such as grade books, syllabus hosting, and one-way assignment submissions—they provide zero real-time peer matching or collaborative study spaces. Conversely, informal chat groups cause fragmented discussions, unverified advice, and scheduling chaos. Mentora serves as the dedicated peer-learning collaboration layer that connects verified senior student mentors with struggling mentees through structured roadmaps, conflict-free scheduling, and distraction-free academic co-authoring.
+
+The system context diagram below illustrates the operational boundary of Mentora and its interfaces with external entities:
+
+```mermaid
+flowchart TD
+    subgraph Actors [Primary System Actors]
+        Mentee[Learner / Mentee]
+        Mentor[Peer Mentor / Tutor]
+        Admin[Platform Administrator]
+    end
+
+    subgraph ClientApp [Mentora Client Application Next.js 16]
+        UI[Responsive Web Interface Tailwind CSS 4]
+        MatchCards[Tinder-Style Match Cards and Catalog]
+        CalendarBook[Interactive Weekly Calendar Dispatcher]
+        Workspace[Two-Person Shared Academic Workspace]
+        SyncEngine[Real-time Sync Client WebSocket]
+    end
+
+    subgraph EdgeServices [Cloudflare Edge and CDN Infrastructure]
+        EdgeCDN[Cloudflare CDN and TLS 1.3]
+        EdgeWorkers[Cloudflare Workers Proxy]
+        R2Storage[Cloudflare R2 Object Storage]
+    end
+
+    subgraph BackendTier [Mentora Backend Services Tier]
+        FastAPI[FastAPI Gateway]
+        SupabaseAuth[Supabase Auth and JWT]
+        RealtimeServer[Supabase Realtime Engine]
+    end
+
+    subgraph DataTier [Data and Persistence Layer]
+        Postgres[(Supabase PostgreSQL 16)]
+    end
+
+    subgraph ExternalCloud [External Cloud and AI Integrations]
+        GoogleAuth[Google Identity Provider OAuth 2.0]
+        GoogleCal[Google Calendar Sync Service]
+        GeminiAPI[Google Gemini Flash API]
+    end
+
+    Mentee --> UI
+    Mentor --> UI
+    Admin --> UI
+
+    UI --> MatchCards
+    UI --> CalendarBook
+    UI --> Workspace
+    Workspace --> SyncEngine
+
+    UI --> EdgeCDN
+    SyncEngine --> EdgeCDN
+    EdgeCDN --> EdgeWorkers
+
+    EdgeWorkers --> FastAPI
+    EdgeWorkers --> SupabaseAuth
+    EdgeWorkers --> RealtimeServer
+    EdgeWorkers --> R2Storage
+
+    FastAPI --> Postgres
+    SupabaseAuth --> Postgres
+    RealtimeServer --> Postgres
+
+    SupabaseAuth -.-> GoogleAuth
+    FastAPI -.-> GoogleCal
+    FastAPI -.-> GeminiAPI
+```
+
+### 4.2 Project & System Assumptions
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
+Assumptions are current operational premises treated as true throughout the product lifecycle. Each assumption is accompanied by an empirical basis, validation mechanism, and impact if invalidated:
+
+| ID | Assumption Statement | Rationale / Basis | Validation Mechanism | Impact if Invalidated |
+| :--- | :--- | :--- | :--- | :--- |
+| **A-VIS-01** | **Single Sign-On Availability:** All students and mentors possess an accessible Google account or university email domain (`@clc.fitus.edu.vn`, `@hcmus.edu.vn`). | Ubiquitous adoption of Google Workspace across Vietnamese universities and high schools. | Validated during sprint user onboarding and login telemetry. | Fall back to standard email/password authentication with magic-link verification. |
+| **A-VIS-02** | **Relational ACID & Pessimistic Slot Locking:** The PostgreSQL database engine reliably executes `FOR UPDATE SKIP LOCKED` transactions to enforce 10-minute slot holds without collision. | Supabase PostgreSQL 16 transaction isolation semantics. | Automated concurrency load tests simulating 50 concurrent booking attempts on a single slot. | Revert to Redis distributed locking or serialized queue-based scheduling. |
+| **A-VIS-03** | **Stylus & Pointer Event Compatibility:** Modern touchscreen tablets (Apple iPad/Pencil, Android tablets, touchscreen laptops) correctly dispatch W3C Pointer Events (Level 3) for whiteboard drawing. | Broad modern browser compliance with standard Pointer Events API. | Verified across physical device test matrix (iPad Air, Samsung Galaxy Tab, Windows Touch). | Fall back to standard touch/mouse coordinates with software stroke smoothing. |
+| **A-VIS-04** | **Campus Network WebSocket Permissiveness:** University Wi-Fi and mobile 4G/5G carriers allow persistent WebSocket connections (RFC 6455) over standard HTTPS port 443. | Campus network infrastructure tests at FIT-HCMUS. | Network probe executed on initial client connection; automated fallback to HTTP long-polling if blocked. | Co-authoring latency increases from sub-100ms to 300–500ms under HTTP long polling. |
+| **A-VIS-05** | **Course Code & Syllabus Taxonomy:** Mentors and mentees can categorize academic needs using recognized course identifiers (e.g., `CSC13002`, `CALC101`, `THPT-Toan12`). | University registration handbooks and national high school examination curriculums. | Catalog reviewed against official university course registries during admin setup. | Rely on freeform natural language semantic matching with Meowtor embedding vectors. |
+| **A-VIS-06** | **AI Free-Tier Quota Adequacy:** The Google Gemini Flash API free developer quota (15 requests/minute, 1,000,000 tokens/minute) is sufficient for MVP testing. | Estimated MVP traffic: 5–10 active concurrent sessions generating post-session retention buffs. | Token usage and rate-limit monitoring recorded in daily AI telemetry logs. | Implement client-side request queuing, prompt caching, and static flashcard templates. |
+| **A-VIS-07** | **Zero Public AI Training on Student Data:** Session notes and student briefs sent to the LLM API edge proxy are processed ephemerally and never ingested into public model training datasets. | Google Cloud API terms of service for developer/enterprise API endpoints and ISO/IEC 42001. | Verify API configuration parameters (`enable_training=false`) in backend proxy headers. | Student trust compromised; must transition to an air-gapped open-source model (e.g., Llama 3 via local Ollama). |
+| **A-VIS-08** | **Zero-Cost Edge Infrastructure Feasibility:** Free tiers of Cloudflare Pages/Workers, Supabase 500 MB database, and Cloudflare R2 10 GB storage sustain operations across all 5 sprints. | Low architectural overhead: text-and-vector co-authoring consumes negligible compute and bandwidth (<15 KB/s). | Weekly database quota checks and bandwidth monitoring during sprint reviews. | Utilize GitHub Student Developer Pack credits ($200 DigitalOcean) as a financial backstop. |
+
+### 4.3 Technical Dependencies
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
+The implementation of Mentora relies upon specific technological components across the application stack:
+
+1. **Frontend Application Framework:**
+   - **Next.js 16 (App Router):** Server-side rendering (SSR), static site generation, and optimized client hydration.
+   - **React 19 & TypeScript:** Component architecture, hooks, and static type safety.
+   - **Tailwind CSS 4:** Modern CSS engine for responsive utility styling and dark/light academic themes.
+   - **Lucide React:** Lightweight, accessible SVG icon library.
+2. **Real-Time Academic Workspace Tier:**
+   - **Tiptap / ProseMirror:** Extensible headless rich-text WYSIWYG editor supporting dual-cursor awareness, task checklists, and in-line `#quiz` tagging.
+   - **KaTeX / LaTeX Rendering Engine:** High-performance client-side mathematical equation and chemical formula typesetting.
+   - **HTML5 Canvas & W3C Pointer Events:** Vector whiteboard supporting active stylus pressure, pen colors, and geometric shape rendering.
+   - **WebSocket Protocol (RFC 6455):** Bi-directional, sub-100ms character and vector stroke synchronization engine.
+3. **Backend & Cloud Persistence Infrastructure:**
+   - **Supabase (PostgreSQL 16):** Relational data management, Row-Level Security (RLS) enforcement, and Realtime WebSocket replication.
+   - **FastAPI 0.143 (Python):** Decoupled microservice layer executing business logic, calendar invite generation, and token management.
+   - **Pydantic v2:** Rigorous runtime schema validation for LLM structured outputs.
+4. **Artificial Intelligence Engine:**
+   - **Google Gemini Flash API:** Low-latency generative AI model powering Meowtor's semantic goal matching, study brief formulation, and post-session flashcard/quiz synthesis.
+   - **OWASP LLM 2026 Guardrail Filter:** Prompt-boundary validation layer preventing direct homework solving, cheating, and prompt injection attacks.
+5. **Edge Hosting & Content Distribution:**
+   - **Cloudflare Pages & Workers:** Global edge CDN hosting and reverse proxy dispatch with TLS 1.3 termination.
+   - **Cloudflare R2 Storage:** S3-compatible, zero-egress asset storage for verified tutor transcript PDFs and student study sheets.
+
+---
+
+## 5. Product Features & User Workflows
 *Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
 
 The 9 core functional features work together to guide students from finding a tutor to retaining concepts after every study session:
 
 ```mermaid
 flowchart TD
-    subgraph Discovery ["Phase 1: Discovery & Roadmap Alignment"]
-        F1["1. Auth & Domain Gate<br>(Google SSO & Student ID)"] --> F2["2. Course-Grounded Tutor Search<br>(Filter by course code, grades, reviews)"]
-        F2 --> F3["3. Interactive Slot Booking<br>(Weekly calendar & conflict-free lock)"]
+    subgraph Discovery [Phase 1: Discovery and Roadmap Alignment]
+        F1["1. Auth and Domain Gate<br/>Google SSO and Student ID"] --> F2["2. Course-Grounded Tutor Search<br/>Filter by course code, grades, reviews"]
+        F2 --> F3["3. Interactive Slot Booking<br/>Weekly calendar and conflict-free lock"]
     end
 
-    subgraph StudyRoom ["Phase 2: Live Collaboration & Socratic Guidance"]
-        F3 --> F4["4. Shared Markdown Workspace<br>(Real-time 2-person notes & live LaTeX)"]
-        F4 --> F5["5. Meowtor AI Companion<br>(Non-teaching study buffer: briefs & quizzes)"]
+    subgraph StudyRoom [Phase 2: Live Collaboration and Socratic Guidance]
+        F3 --> F4["4. Shared Markdown Workspace<br/>Real-time 2-person notes and live LaTeX"]
+        F4 --> F5["5. Meowtor AI Companion<br/>Non-teaching study buffer: briefs and quizzes"]
     end
 
-    subgraph Retention ["Phase 3: Synthesis, Review & Growth"]
-        F4 --> F6["6. Post-Session Synthesis<br>(Automated takeaways & active-recall quiz/flashcards)"]
-        F6 --> F7["7. Peer Rating & Reputation<br>(Verified badges & student feedback)"]
-        F6 --> F8["8. Study Progress Analytics<br>(Mastered topics & study hours)"]
-        F6 --> F9["9. Course Resource Repository<br>(Curated cheatsheets & zero-egress PDF downloads)"]
+    subgraph Retention [Phase 3: Synthesis, Review and Growth]
+        F4 --> F6["6. Post-Session Synthesis<br/>Automated takeaways and active-recall quiz/flashcards"]
+        F6 --> F7["7. Peer Rating and Reputation<br/>Verified badges and student feedback"]
+        F6 --> F8["8. Study Progress Analytics<br/>Mastered topics and study hours"]
+        F6 --> F9["9. Course Resource Repository<br/>Curated cheatsheets and zero-egress PDF downloads"]
     end
 ```
 
-### 3.1 Authentication & Role-Based Access Control
-Provides secure single sign-on (SSO) via Google and educational accounts alongside standard credentials. Users receive dedicated dashboards tailored to whether they are interacting as a Student (Mentee), a Peer Mentor (Tutor), or an Administrator, with robust role-based permission gating.
+### 5.1 Authentication & Role-Based Access Control
+Provides secure single sign-on (SSO) via Google alongside university domain verification (`@clc.fitus.edu.vn`, `@hcmus.edu.vn`). Users receive dedicated dashboard interfaces tailored to whether they interact as a Student (Mentee), a Peer Mentor (Tutor), or an Administrator, with robust role-based permission gating. This ensures students can safely book verified mentors while keeping administrative audit logs secure.
 
-### 3.2 Meowtor-Powered Mentor Discovery & Mutual Compatibility Matching
-Enables learners to discover peer mentors through dynamic compatibility cards (Tinder-style matching) and detailed academic profiles (LinkedIn-style showcase). Powered by Meowtor AI's semantic matching engine:
-- **Semantic Goal Alignment:** Rather than relying on rigid keyword search, Meowtor analyzes natural language learning objectives (e.g., "struggling with geometric proofs for Grade 10 entrance", "need IELTS Writing Task 2 feedback", "calculus limit theorems") and cross-references them against mentors' explicit Mentoring Focus scopes.
-- **Universal Syllabus Filtering:** Learners filter mentors across all academic tiers:
-  - *K-12 & High School Subjects:* Toán, Ngữ Văn, Tiếng Anh, Vật Lý, Hóa Học, Sinh Học, Lịch Sử, Địa Lý; specialized prep for Grade 10 entrance exams and National High School Graduation (THPT Quốc Gia).
-  - *University Disciplines across All Faculties:* Economics, Business, Law, Medicine, Social Sciences, Humanities, Languages, and Natural Sciences / STEM (e.g., Microeconomics, Calculus, Statistics, General Law, Data Structures).
-  - *Standardized Certificates:* IELTS, TOEIC, SAT, HSK, GMAT, and academic writing.
-- **Dynamic Compatibility Score Ribbon:** Meowtor computes a transparent percentage match (e.g., 94% Compatibility) based on syllabus needs, schedule overlap, and learning style, providing personalized contextual rationale on each card.
-- **Mutual Unlocking:** Mentors showcase verified certificates, letter grades, and peer endorsements; matching unlocks direct communication channels.
+### 5.2 Meowtor-Powered Mentor Discovery & Mutual Compatibility Matching
+Enables learners to discover peer mentors through dynamic compatibility cards (Tinder-style matching) and detailed academic profiles (LinkedIn-style showcase). Powered by Meowtor AI's semantic matching engine, it evaluates natural language learning objectives against mentor profiles across K-12 subjects, university faculties, and standardized exams (IELTS, SAT). The system computes a transparent compatibility score ribbon (e.g., 94% Match) with contextual rationale, eliminating sterile directory searches and benefiting struggling students by quickly connecting them with compatible peer guides.
 
-### 3.3 Interactive Booking & Smart Calendar Dispatcher
-Features an automated scheduling coordinator where mentors define available teaching windows, manage their weekly time commitment, and mentees request matching slots. Eliminates scheduling friction with 1-click booking, conflict-free slot locking via database row locks, automated Shared Markdown Workspace room provisioning, and cross-platform calendar synchronization.
+### 5.3 Interactive Booking & Smart Calendar Dispatcher
+Features an automated scheduling coordinator where mentors define available teaching windows, manage their weekly time commitment, and mentees request matching slots. It eliminates scheduling friction through 1-click booking, conflict-free slot locking via database row locks (`FOR UPDATE SKIP LOCKED`), automated Shared Markdown Workspace room provisioning, and cross-platform calendar synchronization. This feature prevents double-booking disputes, directly benefiting busy university mentors and anxious students needing guaranteed study appointments.
 
-### 3.4 Two-Person Shared Academic Workspace (Collaborative Notes & Whiteboard)
-A lightweight, privacy-preserving, and distraction-free virtual workspace designed specifically for two-person academic mentoring (functioning as an intuitive academic "Google Docs + Whiteboard for 2"). Built with zero technical friction so that an 8th-grade student, a high schooler sketching geometry, or a university peer can collaborate effortlessly:
-- **Zero-Barrier WYSIWYG & Live Dual-Cursor Co-Authoring:** Real-time character and block synchronization (<100ms sync latency) featuring visible dual-cursor presence with distinct role colors (Mentor vs. Mentee). Formats text naturally with headings, bullet lists, vocabulary tables, and checklists.
-- **Integrated Collaborative Whiteboard & Freehand Handwriting:** Provides an embedded infinite canvas supporting stylus and touch input (Apple Pencil, iPad, tablets, or mouse). Allows mentors and mentees to hand-draw geometric figures, plot mathematical functions, sketch electrical circuits, draw organic chemistry molecules, and brainstorm mind-maps in real time. Visual drawing snapshots can be pinned directly into session notes for subsequent review.
-- **Universal Academic Expressiveness:** Live rendering tailored for any field of study—from essay brainstorming outlines and foreign language vocabulary pairs, to mathematical notation via LaTeX/KaTeX, scientific chemical equations, and highlighted code snippets when tutoring programming.
-- **Roadmap Milestones & Checklists:** Mentors structure session agendas into verifiable milestones, checking off mastered topics dynamically as the mentee progresses.
-- **In-line Tagging & Action Prompts:** Participants can tag key definitions, vocabulary items, or tricky formulas with markers (e.g., `#quiz`, `#flashcard`, `#takeaway`) to guide Meowtor's post-session processing without invasive meeting recordings.
+### 5.4 Two-Person Shared Academic Workspace (Collaborative Notes & Whiteboard)
+Delivers a lightweight, distraction-free virtual workspace designed specifically for two-person academic mentoring, uniting WYSIWYG rich text with an integrated collaborative Whiteboard canvas. It features dual-cursor presence with distinct role colors (<100ms sync latency), live LaTeX math rendering, syntax-highlighted code blocks, and full stylus/touch handwriting support. This workspace eliminates the bandwidth overhead and awkward social friction of video calls, benefiting all learners from secondary school students sketching geometry to university peers deriving calculus equations.
 
-### 3.5 Meowtor AI Cat Companion (Core AI: Semantic Matching & Full-Lifecycle Booster)
-Mentora's intelligent academic cat mascot copilot powered by Google Gemini. **Meowtor strictly does not teach or lecture**; all pedagogical guidance, syllabus curriculum, and explanations remain solely in the hands of the human peer mentor. Meowtor serves as an intelligent matching engine, productivity coordinator, and active-learning buffer across the full session lifecycle:
-- **Pre-Session Semantic Matching & Smart Scheduling:**
-  - **Goal-Driven Mutual Compatibility Engine:** Evaluates semantic profile alignment, course syllabi, learning styles, and schedule overlap to calculate a transparent match percentage (e.g., 94% Compatibility) and provide friendly natural-language match reasons.
-  - **Automated Conflict-Free Dispatcher:** Reconciles tutor availability with mentee requests, preventing double-booking via 10-minute pessimistic holds and generating calendar invites.
-  - **Pre-Session Study Brief Assistant:** Guides mentees in structuring their specific coursework pain points, past-exam problem numbers, and syllabus blockers into an actionable Study Brief for the mentor.
-- **In-Session Passive Workspace Dock:**
-  - Operates unobtrusively in a bottom dock within the Shared Markdown Workspace, avoiding intrusive audio/video listening.
-  - Provides quick-formatting shortcuts for complex LaTeX mathematical formulas and syntax-highlighted code blocks.
-  - Captures in-line marker tags placed by users (e.g., `#quiz`, `#flashcard`, `#takeaway`) to seamlessly feed the post-session retention engine.
-- **Post-Session Active Recall & Retention:**
-  - Converts co-authored notes into an **Executive Concept Summary** distilling key takeaways and mentor remarks.
-  - Synthesizes a **3-Day Adaptive Study Plan** that sequences immediate review tasks leading up to course exams.
-  - Automatically generates **Active-Recall Flashcards** with spaced-repetition difficulty scoring (Hard, Good, Easy).
-  - Produces **Diagnostic Review Quizzes** (3–5 multiple-choice questions) for instant learner self-assessment.
-  - Powers the **Koban Coin & Reputation Badges** system, recognizing academic achievement and peer contributions.
+### 5.5 Meowtor AI Cat Companion (Core AI: Semantic Matching & Full-Lifecycle Booster)
+Operates as Mentora's intelligent academic cat mascot copilot powered by Google Gemini Flash. Meowtor strictly does not replace the human tutor or generate homework solutions; instead, it serves as an intelligent matching engine, calendar dispatcher, and active-learning buffer across the session lifecycle. In alignment with **NIST AI 600-1** and **OWASP LLM 2026 (LLM06: Excessive Agency)**, Meowtor is bounded to guiding pre-session Study Briefs, providing passive LaTeX/code formatting shortcuts within the workspace dock, and capturing `#quiz` and `#flashcard` tags to power post-session retention assets.
 
-### 3.6 Post-Session Synthesis & Adaptive Quiz/Flashcard Generator
-Immediately following session wrap-up in the Shared Markdown Workspace, Meowtor converts the collaborative notes into permanent learning assets:
-1. **Executive Concept Summary:** Distills raw notes into core concept takeaways, formulas, and tutor recommendations for rapid revision.
-2. **3-Day Adaptive Action Plan:** Sequences follow-up review steps (Day 1: Re-derive core formulas; Day 2: Solve practice problem set; Day 3: Self-quiz).
-3. **Diagnostic Self-Testing Quiz:** Generates a targeted 3–5 question quiz (multiple-choice or short conceptual diagnostic checks) to assess understanding immediately after study.
-4. **Active-Recall Flashcards:** Produces 3–5 digital flashcards with spaced-repetition self-assessment ratings (Hard, Good, Easy) directly scheduled into the learner's personal review queue.
+### 5.6 Post-Session Synthesis & Adaptive Quiz/Flashcard Generator
+Immediately following session wrap-up in the Shared Markdown Workspace, Meowtor converts co-authored notes into permanent learning assets without human manual effort. It synthesizes an Executive Concept Summary distilling core takeaways, generates a 3-Day Adaptive Study Plan sequencing immediate review tasks, produces 3–5 diagnostic self-testing questions, and creates digital flashcards with spaced-repetition difficulty scoring (Hard, Good, Easy). This automated pipeline directly benefits mentees by locking in long-term memory retention before exams.
 
-### 3.7 Peer Review, Rating & Reputation Management
-Following each completed session, mentees submit multi-dimensional ratings (clarity, patience, punctuality) and qualitative feedback. A transparent reputation engine calculates verified badges (e.g., "Top 5% Mentor in Algorithms") and updates the mentor's public profile portfolio.
+### 5.7 Peer Review, Rating & Reputation Management
+Enables mentees to submit multi-dimensional feedback (pedagogical clarity, patience, punctuality) and qualitative reviews following each completed session. A transparent reputation engine calculates verified badges (e.g., "Top 5% Mentor in Algorithms") and awards Koban Coins to mentors. This feature incentivizes high-quality teaching, establishes meritocratic credibility, and protects learners from low-effort instruction.
 
-### 3.8 Study Progress & Goal Analytics Dashboard
-Provides personalized visualization for both students and mentors tracking study hours completed, topics mastered, upcoming sessions, and course confidence scores over time. Tutors track student retention, total teaching hours, and feedback trends.
+### 5.8 Study Progress & Goal Analytics Dashboard
+Provides personalized visualization dashboards for both students and mentors tracking study hours completed, topics mastered, upcoming sessions, and course confidence scores over time. Mentors track student retention, total teaching hours, and feedback trends, while mentees visualize their syllabus completion progress leading up to midterm and final examinations.
 
-### 3.9 Resource Repository & Syllabus Notes Management
-Enables tutors to curate and upload course-grounded study sheets, cheat sheets, and past-exam walkthroughs tagged by university course week and topic. Students can bookmark, rate, and preview resources directly inside the platform.
+### 5.9 Resource Repository & Syllabus Notes Management
+Enables mentors to curate, tag, and publish course-grounded study sheets, past-exam walkthroughs, and curated cheat sheets organized by academic week and course topic. Mentees can search, preview, and download resources directly through high-speed edge distribution via Cloudflare R2 with zero egress fees, enriching the peer learning commons across all participating institutions.
 
 ---
 
-## 4. Non-Functional Requirements
-*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+### 5.10 End-to-End User Workflows
+*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+
+To illustrate the concrete runtime behavior of Mentora, two end-to-end user workflows are diagrammed and detailed below.
+
+#### Workflow 1: Discovery → Match Card → 10m Slot Hold → Booking Confirmation
+This workflow guides the student from initial learning goal formulation to confirmed appointment reservation:
 
 ```mermaid
 flowchart TD
-    NFR["Mentora Quality & Architecture Pillars"]
+    subgraph S1 ["1. Discovery & Search"]
+        A["Mentee Enters Learning Goal<br>(Subject, syllabus, or exam prep)"] --> B["Meowtor Evaluates Alignment<br>(Goal matching & schedule overlap)"]
+    end
+
+    subgraph S2 ["2. Match Card Presentation"]
+        B --> C["Meowtor Calculates Compatibility<br>(e.g. 94% Compatibility Ribbon)"]
+        C --> D["Mentee Reviews Match Cards<br>(Credentials, Mentee Scope & Ratings)"]
+    end
+
+    subgraph S3 ["3. 10m Slot Hold & Lock"]
+        D --> E["Mentee Selects Desired Slot<br>(Weekly interactive calendar)"]
+        E --> F["Pessimistic DB Row Lock<br>(10-Minute Hold with Countdown Timer)"]
+        F --> G{"10-Minute Lock<br>Status"}
+        G -- "Timer Expires" --> H["Lock Released Automatically<br>(Slot restored for others)"]
+        G -- "Proceeds" --> I["Mentee Attaches Study Brief<br>(Coursework pain points & topics)"]
+    end
+
+    subgraph S4 ["4. Booking Confirmation"]
+        I --> J["Confirm Booking<br>(Koban Coins or Free Credit)"]
+        J --> K["Slot Status: Confirmed<br>(Calendar sync & room URL generated)"]
+        K --> L["Notifications Dispatched<br>(Discord & Email to Mentor & Mentee)"]
+    end
+```
+
+**Step-by-Step Technical Walkthrough:**
+1. **Discovery & Goal Input:** The mentee navigates to the Discovery screen and inputs their academic target—either by selecting structured course codes (e.g., `CSC13002`, `CALC101`, `IELTS Writing`) or typing natural language objectives (e.g., *"Struggling with binary tree traversal before midterm"*).
+2. **Semantic Compatibility Evaluation:** The Meowtor AI matching engine evaluates candidate mentors against syllabus expertise, mentor scope (Can Support vs. Out of Scope), and calendar overlap, computing a compatibility percentage (e.g., 94% Compatibility).
+3. **Match Card Inspection:** The mentee reviews Tinder-style compatibility cards displaying mentor credentials, verified GPA/grades, student rating badges, and contextual compatibility reasons.
+4. **Interactive Slot Selection & 10-Minute Lock:** The mentee clicks an open 1-hour slot on the mentor's interactive weekly calendar. The backend immediately acquires a **10-minute pessimistic database row lock** on the slot and activates a live countdown timer on the client interface, preventing concurrent booking collisions.
+5. **Study Brief Submission & Expiration Handling:** If the 10-minute timer expires before confirmation, the database lock is released automatically and the slot returns to open availability. When the mentee proceeds, they attach a concise Pre-Session Study Brief specifying their exact syllabus pain points.
+6. **Booking Finalization:** The mentee confirms the booking using Koban Coins or free-tier credits. The slot transitions to `Confirmed`, generating a private Study Room URL, syncing with Google Calendar, and notifying both parties via Discord and email.
+
+---
+
+#### Workflow 2: Study Room → Co-Authoring Notes & Whiteboard → Meowtor AI Quiz/Flashcards
+This workflow details the live learning session through post-session retention asset generation:
+
+```mermaid
+flowchart TD
+    subgraph P1 ["1. Join Session"]
+        A["Mentor & Mentee Join<br>(Private Study Room URL)"] --> B["Distraction-Free Environment<br>(Zero audio/video surveillance)"]
+    end
+
+    subgraph P2 ["2. Live Co-Authoring & Whiteboard"]
+        B --> C["Dual-Cursor Note-Taking<br>(WYSIWYG Markdown & live LaTeX)"]
+        B --> D["Collaborative Whiteboard<br>(Stylus handwriting & diagrams)"]
+        C --> E["Realtime WebSocket Sync<br>(Sub-100ms sync latency)"]
+        D --> E
+        E --> F["In-Line Marker Tagging<br>(Tags: quiz, flashcard, takeaway)"]
+    end
+
+    subgraph P3 ["3. Meowtor Post-Session AI Buffs"]
+        F --> G["Wrap Up Session<br>(Co-authored notes dispatched to AI)"]
+        G --> H["Meowtor AI Synthesis<br>(Google Gemini Flash Engine)"]
+        H --> I["Executive Concept Summary<br>(Key takeaways & formulas)"]
+        H --> J["3-Day Adaptive Study Plan<br>(Follow-up revision schedule)"]
+        H --> K["Diagnostic Quiz & Flashcards<br>(3-5 MCQs & spaced repetition)"]
+    end
+
+    subgraph P4 ["4. Review & Reputation"]
+        I --> L["Learner Tests Knowledge<br>(Self-diagnostic quiz & cards)"]
+        J --> L
+        K --> L
+        L --> M["Multi-Dimensional Feedback<br>(Clarity, patience, punctuality)"]
+        M --> N["Update Mentor Badges & Coins<br>(Verified portfolio growth)"]
+    end
+```
+
+**Step-by-Step Technical Walkthrough:**
+1. **Secure Session Entry:** Mentor and mentee join the private Two-Person Study Room via their authenticated booking link. The environment is completely distraction-free with zero server-side audio or video surveillance.
+2. **Live Co-Authoring & Integrated Whiteboard:** Both participants collaborate simultaneously. The human peer mentor explains key concepts, demonstrates proofs, and writes mathematical formulas via live LaTeX, while the mentee asks questions and sketches geometric figures or mind-maps on the integrated stylus whiteboard canvas.
+3. **Sub-100ms WebSocket Synchronization:** Character keystrokes, block updates, and whiteboard vector strokes synchronize across both clients with sub-100ms latency. The mentor tags pivotal takeaways and definitions with inline markers (`#quiz`, `#flashcard`, `#takeaway`).
+4. **Session Wrap-Up & Notes Dispatch:** Upon concluding the session, the mentee clicks "Wrap Up Session." The finalized co-authored rich-text notes and whiteboard snapshots are securely dispatched to the Meowtor AI processing pipeline.
+5. **Meowtor AI Active Retention Synthesis:** Powered by Google Gemini Flash, Meowtor analyzes the co-authored notes without generating direct lecture hallucinations. It synthesizes:
+   - An **Executive Concept Summary** distilling core formulas and mentor recommendations.
+   - A **3-Day Adaptive Study Schedule** prioritizing immediate review actions.
+   - A **Diagnostic Review Quiz** (3–5 multiple-choice questions) for instant learner self-assessment.
+   - An **Active-Recall Flashcard Deck** with spaced-repetition difficulty scoring (Hard, Good, Easy).
+6. **Self-Testing & Peer Rating:** The mentee tests their comprehension on the post-session dashboard, rates the flashcard difficulty to schedule future spaced repetition, and submits multi-dimensional peer feedback for the mentor (clarity, patience, punctuality), updating the mentor's Koban coins and reputation badges.
+
+---
+
+## 6. Non-Functional Requirements & Quality Engineering
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
+Mentora's non-functional attributes are mapped directly to the **ISO/IEC 25010:2023** product quality model (including Safety, Security, Interaction Capability, and Performance Efficiency) and **WCAG 2.2 AA**:
+
+```mermaid
+flowchart TD
+    NFR["Mentora Quality & Architecture Pillars<br>(ISO/IEC 25010:2023 & WCAG 2.2 AA)"]
 
     subgraph Cost ["1. Zero-Cost Student Operation"]
         C1["$0 / month total cost to maintain"]
@@ -218,24 +488,24 @@ flowchart TD
     end
 
     subgraph Perf ["2. Speed & Low Latency"]
-        P1["Page Load FCP < 1.5s globally via edge CDN"]
-        P2["Tutor multi-facet search < 300ms"]
-        P3["Real-time markdown sync latency < 100ms"]
-        P4["Meowtor AI quiz/flashcard generation < 1.5s"]
+        P1["Page Load FCP under 1.5s globally via edge CDN"]
+        P2["Tutor multi-facet search sub-300ms"]
+        P3["Real-time markdown sync latency sub-100ms"]
+        P4["Meowtor AI quiz/flashcard generation under 1.5s"]
     end
 
-    subgraph Sec ["3. Security & Student Privacy"]
+    subgraph Sec ["3. Security, AI Safety & Privacy"]
         S1["TLS 1.3 encryption on all connections"]
         S2["Zero audio/video surveillance (Text-Driven Workspace)"]
         S3["PostgreSQL Row-Level Security (RLS)"]
-        S4["Zero student data fed to public AI training"]
+        S4["Zero student data fed to public AI training (ISO 42001)"]
     end
 
     subgraph Rel ["4. Reliability & Usability"]
         R1["99.5% uptime target across semester"]
         R2["Daily automated database backups"]
-        R3["<= 3 clicks from match card to booking"]
-        R4["WCAG 2.1 AA accessibility contrast"]
+        R3["3 or fewer clicks from match card to booking"]
+        R4["WCAG 2.2 AA touch targets (24px or larger)"]
     end
 
     NFR --> Cost
@@ -244,24 +514,27 @@ flowchart TD
     NFR --> Rel
 ```
 
-### 4.1 Usability
+### 6.1 Usability & Interaction Capability (WCAG 2.2 AA)
 - Responsive web interface accessible on standard desktop viewports (1440x900, 1920x1080) and mobile devices (Chrome/Safari).
-- Booking a mentor requires no more than 3 clicks from discovery match card to booking confirmation.
-- Adherence to WCAG 2.1 AA accessibility standards for color contrast, typography readability, and keyboard navigation.
+- Booking a mentor requires 3 or fewer clicks from discovery match card to booking confirmation.
+- Adherence to **WCAG 2.2 AA** accessibility standards: minimum interactive target sizes $\ge 24\times24$ CSS pixels (Criterion 2.5.8), single-pointer alternatives for canvas dragging (Criterion 2.5.7), and accessible single-sign-on without cognitive login puzzles (Criterion 3.3.8).
 
-### 4.2 Reliability & Availability
+### 6.2 Reliability & Availability
 - Target uptime of 99.5% during academic semesters, particularly during midterm and final exam weeks.
 - Automated database backups executed daily with point-in-time recovery on Supabase.
+- Graceful degradation: in the event of an external AI outage, core matching, calendar booking, and note co-authoring remain fully operational.
 
-### 4.3 Performance
-- Web pages and dashboard views achieve First Contentful Paint (FCP) under 1.5 seconds.
+### 6.3 Performance Efficiency
+- Web pages and dashboard views achieve First Contentful Paint (FCP) under 1.5 seconds globally via edge CDN.
 - Multi-facet search and compatibility queries return results within 300ms for catalogs of up to 5,000 active listings.
-- Real-time Markdown workspace synchronizes characters and cursors between the two users with sub-100ms latency.
+- Real-time collaborative workspace synchronizes characters and whiteboard strokes between participants with sub-100ms latency.
 - Meowtor AI quiz and flashcard generation streams results within 1.5 seconds of session conclusion.
 
-### 4.4 Security & Privacy
-- Text-driven privacy assurance: Sessions operate within a protected collaborative Markdown workspace with zero audio or video surveillance, keeping student interactions private, focused, and free from intrusive recording.
-- All network traffic encrypted in transit via TLS 1.3; sensitive credentials and tokens encrypted at rest with AES-256.
-- Strict PostgreSQL Row-Level Security (RLS) ensuring students cannot access other students' private session notes, study briefs, or booking records.
-- Zero personal student data or session transcripts shared with public third-party model training datasets.
+### 6.4 Security, AI Safety & Student Privacy (ISO 42001 & OWASP LLM 2026)
+- **AI Safety & Anti-Cheating (ISO 25010:2023 Safety & NIST AI 600-1):** The platform actively mitigates academic dishonesty by forbidding AI from solving homework problems or generating entire essays.
+- **Zero Surveillance Guarantee:** Sessions operate within a protected collaborative Markdown workspace with zero audio or video surveillance, keeping student interactions private, focused, and free from intrusive recording.
+- **Information Protection:** All network traffic encrypted in transit via TLS 1.3; sensitive credentials and tokens encrypted at rest with AES-256. Strict PostgreSQL Row-Level Security (RLS) ensures students cannot access other students' private session notes, study briefs, or booking records.
+- **Model Privacy (ISO/IEC 42001):** Zero personal student data or session transcripts shared with public third-party model training datasets.
 
+### 6.5 Zero-Cost Student Operation
+- Architecture engineered for $0/month total maintenance cost, utilizing Cloudflare Pages and Workers free tiers, DigitalOcean GitHub Student Developer Pack credits ($200), and Cloudflare R2 zero-egress asset storage.

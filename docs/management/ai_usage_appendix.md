@@ -1,24 +1,32 @@
 # Appendix: AI Usage Notes & Declaration
+## Mentora - Process & Task Management
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Group:** Group 09 - Mentora  
 **Author:** Team (All)  
 **Review:** Hao Lam  
 **Edit:** Tri Le, Dat Nguyen  
-**Date:** 2026-10-17  
+**Version:** 2.0 (PA2 Standards-Harmonized Edition)  
+**Date:** 2026-10-21  
 
 ---
 
 ## 1. Declaration
 *Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
 
-The team used Artificial Intelligence as an assistance tool during the preparation of Project Assignment 1 (PA1), in compliance with FIT-HCMUS guidelines. All outputs were verified, edited, and approved by the team.
+In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)** and **Project Assignment 2 (PA2 - Sprint 2)**. 
+
+The team affirms the following governance principles:
+1. **Strict Human-in-the-Loop Oversight:** AI models were utilized strictly for structural brainstorming, formatting assistance, boilerplate scaffolding, and document consistency checks. Every architectural decision, code artifact, database schema, and written requirement underwent independent human verification, manual editing, and team review prior to commit and merge.
+2. **Zero Confidential Data Ingestion:** No private student transcripts, authentication tokens, system credentials, or confidential university records were transmitted to any third-party model provider.
+3. **Prevention of Hallucinated Artifacts:** Unreviewed or speculative AI outputs (such as synthetic dashboard mockups or hallucinated API endpoints) were actively detected and purged from the repository in favor of verified code and verifiable CLI executions.
 
 ---
 
 ## 2. Interaction Log
 *Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*
 
+### 2.1 Sprint 1 (PA1) Interaction Log
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,9 +41,25 @@ The team used Artificial Intelligence as an assistance tool during the preparati
 
 ---
 
-## 3. Tool Accounts
+### 2.2 Sprint 2 (PA2) Interaction Log
+
+| Tool | Access Time | Prompt / Interaction Context | Purpose & Ticket Reference | Output & Student Verification / Revisions |
+| :--- | :--- | :--- | :--- | :--- |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 00:30` | *"Integrate official specify-cli into /src and scaffold constitution.md defining 5 core SDD principles (vendor neutrality, edge zero-cost, student data privacy, human-led pedagogy, sub-100ms sync)."* | Initialize GitHub Spec Kit constitution and template registry under `/src` (**SCRUM-15**). | **Generated:** Scaffold proposal and draft constitution rules.<br>**Student Verification (Hao Lam):** Purged an unverified AI-generated mockup image (`spec_kit_training_dashboard.png`); executed official `specify init` CLI directly under `/src`; committed clean `src/constitution.md` and verified template registry in `src/.specify/templates/`. |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:15` | *"Transform preliminary B0-B4 table in project_plan.md into formal 5-stage release progression (Build 0.1 Proto to Build 1.0 Demo RC) specifying artifact bundles, DoD exit criteria, and test latency gates."* | Author Multi-Sprint Software Build Plan (§2.5) in `project_plan.md` (**SCRUM-21**). | **Generated:** Preliminary build matrix and release descriptions.<br>**Student Verification (Hao Lam):** Harmonized build stages with 5 Scrum sprints; added explicit Definition of Done criteria (pessimistic row lock tests, sub-100ms sync benchmarks, 20 MB archive cap); drew Mermaid build lifecycle flowchart. |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:25` | *"Synthesize PA1 existing app survey (Wyzant, Preply, Superprof, Gia Sư Dân Trí, VietTutor) into a 7-column comparative analysis matrix and articulate Mentora's competitive edge in vision_document.md."* | Author Section 3.5 Alternatives and Competition in `vision_document.md` (**SCRUM-26**). | **Generated:** Comparative table draft across 5 applications.<br>**Student Verification (Dat Nguyen / Hao Lam):** Fact-checked strengths and weaknesses against PA1 `existing_app_survey.md`; structured 4 core competitive pillars (semantic matching, 2-person workspace, pedagogical role boundary, zero-cost edge). |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:30` | *"Draft Section 4 Product Overview in vision_document.md including Mermaid system context block diagram, 8 testable assumptions, and explicit technical stack dependencies."* | Author Section 4 Product Overview in `vision_document.md` (**SCRUM-27**). | **Generated:** Ecosystem narrative, draft Mermaid context diagram, and assumption bullets.<br>**Student Verification (Hao Lam):** Validated and simplified Mermaid block syntax to prevent Kroki rendering timeouts; formulated 8 testable operational assumptions with validation methods and fallback contingencies; locked technical stack definitions (Next.js 16, Supabase, Gemini Flash, Cloudflare). |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:35` | *"Diagnose and fix HTTP 500 / timeout hangs during Mermaid rendering in scripts/md2pdf.py when converting academic documents to PDF."* | Optimize PDF build pipeline performance in `scripts/md2pdf.py`. | **Generated:** Identification of 45-second Kroki network timeout bottleneck and proposed dual-CDN architecture.<br>**Student Verification (Hao Lam):** Implemented primary querying via `mermaid.ink` edge CDN (10s timeout) with `kroki.io` fallback (12s timeout); added local SHA-256 caching in `/tmp/mentora-mermaid-cache/`; reduced PDF build duration from >2 minutes to <15 seconds. |
+
+---
+
+## 3. Tool Accounts & Governance
 *Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
-All 5 team members hold verified educational accounts:
-* **GitHub Copilot for Students**
-* **Google Antigravity for Students**
+All team members operate under approved academic accounts with strict compliance logging:
+* **GitHub Education:** Verified student developer pack access for all 5 team members (`haolamnm`, `anhtri2407`, `JohnZ9696`, `Duc21026`, `Juanedas`).
+* **Google Antigravity (Gemini 3.8 Flash):** Student-tier pairing CLI for code analysis, markdown compilation, and document validation.
+* **Specify CLI (`specify-cli` v1.2.2):** Official Specification-Driven Development CLI installed via `uv tool` for repository specification management.
+
+**Academic Integrity Attestation:**  
+All final document prose, architecture specifications, test matrices, and code implementations were curated, tested, and approved by the five student contributors of Group 09. Zero third-party proprietary software was used without attribution.

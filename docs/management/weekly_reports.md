@@ -216,3 +216,42 @@ All deliverables completed on time and verified against rubric:
 | **Duc Nguyen** | Completed the vision document v1.3 needs matrix and regenerated the PDF. | Align the use cases with the updated vision terminology. | None. |
 | **Dat Nguyen** | Finalized the Sprint 2 Jira task list and owner-date mapping. | Attach Jira screenshots to the weekly report. | None. |
 | **Duc Van** | Completed the risk and schedule consistency pass. | Support PA2 package quality review. | None. |
+
+---
+
+## 7. Sprint 2 Mid-Sprint Review
+*Author: Hao Lam | Review: Team (All) | Edit: Duc Nguyen*  
+*Date: 2026-10-24 (midpoint of Sprint 2: 2026-10-17 to 2026-11-06) | Channel: Google Meet*  
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
+
+### 7.1 Progress Against Sprint 2 Goals
+
+| ID | Task | Owner | Target | Status at Mid-Sprint |
+| :--- | :--- | :--- | :---: | :--- |
+| S2-01 | Create the Sprint 2 Jira board and planning record | Dat Nguyen | 2026-10-19 | **Done** |
+| S2-02 | Revise the project plan with the five-sprint schedule and Sprint 3-5 backlogs | Duc Van | 2026-10-21 | **Done** (merged with PA2 additions) |
+| S2-03 | Revise the vision document and add the needs and solutions matrix | Duc Nguyen | 2026-10-21 | **Done** (needs matrix integrated into v2.0) |
+| S2-04 | Initialize Spec Kit in `/src` and generate the project constitution | Tri Le | 2026-10-27 | **In Progress:** Artifacts staged; constitution review pending. |
+| S2-05 | Complete Spec Kit training and collect evidence from every member | All | 2026-10-29 | **Pending:** Waiting on S2-04 completion. |
+| S2-06 | Align the UI prototype and design specification with the revised vision | Tri Le | 2026-10-24 | **Done** |
+| S2-07 | Review the architecture document against the PA2 rubric and plan | Hao Lam | 2026-10-28 | **In Progress:** Rubric gap analysis complete; formal review notes pending. |
+| S2-08 | Capture Jira board evidence and assemble the weekly report package | Dat Nguyen | 2026-11-03 | **In Progress:** Board mapped; screenshots pending. |
+| S2-09 | Update the AI usage appendix with Sprint 2 entries | Hao Lam | 2026-11-03 | **Pending:** Entries drafted; final review not started. |
+| S2-10 | Build PDFs, assemble `PA2-Group09`, and submit the package | Hao Lam | 2026-11-05 | **Pending:** Depends on S2-04 through S2-09. |
+
+### 7.2 Scope and Schedule Health
+- **On track:** 4 of 10 tasks are complete; 3 are in progress; 3 are correctly sequenced behind their dependencies.
+- **No scope additions:** The Sprint 2 scope agreed at planning is unchanged. Merging the PA2 plan additions and the needs matrix into the v2.0 documents was expected work, not new scope.
+- **Buffer intact:** The internal content freeze remains `2026-11-04` and the submission date remains `2026-11-06`; the 24-48 hour buffer is preserved.
+
+### 7.3 Blockers and Risks
+- **Spec Kit initialization (S2-04):** The only near-term dependency for training evidence (S2-05). Tri Le is on track for the 2026-10-27 target; a one-day slip would still leave buffer before the 2026-10-29 training deadline.
+- **Mermaid/PDF renderer stability:** Mitigated by local caching; the project plan and vision PDFs rebuilt successfully after the latest merge.
+- **Terminology alignment:** The 9/10 functional-group drift is tracked in the W3 issues table and is targeted for resolution by 2026-10-24.
+
+### 7.4 Action Items from Mid-Sprint Review
+1. **Tri Le:** complete Spec Kit initialization and constitution generation by `2026-10-27` (S2-04).
+2. **Hao Lam:** submit architecture review notes against the PA2 rubric by `2026-10-28` (S2-07).
+3. **Dat Nguyen:** capture Jira board screenshots and attach sprint evidence by `2026-10-24` (S2-08).
+4. **Duc Nguyen, Tri Le:** close the 9/10 functional-group terminology alignment by `2026-10-24`.
+5. **All:** complete Spec Kit training and submit evidence by `2026-10-29` (S2-05).
