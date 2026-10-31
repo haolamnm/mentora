@@ -1,3 +1,4 @@
+* 09cf725 - Hao Lam (2026-10-31): docs: sync git log with PR #30 merge into main
 *   d58be36 - Hao Lam (2026-10-31): Merge pull request #30 from haolamnm/feat/pa2-deliverables-and-packaging
 |\  
 | * 6a5ab08 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
