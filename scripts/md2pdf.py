@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zlib
 from reportlab.lib.pagesizes import letter
@@ -67,14 +68,13 @@ def render_mermaid_png(source):
             data = cached.read()
         if data[:8] == b"\x89PNG\r\n\x1a\n":
             return data
-    print(f"  [cache MISS] hash={h}, trying mermaid.ink...")
-    # 1. Try mermaid.ink first (fastest CDN)
+
+    # 1. Try mermaid.ink first (fast, edge-accelerated CDN)
     try:
-        import base64, urllib.parse
         encoded = base64.b64encode(json.dumps({"code": source, "mermaid": {"theme": "default"}}).encode()).decode()
         url = f"https://mermaid.ink/img/{urllib.parse.quote(encoded)}"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
             data = resp.read()
         if data[:8] == b"\x89PNG\r\n\x1a\n":
             with open(cache_path, "wb") as cached:
@@ -84,7 +84,9 @@ def render_mermaid_png(source):
         print(f"  [info] mermaid.ink fallback to kroki: {e}")
 
     # 2. Fallback to kroki.io
-    post_data = json.dumps({"diagram_source": source, "output_format": "png"}).encode("utf-8")
+    payload = base64.urlsafe_b64encode(
+        zlib.compress(source.encode("utf-8"), 9)
+    ).decode("ascii")
     for attempt in range(2):
         req = urllib.request.Request(
             "https://kroki.io/mermaid/png",
@@ -92,7 +94,7 @@ def render_mermaid_png(source):
             headers={"User-Agent": "mentora-md2pdf", "Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=12) as resp:
                 data = resp.read()
             if data[:8] != b"\x89PNG\r\n\x1a\n":
                 raise ValueError("renderer did not return a PNG")
@@ -103,7 +105,6 @@ def render_mermaid_png(source):
             print(f"  [warn] kroki render attempt {attempt + 1}/2 failed: {e}")
             if attempt < 1:
                 time.sleep(1)
-
     return None
 
 def mermaid_to_image(png_bytes, tmp_dir, max_w, max_h):
@@ -148,7 +149,8 @@ def convert_file(src, dst):
     doc = SimpleDocTemplate(
         dst, pagesize=letter,
         leftMargin=0.75*inch, rightMargin=0.75*inch,
-        topMargin=0.75*inch, bottomMargin=0.75*inch
+        topMargin=0.75*inch, bottomMargin=0.75*inch,
+        pageCompression=1
     )
     styles = getSampleStyleSheet()
 

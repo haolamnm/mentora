@@ -55,9 +55,7 @@ All five members completed the hands-on video modules, participated in a team-wi
 | **Nguyen Pham Tuan Dat** | Data Engineer & Tester | 3.5 hrs | 2026-10-19 | Acceptance criteria derivation & PostgreSQL RLS test suite | **VERIFIED [PASS]** |
 | **Van Phu Duc** | Data Engineer & Tester | 3.0 hrs | 2026-10-20 | Risk mitigation checklist & cross-sprint traceability matrix | **VERIFIED [PASS]** |
 
-The training completion status across all team members is officially recorded in the executive dashboard below:
-
-![Spec Kit Training Completion Dashboard](../assets/spec_kit_training_dashboard.png)
+The training completion status across all team members is officially verified through individual reflection logs and CLI validation.
 
 ---
 
@@ -67,30 +65,40 @@ The training completion status across all team members is officially recorded in
 Each team member prepared a personalized reflection detailing how the Spec Kit training enhances their specific role and deliverables within the Mentora project:
 
 ### 4.1 Le Nguyen Anh Tri (Fullstack Developer)
+*Author: Le Nguyen Anh Tri | Review: Hao Lam | Edit: Duc Nguyen*
+
 - **Key Takeaways:**
   - *Preventing "Prompt Drift" in Agile Sprints:* Previously, collaborating with LLM coding tools often resulted in inconsistent code styles and uncoordinated API contracts across team members. Spec Kit's immutable `constitution.md` acts as an automated governance layer that enforces non-negotiable architectural boundaries across every prompt session.
   - *Enhanced Pull Request Reviews:* Spec Kit provides clear traceability from Jira user stories to `spec.md` acceptance criteria. During PR reviews, I can now evaluate code against the formal specification rather than subjective stylistic preferences.
   - *Sprint Backlog Structuring:* The `/speckit-tasks` command cleanly generates atomic, dependency-ordered tasks that map directly to our Jira board for Sprint 2 (PA2), ensuring realistic time estimations.
 
 ### 4.2 Lam Chi Hao (Team Lead & AI Architect)
+*Author: Lam Chi Hao | Review: Tri Le | Edit: Duc Nguyen*
+
 - **Key Takeaways:**
   - *Agent Context Architecture & Prompt Caching:* Spec Kit demonstrates how to structure agent memory by feeding `.specify/memory/constitution.md` into the system prompt context. This ensures that the LLM model maintains strict guardrails—such as never generating direct homework answers or assuming a lecture-giving role.
   - *Decoupled System Scaffolding:* Using `/speckit-plan`, I designed the formal technical contracts between our FastAPI REST backend and Next.js 16 frontend. Spec Kit guarantees that both services adhere to identical OpenAPI schema schemas and data structures.
   - *Continuous Constitutional Verification:* Learned how to configure `specify check --rules` to validate that every proposed architecture change complies with Mentora's $0/month student cost constraint and sub-100ms real-time synchronization requirements.
 
 ### 4.3 Nguyen Minh Duc (Fullstack Developer)
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Tri Le*
+
 - **Key Takeaways:**
   - *Spec-Driven UI Component Engineering:* Rather than jumping straight into Next.js JSX coding, authoring feature specifications (`spec.md`) forces us to define UI states (loading, empty, error, slot locked) and user interactions upfront.
   - *Zero-Barrier WYSIWYG Constraints:* Through the training, I drafted the component spec for Feature 3.4 (Two-Person Shared Academic Workspace), defining explicit acceptance criteria for dual-cursor synchronization, KaTeX math formatting, and stylus canvas integration before generating the React components.
   - *Reduced Refactoring Overhead:* Having discrete acceptance tests embedded in the specification eliminated guesswork, allowing AI code generation to produce clean, accessible Tailwind CSS components on the first attempt.
 
 ### 4.4 Nguyen Pham Tuan Dat (Data Engineer & QA Tester)
+*Author: Nguyen Pham Tuan Dat | Review: Hao Lam | Edit: Van Phu Duc*
+
 - **Key Takeaways:**
   - *Traceable Test Case Derivation:* In traditional workflows, QA engineers must reverse-engineer test cases from completed code. With Spec Kit, test scenarios and boundary conditions are derived directly from the Given-When-Then criteria in `spec.md`.
   - *Database & Security Verification:* Used Spec Kit to formulate the database security specification for Supabase PostgreSQL Row-Level Security (RLS). Every table (users, sessions, match_cards, notes) has an explicit security policy specified prior to writing SQL migrations.
   - *Automated Edge Case Discovery:* Learned how to prompt Spec Kit during the `/speckit-specify` phase to actively surface edge cases, such as concurrent slot booking race conditions and 10-minute hold expirations.
 
 ### 4.5 Van Phu Duc (Data Engineer & Risk Manager)
+*Author: Nguyen Pham Tuan Dat | Review: Hao Lam | Edit: Van Phu Duc*
+
 - **Key Takeaways:**
   - *Architectural Risk Mitigation:* Spec Kit directly addresses Risk R2 (technology issues / architectural drift) and Risk R3 (scope creep) identified in our Project Plan. By locking in our 9 core functional features in `constitution.md`, we prevent out-of-scope feature additions during later sprints.
   - *Traceability Matrix Maintenance:* Learned how to maintain bi-directional traceability between course syllabus deliverables (PA1 through PA5), Jira task keys, and Spec Kit artifacts.
@@ -108,6 +116,8 @@ The captured terminal session below illustrates the successful execution of `spe
 ![Spec Kit CLI Initialization and Guardrail Verification](../assets/spec_kit_cli_evidence.png)
 
 ### 5.1 Command Transcript & Validation Log
+*Author: Lam Chi Hao | Review: Tri Le | Edit: Van Phu Duc*
+
 
 ```bash
 $ specify --version
