@@ -1,0 +1,147 @@
+* 19bbad8 - Hao Lam (2026-10-31): docs(pa2): fulfill rubric compliance for H3 authors, feature lengths, platform specs and constitution PDF
+* 09cf725 - Hao Lam (2026-10-31): docs: sync git log with PR #30 merge into main
+*   d58be36 - Hao Lam (2026-10-31): Merge pull request #30 from haolamnm/feat/pa2-deliverables-and-packaging
+|\  
+| * 6a5ab08 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
+|/  
+*   8c550c4 - Nguyen Minh Duc (2026-10-24): Merge pull request #22 from haolamnm/PLAN04_VIS03_SCRUM01
+|\  
+| * fa37fc1 - JohnZ9696 (2026-10-24): docs(management): reflect open PR status in mid-sprint review
+| *   9697314 - JohnZ9696 (2026-10-24): Merge remote-tracking branch 'origin/main' into VIS03_SCRUM01
+| |\  
+| |/  
+|/|   
+* |   fc8949e - Hao Lam (2026-10-21): Merge pull request #27 from haolamnm/feat/ai-usage-sprint2
+|\ \  
+| * | 8c1f80d - Hao Lam (2026-10-21): fix(docs): align model reference to Gemini 3.8 Flash in AI usage log
+| * | 59cd6c1 - Hao Lam (2026-10-21): docs(management): update Sprint 2 AI usage report and interaction log
+|/ /  
+* |   a02622a - Hao Lam (2026-10-21): Merge pull request #26 from haolamnm/feat/pa2-build-plan-and-vision-overview
+|\ \  
+| * | a004656 - Hao Lam (2026-10-21): feat(pa2): establish multi-sprint build plan and vision product overview
+|/ /  
+* |   1b56722 - Hao Lam (2026-10-21): Merge pull request #25 from haolamnm/feat/spec-kit-init
+|\ \  
+| * | b3afcc3 - Hao Lam (2026-10-21): feat(speckit): initialize github spec kit in /src and ratify constitution
+|/ /  
+* |   1227b5c - Van Duc (2026-10-21): Merge pull request #23 from haolamnm/plan_1_2_6
+|\ \  
+| * | f834c76 - DBin2102 (2026-10-21): doc(pa2): done plan 1, 2, 6
+|/ /  
+| * abbeec2 - JohnZ9696 (2026-10-21): docs(management): add sprint 2 planning and standup reports
+| * 4430a6e - JohnZ9696 (2026-10-21): docs(requirements): add needs and solutions matrix
+| * e796e49 - JohnZ9696 (2026-10-21): fix(docs): rebuild project plan pdf without gantt image
+| * 3a9ff6d - JohnZ9696 (2026-10-21): docs(management): add sprint 3-5 backlogs and align plan
+| * f7bcfe2 - JohnZ9696 (2026-10-21): chore(gitignore): ignore local opencode configuration directory
+|/  
+* 7d9f55b - Hao Lam (2026-10-17): docs(management): update git log
+* e22b1d8 - Hao Lam (2026-10-17): build(pa1): rebuild pdfs, export git log, and add packaging script
+*   43974ff - Nguyen Minh Duc (2026-10-17): Merge pull request #19 from haolamnm/team-contract
+|\  
+| *   4398d38 - JohnZ9696 (2026-10-17): Resolve merge conflicts
+| |\  
+| * | c0c01fc - DBin2102 (2026-10-17): fix error  and
+* | |   5645a13 - Anh Tri Le Nguyen (2026-10-17): Merge pull request #5 from haolamnm/docs/tri-ui-design-specs
+|\ \ \  
+| * | | b382488 - anhtri2407 (2026-10-17): docs(management): address peer review on proposal headers and survey captions
+| * | | 18d38a8 - anhtri2407 (2026-10-17): docs(management): add formal peer review records and deliverable action items
+| * | |   f196f73 - anhtri2407 (2026-10-17): Merge branch 'origin/main' into docs/tri-ui-design-specs
+| |\ \ \  
+| |/ / /  
+|/| | |   
+* | | |   2440e95 - Nguyen Pham Tuan Dat (2026-10-17): Merge pull request #18 from haolamnm/docs/app-survey-flows
+|\ \ \ \  
+| * | | | 0ec1fc6 - tuandatedu (2026-10-17): docs: resolve header conflict and rebuild survey pdf
+* | | | | 7d63863 - Nguyen Pham Tuan Dat (2026-10-17): Merge pull request #17 from haolamnm/docs/app-survey-flows
+|\| | | | 
+| |_|_|/  
+|/| | |   
+| * | |   f5d8105 - tuandatedu (2026-10-17): merge main into docs/app-survey-flows, resolve survey header tags
+| |\ \ \  
+| |/ / /  
+|/| | |   
+| * | | 684ef33 - tuandatedu (2026-10-17): docs: refine app survey content
+| | * | 661bdb8 - anhtri2407 (2026-10-17): docs(survey): align audience, meowtor semantic matching, and shared workspace with vision v1.2
+| | * | 1479dca - anhtri2407 (2026-10-17): docs(proposal): align audience, meowtor ai matching, and shared workspace with vision
+| | * | fe835c1 - anhtri2407 (2026-10-17): chore: align md2pdf with main
+| | * |   487bf8f - anhtri2407 (2026-10-17): docs(pa1): consolidate vision document v1.2, design specs, and ai appendix
+| | |\ \  
+| | | * | 8b63e82 - anhtri2407 (2026-10-17): docs(vision): align pedagogical roles, shared workspace, and audience scope
+| | * | |   fda2eba - anhtri2407 (2026-10-17): Merge branch 'main' into docs/tri-ui-design-specs
+| | |\ \ \  
+| |_|/ / /  
+|/| | | |   
+* | | | | aeb7442 - Nguyen Pham Tuan Dat (2026-10-17): Update existing_app_survey.md
+* | | | | 13d6cb3 - Nguyen Pham Tuan Dat (2026-10-17): Merge pull request #16 from haolamnm/docs/app-survey-flows
+|\| | | | 
+| * | | | c7515f0 - tuandatedu (2026-10-17): docs: expand app survey screenshots into per-app flow folders
+|/ / / /  
+* | | |   de7c460 - Hao Lam (2026-10-17): Merge pull request #15 from haolamnm/docs/ta-feedback-and-alignment
+|\ \ \ \  
+| * | | | 1bbf424 - Hao Lam (2026-10-17): docs(pa1): finalize metadata and cross-document alignment
+| * | | | 81190b9 - Hao Lam (2026-10-17): docs(pa1): cite TA consultation and align deliverables
+|/ / / /  
+* | | |   09480d8 - Hao Lam (2026-10-17): Merge pull request #14 from haolamnm/docs/pa1-rubric-compliance
+|\ \ \ \  
+| |_|_|/  
+|/| | |   
+| * | | eb94a0e - Hao Lam (2026-10-17): docs(pa1): add survey captions and section authorship tags
+|/ / /  
+* | |   3433aa5 - Hao Lam (2026-10-17): Merge pull request #13 from haolamnm/docs/pa1-project-proposal
+|\ \ \  
+| * | | c4f7d8f - Hao Lam (2026-10-17): docs(pa1): add project proposal deliverable
+|/ / /  
+* | | 5e9132f - Nguyen Pham Tuan Dat (2026-10-17): Update project_plan.md
+* | |   290c14f - Nguyen Pham Tuan Dat (2026-10-17): Merge pull request #12 from haolamnm/feature/mentora-docs-v2
+|\ \ \  
+| * | | 0dee786 - tuandatedu (2026-10-17): docs: update Mentora documentation
+|/ / /  
+* | |   d663cd8 - Hao Lam (2026-10-17): Merge pull request #10 from haolamnm/docs/pa1-alignment
+|\ \ \  
+| |_|/  
+|/| |   
+| * | 5f1a0fa - Hao Lam (2026-10-17): docs(pa1): align proposal and process evidence
+|/ /  
+| *   532b899 - anhtri2407 (2026-10-17): chore: sync branch with latest main
+| |\  
+| |/  
+|/|   
+* |   b8812d3 - Hao Lam (2026-10-16): Merge pull request #7 from haolamnm/docs/pa2-pa5-2026-assignments
+|\ \  
+| * | afeef6b - Hao Lam (2026-10-16): docs(pa2-pa5): add 2026 assignment briefs
+|/ /  
+* |   92675d2 - Hao Lam (2026-10-16): Merge pull request #6 from haolamnm/docs/pa1-2026-assignment
+|\ \  
+| * | 02c771c - Hao Lam (2026-10-16): docs(pa1): add 2026 assignment brief
+|/ /  
+* |   2708f3a - Hao Lam (2026-10-16): Merge pull request #4 from haolamnm/use_cases
+|\ \  
+| * | 6812a86 - JohnZ9696 (2026-10-15): complete use_cases.md
+|/ /  
+| * e458feb - anhtri2407 (2026-10-16): feat(ui): implement interactive prototype and embed screen captures
+| * 24d3177 - anhtri2407 (2026-10-15): docs(ui): specify design system, Meowtor palette, and 5 core screen wireframes
+|/  
+*   bce73ac - Văn Phú Đức (2026-10-15): Merge pull request #3 from haolamnm/management
+|\  
+| *   fdbc534 - DBin2102 (2026-10-15): Merge origin/main into management
+| |\  
+| |/  
+|/|   
+* |   6e35a65 - Anh Tri Le Nguyen (2026-10-15): Merge pull request #2 from haolamnm/docs/tri-vision-and-skills
+|\ \  
+| * | 69cb639 - anhtri2407 (2026-10-15): docs: sync compiled PDFs with latest changes
+| * | 9db66a8 - anhtri2407 (2026-10-15): chore(skills): add commit and ship-pr agent workflow skills
+| * | 1ed4066 - anhtri2407 (2026-10-15): docs(requirements): complete vision document and align technology stack
+|/ /  
+| * 3725c22 - DBin2102 (2026-10-15): feature: team_contract
+|/  
+*   5e9c83f - Hao Lam (2026-10-14): Merge pull request #1 from haolamnm/docs/pa1-submission
+|\  
+| * f96193a - Hao Lam (2026-10-14): docs: add project readme and document ownership map
+| * 89f67fd - Hao Lam (2026-10-14): docs(test): add test plan, cases, and sprint reports
+| * 7e9df71 - Hao Lam (2026-10-14): docs(management): add weekly reports and ai usage appendix
+| * b541c67 - Hao Lam (2026-10-14): docs(management): add project plan, team contract, and scrum setup
+| * 0790222 - Hao Lam (2026-10-14): docs(arch): add software architecture and ui design
+| * 1776225 - Hao Lam (2026-10-14): docs(requirements): add vision document and use cases
+|/  
+* 82a4b82 - Hao Lam (2026-10-14): chore: init project structure and build scripts
