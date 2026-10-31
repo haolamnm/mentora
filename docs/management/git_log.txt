@@ -1,4 +1,7 @@
-* 001d1d2 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
+*   d58be36 - Hao Lam (2026-10-31): Merge pull request #30 from haolamnm/feat/pa2-deliverables-and-packaging
+|\  
+| * 6a5ab08 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
+|/  
 *   8c550c4 - Nguyen Minh Duc (2026-10-24): Merge pull request #22 from haolamnm/PLAN04_VIS03_SCRUM01
 |\  
 | * fa37fc1 - JohnZ9696 (2026-10-24): docs(management): reflect open PR status in mid-sprint review
