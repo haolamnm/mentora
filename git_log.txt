@@ -1,43 +1,61 @@
-* 19bbad8 - Hao Lam (2026-10-31): docs(pa2): fulfill rubric compliance for H3 authors, feature lengths, platform specs and constitution PDF
-* 09cf725 - Hao Lam (2026-10-31): docs: sync git log with PR #30 merge into main
-*   d58be36 - Hao Lam (2026-10-31): Merge pull request #30 from haolamnm/feat/pa2-deliverables-and-packaging
+*   39df3f9 - Hao Lam (2026-10-31): docs(pa2): complete spec kit training, vision doc, and role alignments (#21)
 |\  
-| * 6a5ab08 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
-|/  
-*   8c550c4 - Nguyen Minh Duc (2026-10-24): Merge pull request #22 from haolamnm/PLAN04_VIS03_SCRUM01
-|\  
-| * fa37fc1 - JohnZ9696 (2026-10-24): docs(management): reflect open PR status in mid-sprint review
-| *   9697314 - JohnZ9696 (2026-10-24): Merge remote-tracking branch 'origin/main' into VIS03_SCRUM01
+| *   66faafe - Hao Lam (2026-10-31): chore: sync with main to resolve conflicts
 | |\  
+| * | 15942a5 - anhtri2407 (2026-10-21): docs(pa2): complete spec kit training, vision doc, and role alignments
+* | |   c7c02ee - Hao Lam (2026-10-31): docs: add Sprint 2 detailed backlog (#29)
+|\ \ \  
+| |_|/  
+|/| |   
+| * |   f498131 - Hao Lam (2026-10-31): chore: sync with main to resolve conflicts
+| |\ \  
+| |/ /  
+|/| |   
+* | | e86978b - Hao Lam (2026-10-31): docs: sync git log before branch sync
+* | | 19bbad8 - Hao Lam (2026-10-31): docs(pa2): fulfill rubric compliance for H3 authors, feature lengths, platform specs and constitution PDF
+* | | 09cf725 - Hao Lam (2026-10-31): docs: sync git log with PR #30 merge into main
+* | |   d58be36 - Hao Lam (2026-10-31): Merge pull request #30 from haolamnm/feat/pa2-deliverables-and-packaging
+|\ \ \  
+| * | | 6a5ab08 - Hao Lam (2026-10-31): feat(pa2): consolidate spec kit training, sprint 2 jira evidence, and packaging pipeline
+|/ / /  
+| * / 97a367e - tuandatedu (2026-10-30): docs: add Sprint 2 detailed backlog
+|/ /  
+* |   8c550c4 - Nguyen Minh Duc (2026-10-24): Merge pull request #22 from haolamnm/PLAN04_VIS03_SCRUM01
+|\ \  
+| * | fa37fc1 - JohnZ9696 (2026-10-24): docs(management): reflect open PR status in mid-sprint review
+| * |   9697314 - JohnZ9696 (2026-10-24): Merge remote-tracking branch 'origin/main' into VIS03_SCRUM01
+| |\ \  
+| |/ /  
+|/| |   
+* | |   fc8949e - Hao Lam (2026-10-21): Merge pull request #27 from haolamnm/feat/ai-usage-sprint2
+|\ \ \  
+| * | | 8c1f80d - Hao Lam (2026-10-21): fix(docs): align model reference to Gemini 3.8 Flash in AI usage log
+| * | | 59cd6c1 - Hao Lam (2026-10-21): docs(management): update Sprint 2 AI usage report and interaction log
+|/ / /  
+* | |   a02622a - Hao Lam (2026-10-21): Merge pull request #26 from haolamnm/feat/pa2-build-plan-and-vision-overview
+|\ \ \  
+| * | | a004656 - Hao Lam (2026-10-21): feat(pa2): establish multi-sprint build plan and vision product overview
+|/ / /  
+* | |   1b56722 - Hao Lam (2026-10-21): Merge pull request #25 from haolamnm/feat/spec-kit-init
+|\ \ \  
+| * | | b3afcc3 - Hao Lam (2026-10-21): feat(speckit): initialize github spec kit in /src and ratify constitution
+|/ / /  
+* | |   1227b5c - Van Duc (2026-10-21): Merge pull request #23 from haolamnm/plan_1_2_6
+|\ \ \  
+| * | | f834c76 - DBin2102 (2026-10-21): doc(pa2): done plan 1, 2, 6
+|/ / /  
+| * | abbeec2 - JohnZ9696 (2026-10-21): docs(management): add sprint 2 planning and standup reports
+| * | 4430a6e - JohnZ9696 (2026-10-21): docs(requirements): add needs and solutions matrix
+| * | e796e49 - JohnZ9696 (2026-10-21): fix(docs): rebuild project plan pdf without gantt image
+| * | 3a9ff6d - JohnZ9696 (2026-10-21): docs(management): add sprint 3-5 backlogs and align plan
+| * | f7bcfe2 - JohnZ9696 (2026-10-21): chore(gitignore): ignore local opencode configuration directory
+|/ /  
+* | 7d9f55b - Hao Lam (2026-10-17): docs(management): update git log
+* | e22b1d8 - Hao Lam (2026-10-17): build(pa1): rebuild pdfs, export git log, and add packaging script
+* |   43974ff - Nguyen Minh Duc (2026-10-17): Merge pull request #19 from haolamnm/team-contract
+|\ \  
 | |/  
 |/|   
-* |   fc8949e - Hao Lam (2026-10-21): Merge pull request #27 from haolamnm/feat/ai-usage-sprint2
-|\ \  
-| * | 8c1f80d - Hao Lam (2026-10-21): fix(docs): align model reference to Gemini 3.8 Flash in AI usage log
-| * | 59cd6c1 - Hao Lam (2026-10-21): docs(management): update Sprint 2 AI usage report and interaction log
-|/ /  
-* |   a02622a - Hao Lam (2026-10-21): Merge pull request #26 from haolamnm/feat/pa2-build-plan-and-vision-overview
-|\ \  
-| * | a004656 - Hao Lam (2026-10-21): feat(pa2): establish multi-sprint build plan and vision product overview
-|/ /  
-* |   1b56722 - Hao Lam (2026-10-21): Merge pull request #25 from haolamnm/feat/spec-kit-init
-|\ \  
-| * | b3afcc3 - Hao Lam (2026-10-21): feat(speckit): initialize github spec kit in /src and ratify constitution
-|/ /  
-* |   1227b5c - Van Duc (2026-10-21): Merge pull request #23 from haolamnm/plan_1_2_6
-|\ \  
-| * | f834c76 - DBin2102 (2026-10-21): doc(pa2): done plan 1, 2, 6
-|/ /  
-| * abbeec2 - JohnZ9696 (2026-10-21): docs(management): add sprint 2 planning and standup reports
-| * 4430a6e - JohnZ9696 (2026-10-21): docs(requirements): add needs and solutions matrix
-| * e796e49 - JohnZ9696 (2026-10-21): fix(docs): rebuild project plan pdf without gantt image
-| * 3a9ff6d - JohnZ9696 (2026-10-21): docs(management): add sprint 3-5 backlogs and align plan
-| * f7bcfe2 - JohnZ9696 (2026-10-21): chore(gitignore): ignore local opencode configuration directory
-|/  
-* 7d9f55b - Hao Lam (2026-10-17): docs(management): update git log
-* e22b1d8 - Hao Lam (2026-10-17): build(pa1): rebuild pdfs, export git log, and add packaging script
-*   43974ff - Nguyen Minh Duc (2026-10-17): Merge pull request #19 from haolamnm/team-contract
-|\  
 | *   4398d38 - JohnZ9696 (2026-10-17): Resolve merge conflicts
 | |\  
 | * | c0c01fc - DBin2102 (2026-10-17): fix error  and
