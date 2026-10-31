@@ -147,7 +147,8 @@ def convert_file(src, dst):
     doc = SimpleDocTemplate(
         dst, pagesize=letter,
         leftMargin=0.75*inch, rightMargin=0.75*inch,
-        topMargin=0.75*inch, bottomMargin=0.75*inch
+        topMargin=0.75*inch, bottomMargin=0.75*inch,
+        pageCompression=1
     )
     styles = getSampleStyleSheet()
 
