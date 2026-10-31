@@ -15,6 +15,7 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 - [`docs/management/weekly_reports/2026-10-07_W1.md`](weekly_reports/2026-10-07_W1.md): Week 1 Report (2026-10-01 to 2026-10-07)
 - [`docs/management/weekly_reports/2026-10-14_W2.md`](weekly_reports/2026-10-14_W2.md): Week 2 Report (2026-10-08 to 2026-10-14)
 - [`docs/management/weekly_reports/2026-10-21_W3.md`](weekly_reports/2026-10-21_W3.md): Week 3 Report (2026-10-15 to 2026-10-21)
+- [`docs/management/spec_kit_training.md`](spec_kit_training.md): Spec Kit Training Logs & Practical Mastery Evidence (5 Members)
 - [`docs/management/weekly_reports/_template.md`](weekly_reports/_template.md): Reusable Weekly Report Template
 
 ---
@@ -256,3 +257,77 @@ All deliverables completed on time and verified against rubric:
 3. **Dat Nguyen:** keep the Jira evidence in PR #28 current and assemble the weekly report package by `2026-10-24` (S2-08).
 4. **Duc Nguyen, Tri Le:** close the 9/10 functional-group terminology alignment by `2026-10-24`.
 5. **All:** verify the Spec Kit training evidence in PR #21 before merge by `2026-10-29` (S2-05).
+
+---
+
+## 8. Sprint 2 Jira Board Progress & Evidence
+*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*  
+*Date: 2026-10-31 | Jira Cloud: [Mentora SCRUM Board](https://clc-team-eg19w8mh.atlassian.net/jira/software/projects/SCRUM/boards/1)*
+
+In compliance with PA2 Section D requirements, the team tracks and manages all Sprint 2 deliverables through Jira Cloud. The screenshot below provides verifiable progress evidence of Sprint 2 task assignments, workflow states, and completion status:
+
+![Jira Sprint 2 Board](../assets/jira-sprint2.png)
+
+### 8.1 Sprint 2 Work Breakdown & Status Audit
+
+| Jira Key | Task Summary | Owner | Reviewer | Due Date | Status |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| [SCRUM-15](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-15) | Integrate Spec Kit and initialize `constitution.md` in `/src` | Hao Lam | Dat Nguyen | 2026-10-30 | **DONE** |
+| [SCRUM-16](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-16) | Compile Spec Kit tutorial training logs and evidence | Tri Le | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-17](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-17) | Define project deliverables and assumptions in plan | Duc Van | Hao Lam | 2026-10-24 | **DONE** |
+| [SCRUM-18](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-18) | Restructure project schedule into 5-Sprint Scrum rhythm | Duc Van | Dat Nguyen | 2026-10-27 | **DONE** |
+| [SCRUM-19](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-19) | Detail Sprint 2 task breakdown and assignments in plan | Dat Nguyen | Duc Van | 2026-10-27 | **DONE** |
+| [SCRUM-20](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-20) | Define planned roadmap tasks for Sprints 3, 4 and 5 | Duc Nguyen | Dat Nguyen | 2026-10-27 | **DONE** |
+| [SCRUM-21](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-21) | Establish multi-sprint software build plan (Build 0.1-1.0) | Hao Lam | Dat Nguyen | 2026-10-27 | **DONE** |
+| [SCRUM-22](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-22) | Update risk management matrix with Spec Kit & LLM entries | Duc Van | Hao Lam | 2026-10-29 | **DONE** |
+| [SCRUM-23](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-23) | Add formal IEEE and syllabus references in Vision Document | Tri Le | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-24](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-24) | Add Stakeholder and User Summary tables | Tri Le | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-25](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-25) | Create key stakeholder and user needs matrix | Duc Nguyen | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-26](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-26) | Write alternatives & competition section referencing PA1 | Dat Nguyen | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-27](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-27) | Define Product Overview, perspective, and assumptions | Hao Lam | Tri Le | 2026-10-31 | **DONE** |
+| [SCRUM-28](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-28) | Draw 2 end-to-end Mermaid user workflow diagrams | Tri Le | Hao Lam | 2026-10-31 | **DONE** |
+| [SCRUM-29](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-29) | Document Sprint 2 Planning and Scrum meeting minutes | Duc Nguyen | Tri Le | 2026-10-31 | **DONE** |
+| [SCRUM-30](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-30) | Manage Jira Sprint 2 board and capture progress evidence | Dat Nguyen | Tri Le | 2026-10-31 | **DONE** |
+| [SCRUM-31](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-31) | Maintain Sprint 2 AI usage log and prompt history | Hao Lam | Dat Nguyen | 2026-10-31 | **DONE** |
+| [SCRUM-32](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-32) | Recompile deliverable PDFs and package PA2 | Hao Lam | Team (All) | 2026-10-31 | **DONE** |
+
+---
+
+## 9. Sprint 2 Review & PA2 Submission Acceptance
+*Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*  
+*Date: 2026-10-31 (10:00 - 11:30) | Channel: Google Meet*  
+*Present: Hao Lam, Le Nguyen Anh Tri, Nguyen Pham Tuan Dat, Nguyen Minh Duc, Van Phu Duc | Absent: None*
+
+### 9.1 Sprint Review & Deliverables Audit
+
+The team conducted a line-by-line verification of all PA2 deliverables against the course syllabus (`docs/pa2/pa2-2026.md`) and confirmed 100% readiness:
+
+1. **Project Plan (`docs/management/project_plan.md` & `.pdf`):**
+   - 5-Sprint Scrum roadmap aligned with course deliverables (PA1–PA5).
+   - Multi-sprint build plan detailing 5 progressive software increments (Build 0.1 Proto to Build 1.0 Demo RC).
+   - Detailed Sprint 2 Backlog with direct Jira links, explicit Created/Assigned dates, and acceptance criteria.
+   - Comprehensive risk matrix updated with Spec Kit learning curve and LLM non-teaching guardrail entries.
+
+2. **Vision Document (`docs/requirements/vision_document.md` & `.pdf`):**
+   - Formal IEEE 830, ISO 42001, and syllabus references.
+   - Problem Statement and Product Position Statement tables.
+   - Stakeholder summary, user persona tables, and user environment narrative.
+   - Summary of key stakeholder and user needs matrix (12 prioritized entries).
+   - Alternatives and competition matrix comparing 5 market solutions.
+   - 9 core functional features described in 3–5 sentence paragraphs.
+   - 2 end-to-end Mermaid user workflow diagrams (Discovery to Booking, Live Study to Active Recall).
+   - Quantifiable Non-Functional Requirements (latency < 2s, 100 concurrent users, WCAG 2.2 AA).
+
+3. **Spec Kit Initialization & Training Evidence (`src/constitution.md` & `docs/management/spec_kit_training.md`):**
+   - GitHub Spec Kit successfully integrated inside `/src` with `constitution.md` and `.specify/` templates.
+   - Comprehensive training evidence detailing all 5 members' learning takeaways across 6 modules.
+   - Validated CLI terminal execution transcript and rule check logs.
+
+4. **AI Usage Report (`docs/management/ai_usage_appendix.md` & `.pdf`):**
+   - Rigorous AI usage declaration affirming human-in-the-loop oversight and zero confidential data transmission.
+   - Exhaustive prompt history and student revision audit trail for both Sprint 1 and Sprint 2.
+
+5. **Packaging & Quality Verification:**
+   - Fresh Git commit log exported to `git_log.txt`.
+   - Automated packaging pipeline via `scripts/package_pa2.sh` generating `dist/PA2-Group09.zip` (< 20 MB).
+   - All 5 team members gave unanimous sign-off for PA2 Moodle submission.

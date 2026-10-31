@@ -9,13 +9,18 @@
 **Date:** 2026-10-21
 
 ## **1. Scope and Project Planning**
+*Author: Duc Van, Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
 ### **1.1 Project Overview**
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 Mentora is a web-based peer tutoring and collaborative learning platform for secondary, high-school, and university students. The system connects learners with verified peer mentors through Meowtor's semantic compatibility matching, supports conflict-free session booking, and provides a two-person shared academic workspace with collaborative notes and an interactive whiteboard. Meowtor also generates pre-session diagnostic briefs, post-session concept summaries, quizzes, and flashcards, while remaining a learning booster that never teaches directly or solves homework and exams. Ratings, reputation badges, a course resource repository, and admin verification complete the trust and quality loop.
 
 The project addresses a common challenge in school and university learning: students often need timely academic support, but access to affordable, curriculum-grounded tutors and structured learning guidance is limited. Mentora provides a practical solution by helping students discover compatible mentors, book sessions without scheduling friction, collaborate in a focused workspace, and retain concepts through active recall without relying on a complex enterprise architecture.
 
 ### **1.2 Scope of the Project**
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 This project covers the design and implementation of the core features required to support a functioning tutoring ecosystem between students and tutors.
 
 #### In Scope
@@ -38,6 +43,8 @@ This project covers the design and implementation of the core features required 
 - Highly complex AI model fine-tuning or large-scale generative features outside the academic scope of the project.
 
 ### **1.3 Project Objectives**
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 The main objectives of Mentora are as follows:
 
 1. Provide a simple and reliable way for students to find academic support in courses they are struggling with.
@@ -49,6 +56,8 @@ The main objectives of Mentora are as follows:
 7. Maintain a clear development process through Scrum planning, task tracking, and documentation.
 
 ### **1.4 Team Allocation and Responsibilities**
+*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+
 The project is developed by a five-member team. Each member is assigned responsibilities based on technical strengths, delivery priorities, and project coordination needs.
 
 | Member | Role | Main Responsibilities |
@@ -62,6 +71,8 @@ The project is developed by a five-member team. Each member is assigned responsi
 The team follows a cooperative workflow where design, implementation, testing, and documentation are developed in parallel to ensure each sprint produces a usable and reviewable product increment.
 
 ### **1.5 Functional Decomposition and Work Breakdown Structure (WBS)**
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+
 The project is decomposed into functional work packages that correspond to the main product capabilities and delivery phases. Each package is designed to produce a verifiable outcome and support the Scrum-based development workflow.
 
 #### 1.5.1 Account Registration and Role Setup
@@ -133,6 +144,8 @@ The project is decomposed into functional work packages that correspond to the m
 This decomposition follows the 10 functional groups in the project proposal and keeps implementation aligned with user needs, product vision, and project milestones. The vision document's 9-group view is treated as a condensed representation and is mapped through the requirement traceability matrix.
 
 ### **1.6 Schedule and Build Plan**
+*Author: Duc Van, Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
+
 The project follows five PA-aligned sprints. Dates below use the windows agreed in the team contract; exact submission times are confirmed at each Sprint Planning meeting.
 
 #### 1.6.1 Sprint Calendar
@@ -397,6 +410,8 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 ---
 
 ### **1.10 Risk Management Matrix**
+*Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
+
 The project involves several risks related to scheduling, technical complexity, and team coordination. The following risk matrix identifies the main issues and the mitigation strategies planned to reduce their impact.
 
 | Risk | Probability | Impact | Mitigation |
@@ -416,6 +431,8 @@ The project involves several risks related to scheduling, technical complexity, 
 | Cost or deployment issues | Low | Medium | Use low-cost architecture and keep deployment choices simple |
 
 ### **1.11 Summary**
+*Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
+
 Mentora is designed as a practical, student-centered software project that balances usability, academic value, and manageable implementation complexity. The project plan organizes work through clear scope boundaries, team responsibilities, a work breakdown structure aligned with the proposal's 10 functional groups, a five-sprint schedule with a build plan, detailed Sprint 3-5 backlogs, and a risk management strategy. Sprint 3 focuses on use cases, prototypes, and authentication; Sprint 4 on architecture, discovery, and booking; Sprint 5 on completing the remaining functional groups, testing, deployment, and the final demo. This structure supports the delivery of a functional early version of the platform while maintaining strong documentation and project discipline throughout the development cycle.
 ---
 
@@ -504,30 +521,32 @@ flowchart TD
 ### **2.4 Sprint 2 Detailed Backlog**
 *Author: Duc Van | Review: Dat Nguyen | Edit: Hao Lam*
 
-Each row is one Jira issue. The Plan task column links the issue to the original PA2 work package, and the owner and reviewer follow the Sprint 2 Jira board.
+Each row is one Jira issue. The Plan task column links the issue to the original PA2 work package. Sprint 2 Planning was held on 2026-10-17; the weekly report records the Jira board creation on 2026-10-19 and the owner/date mapping finalized on 2026-10-21. Those dates are shown as the ticket creation and assignment baseline for this table. The acceptance criterion is the issue's verifiable completion condition.
 
-| Jira key | Plan task | Task | Owner | Reviewer | Due date | Definition of Done |
-|---|---|---|---|---|---|---|
-| SCRUM-15 | PLAN-04 | PA2: Integrate Spec Kit and initialize `constitution.md` in `/src` | Hao Lam | Dat Nguyen | 2026-10-30 | `constitution.md` and Spec Kit artifacts present under `/src` |
-| SCRUM-16 | PLAN-05 | PA2: Compile Spec Kit tutorial training logs and evidence | Tri Le | Hao Lam | 2026-11-03 | Training log or summary submitted for every member |
-| SCRUM-17 | PLAN-01 | PA2: Define project deliverables and assumptions in plan | Duc Van | Hao Lam | 2026-10-24 | PA1-PA5 deliverables and 6-8 testable assumptions documented |
-| SCRUM-18 | PLAN-02 | PA2: Restructure project schedule into 5-Sprint Scrum rhythm | Duc Van | Dat Nguyen | 2026-10-27 | Five sprints with 2-3 week durations and Jira-aligned dates |
-| SCRUM-19 | PLAN-02 | PA2: Detail Sprint 2 task breakdown and assignments in plan | Dat Nguyen | Duc Van | 2026-10-27 | Sprint 2 tasks have owner, reviewer, due date, and Definition of Done |
-| SCRUM-20 | PLAN-02 | PA2: Define planned roadmap tasks for Sprints 3, 4 and 5 | Duc Nguyen | Dat Nguyen | 2026-10-27 | Sprint 3-5 roadmap task lists present |
-| SCRUM-21 | PLAN-02 | PA2: Establish multi-sprint software build plan (Build 1.0-5.0) | Hao Lam | Dat Nguyen | 2026-10-27 | Build plan B0-B4 defined with exit criteria |
-| SCRUM-22 | PLAN-06 | PA2: Update risk management matrix with Spec Kit and LLM entries | Duc Van | Hao Lam | 2026-10-29 | Existing risks retained; Spec Kit and LLM risks added with owners |
-| SCRUM-23 | PLAN-03 | PA2: Add formal IEEE and syllabus references in Vision Document | Tri Le | Hao Lam | 2026-11-03 | IEEE and syllabus references added |
-| SCRUM-24 | PLAN-03 | PA2: Add Stakeholder and User Summary tables | Tri Le | Hao Lam | 2026-11-03 | Stakeholder and user summary tables complete |
-| SCRUM-25 | PLAN-03 | PA2: Create key stakeholder and user needs matrix | Duc Nguyen | Hao Lam | 2026-11-03 | Stakeholder and user needs matrix complete |
-| SCRUM-26 | PLAN-03 | PA2: Write alternatives and competition section referencing PA1 | Dat Nguyen | Hao Lam | 2026-11-03 | Alternatives and competition section references the PA1 survey |
-| SCRUM-27 | PLAN-03 | PA2: Define Product Overview, perspective, and assumptions | Hao Lam | Tri Le | 2026-11-03 | Product overview, perspective, and assumptions complete |
-| SCRUM-28 | PLAN-03 | PA2: Draw 2 end-to-end Mermaid user workflow diagrams | Tri Le | Hao Lam | 2026-11-03 | Two end-to-end Mermaid user workflows complete |
-| SCRUM-29 | PLAN-08 | PA2: Document Sprint 2 Planning and Scrum meeting minutes | Duc Nguyen | Tri Le | 2026-11-05 | Sprint Planning and Scrum meeting minutes recorded |
-| SCRUM-30 | PLAN-08 | PA2: Manage Jira Sprint 2 board and capture progress evidence | Dat Nguyen | Tri Le | 2026-11-05 | Jira board assigned and progress evidence captured |
-| SCRUM-31 | PLAN-07 | PA2: Maintain Sprint 2 AI usage log and prompt history | Hao Lam | Dat Nguyen | 2026-11-05 | AI usage log and prompt history maintained |
-| SCRUM-32 | PLAN-09 | PA2: Recompile deliverable PDFs and package PA2 | Hao Lam | Team (All) | 2026-11-06 | Deliverable PDFs rebuilt and PA2 package verified |
+| Jira key | Plan task | Task | Owner | Reviewer | Created | Assigned | Due date | Acceptance criteria |
+|---|---|---|---|---|---|---|---|---|
+| [SCRUM-15](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-15) | PLAN-04 | PA2: Integrate Spec Kit and initialize `constitution.md` in `/src` | Hao Lam | Dat Nguyen | 2026-10-19 | 2026-10-21 | 2026-10-30 | `constitution.md` and Spec Kit artifacts present under `/src` |
+| [SCRUM-16](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-16) | PLAN-05 | PA2: Compile Spec Kit tutorial training logs and evidence | Tri Le | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | Training log or summary submitted for every member |
+| [SCRUM-17](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-17) | PLAN-01 | PA2: Define project deliverables and assumptions in plan | Duc Van | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-10-24 | PA1-PA5 deliverables and 6-8 testable assumptions documented |
+| [SCRUM-18](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-18) | PLAN-02 | PA2: Restructure project schedule into 5-Sprint Scrum rhythm | Duc Van | Dat Nguyen | 2026-10-19 | 2026-10-21 | 2026-10-27 | Five sprints with 2-3 week durations and Jira-aligned dates |
+| [SCRUM-19](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-19) | PLAN-02 | PA2: Detail Sprint 2 task breakdown and assignments in plan | Dat Nguyen | Duc Van | 2026-10-19 | 2026-10-21 | 2026-10-27 | Sprint 2 tasks have owner, reviewer, due date, and Definition of Done |
+| [SCRUM-20](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-20) | PLAN-02 | PA2: Define planned roadmap tasks for Sprints 3, 4 and 5 | Duc Nguyen | Dat Nguyen | 2026-10-19 | 2026-10-21 | 2026-10-27 | Sprint 3-5 roadmap task lists present |
+| [SCRUM-21](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-21) | PLAN-02 | PA2: Establish multi-sprint software build plan (Build 1.0-5.0) | Hao Lam | Dat Nguyen | 2026-10-19 | 2026-10-21 | 2026-10-27 | Build plan B0-B4 defined with exit criteria |
+| [SCRUM-22](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-22) | PLAN-06 | PA2: Update risk management matrix with Spec Kit and LLM entries | Duc Van | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-10-29 | Existing risks retained; Spec Kit and LLM risks added with owners |
+| [SCRUM-23](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-23) | PLAN-03 | PA2: Add formal IEEE and syllabus references in Vision Document | Tri Le | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | IEEE and syllabus references added |
+| [SCRUM-24](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-24) | PLAN-03 | PA2: Add Stakeholder and User Summary tables | Tri Le | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | Stakeholder and user summary tables complete |
+| [SCRUM-25](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-25) | PLAN-03 | PA2: Create key stakeholder and user needs matrix | Duc Nguyen | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | Stakeholder and user needs matrix complete |
+| [SCRUM-26](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-26) | PLAN-03 | PA2: Write alternatives and competition section referencing PA1 | Dat Nguyen | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | Alternatives and competition section references the PA1 survey |
+| [SCRUM-27](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-27) | PLAN-03 | PA2: Define Product Overview, perspective, and assumptions | Hao Lam | Tri Le | 2026-10-19 | 2026-10-21 | 2026-11-03 | Product overview, perspective, and assumptions complete |
+| [SCRUM-28](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-28) | PLAN-03 | PA2: Draw 2 end-to-end Mermaid user workflow diagrams | Tri Le | Hao Lam | 2026-10-19 | 2026-10-21 | 2026-11-03 | Two end-to-end Mermaid user workflows complete |
+| [SCRUM-29](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-29) | PLAN-08 | PA2: Document Sprint 2 Planning and Scrum meeting minutes | Duc Nguyen | Tri Le | 2026-10-19 | 2026-10-21 | 2026-11-05 | Sprint Planning and Scrum meeting minutes recorded |
+| [SCRUM-30](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-30) | PLAN-08 | PA2: Manage Jira Sprint 2 board and capture progress evidence | Dat Nguyen | Tri Le | 2026-10-19 | 2026-10-21 | 2026-11-05 | Jira board assigned and progress evidence captured |
+| [SCRUM-31](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-31) | PLAN-07 | PA2: Maintain Sprint 2 AI usage log and prompt history | Hao Lam | Dat Nguyen | 2026-10-19 | 2026-10-21 | 2026-11-05 | AI usage log and prompt history maintained |
+| [SCRUM-32](https://clc-team-eg19w8mh.atlassian.net/browse/SCRUM-32) | PLAN-09 | PA2: Recompile deliverable PDFs and package PA2 | Hao Lam | Team (All) | 2026-10-19 | 2026-10-21 | 2026-11-06 | Deliverable PDFs rebuilt and PA2 package verified |
 
 Jira board: [SCRUM board](https://clc-team-eg19w8mh.atlassian.net/jira/software/projects/SCRUM/boards/1). Board access requires a team account.
+
+![Jira Sprint 2 Board](../assets/jira-sprint2.png)
 
 Sprint 3-5 remain task lists only, as PA2-2026 permits. Their tasks will be detailed at each Sprint Planning.
 
