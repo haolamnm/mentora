@@ -35,7 +35,8 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 | `project_plan.md` | `docs/management/` | Duc Van, Dat Nguyen | Hao Lam | 4-sprint WBS schedule, Mermaid Gantt timeline, 5-point risk matrix |
 | `team_contract.md` | `docs/management/` | Duc Van | Hao Lam | Team governance, 4h SLA, Meet and Messenger comms, conflict tiers |
 | `tool_and_scrum_setup.md` | `docs/management/` | Dat Nguyen | Hao Lam | Jira Cloud sprint board (MEN-1 to MEN-9), Git branch and commit rules |
-| `weekly_reports.md` | `docs/management/` | Hao Lam | Team (All) | Master meeting minutes + individual logs in `weekly_reports/` (W1, W2, template) |
+| `weekly_reports.md` | `docs/management/` | Hao Lam | Team (All) | Master meeting minutes + individual logs in `weekly_reports/` (W1, W2, W3, template) |
+| `spec_kit_training.md` | `docs/management/` | Dat Nguyen, Hao Lam | Tri Le | PA2 Spec Kit training completion logs, module breakdown, 5-member reflections |
 | `ai_usage_appendix.md` | `docs/management/` | Team (All) | Hao Lam | Tool audit log, prompt history, student account verification |
 | `software_architecture_document.md` | `docs/analysis-and-design/` | Hao Lam | Dat Nguyen | 3-tier architecture, system layers, PostgreSQL RLS, relational ERD |
 | `ui_design.md` | `docs/analysis-and-design/` | Tri Le | Hao Lam | Design tokens, WCAG 2.1 AA palette, 5 screen layout wireframes |

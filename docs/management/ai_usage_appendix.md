@@ -27,6 +27,8 @@ The team affirms the following governance principles:
 *Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*
 
 ### 2.1 Sprint 1 (PA1) Interaction Log
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -42,6 +44,8 @@ The team affirms the following governance principles:
 ---
 
 ### 2.2 Sprint 2 (PA2) Interaction Log
+*Author: Hao Lam | Review: Tri Le | Edit: Van Phu Duc*
+
 
 | Tool | Access Time | Prompt / Interaction Context | Purpose & Ticket Reference | Output & Student Verification / Revisions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -50,6 +54,7 @@ The team affirms the following governance principles:
 | **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:25` | *"Synthesize PA1 existing app survey (Wyzant, Preply, Superprof, Gia Sư Dân Trí, VietTutor) into a 7-column comparative analysis matrix and articulate Mentora's competitive edge in vision_document.md."* | Author Section 3.5 Alternatives and Competition in `vision_document.md` (**SCRUM-26**). | **Generated:** Comparative table draft across 5 applications.<br>**Student Verification (Dat Nguyen / Hao Lam):** Fact-checked strengths and weaknesses against PA1 `existing_app_survey.md`; structured 4 core competitive pillars (semantic matching, 2-person workspace, pedagogical role boundary, zero-cost edge). |
 | **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:30` | *"Draft Section 4 Product Overview in vision_document.md including Mermaid system context block diagram, 8 testable assumptions, and explicit technical stack dependencies."* | Author Section 4 Product Overview in `vision_document.md` (**SCRUM-27**). | **Generated:** Ecosystem narrative, draft Mermaid context diagram, and assumption bullets.<br>**Student Verification (Hao Lam):** Validated and simplified Mermaid block syntax to prevent Kroki rendering timeouts; formulated 8 testable operational assumptions with validation methods and fallback contingencies; locked technical stack definitions (Next.js 16, Supabase, Gemini Flash, Cloudflare). |
 | **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-21 23:35` | *"Diagnose and fix HTTP 500 / timeout hangs during Mermaid rendering in scripts/md2pdf.py when converting academic documents to PDF."* | Optimize PDF build pipeline performance in `scripts/md2pdf.py`. | **Generated:** Identification of 45-second Kroki network timeout bottleneck and proposed dual-CDN architecture.<br>**Student Verification (Hao Lam):** Implemented primary querying via `mermaid.ink` edge CDN (10s timeout) with `kroki.io` fallback (12s timeout); added local SHA-256 caching in `/tmp/mentora-mermaid-cache/`; reduced PDF build duration from >2 minutes to <15 seconds. |
+| **Google Antigravity (Gemini 3.8 Flash)** | `2026-10-31 10:15` | *"Perform line-by-line rubric audit against PA2-2026 syllabus, consolidate Spec Kit training logs, integrate Jira sprint board screenshot, and scaffold package_pa2.sh packaging pipeline."* | Final PA2 deliverable audit, Spec Kit training evidence synthesis, and automated submission packaging (**SCRUM-16**, **SCRUM-30**, **SCRUM-32**). | **Generated:** Cross-check verification matrix, packaging script structure, and Jira board progress verification table.<br>**Student Verification (Hao Lam / Dat Nguyen):** Validated all 5 team training logs, confirmed clean Git commit history export, verified archive size (<20 MB), and conducted final team sign-off for Moodle submission. |
 
 ---
 
