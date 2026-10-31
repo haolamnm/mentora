@@ -74,6 +74,7 @@ test -f "$TARGET_DIR/docs/management/project_plan.pdf" || (echo "ERROR: project_
 test -f "$TARGET_DIR/docs/requirements/vision_document.md" || (echo "ERROR: vision_document.md missing" && exit 1)
 test -f "$TARGET_DIR/docs/requirements/vision_document.pdf" || (echo "ERROR: vision_document.pdf missing" && exit 1)
 test -f "$TARGET_DIR/src/constitution.md" || (echo "ERROR: src/constitution.md missing" && exit 1)
+test -f "$TARGET_DIR/src/constitution.pdf" || (echo "ERROR: src/constitution.pdf missing" && exit 1)
 test -f "$TARGET_DIR/docs/management/spec_kit_training.md" || (echo "ERROR: spec_kit_training.md missing" && exit 1)
 test -f "$TARGET_DIR/docs/management/spec_kit_training.pdf" || (echo "ERROR: spec_kit_training.pdf missing" && exit 1)
 test -f "$TARGET_DIR/docs/management/weekly_reports.md" || (echo "ERROR: weekly_reports.md missing" && exit 1)

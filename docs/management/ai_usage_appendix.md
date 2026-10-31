@@ -27,6 +27,8 @@ The team affirms the following governance principles:
 *Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*
 
 ### 2.1 Sprint 1 (PA1) Interaction Log
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -42,6 +44,8 @@ The team affirms the following governance principles:
 ---
 
 ### 2.2 Sprint 2 (PA2) Interaction Log
+*Author: Hao Lam | Review: Tri Le | Edit: Van Phu Duc*
+
 
 | Tool | Access Time | Prompt / Interaction Context | Purpose & Ticket Reference | Output & Student Verification / Revisions |
 | :--- | :--- | :--- | :--- | :--- |
