@@ -20,7 +20,7 @@ Instead, Mentora runs on:
 2. **DigitalOcean (GitHub Student Developer Pack):** $200 free student credit powering the FastAPI Python 3.14 backend container.
 3. **Supabase (Free Tier):** Managed PostgreSQL 16 database (500 MB) with Row-Level Security (RLS).
 4. **Cloudflare R2 (Free Tier):** 10 GB file storage with $0 egress fees, so students can download course cheat sheets without surprise bills.
-5. **Google AI Studio (Free Developer Tier):** Free Gemini API quota for the Socratic study assistant.
+5. **LLM API (Free Developer Tier):** Free LLM API quota for the Socratic study assistant.
 
 ```mermaid
 flowchart TD
@@ -45,9 +45,9 @@ flowchart TD
         R2[("Cloudflare R2 Storage<br>(10 GB Free, $0 Egress Download Fee)")]
     end
 
-    subgraph AI [Google AI Studio - Free Developer Tier]
-        GeminiArgon["Gemini 4 Argon<br>(Deep Socratic Reasoning)"]
-        GeminiFlash["Gemini 3.8 Flash<br>(Fast Flashcards & Summaries)"]
+    subgraph AI [LLM Provider - Free Developer Tier]
+        LLMReasoning["LLM Reasoning Engine<br>(Deep Socratic Guidance)"]
+        LLMSummary["LLM Fast Engine<br>(Fast Flashcards & Summaries)"]
     end
 
     Clients --> Pages
@@ -61,8 +61,8 @@ flowchart TD
     API -- Presigned Upload URL --> Pages
     Pages -. Direct PDF Upload / Download .-> R2
 
-    PromptGuard --> GeminiArgon
-    API --> GeminiFlash
+    PromptGuard --> LLMReasoning
+    API --> LLMSummary
 ```
 
 ---
@@ -76,7 +76,7 @@ flowchart TD
 | **Backend API** | FastAPI 0.143 (Python 3.14, Pydantic v2) | DigitalOcean App Platform / Droplet | $200 free credit via GitHub Student Developer Pack. Native async performance. |
 | **Database** | PostgreSQL 16 (SQLAlchemy 2.1 + asyncpg) | Supabase (Free Tier) | 500 MB storage, built-in backups, connection pooling, and Row-Level Security. |
 | **File Storage** | Cloudflare R2 (`boto3` presigned URLs) | Cloudflare R2 (Free Tier) | 10 GB storage and $0 egress fees. Avoids AWS S3 bandwidth bills. |
-| **AI Companion** | Google Gemini API (Gemini 4 Argon & 3.8 Flash) | Google AI Studio (Free) | 15 free requests per minute, high reasoning quality, no credit card required. |
+| **AI Companion** | LLM Model API | Cloud LLM Provider (Free) | 15 free requests per minute, high reasoning quality, no credit card required. |
 
 ---
 
@@ -227,15 +227,15 @@ sequenceDiagram
     participant Pages as Cloudflare Pages
     participant Worker as Cloudflare Worker
     participant API as FastAPI (DigitalOcean)
-    participant Gemini as Google AI Studio (Gemini 4 Argon)
+    participant LLM as LLM Model API
 
     Student->>Pages: "Write my SQL query for Lab 3"
     Pages->>Worker: POST /api/ai/socratic-chat (SSE Stream)
     Worker->>API: Stream request to backend
     API->>API: Prompt Guard injects system prompt:<br>"Never give direct code answers.<br>Ask leading questions to guide the student."
-    API->>Gemini: Stream prompt + conversation history
+    API->>LLM: Stream prompt + conversation history
     loop Token Streaming (Zero Wait Time)
-        Gemini-->>API: Stream token chunks
+        LLM-->>API: Stream token chunks
         API-->>Worker: Stream SSE chunk
         Worker-->>Pages: Stream chunk to client
         Pages-->>Student: Types out: "What tables hold the data you need to join?"
@@ -271,7 +271,7 @@ sequenceDiagram
 ```
 
 ### 4.5 Post-Session Summary & Automatic Flashcard Generation
-At the end of a tutoring session, Gemini Flash analyzes the shared notes and outputs 3 to 5 study flashcards.
+At the end of a tutoring session, the LLM model analyzes the shared notes and outputs 3 to 5 study flashcards.
 
 ```mermaid
 sequenceDiagram
@@ -280,15 +280,15 @@ sequenceDiagram
     participant Pages as Cloudflare Pages
     participant Worker as Cloudflare Worker
     participant API as FastAPI (DigitalOcean)
-    participant Gemini as Google AI Studio (Gemini 3.8 Flash)
+    participant LLM as LLM Model API
     participant DB as PostgreSQL (Supabase)
     actor Student
 
     Tutor->>Pages: End session & submit rough meeting notes
     Pages->>Worker: POST /api/sessions/{id}/complete
     Worker->>API: Process session notes
-    API->>Gemini: Request summary + 3 JSON flashcards
-    Gemini-->>API: Return structured JSON flashcards
+    API->>LLM: Request summary + 3 JSON flashcards
+    LLM-->>API: Return structured JSON flashcards
     API->>DB: INSERT INTO FLASHCARD_DECKS (cards JSON, student_id)
     DB-->>API: Saved successfully
     API-->>Pages: Session archived

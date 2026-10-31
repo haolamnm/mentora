@@ -23,7 +23,7 @@ flowchart LR
         S["Student / Mentee<br>(Primary)"]
         T["Peer Mentor / Tutor<br>(Primary)"]
         A["Platform Administrator<br>(Secondary)"]
-        G["Google (OAuth / Gemini / Meet)<br>(Supporting System)"]
+        G["External Services (OAuth / LLM / Meet)<br>(Supporting System)"]
     end
 
     S -->|uses| P["Mentora Platform"]
@@ -37,7 +37,7 @@ flowchart LR
 | **AC-1** | Student / Mentee | Primary | Student in grades 10-12 (cấp 3) or at university seeking subject guidance, exam prep, and study materials from verified peer mentors. |
 | **AC-2** | Peer Mentor / Tutor | Primary | High-achieving university student or top high-school student who showcases credentials, defines a mentorship scope, delivers 1-on-1 sessions, and earns reputation. |
 | **AC-3** | Platform Administrator | Secondary | System manager who verifies academic credentials, supervises community standards, and maintains the global course catalogue. |
-| **AC-4** | Google (OAuth, Gemini, Meet) | Supporting System | External service providing SSO, Socratic AI inference, and video conference links. |
+| **AC-4** | External Services (OAuth, LLM, Meet) | Supporting System | External service providing SSO, Socratic AI inference, and video conference links. |
 
 ### 1.2 Persona: Minh Tran — Student / Mentee (AC-1)
 
@@ -104,7 +104,7 @@ flowchart LR
 | **Connectivity** | School/campus Wi-Fi or 4G; pages must reach FCP < 1.5 s via edge CDN. |
 | **Accounts** | Google SSO open to any Google account (personal or school-issued); no school or university domain restriction. |
 | **Sessions** | 1-on-1 video via generated Google Meet links; no in-meeting audio/video capture. |
-| **AI** | Meowtor (Google Gemini) invoked only before/after sessions; responses stream < 800 ms. |
+| **AI** | Meowtor (LLM Model) invoked only before/after sessions; responses stream < 800 ms. |
 | **Accessibility** | WCAG 2.1 AA color contrast, readable typography, full keyboard navigation. |
 
 ### 1.7 User Tasks Summary
@@ -186,7 +186,7 @@ flowchart TB
     S["Student / Mentee"]
     T["Peer Mentor / Tutor"]
     A["Platform Administrator"]
-    G["Google (OAuth / Gemini / Meet)"]
+    G["External Services (OAuth / LLM / Meet)"]
 
     S --> UC01
     S --> UC02
@@ -220,7 +220,7 @@ flowchart TB
 | UC-02 | Discover & Match a Peer Mentor | Student | Meowtor AI | Must |
 | UC-03 | Book a Conflict-Free Session | Student | Mentor, Google Meet, Meowtor AI | Must |
 | UC-04 | Conduct Private Study Session with Meowtor | Student, Mentor | Meowtor AI (Socratic), Google Meet | Must |
-| UC-05 | Complete Session & Generate Study Synthesis | Mentor, Student | Meowtor AI (Gemini Flash) | Must |
+| UC-05 | Complete Session & Generate Study Synthesis | Mentor, Student | Meowtor AI (LLM Model) | Must |
 | UC-06 | Publish Mentor Profile & Scope | Mentor | Administrator (verification) | Must |
 | UC-07 | Upload Course Resource | Mentor | Cloudflare R2 | Should |
 | UC-08 | Rate & Review Mentor | Student | Reputation Engine | Must |
@@ -341,7 +341,7 @@ flowchart TB
 | **Use Case ID** | UC-04 |
 | **Use Case Name** | Conduct Private Study Session with Meowtor |
 | **Primary Actor** | Student / Mentee (AC-1), Peer Mentor (AC-2) |
-| **Supporting Actors** | Google Meet (video), Meowtor AI (Socratic Prompt Guard, Gemini 4 Argon), shared markdown notepad |
+| **Supporting Actors** | Google Meet (video), Meowtor AI (Socratic Prompt Guard, LLM Model), shared markdown notepad |
 | **Goal** | Hold a private 1-on-1 session with shared notes and guided — never answer-dumping — AI assistance. |
 | **Preconditions** | Booking exists with status `Confirmed` (UC-03); both parties authenticated; session start time reached. |
 | **Postconditions (Success)** | Session notes, code snippets, and notepad content persisted for UC-05; no audio/video was recorded. |
@@ -355,7 +355,7 @@ flowchart TB
 | 1 | Student clicks "Join session". | Study room loads with embedded Google Meet link and the shared markdown notepad. |
 | 2 | Mentor joins the same room. | Both participants connected; session status → `In Progress`. |
 | 3 | Both parties co-edit notes and code scratchpad during the session. | Edits synchronized in real time and stored under RLS-protected rows. |
-| 4 | Student asks Meowtor a question (e.g., "Write my SQL for Lab 3"). | Prompt Guard injects the Socratic system prompt; Gemini streams guiding questions instead of a finished answer. |
+| 4 | Student asks Meowtor a question (e.g., "Write my SQL for Lab 3"). | Prompt Guard injects the Socratic system prompt; LLM streams guiding questions instead of a finished answer. |
 | 5 | Either party ends the session. | Flow continues to UC-05. |
 
 **Extensions / Alternatives**
@@ -375,7 +375,7 @@ flowchart TB
 | **Use Case ID** | UC-05 |
 | **Use Case Name** | Complete Session & Generate Study Synthesis |
 | **Primary Actor** | Peer Mentor (AC-2) — submits wrap-up; Student (AC-1) — consumes output |
-| **Supporting Actors** | Meowtor AI (Gemini 3.8 Flash), Flashcard Deck store, Notification service |
+| **Supporting Actors** | Meowtor AI (LLM Model), Flashcard Deck store, Notification service |
 | **Goal** | Turn the session's raw notes into durable learning assets: summary, 3-day study plan, and 3–5 flashcards. |
 | **Preconditions** | Session was conducted (UC-04); wrap-up notes and/or shared notepad content exist. |
 | **Postconditions (Success)** | `FLASHCARD_DECKS` row created for the student; session archived; student notified; analytics counters updated. |
@@ -387,7 +387,7 @@ flowchart TB
 | Step | Actor Action | System Response |
 | :---: | :--- | :--- |
 | 1 | Mentor submits rough meeting notes. | `POST /api/sessions/{id}/complete` routed with JWT. |
-| 2 | — | Backend sends notes to Gemini 3.8 Flash requesting structured JSON: executive summary + 3–5 flashcards + 3-day plan. |
+| 2 | — | Backend sends notes to the LLM model requesting structured JSON: executive summary + 3–5 flashcards + 3-day plan. |
 | 3 | — | Response saved to `FLASHCARD_DECKS`; session marked `Completed`. |
 | 4 | — | Mentor sees "Session completed. Flashcards created." |
 | 5 | — | Student receives: "New flashcards ready to review in your deck!" |

@@ -109,8 +109,8 @@ Platform administrators verify mentor transcript submissions, manage course taxo
 ## 4. AI Features and Ethical Boundaries
 *Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
 
-### 4.1 Meowtor AI Architecture (Google Gemini Flash)
-Mentora integrates Google Gemini Flash to deliver practical Generative AI capabilities that enhance active recall without substituting for human mentorship:
+### 4.1 Meowtor AI Architecture (LLM Model)
+Mentora integrates the LLM model to deliver practical Generative AI capabilities that enhance active recall without substituting for human mentorship:
 
 ```mermaid
 flowchart TD

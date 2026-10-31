@@ -25,7 +25,7 @@ Mentora is designed as an academic peer tutoring platform serving learners acros
 - Assignment and homework delivery by mentors, with deadlines and submission tracking.
 - Reminder notifications for sessions, deadlines, and learning tasks.
 - Schedule planning and time management for both tutors and students.
-- Meowtor AI study companion (Google Gemini Flash) that supports active recall (pre-session diagnostic study briefs, session takeaways distillation, diagnostic quizzes, and spaced-repetition flashcards) while strictly never teaching in place of the mentor and never solving homework or exams.
+- Meowtor AI study companion (powered by the LLM model) that supports active recall (pre-session diagnostic study briefs, session takeaways distillation, diagnostic quizzes, and spaced-repetition flashcards) while strictly never teaching in place of the mentor and never solving homework or exams.
 
 These features are the main reference point for evaluating the existing platforms in this survey.
 
