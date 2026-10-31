@@ -61,7 +61,8 @@ def render_mermaid_png(source):
     source = source.strip()
     cache_dir = os.path.join(tempfile.gettempdir(), "mentora-mermaid-cache")
     os.makedirs(cache_dir, exist_ok=True)
-    cache_path = os.path.join(cache_dir, hashlib.sha256(source.encode("utf-8")).hexdigest() + ".png")
+    h = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    cache_path = os.path.join(cache_dir, h + ".png")
     if os.path.exists(cache_path):
         with open(cache_path, "rb") as cached:
             data = cached.read()
@@ -88,8 +89,9 @@ def render_mermaid_png(source):
     ).decode("ascii")
     for attempt in range(2):
         req = urllib.request.Request(
-            KROKI_MERMAID_URL + payload,
-            headers={"User-Agent": "mentora-md2pdf"},
+            "https://kroki.io/mermaid/png",
+            data=post_data,
+            headers={"User-Agent": "mentora-md2pdf", "Content-Type": "application/json"},
         )
         try:
             with urllib.request.urlopen(req, timeout=12) as resp:

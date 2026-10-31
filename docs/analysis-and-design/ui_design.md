@@ -424,27 +424,27 @@ stateDiagram-v2
 ### 5.2 Live Study Session & Post-Session Synthesis Workflow
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor Learner as Learner (Mentee)
-    actor Mentor as Peer Mentor
-    participant Room as Study Room UI (Screen 4)
-    participant Engine as Realtime Note Sync
-    participant AI as Meowtor AI Engine (Gemini)
-    participant Dashboard as Post-Session Dashboard (Screen 5)
+flowchart TD
+    subgraph S1 ["1. Join Session"]
+        A["Learner and Mentor Join Study Room<br>(Via verified booking link)"] --> B["Distraction-Free Environment<br>(Zero server-side audio recording)"]
+    end
 
-    Learner->>Room: Join Study Room via verified link
-    Mentor->>Room: Join Study Room via verified link
-    Note over Room: P2P Video Call active (Google Meet)<br/>Zero server-side audio recording
-    Learner->>Engine: Types question & notes into shared scratchpad
-    Mentor->>Engine: Live edits C++ code & marks key takeaways
-    Learner->>Room: Clicks "End Session"
-    Room->>AI: Dispatches finalized collaborative markdown notes
-    AI->>AI: Synthesizes core takeaways (Gemini Flash)
-    AI->>AI: Generates 3-day adaptive plan & 4 flashcards
-    AI->>Dashboard: Renders Post-Session Dashboard (Screen 5)
-    Learner->>Dashboard: Reviews summary & tests active-recall cards
-    Learner->>Dashboard: Submits multi-dimensional rating for Mentor
+    subgraph S2 ["2. Live Co-Authoring"]
+        B --> C["Realtime Note Sync<br>(Types questions and notes)"]
+        B --> D["Live Workspace Interaction<br>(Edits code and marks key takeaways)"]
+    end
+
+    subgraph S3 ["3. AI Synthesis"]
+        C --> E["Learner Clicks End Session<br>(Dispatches collaborative notes)"]
+        D --> E
+        E --> F["Meowtor AI Engine<br>(LLM Model Synthesis)"]
+        F --> G["Generates 3-Day Adaptive Plan<br>and 4 Active-Recall Flashcards"]
+    end
+
+    subgraph S4 ["4. Post-Session Review"]
+        G --> H["Render Post-Session Dashboard<br>(Screen 5)"]
+        H --> I["Learner Tests Flashcards<br>and Submits Mentor Rating"]
+    end
 ```
 
 ### 5.3 Active-Recall Spaced Repetition Loop
