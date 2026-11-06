@@ -5,8 +5,8 @@
 **Author:** Duc Van, Dat Nguyen  
 **Review:** Hao Lam  
 **Edit:** Tri Le, Duc Nguyen  
-**Version:** 1.2  
-**Date:** 2026-10-21
+**Version:** 1.3  
+**Date:** 2026-11-06
 
 ## **1. Scope and Project Planning**
 *Author: Duc Van, Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
@@ -76,72 +76,83 @@ The team follows a cooperative workflow where design, implementation, testing, a
 The project is decomposed into functional work packages that correspond to the main product capabilities and delivery phases. Each package is designed to produce a verifiable outcome and support the Scrum-based development workflow.
 
 #### 1.5.1 Account Registration and Role Setup
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Register and authenticate users through Google SSO or academic credentials.
 - Collect role (Student or Mentor) and academic level (Secondary, High School, University) during onboarding.
 - Provision role-specific dashboards and navigation permissions.
 - Enforce account status, suspended-account handling, and role-based access control.
 
 #### 1.5.2 Meowtor-Powered Mentor Discovery and Semantic Matching
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Present goal-driven compatibility cards and comprehensive mentor profiles.
 - Evaluate course syllabi, natural-language learning goals, and schedule overlap.
 - Display a transparent compatibility percentage with contextual match rationale.
 - Support course, subject, academic level, availability, rating, and fee filters.
 
 #### 1.5.3 Session Booking and Smart Schedule Coordinator
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Allow mentors to publish availability and students to book 30- or 60-minute slots.
 - Prevent double-booking with atomic database locks and 10-minute temporary holds.
 - Support confirmation, cancellation, rescheduling, and calendar synchronization.
 - Provision the shared workspace automatically when a booking is confirmed.
 
 #### 1.5.4 Two-Person Shared Academic Workspace
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Provide real-time dual-cursor WYSIWYG note co-authoring with rich formatting, checklists, LaTeX, and code blocks.
 - Provide an interactive infinite whiteboard supporting stylus, touch, and mouse input.
 - Allow whiteboard snapshots and tagged notes to feed post-session AI processing.
 - Enforce private access so only the two session participants can open the workspace.
 
 #### 1.5.5 AI Diagnostic Intake
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Ask the mentee 2-3 targeted diagnostic questions during booking.
 - Structure the answers into a concise pre-session Study Brief for the mentor.
 - Keep the brief grounded in the selected course, topic, and learning goal.
 - Provide a safe fallback when the AI service is unavailable.
 
 #### 1.5.6 Post-Session Concept Synthesis
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Convert collaborative session notes into an executive concept summary.
 - Highlight key formulas, definitions, and mentor recommendations.
 - Generate a 3-day adaptive study plan for revision.
 - Preserve raw notes if synthesis fails and offer regeneration.
 
 #### 1.5.7 Practice Quiz and Flashcard Generator
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Generate 3-5 diagnostic self-assessment quiz questions from session content.
 - Generate spaced-repetition flashcards with Hard, Good, and Easy ratings.
 - Add generated items to the student's personal revision queue.
 - Keep outputs grounded in mentor-approved notes and session content.
 
 #### 1.5.8 Ratings, Reputation Badges, and Koban Rewards
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Collect multi-dimensional ratings for clarity, patience, and punctuality.
 - Aggregate review data into mentor rating averages and public profiles.
 - Award verified competence badges and Koban reputation points.
 - Support admin review of suspicious or low-quality feedback.
 
 #### 1.5.9 Course Resource Repository
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Allow mentors to upload course-grounded study sheets, cheat sheets, and past-exam walkthroughs.
 - Tag resources by course code, week, and topic.
 - Support bookmarking, preview, download, and download counters.
 - Use direct-to-storage uploads and access control to keep storage costs and exposure low.
 
 #### 1.5.10 Admin Verification and Content Moderation
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Verify mentor transcripts, certificates, and academic credentials.
 - Manage the global course catalogue.
 - Review reported content, profiles, and reviews.
 - Enforce academic integrity and community standards within the 24-hour response target.
 
 #### 1.5.11 Documentation, Quality Assurance, and Delivery
+*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen (inherits Section 1.5 attribution)*
 - Maintain project documentation for requirements, design, management, and testing.
 - Define acceptance criteria for each sprint deliverable.
 - Validate functionality through test cases, bug review, and user flow checks.
 - Prepare final presentations, reports, deployment evidence, and versioned project artifacts.
 
-This decomposition follows the 10 functional groups in the project proposal and keeps implementation aligned with user needs, product vision, and project milestones. The vision document's 9-group view is treated as a condensed representation and is mapped through the requirement traceability matrix.
+This decomposition yields **11 functional groups**: 10 product capability groups (WBS 1.5.1-1.5.10) and 1 delivery group (WBS 1.5.11, documentation, quality assurance, and delivery). The PA2 wording "10 functional groups" referred to the product groups only; this revision makes the split explicit so that the plan, the vision document, and the use-case model use one consistent count. The delivery group is a real workstream with owners, tasks, and exit criteria, not a placeholder.
 
 ### **1.6 Schedule and Build Plan**
 *Author: Duc Van, Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
@@ -149,6 +160,7 @@ This decomposition follows the 10 functional groups in the project proposal and 
 The project follows five PA-aligned sprints. Dates below use the windows agreed in the team contract; exact submission times are confirmed at each Sprint Planning meeting.
 
 #### 1.6.1 Sprint Calendar
+*Author: Duc Van, Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
 
 | Sprint | Assignment | Planned Window | Main Output |
 |---|---|---|---|
@@ -156,23 +168,27 @@ The project follows five PA-aligned sprints. Dates below use the windows agreed 
 | Sprint 2 | PA2 | 2026-10-17 to 2026-11-06 | Project plan v1.2, vision document v1.2, Spec Kit initialization, backlog baseline |
 | Sprint 3 | PA3 | 2026-11-07 to 2026-11-27 | Revised plan and vision, full use-case model and specification with prototypes, Account Registration and Role Setup FG, PA3 package |
 | Sprint 4 | PA4 | 2026-11-28 to 2026-12-18 | C4 architecture and deployment documentation, Discovery FG, Booking FG, generated tests, PA4 package |
-| Sprint 5 | PA5 | 2026-12-19 to 2026-12-31 | Remaining seven FGs, at least 50 executed test cases, bug report, live deployment, final demo, reflective report, PA5 package |
+| Sprint 5 | PA5 | 2026-12-19 to 2026-12-31 | Remaining seven product FGs (1.5.4-1.5.10), final delivery group (1.5.11), at least 50 executed test cases, bug report, live deployment, final demo, reflective report, PA5 package |
 
 Internal completion targets remain 24-48 hours before each course submission deadline, consistent with the team contract.
 
+**Measured velocity and PA3 re-baseline.** Sprint 2 closed 18 of 18 committed Jira issues (SCRUM-15 to SCRUM-32) within 15 working days, which is 1.2 completed issues per working day and 3.6 issues per member per sprint. A normal 15-working-day sprint therefore has a capacity of 18 tasks. Sprint 3 commits 20 tasks (S3-01 to S3-20); the 2-task overcommit is absorbed by running the two PA3 document tasks in parallel with implementation and by the 2026-11-25 freeze. Sprint 4 is re-baselined to 18 core tasks plus 3 time-boxed readiness spikes, with S4-19, S4-20, S4-R4, S4-R5, and S4-R6 moved to Sprint 5. Sprint 5 spans 9 holiday-adjusted working days, so its measured capacity is about 11 tasks; the 27-task list is delivered by running documentation, testing, and packaging tasks in parallel and by reducing the depth (not the presence) of the resource-repository and analytics items. The resulting variance is tracked as R17 and protected by the 2026-12-26 to 2026-12-29 buffer.
+
 #### 1.6.2 Build Plan
+*Author: Duc Van, Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
 
 | Build | Sprint | Target Date | Scope | Purpose |
 |---|---|---|---|---|
 | B0 | Sprint 2 | 2026-11-06 | Repository scaffold, Spec Kit initialization, database schema draft, UI prototype | Implementation baseline |
 | B1 | Sprint 3 | 2026-11-22 | Authentication FG complete with seeded roles and onboarding | PA3 demo and internal verification |
 | B2 | Sprint 4 | 2026-12-13 | Discovery and Booking FGs complete and integrated | PA4 demo and generated tests |
-| B3 | Sprint 5 | 2026-12-25 | All 10 functional groups feature-complete | Test execution and defect fixing |
+| B3 | Sprint 5 | 2026-12-25 | All 11 functional groups feature-complete (10 product + 1 delivery) | Test execution and defect fixing |
 | B4 | Sprint 5 | 2026-12-29 | Release candidate deployed with demo data | Final demo and submission |
+| B4-buffer | Sprint 5 | 2026-12-26 to 2026-12-29 | Integration, regression, and defect-fix buffer before the release candidate | Protects the release candidate from carry-over defects |
 
-Each build must be reproducible from the `main` branch and pass the sprint's smoke test before it is used for a demo or test execution. The backlogs in Sections 1.7-1.9 are derived from `project_proposal.md`, `PAs/PA3-2026.md`, `PAs/PA4-2026.md`, `PAs/PA5-2026.md`, `use_cases.md`, `software_architecture_document.md`, and the test documents. The proposal's 10 functional groups are the product baseline.
+Each build must be reproducible from the `main` branch and pass the sprint's smoke test before it is used for a demo or test execution. The backlogs in Sections 1.7-1.9 are derived from `project_proposal.md`, `PAs/PA3-2026.md`, `PAs/PA4-2026.md`, `PAs/PA5-2026.md`, `use_cases.md`, `software_architecture_document.md`, and the test documents. The 11 functional groups (10 product plus 1 delivery) are the baseline.
 
-The schedule is intentionally realistic for a five-person student team. Sprint 3 and Sprint 4 produce reviewable increments; Sprint 5 is protected by starting Sprint 5 enablers during Sprint 4 and freezing features on 2026-12-25. Each milestone is reviewed in Scrum meetings to identify blockers early and adjust priorities where necessary.
+The schedule is re-baselined for a five-person student team using the measured Sprint 2 velocity in Section 1.6.1. Sprint 3 and Sprint 4 produce reviewable increments; Sprint 5 is protected by starting Sprint 5 enablers during Sprint 4, freezing features on 2026-12-25, and reserving 2026-12-26 to 2026-12-29 as a named integration and defect-fix buffer before the release candidate on 2026-12-29. Each milestone is reviewed in Scrum meetings to identify blockers early and adjust priorities where necessary.
 
 ### **1.7 Sprint 3 Backlog — Use Cases, Specification, and Authentication (PA3)**
 *Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
@@ -180,6 +196,7 @@ The schedule is intentionally realistic for a five-person student team. Sprint 3
 Sprint 3 corresponds to PA3. The sprint completes the second submission of the project plan and vision document, produces the full use-case model and specification with prototype screenshots, and delivers the first functional group end-to-end: Account Registration and Role Setup. Tasks not tied to a PA3 section are included because they are required for the Sprint 3 demo, testing evidence, or Sprint 4 readiness.
 
 #### 1.7.1 Sprint Goal and Dates
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | Item | Detail |
 |---|---|
@@ -190,6 +207,7 @@ Sprint 3 corresponds to PA3. The sprint completes the second submission of the p
 | Definition of Done | Code implemented, tests pass, at least one peer approves the PR, and documentation plus Jira are updated (team contract Section 4). |
 
 #### 1.7.2 Detailed Task Backlog
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 **Documents and specification**
 
@@ -197,7 +215,7 @@ Sprint 3 corresponds to PA3. The sprint completes the second submission of the p
 |---|---|---|---|---|---|
 | S3-01 | Create the PA3 Jira sprint, assign tasks, and record Sprint Planning minutes | Tri Le | Hao Lam | 2026-11-09 | Jira sprint with owners and planning minutes |
 | S3-02 | Revise the project plan, WBS, schedule, risks, and Changes.md entry | Duc Van | Hao Lam | 2026-11-18 | `project_plan.md` v1.3 and Changes.md section |
-| S3-03 | Revise the vision document against PA2 TA feedback and the proposal's 10 FGs | Tri Le | Hao Lam | 2026-11-18 | `vision_document.md` v1.3 and Changes.md section |
+| S3-03 | Revise the vision document against PA2 TA feedback and the 11-group baseline (10 product + delivery) | Tri Le | Hao Lam | 2026-11-18 | `vision_document.md` v1.3 and Changes.md section |
 | S3-04 | Update the Mermaid use-case diagram with actors and include/extend/generalization relationships | Nguyen Minh Duc | Hao Lam | 2026-11-16 | Use-case diagram covering all 11 UCs |
 | S3-05 | Revise UC-01 to UC-06 specifications: flows, preconditions, postconditions, and special requirements | Nguyen Minh Duc | Tri Le | 2026-11-20 | Updated UC-01 to UC-06 |
 | S3-06 | Revise UC-07 to UC-11 specifications: flows, preconditions, postconditions, and special requirements | Tri Le | Nguyen Minh Duc | 2026-11-20 | Updated UC-07 to UC-11 |
@@ -227,6 +245,7 @@ Sprint 3 corresponds to PA3. The sprint completes the second submission of the p
 | S3-20 | Build PDFs, verify links and screenshots, export the Git log, and package `PA3-Group09.zip` | Hao Lam | Tri Le | 2026-11-27 | Submission package |
 
 #### 1.7.3 Sprint Ceremonies
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | Ceremony | Date | Facilitator | Purpose |
 |---|---|---|---|
@@ -236,6 +255,7 @@ Sprint 3 corresponds to PA3. The sprint completes the second submission of the p
 | Sprint Review and Retrospective | 2026-11-25 | Hao Lam | Demo the Auth FG, review exit criteria, record improvements |
 
 #### 1.7.4 Sprint 3 Exit Criteria
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 - PA3 sections A-F have owner-reviewed drafts by 2026-11-25.
 - The Mermaid use-case diagram covers all 11 use cases with actors and include/extend/generalization relationships where applicable.
@@ -252,6 +272,7 @@ Sprint 3 corresponds to PA3. The sprint completes the second submission of the p
 Sprint 4 corresponds to PA4. It delivers the revised use-case specification, the full C4 architecture and deployment documentation, and two additional functional groups end-to-end: Mentor Discovery & Semantic Matching and Session Booking & Smart Schedule Coordinator. Per the PA2 guidance, owners and exact dates are assigned at Sprint 4 Planning; this section lists the planned backlog.
 
 #### 1.8.1 Sprint Goal and Dates
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | Item | Detail |
 |---|---|
@@ -264,6 +285,7 @@ Sprint 4 corresponds to PA4. It delivers the revised use-case specification, the
 | Definition of Done | Code implemented, tests pass, at least one peer approves the PR, and documentation plus Jira are updated (team contract Section 4). |
 
 #### 1.8.2 Planned Task Backlog
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 **Documents and architecture**
 
@@ -301,6 +323,7 @@ Sprint 4 corresponds to PA4. It delivers the revised use-case specification, the
 | S4-20 | Build PDFs, verify diagrams, export the Git log, and package `PA4-Group09.zip` | Submission package |
 
 #### 1.8.3 Sprint 5 Readiness Tasks
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 These tasks do not count toward the two required PA4 functional groups, but they reduce the risk of completing seven FGs in Sprint 5. They must be merged or documented as technical decisions before Sprint 4 ends.
 
@@ -314,6 +337,7 @@ These tasks do not count toward the two required PA4 functional groups, but they
 | S4-R6 | Draft data models for workspace notes, AI outputs, flashcards, reviews, and resources | Migration draft for Sprint 5 |
 
 #### 1.8.4 Sprint 4 Exit Criteria
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 - The revised use-case specification and Changes.md are complete and internally reviewed.
 - The tech-stack table, C4 Level 1-3 diagrams, and deployment diagram match the actual implementation.
@@ -327,22 +351,25 @@ These tasks do not count toward the two required PA4 functional groups, but they
 ### **1.9 Sprint 5 Backlog — Completion, Testing, Deployment, and Demo (PA5)**
 *Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
-Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the remaining seven functional groups, executes at least 50 test cases across at least five use cases, fixes defects, deploys the product, and delivers the final demo and package. Owners and exact dates are assigned at Sprint 5 Planning; every task will have exactly one owner and one reviewer.
+Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the remaining seven product functional groups (1.5.4-1.5.10), finishes the delivery group (1.5.11), executes at least 50 test cases across at least five use cases, fixes defects, deploys the product, and delivers the final demo and package. Owners and exact dates are assigned at Sprint 5 Planning; every task will have exactly one owner and one reviewer.
 
 #### 1.9.1 Sprint Goal and Dates
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | Item | Detail |
 |---|---|
 | Sprint window | 2026-12-19 to 2026-12-31 |
-| Sprint goal | Complete all 10 functional groups, pass the test exit criteria, deploy a working release, and deliver the final demo and package. |
+| Sprint goal | Complete all 11 functional groups (10 product + 1 delivery), pass the test exit criteria, deploy a working release, and deliver the final demo and package. |
 | Sprint Planning | 2026-12-21 |
 | Scrum meetings | 2026-12-23 and 2026-12-28 |
 | Feature-complete build B3 | 2026-12-25 |
+| Integration and defect-fix buffer | 2026-12-26 to 2026-12-28 |
 | Sprint Review and release candidate B4 | 2026-12-29 |
 | Submission target | 2026-12-31 |
 | Definition of Done | Code implemented, tests pass, at least one peer approves the PR, and documentation plus Jira are updated (team contract Section 4). |
 
 #### 1.9.2 Feature Completion Backlog
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | ID | Planned task | Expected output |
 |---|---|---|
@@ -355,13 +382,14 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 | S5-07 | FG9 Course resource repository: R2 uploads, tags, bookmarks, previews, and download counters | Working resource library |
 | S5-08 | FG10 Admin verification and moderation: transcript queue, approve/reject, reports, and course catalogue | Working admin console |
 | S5-09 | Supporting UC-09 analytics widgets for student and mentor dashboards | Study hours, topics, sessions, and rating trends |
-| S5-10 | Cross-feature integration: role navigation, permissions, and discoverability of all 10 FGs | Integrated product with complete navigation |
+| S5-10 | Cross-feature integration: role navigation, permissions, and discoverability of all 11 functional groups | Integrated product with complete navigation |
 
 #### 1.9.3 Testing Backlog
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | ID | Planned task | Expected output |
 |---|---|---|
-| S5-11 | Re-baseline and finalize the test plan against the 10-FG proposal and implemented routes | Updated `test_plan.md` |
+| S5-11 | Re-baseline and finalize the test plan against the 11-group baseline (10 product + delivery) and implemented routes | Updated `test_plan.md` |
 | S5-12 | Review and refine all Spec Kit tests; select at least 5 use cases and write at least 10 cases per use case (50+ total) | Updated `test_cases.md` with reviewed cases |
 | S5-13 | Add AI correctness and guardrail cases for intake, synthesis, quizzes, and flashcards | AI test coverage |
 | S5-14 | Execute all test cases and record build, date, tester, status, and actual result | Execution log with evidence |
@@ -369,6 +397,7 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 | S5-16 | Fix, retest, and run regression; update the test summary, metrics, and release recommendation | Final test report |
 
 #### 1.9.4 Deployment Backlog
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | ID | Planned task | Expected output |
 |---|---|---|
@@ -378,6 +407,7 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 | S5-20 | Deploy release candidate B4 and freeze the codebase for the demo | Live release URL and frozen commit |
 
 #### 1.9.5 Demo, Reflective Report, and Final Submission
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 | ID | Planned task | Expected output |
 |---|---|---|
@@ -390,20 +420,24 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 | S5-27 | Write the PA5 weekly reports covering planning, two Scrum meetings, review, and Jira screenshots | Weekly report with Jira evidence |
 
 #### 1.9.6 Sprint 5 Risks and Exit Criteria
+*Author: Nguyen Minh Duc | Review: Hao Lam | Edit: Duc Van*
 
 **Risks**
 
-- **Seven FGs concentrated in Sprint 5:** Start the workspace, AI, storage, and admin enablers in Sprint 4; freeze features on 2026-12-25; run feature, testing, deployment, and demo workstreams in parallel.
+- **Seven product FGs concentrated in Sprint 5:** Sprint 5 carries 1.5.4-1.5.10 plus the delivery group in 9 holiday-adjusted working days. Start the workspace, AI, storage, and admin enablers in Sprint 4; freeze features on 2026-12-25; run feature, testing, deployment, and demo workstreams in parallel; protect the release candidate with the 2026-12-26 to 2026-12-29 buffer.
+- **Measured capacity below the backlog:** Sprint 2 velocity is 18 tasks per 15-day sprint. Sprint 5 has about 11 tasks of capacity against a 27-task list. Apply the preserve-the-group rule: keep all 11 groups, reduce the depth of the resource repository and analytics items, and parallelize documentation and QA with engineering.
 - **Holiday availability:** Confirm ceremony dates early and use asynchronous check-ins between 2026-12-24 and 2026-12-27.
 - **Live deployment or AI quota failure:** Deploy build B3 early, monitor quotas, and keep a local build plus recorded clips as the demo fallback.
-- **Test scope drift:** Re-baseline `test_plan.md` and `test_cases.md` to the 10-FG proposal and the implemented routes before execution.
+- **Test scope drift:** Re-baseline `test_plan.md` and `test_cases.md` to the 11-group baseline and the implemented routes before execution.
 - **Realtime workspace complexity:** Use the Sprint 4 spike results; if CRDT slips, fall back to autosave/polling for notes and static snapshots for the whiteboard.
+- **Mermaid or PDF build failure:** Validate diagram syntax during authoring, keep the mermaid.ink to kroki.io fallback, and run the PDF build before the internal freeze rather than on the submission day.
 
 **Exit criteria**
 
-- All 10 functional groups are implemented and discoverable through role-based navigation.
+- All 11 functional groups (10 product + 1 delivery) are implemented and discoverable through role-based navigation.
 - At least 50 test cases across at least 5 use cases are executed with evidence, failed cases are linked to bug reports, and no Critical or High defect remains open.
 - The live deployment is smoke-tested for all roles and at least 2-3 key workflows.
+- The 2026-12-26 to 2026-12-29 integration buffer is consumed or explicitly released in the Sprint Review, and no unplanned feature work enters after 2026-12-25.
 - The demo is rehearsed, every member presents at least one feature or section, and the reflective report and AI usage report are complete.
 - PA1-PA5 documents are updated to their final versions, and `PA5-Group09.zip` is submitted before the deadline.
 
@@ -412,7 +446,7 @@ Sprint 5 corresponds to PA5 and is the highest-risk sprint. It completes the rem
 ### **1.10 Risk Management Matrix**
 *Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
 
-The project involves several risks related to scheduling, technical complexity, and team coordination. The following risk matrix identifies the main issues and the mitigation strategies planned to reduce their impact.
+The project involves several risks related to scheduling, technical complexity, and team coordination. The following risk matrix identifies the main issues and the mitigation strategies planned to reduce their impact. Section 2.6 is the authoritative register with trigger, contingency, owner, and review cadence; this table is the sprint-level summary and carries the PA3 re-scored entries.
 
 | Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
@@ -424,16 +458,19 @@ The project involves several risks related to scheduling, technical complexity, 
 | Seven functional groups concentrated in Sprint 5 | High | High | Start workspace, AI, storage, and admin readiness tasks in Sprint 4; freeze features on 2026-12-25; run parallel workstreams |
 | Real-time workspace and whiteboard complexity | Medium | High | Run technical spikes in Sprint 4; fall back to autosave/polling for notes and static snapshots for the whiteboard if CRDT slips |
 | AI gives direct answers or solves homework | Medium | High | Enforce guardrails in prompts, add adversarial test cases, review AI outputs before release |
-| Test documents drift from the current feature baseline | High | High | Re-baseline `test_plan.md` and `test_cases.md` to the proposal's 10 FGs and implemented routes before execution |
+| Test documents drift from the current feature baseline | High | High | Re-baseline `test_plan.md` and `test_cases.md` to the 11-group baseline and implemented routes before execution |
 | Time constraints from academic workload | High | Medium | Break work into small tasks and prioritize must-have features |
 | Live deployment or AI quota failure during the demo | Medium | High | Deploy build B3 early, monitor quotas, and keep a local build plus recorded clips as fallback |
 | Holiday availability during Sprint 5 | Medium | Medium | Confirm ceremony dates early and use asynchronous check-ins between 2026-12-24 and 2026-12-27 |
 | Cost or deployment issues | Low | Medium | Use low-cost architecture and keep deployment choices simple |
+| Capacity shortfall after velocity measurement | High | High | Use the measured 18-task-per-sprint capacity, reduce depth instead of removing groups, freeze features on 2026-12-25, and protect 2026-12-26 to 2026-12-29 as a buffer (owner: Hao Lam; trigger: Sprint 3 closes below 16 of 20 tasks) |
+| Mermaid or PDF build failure before submission | Medium | Medium | Validate diagram syntax during authoring, keep the mermaid.ink to kroki.io fallback, and build PDFs before the internal freeze rather than on the submission day (owner: Hao Lam; trigger: any Mermaid parse error) |
+| Ambiguous or late TA feedback | Medium | Medium | Transcribe every note into the Changes.md Feedback Closure Matrix, confirm the interpretation with a reviewer, and record deferrals with a rationale (owner: Duc Van; trigger: a note stays unclear for more than one day) |
 
 ### **1.11 Summary**
 *Author: Duc Van | Review: Hao Lam | Edit: Tri Le*
 
-Mentora is designed as a practical, student-centered software project that balances usability, academic value, and manageable implementation complexity. The project plan organizes work through clear scope boundaries, team responsibilities, a work breakdown structure aligned with the proposal's 10 functional groups, a five-sprint schedule with a build plan, detailed Sprint 3-5 backlogs, and a risk management strategy. Sprint 3 focuses on use cases, prototypes, and authentication; Sprint 4 on architecture, discovery, and booking; Sprint 5 on completing the remaining functional groups, testing, deployment, and the final demo. This structure supports the delivery of a functional early version of the platform while maintaining strong documentation and project discipline throughout the development cycle.
+Mentora is designed as a practical, student-centered software project that balances usability, academic value, and manageable implementation complexity. The project plan organizes work through clear scope boundaries, team responsibilities, a work breakdown structure aligned with the 11 functional groups (10 product plus 1 delivery group), a five-sprint schedule with a build plan re-baselined from measured Sprint 2 velocity, detailed Sprint 3-5 backlogs, and a risk management strategy that names the Sprint 5 integration buffer. Sprint 3 focuses on use cases, prototypes, and authentication; Sprint 4 on architecture, discovery, and booking; Sprint 5 on completing the remaining product functional groups, the delivery group, testing, deployment, and the final demo. This structure supports the delivery of a functional early version of the platform while maintaining strong documentation and project discipline throughout the development cycle.
 ---
 
 ## **2. PA2 Plan Additions (PLAN-01, PLAN-02, PLAN-06)**
@@ -452,8 +489,8 @@ A deliverable is a verifiable output with an owner, a reviewer, a due date, a re
 | D1.2 | PA1 | Vision Document draft | Tri Le | Hao Lam | 2026-10-16 | TAs | Problem statement, product position, features, and NFRs present | SCRUM-1 |
 | D1.3 | PA1 | Use cases, architecture, and test documents | Duc Nguyen, Hao Lam, Duc Van | Hao Lam | 2026-10-16 | TAs | Documents reviewed and merged | SCRUM-6, SCRUM-8, SCRUM-10 |
 | D1.4 | PA1 | Team contract, tool and Scrum setup, weekly reports, AI log | Duc Van, Dat Nguyen, Hao Lam | Hao Lam | 2026-10-16 | TAs | Team approval and review evidence recorded | SCRUM-3, SCRUM-7, SCRUM-8 |
-| D2.1 | PA2 | Project Plan v2 | Duc Van, Dat Nguyen, Duc Nguyen, Hao Lam | Hao Lam | 2026-11-06 | TAs | All PA2 plan sections complete and consistent with Jira | SCRUM-17, SCRUM-18, SCRUM-19, SCRUM-20, SCRUM-21, SCRUM-22 |
-| D2.2 | PA2 | Vision Document v2 | Tri Le, Duc Nguyen, Dat Nguyen, Hao Lam | Hao Lam | 2026-11-06 | TAs | Positioning, stakeholders, assumptions, features, NFRs, and Mermaid workflows complete | SCRUM-23, SCRUM-24, SCRUM-25, SCRUM-26, SCRUM-27, SCRUM-28 |
+| D2.1 | PA2 | Project Plan v1.2 | Duc Van, Dat Nguyen, Duc Nguyen, Hao Lam | Hao Lam | 2026-11-06 | TAs | All PA2 plan sections complete and consistent with Jira | SCRUM-17, SCRUM-18, SCRUM-19, SCRUM-20, SCRUM-21, SCRUM-22 |
+| D2.2 | PA2 | Vision Document v1.2 | Tri Le, Duc Nguyen, Dat Nguyen, Hao Lam | Hao Lam | 2026-11-06 | TAs | Positioning, stakeholders, assumptions, features, NFRs, and Mermaid workflows complete | SCRUM-23, SCRUM-24, SCRUM-25, SCRUM-26, SCRUM-27, SCRUM-28 |
 | D2.3 | PA2 | Spec Kit initialization and training evidence | Hao Lam, Tri Le, All members | Dat Nguyen | 2026-11-06 | TAs | Artifacts under `/src`; `constitution.md` present; training log complete | SCRUM-15, SCRUM-16 |
 | D2.4 | PA2 | AI usage report and weekly reports | Duc Nguyen, Dat Nguyen, Hao Lam | Hao Lam | 2026-11-06 | TAs | AI log and Sprint Planning, Scrum, and Review records complete | SCRUM-29, SCRUM-30, SCRUM-31 |
 | D2.5 | PA2 | PA2 submission package | Hao Lam | Team (All) | 2026-11-06 | Moodle / TAs | Markdown and PDF sources, Git log, and `PA2-Group09.zip` verified | SCRUM-32 |
@@ -481,17 +518,17 @@ Assumptions are conditions the plan treats as true without proof. They are not r
 ### **2.3 Five-Sprint Scrum Schedule**
 *Author: Duc Van, Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
-The project follows the PA2-2026 Scrum structure: five sprints, each mapped to one project assignment (Sprint 1 = PA1 through Sprint 5 = PA5) and lasting 2-3 weeks. Only the current sprint is fully detailed; later sprints list the planned scope and are detailed at their own Sprint Planning. The Jira board is the source of truth for task status and dates.
+The project follows the PA2-2026 Scrum structure: five sprints, each mapped to one project assignment (Sprint 1 = PA1 through Sprint 5 = PA5) and lasting 2-3 weeks. Sprint 3 is the active PA3 sprint; Sprints 1-2 are closed and their measured outcomes feed the capacity model in Section 1.6.1. Sprints 4-5 list the planned scope and are detailed at their own Sprint Planning. The Jira board is the source of truth for task status and dates.
 
 | Sprint | PA | Duration | Sprint goal | Main outcomes | Detail level | Jira sprint |
 |---|---|---|---|---|---|---|
 | Sprint 1 | PA1 | 2026-10-01 to 2026-10-16 (2 weeks) | Establish the requirements and planning baseline | Project proposal, existing app survey, vision draft, use cases, architecture, test documents, team contract, Scrum setup | Completed | PA1 - Docs and Submission |
-| Sprint 2 | PA2 | 2026-10-17 to 2026-11-06 (3 weeks) | Produce the reviewed plan, vision, and Spec Kit baseline | Project Plan v2, Vision Document v2, Spec Kit artifacts in `/src`, AI usage report, weekly reports, Jira evidence | **Detailed backlog** | PA2 |
-| Sprint 3 | PA3 | 2026-11-07 to 2026-11-27 (3 weeks) | Deliver the first core vertical slice | Revised plan and vision after TA feedback, authentication, tutor discovery, booking with slot locking, updated tests | Task list | PA3 |
-| Sprint 4 | PA4 | 2026-11-28 to 2026-12-18 (3 weeks) | Complete the planned feature set | Homework, reminders, schedule management, AI guardrails, integration tests, release-candidate documentation | Task list | PA4 |
-| Sprint 5 | PA5 | 2026-12-19 to 2026-12-31 (2 weeks) | Release and demonstrate the product | AI-assisted study features, defect fixes, final documentation, demo rehearsal, final submission | Task list | PA5 |
+| Sprint 2 | PA2 | 2026-10-17 to 2026-11-06 (3 weeks) | Produce the reviewed plan, vision, and Spec Kit baseline | Project Plan v1.2, Vision Document v1.2, Spec Kit artifacts in `/src`, AI usage report, weekly reports, Jira evidence; 18/18 committed issues completed | Closed — measured velocity 18/18 | PA2 |
+| Sprint 3 | PA3 | 2026-11-07 to 2026-11-27 (3 weeks) | Deliver the first core vertical slice | Revised plan and vision after TA feedback, full use-case model and specification with prototypes, authentication FG (1.5.1), updated tests, PA3 package | **Detailed backlog (Section 1.7)** | PA3 |
+| Sprint 4 | PA4 | 2026-11-28 to 2026-12-18 (3 weeks) | Complete the planned feature set | C4 architecture and deployment documentation, discovery FG (1.5.2), booking FG (1.5.3), generated tests, release-candidate documentation | Task list (Section 1.8) | PA4 |
+| Sprint 5 | PA5 | 2026-12-19 to 2026-12-31 (2 weeks) | Release and demonstrate the product | Remaining seven product FGs (1.5.4-1.5.10), delivery group (1.5.11), 50+ executed tests, defect fixes, final documentation, demo rehearsal, final submission | Task list (Section 1.9) | PA5 |
 
-Sprint 2 is the active PA2 window. The Sprint 3-5 dates follow the team contract milestone windows and must be confirmed in Jira at each Sprint Planning. If the Jira board still shows the PA1 sprint ending on 2026-10-29, create the PA2 sprint before further work and align its dates with this table.
+Sprint 3 is the active PA3 window. The Sprint 4-5 dates follow the team contract milestone windows and must be confirmed in Jira at each Sprint Planning. Sprint 2 closed at 18/18 committed issues on 2026-10-31, ahead of the 2026-11-06 window; that result is the measured velocity baseline used in Section 1.6.1. The PA3 Jira sprint starts on 2026-11-09.
 
 **Five-sprint timeline**
 
@@ -548,7 +585,7 @@ Jira board: [SCRUM board](https://clc-team-eg19w8mh.atlassian.net/jira/software/
 
 ![Jira Sprint 2 Board](../assets/jira-sprint2.png)
 
-Sprint 3-5 remain task lists only, as PA2-2026 permits. Their tasks will be detailed at each Sprint Planning.
+Sprint 2 closed on 2026-10-31 with 18 of 18 committed Jira issues in DONE state, which is the measured velocity baseline cited in Sections 1.6.1 and 2.3. Sprint 3 is now fully detailed in Section 1.7; Sprints 4-5 remain task lists and will be detailed at their own Sprint Planning.
 
 ### **2.5 Multi-Sprint Software Build Plan**
 *Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van, Tri Le*
@@ -566,34 +603,36 @@ flowchart LR
         B1["Build 0.2 Spec Baseline<br/>(Spec Kit & Scaffold Core)"]
     end
     subgraph S3 ["Sprint 3 (PA3)"]
-        B2["Build 0.3 Alpha<br/>(Discovery, Match & Booking)"]
+        B2["Build 0.3 Alpha<br/>(Authentication Slice & Use Cases)"]
     end
     subgraph S4 ["Sprint 4 (PA4)"]
-        B3["Build 0.4 Beta<br/>(Shared Workspace & AI Buffs)"]
+        B3["Build 0.4 Beta<br/>(Discovery, Booking & Architecture)"]
     end
     subgraph S5 ["Sprint 5 (PA5)"]
-        B4["Build 1.0 Demo RC<br/>(Hardened Release Candidate)"]
+        B4["Build 1.0 Demo RC<br/>(Remaining FGs, QA & Release)"]
     end
 
     B0 -->|Spec Scaffolding| B1
     B1 -->|Vertical Slice Dev| B2
-    B2 -->|Real-time Collab| B3
-    B3 -->|QA & Hardening| B4
+    B2 -->|Match & Book| B3
+    B3 -->|Workspace, AI & QA| B4
 ```
 
 #### **2.5.1 Multi-Sprint Build Schedule Overview**
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van, Tri Le*
 
 | Build | Sprint / Phase | Target Date | Milestone Focus | Primary Artifact Bundle | Deployment Target | Exit Gate Criterion |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Build 0.1 Proto** | Sprint 1 (PA1) | 2026-10-16 | Requirements & UI Prototype Baseline | Interactive HTML/Tailwind Prototype (`ui-prototype/`), Architecture Baseline (`software_architecture_document.md`), Vision Document v1.2 | Local static preview, GitHub Pages | All PA1 documentation merged; interactive UI screens navigable; zero critical UX blockers |
-| **Build 0.2 Spec Baseline** | Sprint 2 (PA2) | 2026-11-06 | Specification-Driven Dev & Scaffolding | GitHub Spec Kit integration under `/src`, `constitution.md`, Project Plan v2, Vision Document v2, CI lint & test harness | GitHub Actions CI, Local Node.js 20 environment | `specify-cli` validated; constitution ratified; clean build with 0 TypeScript/ESLint errors |
-| **Build 0.3 Alpha** | Sprint 3 (PA3) | 2026-11-27 | Core Vertical Slice (Discovery & Booking) | Next.js 16 App Router, Google SSO gate, Meowtor Compatibility ribbons (% match), 10-minute pessimistic calendar booking | Cloudflare Pages Preview + Supabase Staging | End-to-end user journey: Mentee logs in, finds mentor by course code, locks slot, invite generated |
-| **Build 0.4 Beta** | Sprint 4 (PA4) | 2026-12-18 | Real-Time Collaboration & AI Study Buffs | Two-Person Shared Academic Workspace (WYSIWYG Markdown + Canvas Whiteboard), Gemini Flash Meowtor post-session summaries & quizzes | Vercel / Cloudflare Staging + Supabase Production | WebSocket note sync < 100ms; zero audio/video leaks; Meowtor generates valid JSON flashcard decks < 2.0s |
-| **Build 1.0 Final Demo RC** | Sprint 5 (PA5) | 2026-12-31 | Feature-Complete Release Candidate | Hardened production app, complete reputation & review loops, resource repository, full test suite (>80% coverage) | Production Public Edge URL + Archived Demo Package | Zero P0/P1 defects; rehearsal walkthrough completed within 10 min demo limit; archive < 20MB |
+| **Build 0.2 Spec Baseline** | Sprint 2 (PA2) | 2026-11-06 | Specification-Driven Dev & Scaffolding | GitHub Spec Kit integration under `/src`, `constitution.md`, Project Plan v1.2, Vision Document v1.2, CI lint & test harness | GitHub Actions CI, Local Node.js 20 environment | `specify-cli` validated; constitution ratified; clean build with 0 TypeScript/ESLint errors |
+| **Build 0.3 Alpha** | Sprint 3 (PA3) | 2026-11-27 | Authentication Vertical Slice & Use-Case Baseline | Next.js 16 App Router, Google SSO gate, onboarding and RBAC, use-case model and specifications with prototype screenshots, PA3 package | Cloudflare Pages Preview + Supabase Staging | Mentee, mentor, and admin sign in; RBAC and suspended-account checks pass; UC-01 to UC-11 specified; PA3 package complete |
+| **Build 0.4 Beta** | Sprint 4 (PA4) | 2026-12-18 | Discovery, Booking & Architecture Baseline | C4 Level 1-3 and deployment diagrams, Meowtor compatibility ribbon (% match), 10-minute pessimistic slot lock, cancel and reschedule, generated tests | Vercel / Cloudflare Staging + Supabase Production | Mentee finds a mentor by course code and books a conflict-free slot; concurrent booking test passes; C4 diagrams match the code |
+| **Build 1.0 Final Demo RC** | Sprint 5 (PA5) | 2026-12-29 | Remaining Product FGs, Delivery Group & Release Candidate | Hardened production app, two-person workspace, Meowtor synthesis, ratings, resource repository, admin console, 50+ executed tests, demo package | Production Public Edge URL + Archived Demo Package | Zero P0/P1 defects; 50+ test cases executed; live deployment smoke-tested; rehearsal completed within the demo limit; archive < 20MB |
 
 ---
 
 #### **2.5.2 Detailed Build Specifications & Exit Criteria**
+*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van, Tri Le*
 
 ##### **1. Build 0.1 Proto (Sprint 1 / PA1 — Baseline)**
 - **Scope & Objectives:** Establish architectural viability and validate user experience patterns across secondary, high school, and university student cohorts.
@@ -604,7 +643,7 @@ flowchart LR
   - Design review sign-off by all 5 team members.
   - Verification that the text-and-whiteboard paradigm successfully replaces high-bandwidth video conferencing.
 
-##### **2. Build 0.2 Spec Baseline (Sprint 2 / PA2 — Current Active Increment)**
+##### **2. Build 0.2 Spec Baseline (Sprint 2 / PA2 — Closed Increment)**
 - **Scope & Objectives:** Implement Specification-Driven Development (SDD) via official Spec Kit tooling under `/src`, ratify operational invariants, and formalize Scrum governance.
 - **Artifacts:**
   - Ratified `src/constitution.md` defining the 5 foundational engineering principles (Vendor neutrality, Zero-cost edge, Student privacy, Human-led pedagogy, Sub-100ms real-time sync).
@@ -614,48 +653,50 @@ flowchart LR
   - Spec Kit CLI runs cleanly without dependency warnings.
   - Automated PDF build pipeline (`scripts/md2pdf.py`) successfully builds all documentation without layout truncation.
 
-##### **3. Build 0.3 Alpha (Sprint 3 / PA3 — Core Vertical Slice)**
-- **Scope & Objectives:** Deliver the foundational user acquisition and matchmaking engine running live on cloud staging infrastructure.
+##### **3. Build 0.3 Alpha (Sprint 3 / PA3 — Authentication Vertical Slice)**
+- **Scope & Objectives:** Deliver the first end-to-end functional group and the complete use-case baseline required by PA3.
 - **Artifacts:**
-  - Google SSO authentication with institutional domain detection (`@clc.fitus.edu.vn`, `@hcmus.edu.vn`).
-  - Course-grounded mentor discovery engine supporting multi-facet filtering (course codes, syllabus tags, availability).
+  - Google SSO authentication with institutional domain detection (`@clc.fitus.edu.vn`, `@hcmus.edu.vn`), onboarding, role provisioning, protected routes, and suspended-account handling.
+  - Use-case model with actors and include/extend/generalization relationships covering all 11 functional groups.
+  - Use-case specifications for UC-01 to UC-11 with main flow, alternative flows, preconditions, postconditions, and prototype screenshots.
+  - `Changes.md` documenting the plan and vision revisions.
+- **Verification & DoD Exit Criteria:**
+  - First login, denied OAuth, suspended account, and RBAC checks pass end-to-end on a clean environment.
+  - Every functional requirement maps to at least one use case and one prototype screen.
+  - No open Critical or High defect remains in authentication by 2026-11-25.
+
+##### **4. Build 0.4 Beta (Sprint 4 / PA4 — Discovery & Booking)**
+- **Scope & Objectives:** Deliver the discovery and booking functional groups and a C4 architecture that matches the implemented code.
+- **Artifacts:**
+  - C4 Level 1 System Context, Level 2 Container, Level 3 frontend and backend components, and deployment diagram.
+  - Course-grounded mentor discovery with multi-facet filtering (course codes, syllabus tags, availability).
   - Meowtor Semantic Matching Ribbon displaying contextual compatibility match percentage (`% match`).
-  - Conflict-free interactive calendar dispatcher utilizing PostgreSQL pessimistic row locks (`FOR UPDATE SKIP LOCKED`) with 10-minute auto-release holds.
+  - Conflict-free booking with PostgreSQL pessimistic row locks (`FOR UPDATE SKIP LOCKED`), 10-minute holds, cancel, and reschedule.
+  - Spec Kit artifacts and generated tests for FG2 and FG3.
 - **Verification & DoD Exit Criteria:**
-  - Multi-facet search latency $< 300\text{ ms}$ across 1,000 synthetic tutor listings.
+  - Multi-facet search latency < 300 ms across 1,000 synthetic tutor listings.
   - Double-booking prevention tested under concurrent booking requests.
-  - Automated unit test suite passing with $\ge 75\%$ code coverage on authentication and booking controllers.
+  - C4 diagrams and deployment diagram match the actual repository and runtime configuration.
+  - No open Critical or High defect remains in discovery or booking.
 
-##### **4. Build 0.4 Beta (Sprint 4 / PA4 — Collaboration & Retention Engine)**
-- **Scope & Objectives:** Unify live mentoring collaboration with automated post-session retention reinforcement.
+##### **5. Build 1.0 Final Demo RC (Sprint 5 / PA5 — Remaining FGs & Release)**
+- **Scope & Objectives:** Complete the remaining seven product functional groups and the delivery group, execute the test plan, deploy, and package the final demo.
 - **Artifacts:**
-  - Real-time Two-Person Shared Academic Workspace with dual-cursor presence, LaTeX math formatting, and rich-text editing.
-  - Integrated stylus-friendly Whiteboard canvas supporting freehand drawing, vector geometry, and formula sketching.
-  - Meowtor AI copilot post-session active recall pipelines: Executive concept summaries, 3-day adaptive study plans, and diagnostic quizzes/flashcard generator.
-  - Post-session review and Koban reputation coin allocation.
+  - Two-person shared workspace with dual-cursor WYSIWYG notes, LaTeX, code blocks, and stylus whiteboard.
+  - Meowtor diagnostic intake, post-session synthesis, and quiz/flashcard generation with guardrails.
+  - Ratings, reputation badges, Koban rewards, course resource repository, and admin verification and moderation.
+  - 50+ executed test cases, bug report, deployment evidence, reflective report, and `PA5-Group09.zip`.
 - **Verification & DoD Exit Criteria:**
-  - Real-time character and stroke sync latency $< 100\text{ ms}$ over WebSocket connections.
-  - Strict zero audio/video surveillance verification (no WebRTC media tracks opened).
-  - AI prompt safety filters verified against prompt-injection and direct-answer leaks (OWASP LLM 2026).
-  - Meowtor output conforms $100\%$ to structured Pydantic schemas.
-
-##### **5. Build 1.0 Final Demo RC (Sprint 5 / PA5 — Final Release Candidate)**
-- **Scope & Objectives:** Production hardening, final user acceptance testing (UAT), security compliance audit, and live demo packaging.
-- **Artifacts:**
-  - Feature-complete Mentora web application deployed on Cloudflare Pages and Supabase.
-  - Curated course resource repository with Cloudflare R2 zero-egress PDF downloads.
-  - Complete automated test suite covering unit, integration, and end-to-end Cypress/Playwright regression flows.
-  - Rehearsed 10-minute presentation demo script and `PA5-Group09.zip` submission archive.
-- **Verification & DoD Exit Criteria:**
-  - $0$ unresolved Critical (P0) or High (P1) defects in Jira.
-  - End-to-end automated regression suite achieves $100\%$ pass rate.
-  - Lighthouse performance score $\ge 90$, Accessibility score $\ge 95$ (WCAG 2.2 AA compliant).
-  - Final submission bundle strictly respects the 20 MB size constraint.
+  - All 11 functional groups (10 product + 1 delivery) are implemented and discoverable through role-based navigation.
+  - Zero unresolved Critical (P0) or High (P1) defects in Jira.
+  - At least 50 test cases across at least 5 use cases are executed with evidence.
+  - The 2026-12-26 to 2026-12-29 integration buffer is consumed or released, and the live deployment is smoke-tested for all roles.
+  - The final submission archive respects the 20 MB size constraint.
 
 ### **2.6 Risk Management Matrix Update with Spec Kit & LLM entries**
 *Author: Duc Van | Review: Hao Lam | Edit: Dat Nguyen*
 
-This matrix retains all PA1 risks from Section 1.7 and adds the risks introduced by the PA2 tooling and AI stack. Probability and impact are qualitative team estimates; they are reviewed every sprint and revised when new evidence appears.
+This matrix retains all risks from Section 1.10 and adds the risks introduced by the PA2 tooling and AI stack, plus the PA3 re-plan entries. Probability and impact are qualitative team estimates; they are reviewed every sprint and revised when new evidence appears. The PA3 re-score uses the measured Sprint 2 result of 18 completed issues in 15 working days as the capacity baseline.
 
 | ID | Risk | Category | Probability | Impact | Response | Mitigation | Trigger | Contingency | Owner | Review |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -666,7 +707,7 @@ This matrix retains all PA1 risks from Section 1.7 and adds the risks introduced
 | R5 | Technical bugs in booking and AI workflows | Technology | Medium | High | Reduce | Perform unit and functional testing before sprint completion | Failing build or failed test case | Fix before merge; roll back the change if needed | Nguyen Minh Duc | Each build |
 | R6 | Reminder and schedule logic errors (time zones, duplicates, stale reminders) | Technology | Medium | Medium | Reduce | Add dedicated test cases and a way to simulate time in the test environment | Timezone or duplicate-reminder defect found | Disable the feature flag and patch | Dat Nguyen | Sprint 4 |
 | R7 | AI gives direct answers or solves homework | AI | Medium | High | Reduce | Enforce guardrails in prompts, add adversarial test cases, review AI outputs before release | An adversarial prompt bypasses the guardrail | Disable the endpoint until the guardrail is fixed | Tri Le | Each AI release |
-| R8 | Time constraints from academic workload | People | High | Medium | Reduce | Break work into small tasks and prioritize must-have features | Two missed due dates in one sprint | Descope nice-to-have work and ask the team for help | Hao Lam | Each Sprint Planning |
+| R8 | Time constraints from academic workload | People | High | Medium | Reduce | Break work into small tasks, prioritize must-have features, and de-scope depth instead of removing a functional group | Two missed due dates in one sprint | Descope nice-to-have depth and ask the team for help | Hao Lam | Each Sprint Planning |
 | R9 | Cost or deployment issues | Technology | Low | Medium | Reduce | Use low-cost architecture and keep deployment choices simple | Usage reaches 80% of a free-tier quota | Switch to a fallback free provider or manual mode | Hao Lam | Each sprint |
 | R10 | Spec Kit setup and workflow friction | Tooling | High | Medium | Reduce | Train every member, assign one setup owner, and verify artifacts under `/src` | Setup is blocked for more than 1 day | Pair session and manual spec fallback | Hao Lam | Sprint 2 |
 | R11 | Spec Kit artifacts or constitution drift from the implementation | Tooling | Medium | High | Reduce | Treat `constitution.md` as a review checklist and re-sync the spec each sprint | A pull request changes behaviour without a spec update | Block the merge and add a spec-sync task | Dat Nguyen | Each Sprint Review |
@@ -675,6 +716,9 @@ This matrix retains all PA1 risks from Section 1.7 and adds the risks introduced
 | R14 | LLM hallucination in explanations, code, or documentation | AI | Medium | High | Reduce | Require human review, add tests, and keep prompt guardrails; never merge unreviewed AI output | An incorrect AI output is found in review | Block the release, correct the output, and retest | Tri Le | Each AI release |
 | R15 | LLM provider outage, rate limiting, or model deprecation | AI | Low | High | Accept | Monitor provider status and keep prompts model-agnostic | Provider returns 5xx or rate-limit errors for more than 1 day | Switch to a fallback model or manual mode | Hao Lam | Each sprint |
 | R16 | Prompt data privacy or AI-policy violation | AI | Low | High | Avoid | Do not send personal data or secrets in prompts; redact inputs and follow the AI declaration policy | PII or a secret is detected in a prompt or log | Stop the use case, purge the log, and review the policy | Duc Van | Each AI release |
+| R17 | Capacity shortfall after the PA3 velocity measurement | Process | High | High | Reduce | Plan to the measured 18-task capacity per 15-day sprint, reduce depth rather than removing groups, freeze features on 2026-12-25, and protect the 2026-12-26 to 2026-12-29 buffer | Sprint 3 closes below 16 of 20 tasks, or a Sprint 5 task slips past 2026-12-25 | Reduce the depth of the resource repository and analytics items; move documentation and packaging into the buffer | Hao Lam | Each Sprint Review |
+| R18 | Mermaid or PDF build failure before submission | Tooling | Medium | Medium | Reduce | Validate diagram syntax during authoring, keep the mermaid.ink to kroki.io fallback, and run the PDF build before the internal freeze | Any `Mermaid rendering failed` or `Markdown image not found` error | Fix the diagram source or use a local Mermaid CLI; never delete a required diagram | Hao Lam | Every build |
+| R19 | Ambiguous or late PA2 TA feedback | Process | Medium | Medium | Reduce | Transcribe every TA note into the Changes.md Feedback Closure Matrix, confirm the interpretation with a reviewer, and record deferrals with a rationale | A TA note stays unclear for more than one working day | Ask the TA for clarification or record the chosen interpretation as an approved assumption | Duc Van | PA3 revision window |
 
 **Response key**
 
