@@ -32,3 +32,8 @@ scratch/
 .envrc
 .commandcode/
 .opencode/
+
+# Local agent and Spec Kit tooling
+.kiro/
+.specify/
+specs/
