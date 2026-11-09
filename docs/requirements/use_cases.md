@@ -267,7 +267,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-01 here. Expected file: `screenshots/UC-01.jpg`.
+![UC-01 Prototype Screen](../../screenshots/UC-01.png)
 
 ---
 
@@ -304,7 +304,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-02 here. Expected file: `screenshots/UC-02.jpg`.
+![UC-02 Prototype Screen](../../screenshots/UC-02.png)
 
 ---
 
@@ -342,7 +342,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-03 here. Expected file: `screenshots/UC-03.jpg`.
+![UC-03 Prototype Screen](../../screenshots/UC_03.png)
 
 ---
 
@@ -380,7 +380,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-04 here. Expected file: `screenshots/UC-04.jpg`.
+![UC-04 Prototype Screen](../../screenshots/UC_04.png)
 
 ---
 
@@ -418,7 +418,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-05 here. Expected file: `screenshots/UC-05.jpg`.
+![UC-05 Prototype Screen](../../screenshots/UC-05.png)
 
 ---
 
@@ -449,7 +449,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-06 here. Expected file: `screenshots/UC-06.jpg`.
+![UC-06 Prototype Screen](../../screenshots/UC-06.png)
 
 ---
 
@@ -480,7 +480,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-07 here. Expected file: `screenshots/UC-07.jpg`.
+![UC-07 Prototype Screen](../../screenshots/UC-07.png)
 
 ---
 
@@ -511,7 +511,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-08 here. Expected file: `screenshots/UC-08.jpg`.
+![UC-08 Prototype Screen](../../screenshots/UC-08.png)
 
 ---
 
@@ -539,7 +539,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-09 here. Expected file: `screenshots/UC-09.jpg`.
+![UC-09 Prototype Screen](../../screenshots/UC-09.png)
 
 ---
 
@@ -571,7 +571,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-10 here. Expected file: `screenshots/UC-10.jpg`.
+![UC-10 Prototype Screen](../../screenshots/UC-10.png)
 
 ---
 
@@ -600,7 +600,7 @@ flowchart TB
 
 **Prototype Screens**
 
-> TODO: Add the verified existing-prototype screenshot for UC-11 here. Expected file: `screenshots/UC-11.jpg`.
+![UC-11 Prototype Screen](../../screenshots/UC-11.png)
 
 ---
 
