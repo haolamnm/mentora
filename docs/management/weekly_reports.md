@@ -1,13 +1,13 @@
 # Weekly Scrum Reports & Meeting Minutes
-## Sprint 1-2 (PA1-PA2) - Mentora
+## Sprint 1-3 (PA1-PA3) - Mentora
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
 **Author:** Hao Lam  
 **Review:** Dat Nguyen, Duc Van  
 **Edit:** Duc Nguyen, Tri Le  
 **Process:** Scrum (Sprint 1: 2026-10-01 to 2026-10-16; Sprint 2: 2026-10-17 to 2026-11-06)  
-**Version:** 1.1  
-**Date:** 2026-10-21  
+**Version:** 1.2
+**Date:** 2026-11-09
 
 ---
 
@@ -391,3 +391,143 @@ The team conducted a line-by-line verification of all PA2 deliverables against t
    - Fresh Git commit log exported to `git_log.txt`.
    - Automated packaging pipeline via `scripts/package_pa2.sh` generating `dist/PA2-Group09.zip` (< 20 MB).
    - All 5 team members gave unanimous sign-off for PA2 Moodle submission.
+
+---
+
+## 10. Sprint 3 Planning Meeting Minutes
+*Author: Team (All) | Review: TODO — verified reviewer | Edit: TODO — verified editor*
+*Date: 2026-11-07 | Channel: TODO — attach verified meeting record*
+*Attendance: TODO — record only from the meeting record*
+
+### 10.1 Planning Objective
+
+Sprint 3 focuses on completing the PA3 documentation package for the **Account
+Registration & Role Setup** functional group (FG1). The scope is documentation,
+traceability, prototype screenshot evidence, and reproducible packaging. No new
+frontend, Python, or backend implementation is authorized by this report.
+
+### 10.2 Confirmed Scope and Decisions
+
+| Area | Decision | Evidence/status |
+| :--- | :--- | :--- |
+| Base branch | Continue from `001-pa3-doc-revision` | Verified in repository; no merge claim made here |
+| Functional group | Account Registration & Role Setup (FG1) | Aligns the PA3 documents with the revised plan/vision |
+| Authentication wording | Open Google accounts; academic-domain detection is optional only | Must remain consistent across plan, vision, and use cases |
+| Packaging | Exclude `.git`; export full history as `git_log.txt` | Required because of the 20 MiB archive limit |
+| Screenshots | Reserve one TODO block per UC in `use_cases.md` | Human capture still required |
+| Human evidence | Jira Sprint 3 screenshot, demo link, and peer sign-off | TODO until supplied; no fabricated evidence |
+
+### 10.3 Sprint 3 Work Breakdown
+
+| ID | Work item | Status | Verification |
+| :--- | :--- | :--- | :--- |
+| PA3-DOC-01 | Add Sprint 3 report sections | **In progress** | This document |
+| PA3-DOC-02 | Add truthful PA3 AI interaction log | **In progress** | `ai_usage_appendix.md` |
+| PA3-DOC-03 | Mark screenshot insertion points for UC-01–UC-11 | **In progress** | `use_cases.md` |
+| PA3-PKG-01 | Add reproducible package script and 20 MiB gate | **In progress** | `scripts/package_pa3.sh` |
+| PA3-HUMAN-01 | Capture Jira Sprint 3 evidence | **TODO** | `docs/assets/jira-sprint3.png` |
+| PA3-HUMAN-02 | Capture prototype screenshots and demo evidence | **TODO** | Screenshot directory and verified demo link |
+| PA3-HUMAN-03 | Complete peer-review sign-off | **TODO** | Signed Sprint Review record |
+
+---
+
+## 11. Weekly Scrum Meeting 1 Minutes
+*Author: Team (All) | Review: TODO — verified reviewer | Edit: TODO — verified editor*
+*Date: 2026-11-14 | Channel: TODO — attach verified meeting record*
+*Attendance: TODO — record only from the meeting record*
+
+### 11.1 Status Review
+
+This section is a reserved report template. Before submission, replace each
+TODO with the verified participant update and Jira status; do not infer work
+from branch state or AI output.
+
+| Area | Done | Next | Blocker/evidence |
+| :--- | :--- | :--- | :--- |
+| PA3 documentation | TODO | Reconcile plan, vision, use cases, and Changes.md | TODO — reviewer evidence |
+| Screenshot evidence | TODO | Capture UC-01–UC-11 screens from the existing prototype | TODO — screenshot files |
+| Packaging | `package_pa3.sh` draft exists | Run final mandatory-artifact and size checks | TODO — final artifact set |
+| Human review | TODO | Complete peer sign-off | TODO — signed record |
+
+### 11.2 Decisions and Action Items
+
+- TODO: record verified decisions from the meeting.
+- TODO: record each action owner, Jira key, due date, and reviewer.
+- TODO: record blockers and their resolution evidence.
+
+---
+
+## 12. Weekly Scrum Meeting 2 Minutes
+*Author: Team (All) | Review: TODO — verified reviewer | Edit: TODO — verified editor*
+*Date: 2026-11-21 | Channel: TODO — attach verified meeting record*
+*Attendance: TODO — record only from the meeting record*
+
+### 12.1 Status Review
+
+This section must be completed from the second verified Sprint 3 meeting record.
+It must report actual FG1 documentation, screenshot, package, and review status;
+no invented percentages or defect counts are permitted.
+
+| Workstream | Verified status | Evidence |
+| :--- | :--- | :--- |
+| Use-case screenshot set | TODO | `docs/requirements/screenshots/` |
+| Jira Sprint 3 evidence | TODO | `docs/assets/jira-sprint3.png` or approved export |
+| PDF/document build | TODO | Build log and PDFs |
+| Package size/integrity | TODO | `unzip -t` output and byte count |
+
+### 12.2 Decisions and Action Items
+
+- TODO: record verified decisions from the meeting.
+- TODO: record actual remaining work and owners.
+- TODO: record any package-gate failure and its resolution.
+
+---
+
+## 13. Sprint Review & Retrospective
+*Author: Team (All) | Review: TODO — peer reviewer | Edit: TODO — verified editor*
+*Date: 2026-11-25 | Channel: TODO — attach verified review record*
+*Attendance: TODO — record only from the review record*
+
+### 13.1 Sprint Review
+
+The final review must audit the PA3 rubric against the actual files in the
+working tree and package. The following items are acceptance gates, not claims
+of completion:
+
+| Acceptance item | Status | Evidence |
+| :--- | :--- | :--- |
+| FG1 scope is consistent across plan, vision, and use cases | TODO | Cross-document review |
+| UC-01–UC-11 each contain a prototype screenshot or an approved TODO disposition | TODO | `use_cases.md` |
+| Sprint 3 Jira evidence is attached | TODO | `docs/assets/jira-sprint3.png` |
+| AI appendix contains only actual Sprint 3 interactions | TODO | `ai_usage_appendix.md` |
+| Package is valid and strictly under 20 MiB | TODO | `scripts/package_pa3.sh`, zip tests |
+| Demo link and peer sign-off are present | TODO | README and signed review |
+
+### 13.2 Retrospective Metrics
+
+Use only traceable counts from Jira, the defect log, and test execution. If a
+source does not exist for Sprint 1 or Sprint 2, report `N/A — no verified source`
+instead of estimating a percentage.
+
+| Metric | Formula | Source | Sprint 3 result |
+| :--- | :--- | :--- | :--- |
+| Defect density | Confirmed defects / completed Jira issues | Jira + defect log | TODO / N/A |
+| Rework rate | Reopened issues / completed issues | Jira changelog | TODO / N/A |
+| Escaped-defect rate | Post-integration defects / total defects | Defect log + review notes | TODO / N/A |
+| Test failure density | Failed cases / executed cases | Test report | TODO / N/A |
+| Requirement churn | Changed FRs / total FRs | `Changes.md` + TA notes | TODO / N/A |
+| Traceability coverage | FRs with UC + prototype + test / 36 | Traceability matrix | TODO / N/A |
+
+### 13.3 Jira Sprint 3 Evidence
+
+| Evidence | Location | Status |
+| :--- | :--- | :--- |
+| Sprint 3 board screenshot or approved export | `docs/assets/jira-sprint3.png` | TODO — human evidence required |
+| Jira task list and status audit | Link/export attached to review record | TODO |
+| Defect and rework source records | Jira changelog/defect log | TODO — do not infer |
+
+### 13.4 Retrospective Actions
+
+- TODO: record one improvement backed by the verified Sprint 3 evidence.
+- TODO: assign an owner and due date for each action.
+- TODO: complete peer-review sign-off after the evidence audit.

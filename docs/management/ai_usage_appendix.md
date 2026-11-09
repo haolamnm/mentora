@@ -6,15 +6,15 @@
 **Author:** Team (All)  
 **Review:** Hao Lam  
 **Edit:** Tri Le, Dat Nguyen  
-**Version:** 2.0 (PA2 Standards-Harmonized Edition)  
-**Date:** 2026-10-21  
+**Version:** 3.0 (PA3 Documentation Edition)
+**Date:** 2026-11-09
 
 ---
 
 ## 1. Declaration
 *Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
 
-In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)** and **Project Assignment 2 (PA2 - Sprint 2)**. 
+In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)**, **Project Assignment 2 (PA2 - Sprint 2)**, and the **PA3 documentation pass**.
 
 The team affirms the following governance principles:
 1. **Strict Human-in-the-Loop Oversight:** AI models were utilized strictly for structural brainstorming, formatting assistance, boilerplate scaffolding, and document consistency checks. Every architectural decision, code artifact, database schema, and written requirement underwent independent human verification, manual editing, and team review prior to commit and merge.
@@ -58,6 +58,22 @@ The team affirms the following governance principles:
 
 ---
 
+### 2.3 Sprint 3 (PA3) Interaction Log
+*Author: Team (All) | Review: TODO — human reviewer | Edit: TODO — verified editor*
+
+Only the interaction used for this documentation-only implementation is recorded
+below. Any additional Sprint 3 entries must be appended from the actual tool
+history, with the original prompt/context and human verification outcome.
+
+| Tool | Access Time | Prompt / Interaction Context | Purpose | Output & Human Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| **Codex workspace agent** | `2026-11-09` | *"Implement the PA3 documentation and packaging plan on `001-pa3-doc-revision`; do not touch frontend or Python/backend code; leave screenshot locations as TODO."* | Update the PA3 Markdown documents and add the reproducible package script. | Updated `plan.md`, weekly reports, AI appendix, and use-case screenshot TODO blocks; added `scripts/package_pa3.sh`. Human verification of report facts, screenshots, Jira evidence, and final archive remains TODO. |
+
+**Sprint 3 logging rule:** Do not add Kiro, Claude, Stitch, Google Antigravity,
+or other tool entries unless the team has a corresponding real prompt/output
+record. The screenshot, Jira, demo, and peer-review items are human evidence and
+must not be represented as AI-generated evidence.
+
 ## 3. Tool Accounts & Governance
 *Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
 
@@ -65,6 +81,7 @@ All team members operate under approved academic accounts with strict compliance
 * **GitHub Education:** Verified student developer pack access for all 5 team members (`haolamnm`, `anhtri2407`, `JohnZ9696`, `Duc21026`, `Juanedas`).
 * **Google Antigravity (Gemini 3.8 Flash):** Student-tier pairing CLI for code analysis, markdown compilation, and document validation.
 * **Specify CLI (`specify-cli` v1.2.2):** Official Specification-Driven Development CLI installed via `uv tool` for repository specification management.
+* **Codex workspace agent:** Used for the PA3 documentation-only edits and packaging-script draft recorded in Section 2.3; human review remains required.
 
 **Academic Integrity Attestation:**  
 All final document prose, architecture specifications, test matrices, and code implementations were curated, tested, and approved by the five student contributors of Group 09. Zero third-party proprietary software was used without attribution.

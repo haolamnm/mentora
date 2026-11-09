@@ -265,6 +265,10 @@ flowchart TB
 **Special Requirements**
 - No email-domain gating at any layer (edge or backend); TLS 1.3 in transit; JWT in HTTP-only cookie (no localStorage); response time < 1.5 s FCP; rate limiting enforced at the Cloudflare Worker.
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-01 here. Expected file: `screenshots/UC-01.jpg`.
+
 ---
 
 ### UC-02: Discover & Match a Peer Mentor
@@ -297,6 +301,10 @@ flowchart TB
 
 **Special Requirements**
 - ≤ 3 clicks from match card to booking; search catalog up to 5,000 listings; RLS prevents exposure of other students' private notes.
+
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-02 here. Expected file: `screenshots/UC-02.jpg`.
 
 ---
 
@@ -332,6 +340,10 @@ flowchart TB
 **Special Requirements**
 - Conflict prevention via database transaction lock (no double-booking); ≤ 3 clicks from card to confirmation; calendar sync across devices; RLS isolates booking records.
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-03 here. Expected file: `screenshots/UC-03.jpg`.
+
 ---
 
 ### UC-04: Conduct Private Study Session with Meowtor
@@ -365,6 +377,10 @@ flowchart TB
 
 **Special Requirements**
 - **Zero in-meeting audio/video surveillance** — no speech-to-text capture, ever; private conversation remains between the two participants; token streaming < 800 ms; shared notes encrypted under TLS 1.3.
+
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-04 here. Expected file: `screenshots/UC-04.jpg`.
 
 ---
 
@@ -400,6 +416,10 @@ flowchart TB
 **Special Requirements**
 - Output is Socratic-study oriented (active recall, not answers); zero student data sent to public model training; generated artifacts inherit the student's RLS policy.
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-05 here. Expected file: `screenshots/UC-05.jpg`.
+
 ---
 
 ### UC-06: Publish Mentor Profile & Scope
@@ -426,6 +446,10 @@ flowchart TB
 
 **Extensions**
 - **1a. Missing required credential:** System blocks submission and highlights missing fields.
+
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-06 here. Expected file: `screenshots/UC-06.jpg`.
 
 ---
 
@@ -454,6 +478,10 @@ flowchart TB
 - **1a. Expired URL:** System issues a fresh presigned URL.
 - **2a. Upload failure:** Retry prompt shown; no orphan metadata written.
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-07 here. Expected file: `screenshots/UC-07.jpg`.
+
 ---
 
 ### UC-08: Rate & Review Mentor
@@ -481,6 +509,10 @@ flowchart TB
 - **1a. Booking not completed:** Review option disabled.
 - **2a. Duplicate review:** System returns the existing review (idempotent).
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-08 here. Expected file: `screenshots/UC-08.jpg`.
+
 ---
 
 ### UC-09: Track Study Progress Analytics
@@ -504,6 +536,10 @@ flowchart TB
 
 **Extensions**
 - **1a. No history:** Empty-state illustrations with a call to action ("Find your first mentor").
+
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-09 here. Expected file: `screenshots/UC-09.jpg`.
 
 ---
 
@@ -533,6 +569,10 @@ flowchart TB
 **Special Requirements**
 - Target review turnaround < 24 hours; unverified profiles never display a verified badge (trust guarantee).
 
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-10 here. Expected file: `screenshots/UC-10.jpg`.
+
 ---
 
 ### UC-11: Moderate Content & Manage Catalogue
@@ -557,6 +597,10 @@ flowchart TB
 
 **Extensions**
 - **1a. No reports:** Queue shows an empty state.
+
+**Prototype Screens**
+
+> TODO: Add the verified existing-prototype screenshot for UC-11 here. Expected file: `screenshots/UC-11.jpg`.
 
 ---
 
