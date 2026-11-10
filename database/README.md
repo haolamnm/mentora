@@ -16,6 +16,9 @@ Get-Content database\migrations\001_initial_schema.sql, database\migrations\002_
 The seed accounts are profile fixtures only; no passwords or authentication
 secrets are stored. In Supabase, connect these UUIDs to test identities through
 the normal Auth flow before testing `auth.uid()`-equivalent request claims.
+`request_user_id()` and `request_role()` read both the legacy
+`request.jwt.claim.*` settings and the PostgREST `request.jwt.claims` JSON, so
+the same policies work in a local `psql` session and behind Supabase.
 
 ## Policy and validation decisions
 
@@ -24,10 +27,11 @@ the normal Auth flow before testing `auth.uid()`-equivalent request claims.
 - The login lookup index covers normalized email, account status, and role.
   PostgreSQL still decides the plan with `EXPLAIN (ANALYZE, BUFFERS)`; a
   sub-5ms target also depends on connection pooling and network latency.
-- The application should validate `@clc.fitus.edu.vn` as an onboarding hint,
-  not as a database rejection: the product explicitly supports personal
-  Google accounts. Database constraints protect data shape and privileged
-  fields, while policy decisions can evolve without blocking valid users.
+- The application should validate institutional domains such as
+  `@clc.fitus.edu.vn` and `@hcmus.edu.vn` as an onboarding hint, not as a
+  database rejection: the product explicitly supports personal Google
+  accounts. Database constraints protect data shape and privileged fields,
+  while policy decisions can evolve without blocking valid users.
 - `profiles` exposes only verified mentor cards publicly. Private user rows,
   profile updates, role/status writes, and audit logs are restricted by RLS.
   `service_role` and an authenticated admin bypass the normal user restrictions.

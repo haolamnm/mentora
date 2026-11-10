@@ -102,7 +102,10 @@ RETURNS uuid
 LANGUAGE sql
 STABLE
 AS $$
-    SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+    SELECT coalesce(
+        nullif(current_setting('request.jwt.claim.sub', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+    )::uuid
 $$;
 
 CREATE OR REPLACE FUNCTION public.request_role()
@@ -110,7 +113,10 @@ RETURNS text
 LANGUAGE sql
 STABLE
 AS $$
-    SELECT nullif(current_setting('request.jwt.claim.role', true), '')
+    SELECT coalesce(
+        nullif(current_setting('request.jwt.claim.role', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'
+    )
 $$;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -145,19 +151,27 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    IF NOT public.is_admin() THEN
-        IF TG_TABLE_NAME = 'users' AND (
+    IF public.is_admin() THEN
+        RETURN NEW;
+    END IF;
+
+    IF TG_TABLE_NAME = 'users' THEN
+        IF TG_OP = 'UPDATE' AND (
             NEW.role_id IS DISTINCT FROM OLD.role_id
             OR NEW.account_status_id IS DISTINCT FROM OLD.account_status_id
         ) THEN
             RAISE EXCEPTION 'only an administrator can change role or account status';
         END IF;
-
-        IF TG_TABLE_NAME = 'profiles'
-           AND NEW.is_verified IS DISTINCT FROM OLD.is_verified THEN
+    ELSIF TG_TABLE_NAME = 'profiles' THEN
+        IF TG_OP = 'INSERT' THEN
+            IF NEW.is_verified IS DISTINCT FROM false THEN
+                RAISE EXCEPTION 'only an administrator can change mentor verification';
+            END IF;
+        ELSIF NEW.is_verified IS DISTINCT FROM OLD.is_verified THEN
             RAISE EXCEPTION 'only an administrator can change mentor verification';
         END IF;
     END IF;
+
     RETURN NEW;
 END
 $$;
@@ -179,7 +193,7 @@ CREATE TRIGGER users_protect_privileged_fields
 
 DROP TRIGGER IF EXISTS profiles_protect_privileged_fields ON public.profiles;
 CREATE TRIGGER profiles_protect_privileged_fields
-    BEFORE UPDATE ON public.profiles
+    BEFORE INSERT OR UPDATE ON public.profiles
     FOR EACH ROW EXECUTE FUNCTION public.protect_privileged_fields();
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
