@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-11
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Implement full-stack authentication: Google SSO login, secure HTTP-only cookies, role onboarding (Mentee vs Mentor), role-protected routes, and a suspended-account interceptor with a friendly dispute contact link. Connect a Next.js 16 frontend with a FastAPI backend auth router: token exchange, JWT cookie issuance, onboarding role selection, route guards. DoD: end-to-end working auth flow."
 

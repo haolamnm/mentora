@@ -23,10 +23,10 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Copy team migrations unchanged from `origin/docs/pa3-database-clean` into `database/`
-- [ ] T002 Initialize FastAPI project with uv in `src/backend/pyproject.toml` (fastapi, uvicorn, sqlalchemy, pydantic-settings, pyjwt, google-auth, httpx, psycopg, email-validator; dev: pytest)
-- [ ] T003 [P] Initialize Next.js 16.4.1 app in `src/frontend/` (package.json versions copied from `ui-prototype/package.json`, tsconfig, eslint config, Meowtor assets)
-- [ ] T004 [P] Add `.env.example` files in `src/backend/` and `src/frontend/`; update root `.gitignore` for `.venv`, `.next`, `node_modules`, `.env*`, `*.db`
+- [x] T001 Copy team migrations unchanged from `origin/docs/pa3-database-clean` into `database/`
+- [x] T002 Initialize FastAPI project with uv in `src/backend/pyproject.toml` (fastapi, uvicorn, sqlalchemy, pydantic-settings, pyjwt, google-auth, httpx, psycopg, email-validator; dev: pytest)
+- [x] T003 [P] Initialize Next.js 16.4.1 app in `src/frontend/` (package.json versions copied from `ui-prototype/package.json`, tsconfig, eslint config, Meowtor assets)
+- [x] T004 [P] Add `.env.example` files in `src/backend/` and `src/frontend/`; update root `.gitignore` for `.venv`, `.next`, `node_modules`, `.env*`, `*.db`
 
 ---
 
@@ -34,21 +34,21 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-- [ ] T005 Implement `Settings` (pydantic-settings, production guard for dev login and JWT secret length) in `src/backend/app/config.py`
-- [ ] T006 Implement engine/session with per-transaction `service_role` claim (PG) and SQLite bootstrap in `src/backend/app/db.py`
-- [ ] T007 [P] Implement ORM models mirroring `001_initial_schema.sql` in `src/backend/app/models.py`
-- [ ] T008 [P] Implement lookup + demo seeding and `set-status` CLI in `src/backend/app/seed.py` and `src/backend/app/cli.py`
-- [ ] T009 [P] Implement JWT encode/decode, cookie set/clear helpers and `safe_next()` in `src/backend/app/security.py`
-- [ ] T010 [P] Implement Origin-check CSRF middleware in `src/backend/app/csrf.py`
-- [ ] T011 Implement `ApiError` + `get_current_user` (401/403 suspended, cookie clearing) + `require_role()` in `src/backend/app/deps.py`
-- [ ] T012 Implement app factory (CORS locked to `FRONTEND_ORIGIN` with credentials, CSRF middleware, error handlers, `/api/health`) in `src/backend/app/main.py`
-- [ ] T013 [P] Implement Pydantic schemas (`UserOut`, `LoginResult`, `OnboardingIn`, `DevLoginIn`, `GoogleLoginIn`) in `src/backend/app/schemas.py`
-- [ ] T014 Implement `find_or_create_user`, `complete_login` (status routing + audit), `record_audit` in `src/backend/app/services/auth_service.py`
-- [ ] T015 Configure `/api/*` rewrite to `BACKEND_URL` and Tailwind turbopack rule in `src/frontend/next.config.ts`
-- [ ] T016 [P] Port design tokens from `ui-prototype/src/app/globals.css` into `src/frontend/src/app/globals.css` and create root layout in `src/frontend/src/app/layout.tsx`
-- [ ] T017 Implement server DAL `getMe()` / `requireRole()` / `getAuthConfig()` in `src/frontend/src/lib/auth.ts` and shared redirect helpers in `src/frontend/src/lib/routes.ts`
-- [ ] T018 Implement optimistic cookie guard in `src/frontend/src/proxy.ts` (Next 16 replacement for middleware)
-- [ ] T019 Create pytest fixtures (SQLite temp DB, settings override, client, Google verifier mock, user factory) in `src/backend/tests/conftest.py`
+- [x] T005 Implement `Settings` (pydantic-settings, production guard for dev login and JWT secret length) in `src/backend/app/config.py`
+- [x] T006 Implement engine/session with per-transaction `service_role` claim (PG) and SQLite bootstrap in `src/backend/app/db.py`
+- [x] T007 [P] Implement ORM models mirroring `001_initial_schema.sql` in `src/backend/app/models.py`
+- [x] T008 [P] Implement lookup + demo seeding and `set-status` CLI in `src/backend/app/seed.py` and `src/backend/app/cli.py`
+- [x] T009 [P] Implement JWT encode/decode, cookie set/clear helpers and `safe_next()` in `src/backend/app/security.py`
+- [x] T010 [P] Implement Origin-check CSRF middleware in `src/backend/app/csrf.py`
+- [x] T011 Implement `ApiError` + `get_current_user` (401/403 suspended, cookie clearing) + `require_role()` in `src/backend/app/deps.py`
+- [x] T012 Implement app factory (CORS locked to `FRONTEND_ORIGIN` with credentials, CSRF middleware, error handlers, `/api/health`) in `src/backend/app/factory.py` (ASGI entrypoint `src/backend/app/main.py`)
+- [x] T013 [P] Implement Pydantic schemas (`UserOut`, `LoginResult`, `OnboardingIn`, `DevLoginIn`, `GoogleLoginIn`) in `src/backend/app/schemas.py`
+- [x] T014 Implement `find_or_create_user`, `complete_login` (status routing + audit), `record_audit` in `src/backend/app/services/auth_service.py`
+- [x] T015 Configure `/api/*` rewrite to `BACKEND_URL` and Tailwind turbopack rule in `src/frontend/next.config.ts`
+- [x] T016 [P] Port design tokens from `ui-prototype/src/app/globals.css` into `src/frontend/src/app/globals.css` and create root layout in `src/frontend/src/app/layout.tsx`
+- [x] T017 Implement server DAL `getMe()` / `requireRole()` / `getAuthConfig()` in `src/frontend/src/lib/auth.ts` and shared redirect helpers in `src/frontend/src/lib/routes.ts`
+- [x] T018 Implement optimistic cookie guard in `src/frontend/src/proxy.ts` (Next 16 replacement for middleware)
+- [x] T019 Create pytest fixtures (SQLite temp DB, settings override, client, Google verifier mock, user factory) in `src/backend/tests/conftest.py`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
 
@@ -62,17 +62,17 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] Test first-time login → pending → onboarding → role dashboard, audit rows written, in `src/backend/tests/test_auth_flow.py`
-- [ ] T021 [P] [US1] Test onboarding rejects `admin`, rejects second onboarding (409), in `src/backend/tests/test_auth_flow.py`
+- [x] T020 [P] [US1] Test first-time login → pending → onboarding → role dashboard, audit rows written, in `src/backend/tests/test_auth_flow.py`
+- [x] T021 [P] [US1] Test onboarding rejects `admin`, rejects second onboarding (409), in `src/backend/tests/test_auth_flow.py`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Implement `onboard_user()` (role/status update, profile create, audit, re-issue cookie) in `src/backend/app/services/auth_service.py`
-- [ ] T023 [US1] Implement `POST /api/auth/dev-login`, `POST /api/auth/onboarding`, `GET /api/auth/me`, `GET /api/auth/config` in `src/backend/app/routers/auth.py`
-- [ ] T024 [US1] Implement `GET /api/mentee/dashboard` and `GET /api/mentor/dashboard` with `require_role` in `src/backend/app/routers/dashboards.py`
-- [ ] T025 [P] [US1] Build `/login` page (Google button, error banner, dev panel) in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/components/DevLoginForm.tsx`
-- [ ] T026 [P] [US1] Build `/onboarding` page with Mentee/Mentor role cards + school level in `src/frontend/src/app/onboarding/page.tsx` and `src/frontend/src/components/OnboardingForm.tsx`
-- [ ] T027 [US1] Build `/mentee` and `/mentor` dashboards with shared `AppShell` in `src/frontend/src/app/mentee/page.tsx`, `src/frontend/src/app/mentor/page.tsx`, `src/frontend/src/components/AppShell.tsx`
+- [x] T022 [US1] Implement `onboard_user()` (role/status update, profile create, audit, re-issue cookie) in `src/backend/app/services/auth_service.py`
+- [x] T023 [US1] Implement `POST /api/auth/dev-login`, `POST /api/auth/onboarding`, `GET /api/auth/me`, `GET /api/auth/config` in `src/backend/app/routers/auth.py`
+- [x] T024 [US1] Implement `GET /api/mentee/dashboard` and `GET /api/mentor/dashboard` with `require_role` in `src/backend/app/routers/dashboards.py`
+- [x] T025 [P] [US1] Build `/login` page (Google button, error banner, dev panel) in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/components/DevLoginForm.tsx`
+- [x] T026 [P] [US1] Build `/onboarding` page with Mentee/Mentor role cards + school level in `src/frontend/src/app/onboarding/page.tsx` and `src/frontend/src/components/OnboardingForm.tsx`
+- [x] T027 [US1] Build `/mentee` and `/mentor` dashboards with shared `AppShell` in `src/frontend/src/app/mentee/page.tsx`, `src/frontend/src/app/mentor/page.tsx`, `src/frontend/src/components/AppShell.tsx`
 
 **Checkpoint**: US1 fully functional via dev sign-in
 
@@ -86,14 +86,14 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 ### Tests for User Story 2
 
-- [ ] T028 [P] [US2] Test returning user skips onboarding and `last_login_at` updates in `src/backend/tests/test_auth_flow.py`
-- [ ] T029 [P] [US2] Test `safe_next()` rejects `//evil`, `https://…`, `/api/…`, other-role prefixes in `src/backend/tests/test_security.py`
+- [x] T028 [P] [US2] Test returning user skips onboarding and `last_login_at` updates in `src/backend/tests/test_auth_flow.py`
+- [x] T029 [P] [US2] Test `safe_next()` rejects `//evil`, `https://…`, `/api/…`, other-role prefixes in `src/backend/tests/test_security.py`
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Thread `next` through dev-login/google-login/onboarding and the OAuth state cookie in `src/backend/app/routers/auth.py`
-- [ ] T031 [US2] Preserve `?next=` from proxy redirect through `/login` → `/onboarding` in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/components/OnboardingForm.tsx`
-- [ ] T032 [US2] Redirect already-signed-in users away from `/login` and `/onboarding` (server-confirmed, loop-free) in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/app/onboarding/page.tsx`
+- [x] T030 [US2] Thread `next` through dev-login/google-login/onboarding and the OAuth state cookie in `src/backend/app/routers/auth.py`
+- [x] T031 [US2] Preserve `?next=` from proxy redirect through `/login` → `/onboarding` in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/components/OnboardingForm.tsx`
+- [x] T032 [US2] Redirect already-signed-in users away from `/login` and `/onboarding` (server-confirmed, loop-free) in `src/frontend/src/app/login/page.tsx` and `src/frontend/src/app/onboarding/page.tsx`
 
 **Checkpoint**: US1 + US2 work independently
 
@@ -107,13 +107,13 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 ### Tests for User Story 3
 
-- [ ] T033 [P] [US3] Test unauthenticated → 401, mentee → mentor/admin 403 `forbidden_role`, pending → 403 `onboarding_required`, admin → overview 200, tampered/expired JWT → 401 in `src/backend/tests/test_rbac.py`
+- [x] T033 [P] [US3] Test unauthenticated → 401, mentee → mentor/admin 403 `forbidden_role`, pending → 403 `onboarding_required`, admin → overview 200, tampered/expired JWT → 401 in `src/backend/tests/test_rbac.py`
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Implement `GET /api/admin/overview` in `src/backend/app/routers/dashboards.py`
-- [ ] T035 [P] [US3] Build `/admin` dashboard in `src/frontend/src/app/admin/page.tsx`
-- [ ] T036 [P] [US3] Build `/forbidden` page in `src/frontend/src/app/forbidden/page.tsx`
+- [x] T034 [US3] Implement `GET /api/admin/overview` in `src/backend/app/routers/dashboards.py`
+- [x] T035 [P] [US3] Build `/admin` dashboard in `src/frontend/src/app/admin/page.tsx`
+- [x] T036 [P] [US3] Build `/forbidden` page in `src/frontend/src/app/forbidden/page.tsx`
 
 **Checkpoint**: Role separation enforced in API and UI
 
@@ -127,13 +127,13 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 ### Tests for User Story 4
 
-- [ ] T037 [P] [US4] Test suspended login → 403 `account_suspended` + `dispute_url`, no cookie, audit `auth.login_denied_suspended`; suspended mid-session → 403 + cookie cleared in `src/backend/tests/test_auth_flow.py`
+- [x] T037 [P] [US4] Test suspended login → 403 `account_suspended` + `dispute_url`, no cookie, audit `auth.login_denied_suspended`; suspended mid-session → 403 + cookie cleared in `src/backend/tests/test_auth_flow.py`
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] Return `account_suspended` with `DISPUTE_CONTACT_URL` from login and `get_current_user`, clearing cookie, in `src/backend/app/services/auth_service.py` and `src/backend/app/deps.py`
-- [ ] T039 [P] [US4] Build friendly `/suspended` page with Meowtor and dispute contact link in `src/frontend/src/app/suspended/page.tsx`
-- [ ] T040 [US4] Route `account_suspended` from DAL and dev-login form to `/suspended` in `src/frontend/src/lib/auth.ts` and `src/frontend/src/components/DevLoginForm.tsx`
+- [x] T038 [US4] Return `account_suspended` with `DISPUTE_CONTACT_URL` from login and `get_current_user`, clearing cookie, in `src/backend/app/services/auth_service.py` and `src/backend/app/deps.py`
+- [x] T039 [P] [US4] Build friendly `/suspended` page with Meowtor and dispute contact link in `src/frontend/src/app/suspended/page.tsx`
+- [x] T040 [US4] Route `account_suspended` from DAL and dev-login form to `/suspended` in `src/frontend/src/lib/auth.ts` and `src/frontend/src/components/DevLoginForm.tsx`
 
 ---
 
@@ -145,15 +145,15 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 ### Tests for User Story 5
 
-- [ ] T041 [P] [US5] Test `google-login` invalid token → 400 `oauth_failed`, valid (mocked) token → 200 + cookie, unverified email → 400 in `src/backend/tests/test_google.py`
-- [ ] T042 [P] [US5] Test `google/start` sets state cookie + PKCE params; callback with mismatched state → `/login?error=oauth_failed`; callback success (mocked exchange) → cookie + redirect in `src/backend/tests/test_google.py`
-- [ ] T043 [P] [US5] Test cookie flags (HttpOnly, SameSite=Lax, Path=/, Secure when enabled), logout clears cookie, CSRF Origin check rejects cross-site POST in `src/backend/tests/test_security.py`
+- [x] T041 [P] [US5] Test `google-login` invalid token → 400 `oauth_failed`, valid (mocked) token → 200 + cookie, unverified email → 400 in `src/backend/tests/test_google.py`
+- [x] T042 [P] [US5] Test `google/start` sets state cookie + PKCE params; callback with mismatched state → `/login?error=oauth_failed`; callback success (mocked exchange) → cookie + redirect in `src/backend/tests/test_google.py`
+- [x] T043 [P] [US5] Test cookie flags (HttpOnly, SameSite=Lax, Path=/, Secure when enabled), logout clears cookie, CSRF Origin check rejects cross-site POST in `src/backend/tests/test_security.py`
 
 ### Implementation for User Story 5
 
-- [ ] T044 [US5] Implement Google auth URL builder, PKCE, code exchange and ID-token verification in `src/backend/app/services/google_oauth.py`
-- [ ] T045 [US5] Implement `GET /api/auth/google/start`, `GET /api/auth/google/callback`, `POST /api/auth/google-login`, `POST /api/auth/logout` in `src/backend/app/routers/auth.py`
-- [ ] T046 [P] [US5] Implement Sign-out button in `src/frontend/src/components/SignOutButton.tsx` and error banner messages on `/login`
+- [x] T044 [US5] Implement Google auth URL builder, PKCE, code exchange and ID-token verification in `src/backend/app/services/google_oauth.py`
+- [x] T045 [US5] Implement `GET /api/auth/google/start`, `GET /api/auth/google/callback`, `POST /api/auth/google-login`, `POST /api/auth/logout` in `src/backend/app/routers/auth.py`
+- [x] T046 [P] [US5] Implement Sign-out button in `src/frontend/src/components/SignOutButton.tsx` and error banner messages on `/login`
 
 ---
 
@@ -163,16 +163,16 @@ description: "Task list for SCRUM-40 Google SSO authentication & role onboarding
 
 **Independent Test**: `test_dev_login_disabled_returns_404`, `test_production_refuses_dev_login`.
 
-- [ ] T047 [P] [US6] Test dev-login disabled → 404 and production + dev-login → settings error in `src/backend/tests/test_security.py`
-- [ ] T048 [US6] Show "Dev sign-in" panel only when `/api/auth/config` reports it enabled in `src/frontend/src/app/login/page.tsx`
+- [x] T047 [P] [US6] Test dev-login disabled → 404 and production + dev-login → settings error in `src/backend/tests/test_security.py`
+- [x] T048 [US6] Show "Dev sign-in" panel only when `/api/auth/config` reports it enabled in `src/frontend/src/app/login/page.tsx`
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T049 [P] Write `src/README.md` (run both apps, env vars, Google OAuth client setup, Supabase migration, tests)
-- [ ] T050 Run `uv run pytest`, `npm run lint`, `npm run build`
-- [ ] T051 Run quickstart.md validation end-to-end (both servers, dev sign-in through the Next.js rewrite)
+- [x] T049 [P] Write `src/README.md` (run both apps, env vars, Google OAuth client setup, Supabase migration, tests)
+- [x] T050 Run `uv run pytest`, `npm run lint`, `npm run build`
+- [x] T051 Run quickstart.md validation end-to-end (both servers, dev sign-in through the Next.js rewrite)
 
 ---
 

@@ -83,7 +83,7 @@ database/                         # team migrations (copied from origin/docs/pa3
 src/backend/
 ├── pyproject.toml / uv.lock / .env.example
 ├── app/
-│   ├── main.py                   # app factory, CORS, CSRF middleware, routers
+│   ├── factory.py / main.py      # create_app(): CORS, CSRF middleware, routers / ASGI entry
 │   ├── config.py                 # pydantic-settings Settings
 │   ├── db.py                     # engine/session, service_role claim, SQLite bootstrap
 │   ├── models.py                 # Role, AccountStatus, User, Profile, AuditLog
@@ -108,7 +108,7 @@ src/backend/
 src/frontend/
 ├── next.config.ts                # /api rewrite to FastAPI
 ├── src/proxy.ts                  # optimistic cookie guard (Next 16 "proxy")
-├── src/lib/auth.ts               # server DAL: getMe(), requireRole()
+├── src/lib/auth.ts, routes.ts, useGo.ts  # server DAL, shared safeNext, client nav
 ├── src/components/               # AppShell, SignOutButton, Meowtor, cards
 └── src/app/
     ├── login/  onboarding/  suspended/  forbidden/
