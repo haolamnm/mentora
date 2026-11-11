@@ -29,7 +29,7 @@ export function StudyBoosterBadge({ compact = false, label }: { compact?: boolea
       title="Meowtor is a study booster. It never writes solutions to graded work."
     >
       <MessageQuestion size={11} weight="Filled" className="text-amber-700" />
-      {label ?? (compact ? "Asks, never answers" : "Study booster · asks, never answers")}
+      {label ?? (compact ? "No solutions" : "Study booster · no solutions")}
     </span>
   );
 }

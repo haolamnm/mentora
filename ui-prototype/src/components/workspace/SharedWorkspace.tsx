@@ -526,7 +526,7 @@ function ArchivedSide() {
         <ul className="mt-3 text-xs text-slate-700 space-y-1.5">
           <li className="flex items-center gap-1.5"><TickCircle size={13} weight="Filled" className="text-emerald-600" /> 3 concept takeaways</li>
           <li className="flex items-center gap-1.5"><Calendar size={13} className="text-indigo-600" /> 3-day study plan</li>
-          <li className="flex items-center gap-1.5"><Flash size={13} weight="Filled" className="text-amber-600" /> 4 flashcards · 4 quiz questions</li>
+          <li className="flex items-center gap-1.5"><Flash size={13} weight="Filled" className="text-amber-600" /> Flashcards &amp; quiz from 2 #flashcard · 1 #quiz tags</li>
         </ul>
         <Link href="/post-session" className={`${btn.gold} w-full mt-4`}>
           <Flash size={14} weight="Filled" /> Open synthesis

@@ -17,7 +17,7 @@ import {
 } from "reicon-react";
 import { Banner, MeowtorAvatar, Modal, StudyBoosterBadge, btn } from "@/components/ui/Proto";
 
-/* UC-03 alt 3b: Study Brief missing -> Meowtor guided intake (asks, never answers) */
+/* UC-03 alt 3b: Study Brief missing -> Meowtor diagnostic intake (no solutions) */
 export function BriefIntake() {
   const turns = [
     { q: "Which course and topic is this session for?", a: "CS162 · AVL trees (midterm in 5 days)" },
