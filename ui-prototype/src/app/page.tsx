@@ -11,8 +11,6 @@ import {
   DocumentDownload,
   Document,
   Hashtag,
-  MedalStar,
-  Star,
 } from "reicon-react";
 
 export default function Home() {
@@ -297,7 +295,7 @@ export default function Home() {
               </div>
 
               <p className="text-xs text-slate-700 mt-2.5 leading-relaxed font-medium">
-                "Nya~ Midterm season is here! I noticed you have CS162 exam in 5 days. Hao Lam has a 94% syllabus overlap."
+                &ldquo;Nya~ Midterm season is here! I noticed you have CS162 exam in 5 days. Hao Lam has a 94% syllabus overlap.&rdquo;
               </p>
 
               <div className="mt-3 pt-2.5 border-t border-amber-200 flex items-center justify-between text-[11px] font-bold text-amber-900">

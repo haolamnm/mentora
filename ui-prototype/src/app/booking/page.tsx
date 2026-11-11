@@ -51,7 +51,7 @@ export default function BookingPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft size={14} />
-            <span>Back to Hao Lam's Profile</span>
+            <span>Back to Hao Lam&apos;s Profile</span>
           </Link>
           <div className="flex items-center gap-2">
             <span className="text-xs px-2.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-medium">
@@ -102,7 +102,7 @@ export default function BookingPage() {
                       <tr key={idx} className="hover:bg-slate-50 transition-colors">
                         <td className="py-2.5 px-2 text-left font-mono text-[11px] text-slate-600 font-medium">{row.time}</td>
                         {["mon", "tue", "wed", "thu", "fri", "sat"].map((day) => {
-                          const val = (row as any)[day];
+                          const val = row[day as keyof typeof row];
                           const isBusy = val === "Busy";
                           const isSelected = selectedSlot === val;
                           const isMatchSlot = val === "Sat-14";
@@ -171,7 +171,7 @@ export default function BookingPage() {
                 <div>
                   <div className="text-xs font-bold text-slate-900">Meowtor Recommendation:</div>
                   <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                    "Nya~ I analyzed your upcoming CS162 midterm schedule! Would you like to focus on Left-Right double rotations and Red-Black tree properties?"
+                    &ldquo;Nya~ I analyzed your upcoming CS162 midterm schedule! Would you like to focus on Left-Right double rotations and Red-Black tree properties?&rdquo;
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button
