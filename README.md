@@ -14,6 +14,12 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 - **Process Model**: Scrum (strict 2-3 week sprints, daily standups, sprint planning, review and retro).
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
 
+## Demo Video
+
+| Functional Group | Video | Script |
+| :--- | :--- | :--- |
+| FG1 — Authentication & Role Setup (PA3) | _YouTube link pending upload_ | [`docs/demo/fg1_auth_demo_script.md`](docs/demo/fg1_auth_demo_script.md) |
+
 ## Team (Group 09)
 
 | Student ID | Full Name | Role | Email |
