@@ -263,7 +263,7 @@ function MentorWrapup({ done }: { done: boolean }) {
           {done ? (
             <>
               <Link href="/session/archived" className={btn.secondary}><Lock size={14} /> View archived notes</Link>
-              <Link href="/dashboard?state=mentor" className={btn.primary}>Back to mentor dashboard</Link>
+              <Link href="/mentor/analytics" className={btn.primary}>Back to mentor dashboard</Link>
             </>
           ) : (
             <>

@@ -35,7 +35,7 @@ const mentorLinks: NavLink[] = [
   { label: "Resources", href: "/mentor/resources/upload", icon: DocumentUpload },
   { label: "Calendar", href: "/booking", icon: Calendar },
   { label: "Study Room", href: "/study-room", icon: Video },
-  { label: "Analytics", href: "/dashboard?state=mentor", icon: ChartBar },
+  { label: "Analytics", href: "/mentor/analytics", icon: ChartBar },
 ];
 
 const adminLinks: NavLink[] = [
