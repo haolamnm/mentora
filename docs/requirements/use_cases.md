@@ -291,6 +291,26 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 **Special Requirements**
 - No email-domain gating at any layer (edge or backend); TLS 1.3 in transit; JWT in HTTP-only cookie (no localStorage); response time < 1.5 s FCP; rate limiting enforced at the Cloudflare Worker.
 
+**Prototype Screens**
+
+![UC-01 — Main 1–2: landing card with a single "Sign in with Google" button; copy says any Google account works and there is no domain restriction](../analysis-and-design/screenshots/uc-01/01-main-signin.png)
+*UC-01 — Main 1–2: landing card with a single "Sign in with Google" button; copy says any Google account works and there is no domain restriction*
+
+![UC-01 — Alt 3a: first-time login, where the user picks a role (Student/Mentor) and school level (THPT/ĐH)](../analysis-and-design/screenshots/uc-01/02-alt-3a-first-login-onboarding.png)
+*UC-01 — Alt 3a: first-time login, where the user picks a role (Student/Mentor) and school level (THPT/ĐH)*
+
+![UC-01 — Alt 3b: OAuth failed or denied, showing the "Sign-in failed, please try again" banner](../analysis-and-design/screenshots/uc-01/03-alt-3b-oauth-failed.png)
+*UC-01 — Alt 3b: OAuth failed or denied, showing the "Sign-in failed, please try again" banner*
+
+![UC-01 — Alt 4a: suspended account, showing "Account under review" and denying access](../analysis-and-design/screenshots/uc-01/04-alt-4a-suspended.png)
+*UC-01 — Alt 4a: suspended account, showing "Account under review" and denying access*
+
+![UC-01 — Main 1–2 on mobile (390 px)](../analysis-and-design/screenshots/uc-01/05-main-signin-mobile.png)
+*UC-01 — Main 1–2 on mobile (390 px)*
+
+![UC-01 — Alt 3b on mobile](../analysis-and-design/screenshots/uc-01/06-alt-3b-oauth-failed-mobile.png)
+*UC-01 — Alt 3b on mobile*
+
 ---
 
 ### UC-02: Discover & Match a Peer Mentor
@@ -323,6 +343,26 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 
 **Special Requirements**
 - ≤ 3 clicks from match card to booking; search catalog up to 5,000 listings; RLS prevents exposure of other students' private notes.
+
+**Prototype Screens**
+
+![UC-02 — Main 1–3: course search with facets, and match cards with Meowtor's compatibility breakdown](../analysis-and-design/screenshots/uc-02/01-main-discover-results.png)
+*UC-02 — Main 1–3: course search with facets, and match cards with Meowtor's compatibility breakdown*
+
+![UC-02 — Main 4: verified mentor profile with credentials, reviews and the Book CTA](../analysis-and-design/screenshots/uc-02/02-main-mentor-profile.png)
+*UC-02 — Main 4: verified mentor profile with credentials, reviews and the Book CTA*
+
+![UC-02 — Alt 3a: no mentor for the filter, so the screen suggests adjacent subjects and unfiltered mentors](../analysis-and-design/screenshots/uc-02/03-alt-3a-no-results.png)
+*UC-02 — Alt 3a: no mentor for the filter, so the screen suggests adjacent subjects and unfiltered mentors*
+
+![UC-02 — Alt 4a: mentor pending verification, with a warning banner and no verified badge](../analysis-and-design/screenshots/uc-02/04-alt-4a-unverified-mentor.png)
+*UC-02 — Alt 4a: mentor pending verification, with a warning banner and no verified badge*
+
+![UC-02 — Main 1–3 on mobile, with the bottom tab bar](../analysis-and-design/screenshots/uc-02/05-main-discover-results-mobile.png)
+*UC-02 — Main 1–3 on mobile, with the bottom tab bar*
+
+![UC-02 — Alt 3a on mobile](../analysis-and-design/screenshots/uc-02/06-alt-3a-no-results-mobile.png)
+*UC-02 — Alt 3a on mobile*
 
 ---
 
@@ -380,6 +420,23 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 - The intake must finish in under 2 minutes.
 - Each Meowtor response must start streaming in under 800 ms.
 - Study Brief JSON is validated with Pydantic, and briefs are only readable by the booking's mentee and mentor (Rule 5.1).
+
+**Prototype Screens**
+
+![UC-03 — Main 1–3: pick an open slot in the mentor's week, with a Meowtor topic suggestion](../analysis-and-design/screenshots/uc-03/01-main-pick-slot.png)
+*UC-03 — Main 1–3: pick an open slot in the mentor's week, with a Meowtor topic suggestion*
+
+![UC-03 — Included sub-flow D1–D3: diagnostic Study Brief intake. Meowtor asks one diagnostic question at a time ("Where exactly do you get stuck?") and never explains the concept](../analysis-and-design/screenshots/uc-03/02-alt-3b-brief-intake.png)
+*UC-03 — Included sub-flow D1–D3: diagnostic Study Brief intake. Meowtor asks one diagnostic question at a time ("Where exactly do you get stuck?") and never explains the concept*
+
+![UC-03 — Alt (LLM 429): "Meowtor is catching its breath", so a standard plan is used and booking still continues](../analysis-and-design/screenshots/uc-03/03-alt-ai-rate-limited.png)
+*UC-03 — Alt (LLM 429): "Meowtor is catching its breath", so a standard plan is used and booking still continues*
+
+![UC-03 — Alt (409): the slot was just taken; nothing is charged and the next free slots are offered](../analysis-and-design/screenshots/uc-03/04-alt-409-slot-conflict.png)
+*UC-03 — Alt (409): the slot was just taken; nothing is charged and the next free slots are offered*
+
+![UC-03 — Main 5–6: booking confirmed with the shared-workspace room, a calendar entry and a "Join workspace" button (no video link)](../analysis-and-design/screenshots/uc-03/05-main-confirmed.png)
+*UC-03 — Main 5–6: booking confirmed with the shared-workspace room, a calendar entry and a "Join workspace" button (no video link)*
 
 ---
 
@@ -445,6 +502,32 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 - Traffic uses TLS 1.3, and the WebSocket is authenticated with the same HTTP-only cookie as the rest of the app.
 - The WYSIWYG editor needs no Markdown knowledge, and keyboard shortcuts are available (Rule 4.2).
 - Archived rooms are read-only for both members. Edits are rejected server-side, except for late edits within A2's 24-hour window.
+
+**Prototype Screens**
+
+![UC-04 — Main 1–4: LIVE two-person WYSIWYG notes with presence avatars (mentee blue, mentor amber), named carets and LaTeX/code blocks. The passive dock shows format/tag quick actions and the "Captured for review" list](../analysis-and-design/screenshots/uc-04/01-main-live-workspace.png)
+*UC-04 — Main 1–4: LIVE two-person WYSIWYG notes with presence avatars (mentee blue, mentor amber), named carets and LaTeX/code blocks. The passive dock shows format/tag quick actions and the "Captured for review" list*
+
+![UC-04 — Main 3: shared whiteboard tab in the same live room](../analysis-and-design/screenshots/uc-04/02-main-shared-whiteboard.png)
+*UC-04 — Main 3: shared whiteboard tab in the same live room*
+
+![UC-04 — Alt A4: a participant types "write rotateLeft for me" into the dock; the Prompt Guard refuses with "I only format and tag — ask Hao Lam to walk you through it."](../analysis-and-design/screenshots/uc-04/03-alt-a4-dock-refuses-solve-request.png)
+*UC-04 — Alt A4: a participant types "write rotateLeft for me" into the dock; the Prompt Guard refuses with "I only format and tag — ask Hao Lam to walk you through it."*
+
+![UC-04 — Alt: unsafe or off-topic dock command; the input is removed and a short policy notice is shown](../analysis-and-design/screenshots/uc-04/04-alt-off-topic-policy-notice.png)
+*UC-04 — Alt: unsafe or off-topic dock command; the input is removed and a short policy notice is shown*
+
+![UC-04 — Alt A1 (1–3): WebSocket lost. The editor stays editable, a "Reconnecting… your edits are saved on this device" banner shows 3 queued edits, and the partner appears offline](../analysis-and-design/screenshots/uc-04/05-alt-a1-disconnected-offline-edits.png)
+*UC-04 — Alt A1 (1–3): WebSocket lost. The editor stays editable, a "Reconnecting… your edits are saved on this device" banner shows 3 queued edits, and the partner appears offline*
+
+![UC-04 — Alt A1 (4–5): back online, with a toast saying "Back online — 3 edits synced"; the CRDT converges without a merge dialog](../analysis-and-design/screenshots/uc-04/06-alt-a1-reconnected-synced.png)
+*UC-04 — Alt A1 (4–5): back online, with a toast saying "Back online — 3 edits synced"; the CRDT converges without a merge dialog*
+
+![UC-04 — Alt A6: a non-member opens the room link and gets 403 "This workspace is private to its two participants"; no content is loaded](../analysis-and-design/screenshots/uc-04/07-alt-a6-unauthorized-403.png)
+*UC-04 — Alt A6: a non-member opens the room link and gets 403 "This workspace is private to its two participants"; no content is loaded*
+
+![UC-04 — Main 6 post-condition: session ended; ARCHIVED read-only snapshot with editing disabled and an "Open synthesis" CTA](../analysis-and-design/screenshots/uc-04/08-main-archived-read-only.png)
+*UC-04 — Main 6 post-condition: session ended; ARCHIVED read-only snapshot with editing disabled and an "Open synthesis" CTA*
 
 ---
 
@@ -517,6 +600,32 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 - All Meowtor outputs are labelled as study boosters generated from the session notes.
 - Cards, quiz items, and plan entries must each cite their source block.
 
+**Prototype Screens**
+
+![UC-05 — Main 1: the mentor (mentor navbar) ends the session and submits a wrap-up. The input also includes the captured #flashcard/#quiz tags; only text is sent](../analysis-and-design/screenshots/uc-05/01-main-end-session-wrapup.png)
+*UC-05 — Main 1: the mentor (mentor navbar) ends the session and submits a wrap-up. The input also includes the captured #flashcard/#quiz tags; only text is sent*
+
+![UC-05 — Main 2–3: synthesis ready, with concept summary, 3-day plan, MCQ quiz and Hard/Good/Easy flashcards](../analysis-and-design/screenshots/uc-05/02-main-synthesis-ready.png)
+*UC-05 — Main 2–3: synthesis ready, with concept summary, 3-day plan, MCQ quiz and Hard/Good/Easy flashcards*
+
+![UC-05 — Main 5–6: "Session completed — revision pack created" and the student notified; the navbar shows the mentor role](../analysis-and-design/screenshots/uc-05/03-main-mentor-marks-done.png)
+*UC-05 — Main 5–6: "Session completed — revision pack created" and the student notified; the navbar shows the mentor role*
+
+![UC-05 — Alt: LLM timeout; notes are safe and a "Regenerate synthesis" button is shown](../analysis-and-design/screenshots/uc-05/04-alt-ai-timeout.png)
+*UC-05 — Alt: LLM timeout; notes are safe and a "Regenerate synthesis" button is shown*
+
+![UC-05 — Alt A1: LLM 429 after two retries. The heuristic planner's Day 1–3 plan uses only headings and human-written tags, and the 2 human-written #flashcard cards and the #quiz item are available right away](../analysis-and-design/screenshots/uc-05/05-alt-rate-limited-heuristic.png)
+*UC-05 — Alt A1: LLM 429 after two retries. The heuristic planner's Day 1–3 plan uses only headings and human-written tags, and the 2 human-written #flashcard cards and the #quiz item are available right away*
+
+![UC-05 — Alt: blank notes, so synthesis is skipped and the student is told why](../analysis-and-design/screenshots/uc-05/06-alt-blank-notes.png)
+*UC-05 — Alt: blank notes, so synthesis is skipped and the student is told why*
+
+![UC-05 — Main 2–3 on mobile](../analysis-and-design/screenshots/uc-05/07-main-synthesis-ready-mobile.png)
+*UC-05 — Main 2–3 on mobile*
+
+![UC-05 — Alt (timeout) on mobile](../analysis-and-design/screenshots/uc-05/08-alt-ai-timeout-mobile.png)
+*UC-05 — Alt (timeout) on mobile*
+
 ---
 
 ### UC-06: Publish Mentor Profile & Scope
@@ -544,6 +653,17 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 **Extensions**
 - **1a. Missing required credential:** System blocks submission and highlights missing fields.
 
+**Prototype Screens**
+
+![UC-06 — Main 1–3: background, credential uploads, mentee scope and weekly availability grid](../analysis-and-design/screenshots/uc-06/01-main-edit-profile.png)
+*UC-06 — Main 1–3: background, credential uploads, mentee scope and weekly availability grid*
+
+![UC-06 — Alt 1a: missing required credential and course; submission blocked and the fields highlighted](../analysis-and-design/screenshots/uc-06/02-alt-1a-missing-credential.png)
+*UC-06 — Alt 1a: missing required credential and course; submission blocked and the fields highlighted*
+
+![UC-06 — Main 4: published with "Pending verification" status and queued for UC-10](../analysis-and-design/screenshots/uc-06/03-main-submitted-pending.png)
+*UC-06 — Main 4: published with "Pending verification" status and queued for UC-10*
+
 ---
 
 ### UC-07: Upload Course Resource
@@ -570,6 +690,20 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 **Extensions**
 - **1a. Expired URL:** System issues a fresh presigned URL.
 - **2a. Upload failure:** Retry prompt shown; no orphan metadata written.
+
+**Prototype Screens**
+
+![UC-07 — Main 1–2: direct-to-storage PDF upload in progress, with course/week tagging](../analysis-and-design/screenshots/uc-07/01-main-uploading.png)
+*UC-07 — Main 1–2: direct-to-storage PDF upload in progress, with course/week tagging*
+
+![UC-07 — Main 3: live in the CS162 library with the download counter at 0](../analysis-and-design/screenshots/uc-07/02-main-published.png)
+*UC-07 — Main 3: live in the CS162 library with the download counter at 0*
+
+![UC-07 — Alt 1a: presigned URL expired, so a new link is issued and the upload resumes](../analysis-and-design/screenshots/uc-07/03-alt-1a-url-expired.png)
+*UC-07 — Alt 1a: presigned URL expired, so a new link is issued and the upload resumes*
+
+![UC-07 — Alt 2a: upload failed at 73%; nothing is published and a Retry button is shown](../analysis-and-design/screenshots/uc-07/04-alt-2a-upload-failed.png)
+*UC-07 — Alt 2a: upload failed at 73%; nothing is published and a Retry button is shown*
 
 ---
 
@@ -626,6 +760,23 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 - Ratings are integers from 1 to 5, and the averages are recalculated in the same transaction as the insert.
 - Only a mentee who attended the booking can write its review (RLS).
 
+**Prototype Screens**
+
+![UC-08 — Main 1: rate clarity, patience and punctuality, and add a comment](../analysis-and-design/screenshots/uc-08/01-main-rate-session.png)
+*UC-08 — Main 1: rate clarity, patience and punctuality, and add a comment*
+
+![UC-08 — Main 2–3: review stored, mentor average recalculated, badge awarded](../analysis-and-design/screenshots/uc-08/02-main-submitted.png)
+*UC-08 — Main 2–3: review stored, mentor average recalculated, badge awarded*
+
+![UC-08 — Alt 1a: booking not completed yet, so the review form is disabled](../analysis-and-design/screenshots/uc-08/03-alt-1a-not-completed.png)
+*UC-08 — Alt 1a: booking not completed yet, so the review form is disabled*
+
+![UC-08 — Alt 2a: a review already exists, so the existing review is shown read-only](../analysis-and-design/screenshots/uc-08/04-alt-2a-duplicate.png)
+*UC-08 — Alt 2a: a review already exists, so the existing review is shown read-only*
+
+![UC-08 — Alt: comment breaks community guidelines; inline "Please rephrase" error and Submit disabled](../analysis-and-design/screenshots/uc-08/05-alt-profanity-blocked.png)
+*UC-08 — Alt: comment breaks community guidelines; inline "Please rephrase" error and Submit disabled*
+
 ---
 
 ### UC-09: Track Study Progress Analytics
@@ -649,6 +800,17 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 
 **Extensions**
 - **1a. No history:** Empty-state illustrations with a call to action ("Find your first mentor").
+
+**Prototype Screens**
+
+![UC-09 — Main (student): study hours, flashcard recall, mastered topics, upcoming sessions and confidence trend](../analysis-and-design/screenshots/uc-09/01-main-student-progress.png)
+*UC-09 — Main (student): study hours, flashcard recall, mastered topics, upcoming sessions and confidence trend*
+
+![UC-09 — Main (mentor): teaching hours, rating, mentee retention and feedback trend](../analysis-and-design/screenshots/uc-09/02-main-mentor-analytics.png)
+*UC-09 — Main (mentor): teaching hours, rating, mentee retention and feedback trend*
+
+![UC-09 — Alt 1a: no study history yet, so an empty state offers "Find your first mentor"](../analysis-and-design/screenshots/uc-09/03-alt-1a-no-data.png)
+*UC-09 — Alt 1a: no study history yet, so an empty state offers "Find your first mentor"*
 
 ---
 
@@ -678,6 +840,17 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 **Special Requirements**
 - Target review turnaround < 24 hours; unverified profiles never display a verified badge (trust guarantee).
 
+**Prototype Screens**
+
+![UC-10 — Main 1: queue, document viewer from private storage, and a claims-vs-document checklist](../analysis-and-design/screenshots/uc-10/01-main-review-documents.png)
+*UC-10 — Main 1: queue, document viewer from private storage, and a claims-vs-document checklist*
+
+![UC-10 — Main 2: approved, so the verified badge is enabled and the mentor is notified](../analysis-and-design/screenshots/uc-10/02-main-approved.png)
+*UC-10 — Main 2: approved, so the verified badge is enabled and the mentor is notified*
+
+![UC-10 — Alt 2a: reject modal with a mandatory reason and message; the empty message shows a validation error](../analysis-and-design/screenshots/uc-10/03-alt-2a-reject-with-reason.png)
+*UC-10 — Alt 2a: reject modal with a mandatory reason and message; the empty message shows a validation error*
+
 ---
 
 ### UC-11: Moderate Content & Manage Catalogue
@@ -702,6 +875,20 @@ UC-03, UC-04, UC-05, and UC-08 cover the Shared Workspace and the Meowtor booste
 
 **Extensions**
 - **1a. No reports:** Queue shows an empty state.
+
+**Prototype Screens**
+
+![UC-11 — Main 1: reports queue sorted by severity, with context and Warn / Hide / Suspend actions](../analysis-and-design/screenshots/uc-11/01-main-reports-queue.png)
+*UC-11 — Main 1: reports queue sorted by severity, with context and Warn / Hide / Suspend actions*
+
+![UC-11 — Main 2: item hidden, the action logged and the owner notified](../analysis-and-design/screenshots/uc-11/02-main-item-hidden.png)
+*UC-11 — Main 2: item hidden, the action logged and the owner notified*
+
+![UC-11 — Alt 1a: no reports, so the queue shows an empty state](../analysis-and-design/screenshots/uc-11/03-alt-1a-no-reports.png)
+*UC-11 — Alt 1a: no reports, so the queue shows an empty state*
+
+![UC-11 — Main 3: edit the course catalogue (code, name, department) and retire an old code](../analysis-and-design/screenshots/uc-11/04-main-edit-catalogue.png)
+*UC-11 — Main 3: edit the course catalogue (code, name, department) and retire an old code*
 
 ---
 
