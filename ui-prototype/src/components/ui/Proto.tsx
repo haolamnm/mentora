@@ -22,14 +22,14 @@ export function MeowtorAvatar({ size = 28, className = "" }: { size?: number; cl
 }
 
 /** Persistent label that frames Meowtor as a pedagogical booster, never an answer engine. */
-export function StudyBoosterBadge({ compact = false }: { compact?: boolean }) {
+export function StudyBoosterBadge({ compact = false, label }: { compact?: boolean; label?: string }) {
   return (
     <span
       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-bold whitespace-nowrap"
-      title="Meowtor guides with questions. It never writes solutions to graded work."
+      title="Meowtor is a study booster. It never writes solutions to graded work."
     >
       <MessageQuestion size={11} weight="Filled" className="text-amber-700" />
-      {compact ? "Asks, never answers" : "Study booster · asks, never answers"}
+      {label ?? (compact ? "Asks, never answers" : "Study booster · asks, never answers")}
     </span>
   );
 }

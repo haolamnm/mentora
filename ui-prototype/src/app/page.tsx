@@ -185,7 +185,7 @@ export default function Home() {
               <div className="mt-3.5 p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-bold text-slate-900">Saturday, Oct 24 • 14:00 - 15:00 (60 mins)</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Location: Google Meet (Private, 0% Audio Recording) • 0 VND</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Location: Mentora shared workspace (private, no audio/video) • 0 VND</div>
                 </div>
                 <Link
                   href="/booking"

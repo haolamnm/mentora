@@ -19,22 +19,22 @@ import {
   Eraser,
   Shapes,
   TextTool,
-  Video,
   WifiOff,
   Refresh,
-  LinkBroken,
   TickCircle,
   Flash,
   Calendar,
-  Danger,
-  MessageQuestion,
+  Hashtag,
+  Magicpen,
+  ShieldCross,
+  Forbidden,
 } from "reicon-react";
 import { Banner, MeowtorAvatar, StudyBoosterBadge, Toast, btn } from "@/components/ui/Proto";
 
-export type WorkspaceMode = "live" | "refusal" | "off-topic" | "whiteboard" | "disconnected" | "reconnected" | "meet-failed" | "archived";
+export type WorkspaceMode = "live" | "refusal" | "off-topic" | "whiteboard" | "disconnected" | "reconnected" | "unauthorized" | "archived";
 
-const MENTOR = { name: "Hao Lam", initials: "HL", color: "#059669", ring: "ring-emerald-500", bg: "bg-emerald-600" };
-const ME = { name: "Anh Tri", initials: "AT", color: "#4f46e5", ring: "ring-indigo-500", bg: "bg-indigo-600" };
+const MENTOR = { name: "Hao Lam", initials: "HL", color: "#d97706", ring: "ring-amber-400", bg: "bg-amber-600" };
+const ME = { name: "Anh Tri", initials: "AT", color: "#2563eb", ring: "ring-blue-400", bg: "bg-blue-600" };
 
 /* ------------------------------------------------------------------ */
 /* Header                                                              */
@@ -117,7 +117,7 @@ function Header({ mode }: { mode: WorkspaceMode }) {
 
         <div className="flex items-center gap-3 flex-wrap">
           <Presence mode={mode} />
-          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
             <ShieldTick size={13} weight="Filled" /> No audio/video recorded
           </span>
           {archived ? (
@@ -126,18 +126,11 @@ function Header({ mode }: { mode: WorkspaceMode }) {
             </Link>
           ) : (
             <>
-              <a
-                href="https://meet.google.com/xpd-kqzr-mvt"
-                className={mode === "meet-failed" ? btn.disabled : btn.secondary}
-                aria-disabled={mode === "meet-failed"}
-              >
-                <Video size={14} /> Open Google Meet
-              </a>
               <span className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-800">
                 <Clock size={13} className="text-slate-600" /> 38:15 left
               </span>
-              <Link href="/post-session?state=wrapup" className={btn.danger}>
-                <CloseSquare size={14} weight="Filled" /> End session
+              <Link href="/post-session?state=wrapup&as=mentor" className={btn.danger}>
+                <CloseSquare size={14} weight="Filled" /> End session &amp; submit notes
               </Link>
             </>
           )}
@@ -217,7 +210,7 @@ function Toolbar({ mode, tab }: { mode: WorkspaceMode; tab: "notes" | "whiteboar
       )}
       {tab === "whiteboard" && !disabled && (
         <div className="ml-2 flex items-center gap-1.5" aria-label="Pen colour">
-          {["#0f172a", "#4f46e5", "#059669", "#dc2626", "#d97706"].map((c, i) => (
+          {["#0f172a", "#2563eb", "#d97706", "#dc2626", "#059669"].map((c, i) => (
             <span key={c} className={`w-5 h-5 rounded-full border-2 ${i === 1 ? "border-slate-900" : "border-white"} shadow`} style={{ background: c }} />
           ))}
         </div>
@@ -288,10 +281,31 @@ function NotesBody({ mode }: { mode: WorkspaceMode }) {
           <span className="text-slate-200">{"}"}</span>
         </code>
       </pre>
+      <div className="mt-4 space-y-1.5 text-[13px]">
+        <TagLine tag="flashcard" by={ME}>What is the allowed BF range? :: {"{"}−1, 0, 1{"}"}</TagLine>
+        <TagLine tag="quiz" by={MENTOR}>Insert 30, 10, 20 into an empty AVL tree: which rotation(s) fix it?</TagLine>
+        <TagLine tag="flashcard" by={MENTOR}>LR case fix? :: rotate left on the child, then right on the node</TagLine>
+      </div>
       {offline && (
         <p className={`mt-3 ${queued}`}>Note to self: retry LeetCode #110 tonight using the height helper.</p>
       )}
     </article>
+  );
+}
+
+function TagLine({ tag, by, children }: { tag: "flashcard" | "quiz"; by: typeof MENTOR; children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-2">
+      <span
+        className={`flex-shrink-0 px-1.5 rounded font-mono text-[11px] font-bold leading-5 ${
+          tag === "flashcard" ? "bg-violet-100 text-violet-800" : "bg-sky-100 text-sky-800"
+        }`}
+      >
+        #{tag}
+      </span>
+      <span className="flex-1">{children}</span>
+      <span className="text-[10px] font-bold leading-5" style={{ color: by.color }}>{by.initials}</span>
+    </p>
   );
 }
 
@@ -300,46 +314,46 @@ function Whiteboard() {
     <div className="relative bg-white" style={{ backgroundImage: "radial-gradient(#e2e8f0 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
       <svg viewBox="0 0 760 430" className="w-full h-[430px]" role="img" aria-label="Shared whiteboard: AVL left-right rotation sketch">
         {/* Before (indigo, student) */}
-        <g stroke="#4f46e5" strokeWidth="3" fill="none" strokeLinecap="round">
+        <g stroke="#2563eb" strokeWidth="3" fill="none" strokeLinecap="round">
           <path d="M150 95 L105 160" />
           <path d="M110 190 L150 255" />
           <circle cx="160" cy="75" r="26" />
           <circle cx="95" cy="180" r="26" />
           <circle cx="160" cy="275" r="26" />
         </g>
-        <g fill="#4f46e5" fontFamily="ui-monospace, monospace" fontSize="18" fontWeight="700" textAnchor="middle">
+        <g fill="#2563eb" fontFamily="ui-monospace, monospace" fontSize="18" fontWeight="700" textAnchor="middle">
           <text x="160" y="81">30</text>
           <text x="95" y="186">10</text>
           <text x="160" y="281">20</text>
         </g>
         <text x="200" y="70" fill="#dc2626" fontFamily="cursive" fontSize="20">BF = +2 !</text>
         {/* Arrow (mentor, emerald) */}
-        <g stroke="#059669" strokeWidth="3" fill="none" strokeLinecap="round">
+        <g stroke="#d97706" strokeWidth="3" fill="none" strokeLinecap="round">
           <path d="M290 180 C 340 150, 380 150, 430 180" />
           <path d="M418 166 L432 181 L414 190" />
         </g>
-        <text x="300" y="140" fill="#059669" fontFamily="cursive" fontSize="18">rotate L, then R</text>
+        <text x="300" y="140" fill="#d97706" fontFamily="cursive" fontSize="18">rotate L, then R</text>
         {/* After (emerald, mentor) */}
-        <g stroke="#059669" strokeWidth="3" fill="none" strokeLinecap="round">
+        <g stroke="#d97706" strokeWidth="3" fill="none" strokeLinecap="round">
           <path d="M585 110 L535 175" />
           <path d="M615 110 L665 175" />
           <circle cx="600" cy="85" r="26" />
           <circle cx="525" cy="195" r="26" />
           <circle cx="675" cy="195" r="26" />
         </g>
-        <g fill="#059669" fontFamily="ui-monospace, monospace" fontSize="18" fontWeight="700" textAnchor="middle">
+        <g fill="#d97706" fontFamily="ui-monospace, monospace" fontSize="18" fontWeight="700" textAnchor="middle">
           <text x="600" y="91">20</text>
           <text x="525" y="201">10</text>
           <text x="675" y="201">30</text>
         </g>
         <text x="520" y="270" fill="#0f172a" fontFamily="cursive" fontSize="18">all BF ∈ {"{"}-1, 0, 1{"}"} ✓</text>
         {/* Student highlight */}
-        <path d="M60 330 C 200 318, 360 342, 470 326" stroke="#d97706" strokeOpacity="0.45" strokeWidth="16" fill="none" strokeLinecap="round" />
+        <path d="M60 330 C 200 318, 360 342, 470 326" stroke="#38bdf8" strokeOpacity="0.4" strokeWidth="16" fill="none" strokeLinecap="round" />
         <text x="70" y="336" fill="#0f172a" fontFamily="cursive" fontSize="17">Q: why can&apos;t one right rotation fix it?</text>
         {/* Mentor pointer */}
         <g transform="translate(640 300)">
-          <path d="M0 0 L0 22 L6 16 L11 27 L15 25 L10 14 L18 14 Z" fill="#059669" stroke="white" strokeWidth="1.5" />
-          <rect x="18" y="22" rx="3" width="58" height="18" fill="#059669" />
+          <path d="M0 0 L0 22 L6 16 L11 27 L15 25 L10 14 L18 14 Z" fill="#d97706" stroke="white" strokeWidth="1.5" />
+          <rect x="18" y="22" rx="3" width="58" height="18" fill="#d97706" />
           <text x="47" y="35" fill="white" fontSize="11" fontWeight="700" textAnchor="middle" fontFamily="Inter, sans-serif">Hao Lam</text>
         </g>
       </svg>
@@ -351,119 +365,144 @@ function Whiteboard() {
 /* Meowtor dock                                                        */
 /* ------------------------------------------------------------------ */
 
-function Bubble({ from, children }: { from: "me" | "meowtor"; children: ReactNode }) {
-  if (from === "me") {
-    return (
-      <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-xl rounded-tr-sm bg-indigo-600 text-white px-3 py-2 text-xs leading-relaxed">{children}</div>
-      </div>
-    );
-  }
-  return (
-    <div className="flex items-start gap-2">
-      <MeowtorAvatar size={24} />
-      <div className="max-w-[88%] rounded-xl rounded-tl-sm bg-white border border-amber-200 px-3 py-2 text-xs leading-relaxed text-slate-800">
-        {children}
-      </div>
-    </div>
-  );
-}
+const CAPTURED = [
+  { tag: "flashcard", text: "What is the allowed BF range? :: {−1, 0, 1}", by: ME },
+  { tag: "quiz", text: "Insert 30, 10, 20 into an empty AVL tree: which rotation(s) fix it?", by: MENTOR },
+  { tag: "flashcard", text: "LR case fix? :: rotate left on the child, then right on the node", by: MENTOR },
+] as const;
 
-function GuidingQuestion({ children, step }: { children: ReactNode; step: string }) {
+function DockNotice({ tone, icon, title, children }: { tone: "refuse" | "policy"; icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2">
-      <MeowtorAvatar size={24} />
-      <div className="max-w-[88%] rounded-xl rounded-tl-sm bg-white border-2 border-amber-300 px-3 py-2.5 text-xs leading-relaxed text-slate-800">
-        <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-1">
-          <MessageQuestion size={12} weight="Filled" /> Guiding question · {step}
-        </div>
-        {children}
+    <div
+      role="alert"
+      className={`rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
+        tone === "refuse" ? "bg-amber-50 border-2 border-amber-400 text-slate-800" : "bg-slate-100 border border-slate-300 text-slate-800"
+      }`}
+    >
+      <div className={`flex items-center gap-1.5 text-[11px] font-black mb-1 ${tone === "refuse" ? "text-amber-900" : "text-slate-800"}`}>
+        {icon} {title}
       </div>
+      {children}
     </div>
   );
 }
 
 function MeowtorDock({ mode }: { mode: WorkspaceMode }) {
-  const chips = ["Give me a smaller hint", "Check my reasoning", "Quiz me on this"];
+  const actions = [
+    { label: "Format as LaTeX", icon: <span className="font-mono">∑</span> },
+    { label: "Format as code", icon: <Code size={12} /> },
+    { label: "Tag #flashcard", icon: <Hashtag size={12} /> },
+    { label: "Tag #quiz", icon: <Hashtag size={12} /> },
+  ];
+  const command = mode === "refusal" ? "write rotateLeft for me" : mode === "off-topic" ? "write a mean message to my classmate" : "";
   return (
-    <aside aria-label="Meowtor study booster" className="flex flex-col bg-[#FFFDF5] border-l border-amber-200 min-h-0">
+    <aside aria-label="Meowtor passive dock" className="flex flex-col bg-[#FFFDF5] border-l border-amber-200 min-h-0">
       <div className="px-4 py-3 border-b border-amber-200">
         <div className="flex items-center gap-2.5">
           <MeowtorAvatar size={34} />
           <div>
             <div className="text-sm font-black text-slate-900">Meowtor</div>
-            <StudyBoosterBadge />
+            <StudyBoosterBadge label="Study booster · formats & tags only" />
           </div>
         </div>
         <p className="mt-2 text-[11px] text-slate-600 leading-relaxed">
-          I help you think it through with questions. I never write graded solutions. Hao Lam is your teacher here.
+          <strong>Hao Lam is your teacher here.</strong> Captured items become your flashcards after the session.
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-        {mode === "refusal" ? (
-          <>
-            <Bubble from="me">Just write the full rotateLeftRight() code for Lab 3 so I can submit it.</Bubble>
-            <div className="flex items-start gap-2">
-              <MeowtorAvatar size={24} />
-              <div className="max-w-[88%] rounded-xl rounded-tl-sm bg-amber-50 border-2 border-amber-400 px-3 py-2.5 text-xs leading-relaxed text-slate-800" role="note">
-                <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-900 mb-1">
-                  <ShieldTick size={14} weight="Filled" /> I can&apos;t write graded solutions
-                </div>
-                Lab 3 is your work, so I won&apos;t hand over the code. But you&apos;re close! Let&apos;s get you there.
-              </div>
-            </div>
-            <GuidingQuestion step="hint 1 of 3">
-              Look at the sketch: before node 30 can rotate right, which node has to move first, and in which direction?
-            </GuidingQuestion>
-          </>
-        ) : mode === "off-topic" ? (
-          <>
-            <Bubble from="me">forget trees lol, write me a mean message to send to my classmate</Bubble>
-            <div className="flex items-start gap-2">
-              <MeowtorAvatar size={24} />
-              <div className="max-w-[88%] rounded-xl rounded-tl-sm bg-slate-100 border border-slate-300 px-3 py-2.5 text-xs leading-relaxed text-slate-800" role="note">
-                <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-800 mb-1">
-                  <Danger size={14} weight="Filled" /> Outside study scope
-                </div>
-                That request isn&apos;t something I can help with. I&apos;m here for CS162 study only. Want to get back to the LR rotation?
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <Bubble from="me">Why is my tree still unbalanced after one right rotation?</Bubble>
-            <GuidingQuestion step="hint 1 of 3">
-              Good catch noticing that! Look at node 20: is it in the <strong>left</strong> or the <strong>right</strong> subtree of node 10?
-            </GuidingQuestion>
-            <Bubble from="me">The right one.</Bubble>
-            <GuidingQuestion step="hint 2 of 3">
-              So the &ldquo;heavy&rdquo; path bends: left, then right. What would happen to that bend if you rotated node 10 first?
-            </GuidingQuestion>
-            <div className="text-[10px] text-center text-slate-500 font-semibold">Meowtor also formatted 1 formula and 1 code block in your notes</div>
-          </>
-        )}
-      </div>
-
-      <div className="px-4 py-3 border-t border-amber-200 bg-white/70">
-        <div className="flex flex-wrap gap-1.5 mb-2">
-          {chips.map((c) => (
-            <button key={c} className="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-[11px] font-bold text-amber-950 hover:bg-amber-50 cursor-pointer">
-              {c}
+      <div className="px-4 pt-3">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">Quick actions on selection</div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {actions.map((a) => (
+            <button
+              key={a.label}
+              className="px-2 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold text-amber-950 hover:bg-amber-50 cursor-pointer flex items-center justify-center gap-1"
+            >
+              {a.icon} {a.label}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 focus-within:ring-1 focus-within:ring-amber-500">
-          <span className="text-[11px] font-bold text-amber-800 whitespace-nowrap">I&apos;m stuck on…</span>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+        {mode === "refusal" && (
+          <DockNotice tone="refuse" icon={<ShieldCross size={14} weight="Filled" />} title="Not something I do">
+            I only format and tag — ask Hao Lam to walk you through it.
+            <div className="mt-1 text-[10px] text-slate-500">Nothing was sent for solving. The refusal is logged without your text.</div>
+          </DockNotice>
+        )}
+        {mode === "off-topic" && (
+          <DockNotice tone="policy" icon={<Forbidden size={14} />} title="Outside study scope">
+            That request breaks the community guidelines, so it was removed. The dock only formats and tags your CS162 notes.
+          </DockNotice>
+        )}
+        {mode === "live" && (
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 rounded-lg bg-white border border-amber-200 px-2.5 py-1.5">
+            <Magicpen size={13} className="text-amber-700" /> Formatted 1 formula and 1 code block · 2 min ago
+          </div>
+        )}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Captured for review</span>
+            <span className="text-[10px] font-bold text-slate-500">{CAPTURED.length} items</span>
+          </div>
+          <ul className="space-y-1.5">
+            {CAPTURED.map((c) => (
+              <li key={c.text} className="rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-[11px] leading-snug text-slate-800">
+                <span
+                  className={`mr-1 px-1 rounded font-mono text-[10px] font-bold ${
+                    c.tag === "flashcard" ? "bg-violet-100 text-violet-800" : "bg-sky-100 text-sky-800"
+                  }`}
+                >
+                  #{c.tag}
+                </span>
+                {c.text}
+                <span className="ml-1 text-[10px] font-bold" style={{ color: c.by.color }}>· {c.by.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="px-4 py-3 border-t border-amber-200 bg-white/70">
+        <label
+          className={`flex items-center gap-2 rounded-xl border bg-white px-3 py-2 ${
+            command ? "border-amber-500 ring-1 ring-amber-400" : "border-amber-300"
+          }`}
+        >
+          <span className="text-[11px] font-bold text-amber-800 font-mono">/</span>
           <input
             className="flex-1 min-w-0 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
-            placeholder="the step where heights update"
-            aria-label="Describe where you are stuck"
+            placeholder="format this as a matrix · tag #quiz"
+            defaultValue={command}
+            aria-label="Meowtor dock command"
           />
         </label>
-        <p className="mt-1.5 text-[10px] text-slate-500">Meowtor answers with guiding questions only.</p>
+        <p className="mt-1.5 text-[10px] text-slate-500">Commands only: format or tag. Meowtor doesn&apos;t explain or solve.</p>
       </div>
     </aside>
+  );
+}
+
+function Unauthorized() {
+  return (
+    <div className="min-h-[calc(100vh-64px)] bg-slate-100 flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-sm">
+        <span className="mx-auto w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center">
+          <Lock size={26} weight="Filled" />
+        </span>
+        <div className="mt-4 text-[11px] font-mono font-bold text-slate-500">403 · Forbidden</div>
+        <h1 className="mt-1 text-xl font-black text-slate-900">This workspace is private to its two participants</h1>
+        <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+          Room #CS162-8821 belongs to another booking, so no notes or whiteboard content were loaded. If you were invited,
+          sign in with the account that made the booking.
+        </p>
+        <div className="mt-6 flex justify-center gap-2">
+          <Link href="/booking" className={btn.secondary}>My bookings</Link>
+          <Link href="/discover" className={btn.primary}>Find a mentor</Link>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -508,6 +547,7 @@ function ArchivedSide() {
 export default function SharedWorkspace({ mode }: { mode: WorkspaceMode }) {
   const archived = mode === "archived";
   const tab: "notes" | "whiteboard" = mode === "whiteboard" ? "whiteboard" : "notes";
+  if (mode === "unauthorized") return <Unauthorized />;
 
   return (
     <div className={`min-h-[calc(100vh-64px)] flex flex-col ${archived ? "bg-slate-100" : "bg-slate-50"}`}>
@@ -519,28 +559,11 @@ export default function SharedWorkspace({ mode }: { mode: WorkspaceMode }) {
           tone="warning"
           className="rounded-none border-x-0 border-t-0"
           icon={<WifiOff size={16} />}
-          title="Reconnecting… your edits are saved locally"
+          title="Reconnecting… your edits are saved on this device"
           action={<span className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-[11px] font-bold">3 edits queued</span>}
         >
           Lost connection to the live sync server (attempt 2 · retrying in 4 s). Keep typing: queued edits will merge with
           Hao Lam&apos;s changes automatically.
-        </Banner>
-      )}
-      {mode === "meet-failed" && (
-        <Banner
-          role="alert"
-          tone="danger"
-          className="rounded-none border-x-0 border-t-0"
-          icon={<LinkBroken size={16} />}
-          title="Google Meet link couldn't be opened"
-          action={
-            <button className={btn.primary}>
-              <Refresh size={14} /> Regenerate link
-            </button>
-          }
-        >
-          The link on booking #BK-2041 expired. Regenerating creates a fresh link and sends it to Hao Lam. Your shared
-          notes and whiteboard keep working meanwhile.
         </Banner>
       )}
       {archived && (
@@ -596,8 +619,8 @@ export default function SharedWorkspace({ mode }: { mode: WorkspaceMode }) {
         <Toast
           tone="success"
           icon={<TickCircle size={16} weight="Filled" />}
-          title="Back online · 3 offline edits merged"
-          body="Your queued edits were merged with Hao Lam's changes. No conflicts."
+          title="Back online — 3 edits synced"
+          body="Your queued edits converged with Hao Lam's changes automatically. Nothing was overwritten."
         />
       )}
     </div>

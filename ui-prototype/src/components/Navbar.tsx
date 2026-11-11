@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
   Home,
   Cards,
   Calendar,
-  Video,
+  Notes,
   Flash,
   Search3,
   MedalStar,
@@ -25,7 +25,7 @@ const learnerLinks: NavLink[] = [
   { label: "Feed", href: "/", icon: Home },
   { label: "Discover", href: "/discover", icon: Cards },
   { label: "Calendar", href: "/booking", icon: Calendar },
-  { label: "Study Room", href: "/study-room", icon: Video, match: "/session" },
+  { label: "Study Room", href: "/study-room", icon: Notes, match: "/session" },
   { label: "Flashcards", href: "/post-session", icon: Flash },
   { label: "Progress", href: "/dashboard", icon: ChartBar },
 ];
@@ -34,7 +34,7 @@ const mentorLinks: NavLink[] = [
   { label: "My Profile", href: "/mentor/profile/edit", icon: UserEdit },
   { label: "Resources", href: "/mentor/resources/upload", icon: DocumentUpload },
   { label: "Calendar", href: "/booking", icon: Calendar },
-  { label: "Study Room", href: "/study-room", icon: Video },
+  { label: "Study Room", href: "/study-room", icon: Notes },
   { label: "Analytics", href: "/mentor/analytics", icon: ChartBar },
 ];
 
@@ -48,10 +48,13 @@ const CHROMELESS = ["/login", "/onboarding"];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const params = useSearchParams();
   if (CHROMELESS.includes(pathname)) return null;
 
   const isAdmin = pathname.startsWith("/admin");
-  const isMentor = pathname.startsWith("/mentor");
+  // Mentor-only screens outside /mentor (e.g. UC-05 wrap-up) opt in with ?as=mentor.
+  const mentorState = pathname === "/post-session" && ["wrapup", "mentor-done"].includes(params.get("state") ?? "");
+  const isMentor = pathname.startsWith("/mentor") || params.get("as") === "mentor" || mentorState;
   const role = isAdmin ? "Admin" : isMentor ? "Mentor" : "Learner";
   const navLinks = isAdmin ? adminLinks : isMentor ? mentorLinks : learnerLinks;
 

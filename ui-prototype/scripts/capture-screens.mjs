@@ -48,11 +48,11 @@ const SHOTS = [
   // UC-04 Private study session
   ["uc-04", "01-main-live-workspace", "/study-room", DESKTOP],
   ["uc-04", "02-main-shared-whiteboard", "/study-room?state=whiteboard", DESKTOP],
-  ["uc-04", "03-alt-meowtor-refuses-solution", "/study-room?state=refusal", DESKTOP],
-  ["uc-04", "04-alt-off-topic-redirect", "/study-room?state=off-topic", DESKTOP],
-  ["uc-04", "05-alt-meet-link-failed", "/study-room?state=meet-failed", DESKTOP],
-  ["uc-04", "06-alt-disconnected-offline-edits", "/study-room?state=disconnected", DESKTOP],
-  ["uc-04", "07-alt-reconnected-merged", "/study-room?state=reconnected", DESKTOP],
+  ["uc-04", "03-alt-a4-dock-refuses-solve-request", "/study-room?state=refusal", DESKTOP],
+  ["uc-04", "04-alt-off-topic-policy-notice", "/study-room?state=off-topic", DESKTOP],
+  ["uc-04", "05-alt-a1-disconnected-offline-edits", "/study-room?state=disconnected", DESKTOP],
+  ["uc-04", "06-alt-a1-reconnected-synced", "/study-room?state=reconnected", DESKTOP],
+  ["uc-04", "07-alt-a6-unauthorized-403", "/study-room?state=unauthorized", DESKTOP],
   ["uc-04", "08-main-archived-read-only", "/session/archived", DESKTOP],
 
   // UC-05 Complete session & synthesis

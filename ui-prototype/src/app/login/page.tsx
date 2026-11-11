@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Danger, Lock, ShieldTick, Verify, Video, Flash, Refresh, Sms } from "reicon-react";
+import { Danger, Lock, ShieldTick, Verify, Notes, Flash, Refresh, Sms } from "reicon-react";
 import { Banner, StateSwitcher, btn } from "@/components/ui/Proto";
 import { useUiState } from "@/lib/useUiState";
 
@@ -47,7 +47,7 @@ export default function LoginPage() {
               Every mentor badge is checked by an admin
             </li>
             <li className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-300 flex items-center justify-center"><Video size={16} /></span>
+              <span className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-300 flex items-center justify-center"><Notes size={16} /></span>
               Shared notes + whiteboard, zero audio/video recording
             </li>
             <li className="flex items-center gap-3">

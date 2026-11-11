@@ -305,7 +305,7 @@ export default function BookingPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Platform:</span>
-                  <span className="font-bold text-emerald-800">Google Meet (Auto-Link)</span>
+                  <span className="font-bold text-emerald-800">Mentora shared workspace</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Audio Surveillance:</span>
@@ -338,7 +338,7 @@ export default function BookingPage() {
                   </Link>
                 )}
                 <p className="text-[10px] text-center text-slate-400 mt-2.5">
-                  Calendar invite (.ics) and instant Meet link dispatched upon confirmation.
+                  Calendar invite (.ics) and workspace link sent on confirmation. No video; notes + whiteboard only.
                 </p>
               </div>
 

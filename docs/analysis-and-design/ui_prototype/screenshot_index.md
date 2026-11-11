@@ -44,33 +44,35 @@ Desktop shots are 1440×900. UC-01, UC-02 and UC-05 also have 390×844 mobile sh
 | # | Screenshot | Flow / step |
 |---|---|---|
 | 1 | [01-main-pick-slot.png](../screenshots/uc-03/01-main-pick-slot.png) | Main 1–3: pick an open slot in the mentor's week, with a Meowtor topic suggestion |
-| 2 | [02-alt-3b-brief-intake.png](../screenshots/uc-03/02-alt-3b-brief-intake.png) | Alt 3b: the student writes a study brief for Meowtor to turn into a session plan |
+| 2 | [02-alt-3b-brief-intake.png](../screenshots/uc-03/02-alt-3b-brief-intake.png) | Included sub-flow D1–D3: diagnostic Study Brief intake. Meowtor asks one diagnostic question at a time ("Where exactly do you get stuck?") and never explains the concept |
 | 3 | [03-alt-ai-rate-limited.png](../screenshots/uc-03/03-alt-ai-rate-limited.png) | Alt (LLM 429): "Meowtor is catching its breath", so a standard plan is used and booking still continues |
 | 4 | [04-alt-409-slot-conflict.png](../screenshots/uc-03/04-alt-409-slot-conflict.png) | Alt (409): the slot was just taken; nothing is charged and the next free slots are offered |
-| 5 | [05-main-confirmed.png](../screenshots/uc-03/05-main-confirmed.png) | Main 5: booking confirmed with a Google Meet link and a calendar entry |
+| 5 | [05-main-confirmed.png](../screenshots/uc-03/05-main-confirmed.png) | Main 5–6: booking confirmed with the shared-workspace room, a calendar entry and a "Join workspace" button (no video link) |
 
-## UC-04 Conduct Private Study Session with Meowtor (`/study-room`, `/session/archived`)
+## UC-04 Conduct Private Study Session in the Shared Workspace (`/study-room`, `/session/archived`)
+
+There is no video in UC-04 (constitution Rule 2.3 / 3.4). The mentor teaches, and Meowtor is a passive dock that only formats LaTeX/code and captures `#flashcard` / `#quiz` tags.
 
 | # | Screenshot | Flow / step |
 |---|---|---|
-| 1 | [01-main-live-workspace.png](../screenshots/uc-04/01-main-live-workspace.png) | Main: LIVE two-person WYSIWYG notes with presence avatars, named carets, LaTeX/code blocks and Meowtor guiding questions |
-| 2 | [02-main-shared-whiteboard.png](../screenshots/uc-04/02-main-shared-whiteboard.png) | Main: shared whiteboard tab in the same live room |
-| 3 | [03-alt-meowtor-refuses-solution.png](../screenshots/uc-04/03-alt-meowtor-refuses-solution.png) | Alt: a student asks for a graded solution; Meowtor refuses and offers a guiding question instead |
-| 4 | [04-alt-off-topic-redirect.png](../screenshots/uc-04/04-alt-off-topic-redirect.png) | Alt: an off-topic request is redirected back to the session topic |
-| 5 | [05-alt-meet-link-failed.png](../screenshots/uc-04/05-alt-meet-link-failed.png) | Alt: Google Meet link failed, with a "Regenerate link" banner; the notes keep working |
-| 6 | [06-alt-disconnected-offline-edits.png](../screenshots/uc-04/06-alt-disconnected-offline-edits.png) | Alt: connection lost; "Reconnecting…" banner, edits saved locally and 3 edits queued |
-| 7 | [07-alt-reconnected-merged.png](../screenshots/uc-04/07-alt-reconnected-merged.png) | Alt: back online, with a toast saying 3 offline edits were merged |
-| 8 | [08-main-archived-read-only.png](../screenshots/uc-04/08-main-archived-read-only.png) | Post-condition: session ended; ARCHIVED read-only snapshot with editing disabled and an "Open synthesis" CTA |
+| 1 | [01-main-live-workspace.png](../screenshots/uc-04/01-main-live-workspace.png) | Main 1–4: LIVE two-person WYSIWYG notes with presence avatars (mentee blue, mentor amber), named carets and LaTeX/code blocks. The passive dock shows format/tag quick actions and the "Captured for review" list |
+| 2 | [02-main-shared-whiteboard.png](../screenshots/uc-04/02-main-shared-whiteboard.png) | Main 3: shared whiteboard tab in the same live room |
+| 3 | [03-alt-a4-dock-refuses-solve-request.png](../screenshots/uc-04/03-alt-a4-dock-refuses-solve-request.png) | Alt A4: a participant types "write rotateLeft for me" into the dock; the Prompt Guard refuses with "I only format and tag — ask Hao Lam to walk you through it." |
+| 4 | [04-alt-off-topic-policy-notice.png](../screenshots/uc-04/04-alt-off-topic-policy-notice.png) | Alt: unsafe or off-topic dock command; the input is removed and a short policy notice is shown |
+| 5 | [05-alt-a1-disconnected-offline-edits.png](../screenshots/uc-04/05-alt-a1-disconnected-offline-edits.png) | Alt A1 (1–3): WebSocket lost. The editor stays editable, a "Reconnecting… your edits are saved on this device" banner shows 3 queued edits, and the partner appears offline |
+| 6 | [06-alt-a1-reconnected-synced.png](../screenshots/uc-04/06-alt-a1-reconnected-synced.png) | Alt A1 (4–5): back online, with a toast saying "Back online — 3 edits synced"; the CRDT converges without a merge dialog |
+| 7 | [07-alt-a6-unauthorized-403.png](../screenshots/uc-04/07-alt-a6-unauthorized-403.png) | Alt A6: a non-member opens the room link and gets 403 "This workspace is private to its two participants"; no content is loaded |
+| 8 | [08-main-archived-read-only.png](../screenshots/uc-04/08-main-archived-read-only.png) | Main 6 post-condition: session ended; ARCHIVED read-only snapshot with editing disabled and an "Open synthesis" CTA |
 
 ## UC-05 Complete Session & Generate Study Synthesis (`/post-session`)
 
 | # | Screenshot | Flow / step |
 |---|---|---|
-| 1 | [01-main-end-session-wrapup.png](../screenshots/uc-05/01-main-end-session-wrapup.png) | Main 1: the mentor ends the session and submits rough notes; only text (no audio or video) is sent to Meowtor |
+| 1 | [01-main-end-session-wrapup.png](../screenshots/uc-05/01-main-end-session-wrapup.png) | Main 1: the mentor (mentor navbar) ends the session and submits a wrap-up. The input also includes the captured #flashcard/#quiz tags; only text is sent |
 | 2 | [02-main-synthesis-ready.png](../screenshots/uc-05/02-main-synthesis-ready.png) | Main 2–3: synthesis ready, with concept summary, 3-day plan, MCQ quiz and Hard/Good/Easy flashcards |
-| 3 | [03-main-mentor-marks-done.png](../screenshots/uc-05/03-main-mentor-marks-done.png) | Main 2–4: session marked completed; flashcards created, the student notified and the notes archived read-only |
+| 3 | [03-main-mentor-marks-done.png](../screenshots/uc-05/03-main-mentor-marks-done.png) | Main 5–6: "Session completed — revision pack created" and the student notified; the navbar shows the mentor role |
 | 4 | [04-alt-ai-timeout.png](../screenshots/uc-05/04-alt-ai-timeout.png) | Alt: LLM timeout; notes are safe and a "Regenerate synthesis" button is shown |
-| 5 | [05-alt-rate-limited-heuristic.png](../screenshots/uc-05/05-alt-rate-limited-heuristic.png) | Alt: rate-limited, so a heuristic synthesis carries a "Standard plan · heuristic" badge |
+| 5 | [05-alt-rate-limited-heuristic.png](../screenshots/uc-05/05-alt-rate-limited-heuristic.png) | Alt A1: LLM 429 after two retries. The heuristic planner's Day 1–3 plan uses only headings and human-written tags, and the 2 human-written #flashcard cards and the #quiz item are available right away |
 | 6 | [06-alt-blank-notes.png](../screenshots/uc-05/06-alt-blank-notes.png) | Alt: blank notes, so synthesis is skipped and the student is told why |
 | 7 | [07-main-synthesis-ready-mobile.png](../screenshots/uc-05/07-main-synthesis-ready-mobile.png) | Main 2–3 on mobile |
 | 8 | [08-alt-ai-timeout-mobile.png](../screenshots/uc-05/08-alt-ai-timeout-mobile.png) | Alt (timeout) on mobile |
@@ -133,21 +135,27 @@ Desktop shots are 1440×900. UC-01, UC-02 and UC-05 also have 390×844 mobile sh
 
 ### 1. How does the UI show that Meowtor is a study assistant, not a chatbot that gives answers?
 
-- **Permanent label.** Wherever Meowtor appears (the study-room dock, the floating copilot, the synthesis header) it carries the badge **"Study booster · asks, never answers"**. The dock header also says: "I help you think it through with questions. I never write graded solutions."
-- **No free-form chat box.** The student cannot type an open prompt. They choose from constrained actions ("Give me a smaller hint", "Check my reasoning", "Quiz me on this") or fill in a scaffold that starts with **"I'm stuck on…"**. The footer under the input reads "Meowtor answers with guiding questions only."
-- **Questions look like questions.** Meowtor's replies are labelled cards ("GUIDING QUESTION · HINT 1 OF 3"), not plain chat bubbles. The hint count shows the help is rationed on purpose.
-- **Refusal is a designed state** (UC-04 #3). Asking for a graded solution produces an "I can't write graded solutions" card that turns the request back into a question.
-- **The human mentor comes first.** The copy says "Hao Lam is your teacher here." Meowtor only formats notes and asks questions, and the post-session synthesis is labelled "Practice material, not answers to graded work."
+Meowtor never gets a role that could replace the mentor (constitution Rules 1.1, 1.2, 2.2 and 2.3). Each screen limits it to one narrow job, and the job is printed on its label:
+
+- **Before the session: a diagnostic intake, not a tutor** (UC-03 #2). Meowtor only asks diagnostic questions about the student's pain points, one at a time ("Where exactly do you get stuck?"). The answer becomes a Study Brief for the mentor. It never explains the concept.
+- **During the session: a passive dock** (UC-04 #1). The dock is labelled **"Study booster · formats & tags only"** and says "Hao Lam is your teacher here. Captured items become your flashcards after the session."
+  - The only quick actions are *Format as LaTeX*, *Format as code*, *Tag #flashcard* and *Tag #quiz*.
+  - The command box takes commands, not questions ("Commands only: format or tag. Meowtor doesn't explain or solve.").
+  - There are no hint bubbles and no "ask anything" chat.
+  - The main panel is **Captured for review**, which lists items the two humans tagged, with each author's name.
+- **Solve requests are refused** (UC-04 #3). Typing "write rotateLeft for me" produces the refusal card "I only format and tag — ask Hao Lam to walk you through it." The card notes that nothing was sent for solving.
+- **After the session: a restatement of the notes** (UC-05). The synthesis is badged **"Study booster · generated from your session notes"** and framed as practice material, not answers to graded work. When the LLM is unavailable, the fallback plan and flashcards use only what the participants wrote.
+- **No video anywhere.** The workspace has no video-call button and shows a "No audio/video recorded" chip, and the booking confirmation offers "Join workspace" instead of a video link.
 
 ### 2. What separates a LIVE two-person workspace from an ARCHIVED read-only note?
 
 | Cue | LIVE (`/study-room`) | ARCHIVED (`/session/archived`) |
 |---|---|---|
 | Status pill next to the title | Green, pulsing **"Live · 2 editing"** | Grey **"Archived · read-only"** with a lock icon |
-| Presence | Coloured HL/AT avatars and remote carets with name labels in the text | Greyed-out avatars and no carets |
+| Presence | Coloured HL (amber, mentor) / AT (blue, mentee) avatars and remote carets with name labels in the text | Greyed-out avatars and no carets |
 | Toolbar | Active formatting tools and "Synced · 42 ms" | Every tool dimmed, plus a lock and **"Editing disabled"** |
 | Banner | None (or a connection banner if there is a problem) | Full-width lock banner: "This session has ended. Notes are archived and read-only." with the snapshot timestamp |
-| Primary action | Red **End session** and a running timer | Gold **Open synthesis** and a session-record panel (ended at, duration, snapshot version) |
-| Meowtor | Active dock that asks guiding questions | Switched off and replaced by a "Study synthesis ready" card |
+| Primary action | Red **End session & submit notes** and a running timer | Gold **Open synthesis** and a session-record panel (ended at, duration, snapshot version) |
+| Meowtor | Passive dock with format/tag actions and the captured-items list | Switched off and replaced by a "Study synthesis ready" card |
 
 The two states therefore differ in colour (green vs grey), motion (pulse vs static), iconography (presence vs lock) and the available actions, so the difference does not depend on colour alone (WCAG 2.1 AA, 1.4.1).

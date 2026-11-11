@@ -10,7 +10,7 @@ import {
   Link as LinkIcon,
   Notification,
   CalendarTick,
-  Video,
+  Notes,
   Timer,
   ArrowRight,
   CalendarAdd,
@@ -209,8 +209,8 @@ export function BookingConfirmed() {
               <div className="flex items-start gap-3">
                 <LinkIcon size={18} className="text-slate-500 mt-0.5" />
                 <div>
-                  <dt className="text-[11px] text-slate-500 font-bold uppercase">Meet link</dt>
-                  <dd className="font-mono text-xs font-bold text-indigo-700">meet.google.com/xpd-kqzr-mvt</dd>
+                  <dt className="text-[11px] text-slate-500 font-bold uppercase">Shared workspace</dt>
+                  <dd className="font-mono text-xs font-bold text-indigo-700">Room #CS162-8821 · opens 13:50</dd>
                 </div>
               </div>
             </dl>
@@ -230,7 +230,7 @@ export function BookingConfirmed() {
             <span className="text-xs text-slate-500">Study room opens 10 minutes before start.</span>
             <div className="flex gap-2">
               <button className={btn.secondary}><CalendarAdd size={14} /> Download .ics</button>
-              <Link href="/study-room" className={btn.primary}><Video size={14} /> Go to study room <ArrowRight size={14} /></Link>
+              <Link href="/study-room" className={btn.primary}><Notes size={14} /> Join workspace <ArrowRight size={14} /></Link>
             </div>
           </div>
         </div>

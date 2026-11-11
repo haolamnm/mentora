@@ -81,11 +81,38 @@ const ADAPTIVE_PLAN = [
   { day: "Day 3 · Tue 27", task: "Flashcard review + retake the 4-question quiz before the midterm", done: false },
 ];
 
+/** UC-05 heuristic fallback (design decision): built only from headings and human-written tags. */
 const STANDARD_PLAN = [
-  { day: "Day 1", task: "Re-read the session notes and highlight 3 key ideas" },
-  { day: "Day 2", task: "Redo the worked examples from the session without looking" },
-  { day: "Day 3", task: "Write 3 questions you would ask yourself, then answer them" },
+  {
+    day: "Day 1 · within 24 h · ~20 min",
+    task: "Re-read the outline of your top 3 topics (LR case, balance factor, rotation cost), then attempt each of the 2 #flashcard cards you and Hao Lam wrote",
+  },
+  {
+    day: "Day 2 · ~15 min",
+    task: "Review only the cards you rated Hard or Good on Day 1, then do the #quiz item for your top 2 topics",
+  },
+  {
+    day: "Day 3 · ~15 min",
+    task: "Mixed self-test of all 3 tagged items in shuffled order, then write a one-line self-explanation per topic to bring to your next session",
+  },
 ];
+
+/** Human-written #flashcard items captured in UC-04 (safe to use without the LLM). */
+const HUMAN_FLASHCARDS = [
+  {
+    question: "What is the allowed BF range?",
+    answer: "{−1, 0, 1}",
+    tag: "#flashcard · Anh Tri",
+  },
+  {
+    question: "LR case fix?",
+    answer: "Rotate left on the child, then right on the node.",
+    tag: "#flashcard · Hao Lam",
+  },
+];
+
+/** Human-written #quiz items captured in UC-04. */
+const HUMAN_QUIZ = ["Insert 30, 10, 20 into an empty AVL tree: which rotation(s) fix it? (Hao Lam)"];
 
 function SectionTitle({ n, icon, children, right }: { n: number; icon: React.ReactNode; children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -114,13 +141,13 @@ function RawNotes() {
   );
 }
 
-function Flashcards({ disabled = false }: { disabled?: boolean }) {
+function Flashcards({ disabled = false, cards = FLASHCARDS }: { disabled?: boolean; cards?: typeof FLASHCARDS }) {
   const [current, setCurrent] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const card = FLASHCARDS[current];
+  const card = cards[current];
   const next = () => {
     setFlipped(false);
-    setCurrent((current + 1) % FLASHCARDS.length);
+    setCurrent((current + 1) % cards.length);
   };
 
   if (disabled) {
@@ -219,8 +246,8 @@ function MentorWrapup({ done }: { done: boolean }) {
   return (
     <div className="max-w-3xl mx-auto">
       {done && (
-        <Banner tone="success" icon={<TickCircle size={16} weight="Filled" />} title="Session completed. Flashcards created." className="mb-5">
-          Anh Tri has been notified: &ldquo;New flashcards ready to review in your deck!&rdquo; The session notes are now archived
+        <Banner tone="success" icon={<TickCircle size={16} weight="Filled" />} title="Session completed — revision pack created." className="mb-5">
+          Anh Tri has been notified: &ldquo;Your revision pack from Hao Lam is ready.&rdquo; The session notes are now archived
           and read-only.
         </Banner>
       )}
@@ -233,7 +260,7 @@ function MentorWrapup({ done }: { done: boolean }) {
               Meowtor turns these notes plus the shared notepad into a summary, 3-day plan, quiz and flashcards for Anh Tri.
             </p>
           </div>
-          <StudyBoosterBadge />
+          <StudyBoosterBadge label="Study booster · generated from your session notes" />
         </div>
         <div className="p-6 grid md:grid-cols-[1fr_220px] gap-6">
           <label className="block">
@@ -251,6 +278,7 @@ function MentorWrapup({ done }: { done: boolean }) {
               <ul className="mt-1.5 space-y-1 text-slate-600">
                 <li>Shared notepad · 1,284 words</li>
                 <li>Whiteboard · 2 sketches</li>
+                <li>Captured tags · 2 #flashcard, 1 #quiz</li>
                 <li>Study brief · 3 answers</li>
               </ul>
             </div>
@@ -268,7 +296,7 @@ function MentorWrapup({ done }: { done: boolean }) {
           ) : (
             <>
               <Link href="/study-room" className={btn.secondary}>Back to session</Link>
-              <Link href="/post-session?state=mentor-done" className={btn.primary}><Send size={14} /> Submit &amp; generate synthesis</Link>
+              <Link href="/post-session?state=mentor-done&as=mentor" className={btn.primary}><Send size={14} /> Submit &amp; generate synthesis</Link>
             </>
           )}
         </div>
@@ -328,7 +356,7 @@ export default function PostSessionPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300">Post-session synthesis</span>
-                  <StudyBoosterBadge />
+                  <StudyBoosterBadge label="Study booster · generated from your session notes" />
                 </div>
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900">New flashcards ready to review in your deck!</h1>
                 <p className="text-xs text-slate-600 mt-0.5 font-medium">
@@ -370,8 +398,9 @@ export default function PostSessionPage() {
               </span>
             }
           >
-            Too many synthesis requests right now (HTTP 429). You get a standard 3-day plan straight away; your personalised
-            plan and flashcards will replace it automatically.
+            Too many synthesis requests right now (HTTP 429, retried twice). You get a standard plan built only from your
+            headings and the #flashcard / #quiz items you and Hao Lam wrote. Meowtor will refine it when available, and
+            your card ratings are kept.
           </Banner>
         )}
 
@@ -429,7 +458,7 @@ export default function PostSessionPage() {
                   icon={<Calendar size={16} className="text-indigo-600" />}
                   right={
                     state === "rate-limited" ? (
-                      <span className="text-[10px] font-bold bg-slate-100 border border-slate-300 text-slate-700 px-2 py-0.5 rounded-full">Standard plan · heuristic</span>
+                      <span className="text-[10px] font-bold bg-slate-100 border border-slate-300 text-slate-700 px-2 py-0.5 rounded-full">Standard plan · heuristic · Meowtor will refine it</span>
                     ) : state === "ai-timeout" ? null : (
                       <span className="text-[10px] font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full">Adaptive · targets your weak spot</span>
                     )
@@ -472,11 +501,21 @@ export default function PostSessionPage() {
                 <SectionTitle
                   n={3}
                   icon={<Cards size={16} className="text-amber-600" weight="Filled" />}
-                  right={!degraded && <span className="text-[10px] font-mono text-slate-600 font-bold">4 cards</span>}
+                  right={
+                    state === "rate-limited" ? (
+                      <span className="text-[10px] font-bold text-slate-600">2 cards · written in session</span>
+                    ) : (
+                      !degraded && <span className="text-[10px] font-mono text-slate-600 font-bold">4 cards</span>
+                    )
+                  }
                 >
                   Active-recall flashcards
                 </SectionTitle>
-                <Flashcards disabled={degraded} />
+                {state === "rate-limited" ? (
+                  <Flashcards cards={HUMAN_FLASHCARDS} />
+                ) : (
+                  <Flashcards disabled={degraded} />
+                )}
               </section>
 
               {/* 4. Quiz */}
@@ -484,7 +523,19 @@ export default function PostSessionPage() {
                 <SectionTitle n={4} icon={<ClipboardText size={16} className="text-violet-600" />}>
                   Diagnostic quiz
                 </SectionTitle>
-                {degraded ? (
+                {state === "rate-limited" ? (
+                  <ul className="space-y-1.5">
+                    {HUMAN_QUIZ.map((q) => (
+                      <li key={q} className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-800">
+                        <span className="mr-1 px-1 rounded font-mono text-[10px] font-bold bg-sky-100 text-sky-800">#quiz</span>
+                        {q}
+                      </li>
+                    ))}
+                    <li className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
+                      <InfoCircle size={13} /> Multiple-choice questions are added when Meowtor refines the pack.
+                    </li>
+                  </ul>
+                ) : degraded ? (
                   <p className="text-xs text-slate-500 flex items-center gap-1.5"><InfoCircle size={14} /> Quiz questions are generated with the flashcards.</p>
                 ) : (
                   <Quiz />
