@@ -32,3 +32,14 @@ scratch/
 .envrc
 .commandcode/
 .opencode/
+
+# Mentora app (SCRUM-40)
+src/backend/.env
+src/frontend/.env*.local
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.ruff_cache/
+next-env.d.ts
+*.tsbuildinfo
