@@ -84,9 +84,7 @@ def render_mermaid_png(source):
         print(f"  [info] mermaid.ink fallback to kroki: {e}")
 
     # 2. Fallback to kroki.io
-    payload = base64.urlsafe_b64encode(
-        zlib.compress(source.encode("utf-8"), 9)
-    ).decode("ascii")
+    post_data = json.dumps({"diagram_source": source}).encode("utf-8")
     for attempt in range(2):
         req = urllib.request.Request(
             "https://kroki.io/mermaid/png",
