@@ -1,0 +1,30 @@
+[project]
+name = "mentora-backend"
+version = "0.1.0"
+description = "Mentora FastAPI backend (auth module: Google SSO, JWT cookies, role onboarding)"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic[email]>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0.30",
+    "psycopg[binary]>=3.2",
+    "pyjwt>=2.8",
+    "google-auth>=2.30",
+    "requests>=2.32",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.uv]
+package = false
