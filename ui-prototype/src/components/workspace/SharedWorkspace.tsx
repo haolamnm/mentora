@@ -70,14 +70,14 @@ function Presence({ mode }: { mode: WorkspaceMode }) {
   const archived = mode === "archived";
   const partnerAway = mode === "disconnected";
   return (
-    <div className="flex items-center -space-x-2" aria-label="Participants">
+    <div className="flex items-center gap-1" aria-label="Participants">
       {[MENTOR, ME].map((p, i) => {
         const dim = archived || (partnerAway && i === 0);
         return (
           <span
             key={p.initials}
             title={`${p.name}${dim ? " (not connected)" : " (editing)"}`}
-            className={`w-8 h-8 rounded-full ring-2 ring-offset-2 ring-offset-white flex items-center justify-center text-[11px] font-black text-white ${
+            className={`w-8 h-8 rounded-full ring-2 flex items-center justify-center text-[11px] font-black text-white ${
               dim ? "bg-slate-400 ring-slate-300" : `${p.bg} ${p.ring}`
             }`}
           >
@@ -151,16 +151,15 @@ function Header({ mode }: { mode: WorkspaceMode }) {
 /* Notes editor                                                        */
 /* ------------------------------------------------------------------ */
 
-function RemoteCaret({ who, faded = false }: { who: typeof MENTOR; faded?: boolean }) {
+function RemoteCaret({ who }: { who: typeof MENTOR }) {
   return (
-    <span className="relative inline-block w-0 align-baseline" aria-label={`${who.name}'s cursor`}>
-      <span className="absolute -top-[2px] left-0 w-[2px] h-[1.3em]" style={{ background: faded ? "#94a3b8" : who.color }} />
+    <span className="relative inline-block w-0 h-[1.25em] align-text-bottom" aria-label={`${who.name}'s cursor`}>
+      <span className="absolute left-0 top-0 bottom-0 w-[2px] rounded-full" style={{ background: who.color }} />
       <span
-        className="absolute -top-[1.35em] left-0 px-1 py-px rounded-sm rounded-bl-none text-[9px] font-bold text-white whitespace-nowrap"
-        style={{ background: faded ? "#94a3b8" : who.color }}
+        className="absolute left-0 bottom-full px-1 rounded-sm rounded-bl-none text-[9px] leading-[13px] font-bold text-white whitespace-nowrap"
+        style={{ background: who.color }}
       >
         {who.name}
-        {faded ? " · away" : ""}
       </span>
     </span>
   );
