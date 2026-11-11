@@ -12,8 +12,14 @@ import {
   Star,
   Document,
 } from "reicon-react";
+import { StateSwitcher } from "@/components/ui/Proto";
+import { useUiState } from "@/lib/useUiState";
+import { BookingConfirmed, BriefFallback, BriefIntake, ConflictModal } from "./BookingStates";
+
+const STATES = ["main", "brief-intake", "ai-limited", "conflict", "confirmed"] as const;
 
 export default function BookingPage() {
+  const state = useUiState(STATES, "main");
   const [selectedSlot, setSelectedSlot] = useState<string>("Sat-14");
   const [lockSeconds, setLockSeconds] = useState(600); // 10 minutes lock
   const [topic, setTopic] = useState("AVL Tree Left-Right Rotations & Midterm Prep");
@@ -40,8 +46,32 @@ export default function BookingPage() {
     { time: "20:30 - 21:30", mon: "Busy", tue: "Open", wed: "Busy", thu: "Open", fri: "Busy", sat: "Sat-20" },
   ];
 
+  const switcher = (
+    <StateSwitcher
+      current={state}
+      states={[
+        { id: "main", label: "Main · Slot + brief" },
+        { id: "brief-intake", label: "Alt 3b · Brief intake" },
+        { id: "ai-limited", label: "Alt · Meowtor 429" },
+        { id: "conflict", label: "Alt 3a · 409 slot taken" },
+        { id: "confirmed", label: "Main 5 · Confirmed" },
+      ]}
+    />
+  );
+
+  if (state === "confirmed") {
+    return (
+      <>
+        <BookingConfirmed />
+        {switcher}
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 py-6 px-4 sm:px-6 lg:px-8">
+      {state === "conflict" && <ConflictModal />}
+      {switcher}
       <div className="max-w-5xl mx-auto">
         
         {/* Navigation Breadcrumb */}
@@ -146,6 +176,11 @@ export default function BookingPage() {
             </div>
 
             {/* Step 2: Mentee Study Brief with Meowtor AI */}
+            {state === "brief-intake" ? (
+              <BriefIntake />
+            ) : state === "ai-limited" ? (
+              <BriefFallback />
+            ) : (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -218,6 +253,7 @@ export default function BookingPage() {
               </div>
 
             </div>
+            )}
 
           </div>
 
@@ -283,14 +319,24 @@ export default function BookingPage() {
 
               {/* Confirm & Transition CTA */}
               <div className="mt-5 pt-3 border-t border-slate-100">
-                <Link
-                  href="/study-room"
-                  className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2"
-                >
-                  <ShieldTick size={15} weight="Filled" />
-                  <span>Confirm &amp; Enter Study Room</span>
-                  <span>→</span>
-                </Link>
+                {state === "brief-intake" ? (
+                  <span
+                    aria-disabled="true"
+                    className="w-full py-2.5 rounded-lg bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <Clock size={15} />
+                    <span>Paused · attach or skip brief</span>
+                  </span>
+                ) : (
+                  <Link
+                    href="/booking?state=confirmed"
+                    className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2"
+                  >
+                    <ShieldTick size={15} weight="Filled" />
+                    <span>Confirm booking</span>
+                    <span>→</span>
+                  </Link>
+                )}
                 <p className="text-[10px] text-center text-slate-400 mt-2.5">
                   Calendar invite (.ics) and instant Meet link dispatched upon confirmation.
                 </p>

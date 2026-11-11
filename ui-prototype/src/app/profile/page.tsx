@@ -13,9 +13,15 @@ import {
   MedalStar,
   Chat,
   Document,
+  Clock,
 } from "reicon-react";
+import { Banner, StateSwitcher } from "@/components/ui/Proto";
+import { useUiState } from "@/lib/useUiState";
 
 export default function ProfilePage() {
+  // UC-02 alt 4a: mentor not yet verified -> badge hidden, profile flagged as pending
+  const unverified = useUiState(["main", "unverified"] as const, "main") === "unverified";
+  const name = unverified ? "Tuan Kiet" : "Hao Lam";
   const [activeTab, setActiveTab] = useState<"scope" | "credentials" | "reviews">("scope");
 
   const canTeachList = [
@@ -93,12 +99,24 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {unverified && (
+          <Banner
+            tone="warning"
+            className="mb-4"
+            icon={<Clock size={16} weight="Filled" />}
+            title="Verification pending: credentials not yet checked by an admin"
+          >
+            You can browse this profile and book, but grades and certificates below are self-reported until a Mentora
+            admin approves them (usually within 24 hours). The verified badge is hidden until then.
+          </Banner>
+        )}
+
         {/* LinkedIn-Style Academic Profile Card */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden mb-6">
           
           {/* Solid Academic Banner (Zero Gradient) */}
           <div className="h-32 sm:h-36 bg-slate-900 relative">
-            <div className="absolute top-3 right-3 flex gap-2">
+            <div className={`absolute top-3 right-3 flex gap-2 ${unverified ? "hidden" : ""}`}>
               <span className="px-2.5 py-1 rounded bg-white/95 text-slate-900 border border-slate-300 text-xs font-bold shadow-2xs flex items-center gap-1">
                 <MedalStar size={13} className="text-amber-500" weight="Filled" />
                 <span>Top 5% Mentor</span>
@@ -114,19 +132,25 @@ export default function ProfilePage() {
               <div className="flex flex-col sm:flex-row sm:items-end gap-4">
                 <div className="relative -mt-14 sm:-mt-16 flex-shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900 ring-4 ring-white shadow-md flex items-center justify-center text-white text-2xl font-black border border-slate-300">
-                    HL
+                    {unverified ? "TK" : "HL"}
                   </div>
-                  <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white shadow-xs">
+                  <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-600 data-[hidden=true]:hidden border-2 border-white flex items-center justify-center text-white shadow-xs" data-hidden={unverified}>
                     <Verify size={14} weight="Filled" />
                   </div>
                 </div>
 
                 <div className="pt-2 sm:pt-0 sm:pb-1">
                   <div className="flex items-center gap-2">
-                    <h1 className="text-xl sm:text-2xl font-black text-slate-900">Hao Lam</h1>
-                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                      Verified Scholar
-                    </span>
+                    <h1 className="text-xl sm:text-2xl font-black text-slate-900">{name}</h1>
+                    {unverified ? (
+                      <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1">
+                        <Clock size={12} /> Pending verification
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                        Verified Scholar
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-600 font-medium mt-0.5">
                     Computer Science (Year 3) • VNU-HCM University of Science
@@ -134,7 +158,7 @@ export default function ProfilePage() {
                   <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-500 font-medium">
                     <span className="text-amber-800 font-bold flex items-center gap-1">
                       <Star size={12} className="text-amber-500" weight="Filled" />
-                      <span>4.95 / 5.0 (42 Sessions)</span>
+                      <span>{unverified ? "New mentor · 0 sessions" : "4.95 / 5.0 (42 Sessions)"}</span>
                     </span>
                     <span>•</span>
                     <span className="text-emerald-800 font-bold">GPA: 3.82 / 4.0</span>
@@ -207,7 +231,7 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <TickCircle size={18} className="text-emerald-600" weight="Filled" />
-                  <h2 className="text-sm font-extrabold text-slate-900">What I Can Teach (Verified)</h2>
+                  <h2 className="text-sm font-extrabold text-slate-900">What I Can Teach {unverified ? "(Self-reported)" : "(Verified)"}</h2>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Transcript Attached
@@ -334,6 +358,13 @@ export default function ProfilePage() {
         )}
 
       </div>
+      <StateSwitcher
+        current={unverified ? "unverified" : "main"}
+        states={[
+          { id: "main", label: "Main · Mentor profile" },
+          { id: "unverified", label: "Alt 4a · Unverified mentor" },
+        ]}
+      />
     </div>
   );
 }

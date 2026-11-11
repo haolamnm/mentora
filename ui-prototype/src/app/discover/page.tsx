@@ -11,10 +11,100 @@ import {
   Calendar,
   Verify,
   Filter,
+  Search3,
+  SearchStatus,
+  Star,
+  Refresh,
 } from "reicon-react";
+import { EmptyState, StateSwitcher, btn } from "@/components/ui/Proto";
+import { useUiState } from "@/lib/useUiState";
+
+function FacetBar({ empty }: { empty: boolean }) {
+  const facets = empty
+    ? ["Verified only", "Rating ≥ 4.9", "Sun 06:00–08:00", "Grade A+ only"]
+    : ["Verified only", "Rating ≥ 4.5", "Weekends"];
+  return (
+    <div className="mt-4 rounded-2xl bg-white border border-slate-200 p-3 flex flex-col md:flex-row md:items-center gap-3">
+      <label className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus-within:ring-1 focus-within:ring-slate-900">
+        <Search3 size={16} className="text-slate-500" />
+        <span className="sr-only">Subject, level or course code</span>
+        <input
+          readOnly
+          value={empty ? "Hóa học 10 · Organic nomenclature" : "CS162 · Data Structures"}
+          className="flex-1 bg-transparent text-sm font-semibold text-slate-900 focus:outline-none"
+        />
+        <span className="text-[10px] font-mono text-slate-500">{empty ? "0 results" : "12 results · 84 ms"}</span>
+      </label>
+      <div className="flex flex-wrap gap-1.5">
+        {facets.map((f) => (
+          <span key={f} className="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold">
+            {f} ✕
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function NoResults() {
+  const adjacent = ["Hóa học 11", "Hóa học 10 (any time)", "Organic Chemistry basics", "Sinh học 10"];
+  const fallback = [
+    { initials: "QA", name: "Quynh Anh", meta: "Hóa học 11 · THPT Lê Hồng Phong", rating: "4.8", slots: "Sat 09:00" },
+    { initials: "TK", name: "Tuan Kiet", meta: "Hóa học 10–12 · HCMUS Chemistry Y1", rating: "4.7", slots: "Sun 14:00" },
+  ];
+  return (
+    <div className="mt-6 space-y-5">
+      <EmptyState
+        withMeowtor
+        title="No mentors match all 4 filters"
+        body={
+          <>
+            Nobody teaching <strong>Hóa học 10 · Organic nomenclature</strong> is free on Sunday mornings with a 4.9★
+            rating yet. Try loosening a filter, or look at a nearby subject.
+          </>
+        }
+        actions={
+          <>
+            <button className={btn.primary}><Refresh size={14} /> Clear all filters</button>
+            <button className={btn.secondary}>Remove &ldquo;Sun 06:00–08:00&rdquo;</button>
+          </>
+        }
+      />
+      <div className="rounded-2xl bg-white border border-slate-200 p-5">
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+          <SearchStatus size={14} /> Adjacent subjects with open mentors
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {adjacent.map((a) => (
+            <button key={a} className="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold cursor-pointer">
+              {a} →
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Unfiltered mentors for Hóa học</div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {fallback.map((m) => (
+            <div key={m.name} className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <span className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-black">{m.initials}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-bold text-slate-900">{m.name}</div>
+                <div className="text-[11px] text-slate-500 truncate">{m.meta}</div>
+                <div className="text-[11px] text-slate-700 flex items-center gap-1 mt-0.5">
+                  <Star size={11} weight="Filled" className="text-amber-500" /> {m.rating} · next free {m.slots}
+                </div>
+              </div>
+              <Link href="/profile" className={btn.secondary}>View</Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function DiscoverPage() {
   const router = useRouter();
+  const state = useUiState(["main", "empty"] as const, "main");
   const [currentCard, setCurrentCard] = useState(0);
   const [savedMentors, setSavedMentors] = useState<number[]>([]);
   const [selectedFilter, setSelectedFilter] = useState("All");
@@ -172,7 +262,13 @@ export default function DiscoverPage() {
           </div>
         </div>
 
-        {/* Card Arena */}
+        {/* UC-02 step 1–2: subject / course search + facets */}
+        <FacetBar empty={state === "empty"} />
+
+        {state === "empty" ? (
+          <NoResults />
+        ) : (
+        /* Card Arena */
         <div className="mt-6 flex justify-center">
           <div className="w-full max-w-xl">
             
@@ -388,8 +484,16 @@ export default function DiscoverPage() {
 
           </div>
         </div>
+        )}
 
       </div>
+      <StateSwitcher
+        current={state}
+        states={[
+          { id: "main", label: "Main · Match cards" },
+          { id: "empty", label: "Alt 3a · No results" },
+        ]}
+      />
     </div>
   );
 }
