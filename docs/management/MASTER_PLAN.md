@@ -12,6 +12,8 @@ Evidence: [vision](../requirements/vision_document.md), [use cases](../requireme
 
 ## 2. System model and architecture
 
+**Architecture pattern: Client–Server.** The Next.js browser application is the client; the application API is the server responsible for business rules and authorized access to data. Supabase Auth, Postgres and the AI provider are supporting services. The server is organized as a modular monolith; this is an implementation structure within the Client–Server pattern.
+
 Actors: learner and mentor (one account may have both roles); admin reviews credentials and moderation where implemented. External systems: Supabase Auth/Postgres and an AI provider; deployment and provider quotas remain to be validated. A browser uses Next.js pages and components; authenticated requests reach a single application API, use cases enforce permissions and business rules, repositories persist to Postgres, and adapters integrate auth and AI. Start as a modular monolith. No microservices, queues or abstractions without a concrete need. Proposed API: FastAPI, consistent with the SAD; confirm runtime versions and deployment feasibility before implementation. Never expose service credentials to the browser.
 
 ```mermaid
