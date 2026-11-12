@@ -42,6 +42,8 @@ flowchart LR
   AI --> Provider[Model provider]
 ```
 
+**Data-layer pattern: Repository.** Repositories provide feature-focused access to persisted data and hide query and storage details from use cases. Use cases own business decisions and transaction boundaries; repositories do not decide permissions or state transitions. Implement concrete repositories for the data access each feature needs, without adding a generic abstraction for every table.
+
 Suggested structure: `features/<domain>/{api,schemas,use_cases,repository,models}` in the backend and `features/<domain>/{components,hooks,api}` in the frontend, with shared UI primitives and tokens. Route handlers parse input, identify actor and call one use case. Use cases own decisions and transaction boundaries. Repositories encapsulate queries, not business rules. Services encapsulate reusable domain logic or external integrations; do not create a service for every function. Tasks are small Jira units or asynchronous jobs only when necessary; avoid introducing background workers for synchronous MVP operations. Validate external input, return predictable errors, log failures without secrets, use migrations and keep tests near behavior. Document API contracts before parallel implementation.
 
 ## 3. Data model and invariants
