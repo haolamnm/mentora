@@ -10,6 +10,8 @@ This document is the canonical index and cross-system baseline. Start here for p
 2. [Subsystems and work packages](master-plan/subsystems-and-work.md): suggested owners and reviewers, implementation tasks, dependencies and acceptance conditions.
 3. [Flows and UI design](master-plan/flows-and-ui.md): user journeys, failure states, screen inventory and design-system work.
 4. [Delivery and quality](master-plan/delivery-and-quality.md): sprint checkpoints, PA traceability, verification, risks and decision tracking.
+5. [Team execution and assignments](master-plan/team-execution.md): person-by-person scope, reviewers, handoffs and an actionable issue backlog.
+6. [Risks and solutions](master-plan/risks-and-solutions.md): three planning passes, researched failure modes, mitigations and checks.
 
 **Planning workflow:** confirm the live board and team capacity; agree the next slice and unresolved decisions; turn each work package into small Jira issues with one owner, a peer reviewer and acceptance criteria; implement against the relevant Spec Kit feature; integrate, test and record evidence. Treat the named people as suggestions until they accept. Decisions and scope changes should be dated and reflected in all affected plans rather than assumed from a prototype.
 
@@ -82,14 +84,14 @@ Names are suggested owners based on existing documentation, not confirmed availa
 | ID | Subsystem / components | Proposed owner / reviewer | Deliverable and acceptance | Depends |
 | --- | --- | --- | --- | --- |
 | F0 | Foundation: repo layout, local setup, CI, migrations | Hao Lam / Dat Nguyen | one documented startup path, health check, migration and smoke check; no secrets committed | — |
-| F1 | Identity: Supabase login, session, profile, roles | Duc Nguyen / Hao Lam | sign in/out, own profile, unauthorized requests denied | F0 |
-| F2 | Mentor profile, subjects and availability | Tri Le / Duc Nguyen | mentor manages profile and slots; overlapping/invalid slots rejected | F1 |
-| F3 | Discovery: search, filters, mentor card/detail | Dat Nguyen / Tri Le | real persisted data, empty/error states; accessible filters | F2 |
+| F1 | Identity: Supabase login, session, profile, roles | Nguyen Minh Duc / Hao Lam | sign in/out, own profile, unauthorized requests denied | F0 |
+| F2 | Mentor profile, subjects and availability | Nguyen Minh Duc / Dat Nguyen | mentor manages profile and slots; overlapping/invalid slots rejected | F1 |
+| F3 | Discovery: search, filters, mentor card/detail | Tri Le / Nguyen Minh Duc | real persisted data, empty/error states; accessible filters | F2 |
 | F4 | Booking: slot hold, confirmation, cancellation, brief | Hao Lam / Dat Nguyen | concurrent holds yield one winner; expiry, retry, permissions and timezone tested | F2 |
-| F5 | Session: scheduled entry and notes | Duc Nguyen / Tri Le | both participants access same persisted notes; unauthorized user denied; conflict handled visibly | F4 |
-| F6 | Meowtor: study brief and post-session artifact | Tri Le / Hao Lam | real provider integration or explicitly labeled unavailable; structured result, timeout, retry and privacy tests | F5 |
-| F7 | Reviews and basic resources | Dat Nguyen / Duc Nguyen | eligible user submits one review; resource access bounded by policy | F5 |
-| F8 | UI system and responsive integration | Duc Van / Dat Nguyen | tokens, reusable primitives, six screens and core states; keyboard/mobile review | F1–F4 interfaces |
+| F5 | Session: scheduled entry and notes | Nguyen Minh Duc / Tri Le | both participants access same persisted notes; unauthorized user denied; conflict handled visibly | F4 |
+| F6 | Meowtor: study brief and post-session artifact | Hao Lam / Tri Le | real provider integration or explicitly labeled unavailable; structured result, timeout, retry and privacy tests | F5 |
+| F7 | Reviews and basic resources | Dat Nguyen / Duc Van | eligible user submits one review; resource access bounded by policy | F5 |
+| F8 | UI system and responsive integration | Tri Le / Duc Van | tokens, reusable primitives, six screens and core states; keyboard/mobile review | F1–F4 interfaces |
 | F9 | QA, course evidence and release | Duc Van / Hao Lam | traceability, test results, bugs, meeting records, package and demo rehearsal | all |
 
 Break each row into independently reviewable tickets: contract/spec, implementation, UI integration, tests. Keep changes small but land a usable vertical slice. Reviewers check behavior and readability, not just generated code. Rebalance owners after team confirmation. Verification and PA documentation are shared responsibilities, not a substitute for implementation.
