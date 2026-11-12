@@ -11,6 +11,7 @@ This document is the canonical index and cross-system baseline. Start here for p
 3. [Flows and UI design](master-plan/flows-and-ui.md): user journeys, failure states, screen inventory and design-system work.
 4. [Delivery and quality](master-plan/delivery-and-quality.md): sprint checkpoints, PA traceability, verification, risks and decision tracking.
 5. [Team execution and assignments](master-plan/team-execution.md): person-by-person scope, reviewers, handoffs and an actionable issue backlog.
+7. [Three-round review and final-scope map](master-plan/iteration-review.md): changes from each iteration, all ten functional groups, remaining tasks and delivery waves.
 6. [Risks and solutions](master-plan/risks-and-solutions.md): three planning passes, researched failure modes, mitigations and checks.
 
 **Planning workflow:** confirm the live board and team capacity; agree the next slice and unresolved decisions; turn each work package into small Jira issues with one owner, a peer reviewer and acceptance criteria; implement against the relevant Spec Kit feature; integrate, test and record evidence. Treat the named people as suggestions until they accept. Decisions and scope changes should be dated and reflected in all affected plans rather than assumed from a prototype.
@@ -19,7 +20,7 @@ This document is the canonical index and cross-system baseline. Start here for p
 
 Mentora is a peer tutoring application: a learner discovers a mentor, books time, collaborates in a session and reviews study material. Human mentors teach; Meowtor assists with study organization. The repository currently contains six prototype screens, shared navigation and a canned copilot, plus requirements and course documentation. It does not contain a functional backend, database migrations or feature specifications. Prototype booking timers and AI labels do not establish actual locking or model integration. Check the live branch and Jira before treating any work as complete.
 
-Stefan decided on 12 November: first vertical slice is **discovery and booking** (with authentication as prerequisite); use **Supabase Auth**; collaborative whiteboard and advanced matching are stretch goals. Existing Sprint 3 descriptions disagree; this is the chosen direction, subject to course deadlines. Core MVP is sign-in, profile/availability, discovery, booking, session notes, AI study aid and review. Deliver functional groups required by the briefs, but agree the final list and prioritization with the team; do not count mock screens as working features.
+Hao Lam decided on 12 November: first vertical slice is **discovery and booking** (with authentication as prerequisite); use **Supabase Auth**; collaborative whiteboard and advanced matching are stretch goals. Existing Sprint 3 descriptions disagree; this is the chosen direction, subject to course deadlines. Core MVP is sign-in, profile/availability, discovery, booking, session notes, AI study aid and review. Deliver functional groups required by the briefs, but agree the final list and prioritization with the team; do not count mock screens as working features.
 
 Evidence: [vision](../requirements/vision_document.md), [use cases](../requirements/use_cases.md), [project plan](project_plan.md), [architecture](../analysis-and-design/software_architecture_document.md), [UI design](../analysis-and-design/ui_design.md), [weekly meetings](weekly_reports.md), [PA3](../pa3/pa3-2026.md), [PA4](../pa4/pa4-2026.md), [PA5](../pa5/pa5-2026.md). Sprint 2 review reports readiness, but this is meeting testimony, not proof of submission or current Jira state. Sprint 3–5 meeting evidence and current assignments need checking. Older documents conflict on sprint scope, auth, stack versions, design tokens and accessibility targets; reconcile their current versions as the relevant PA deliverables are updated.
 
@@ -59,7 +60,7 @@ Proposed minimum relational model; validate against use cases before migration. 
 | Session | booking, status, start/end | one per confirmed booking |
 | Session note | session, content, version | only participants can read/write; detect conflicting edits |
 | AI artifact | session, type, input version, output, status | participants only; identify generated content and failure |
-| Review | booking, author, rating, text | one review per eligible participant per completed booking |
+| Review | booking, author, rating, text | one learner-to-mentor review per completed booking |
 | Resource (later) | owner, subject, metadata, storage key | access controlled; validate uploads |
 
 Use database-enforced constraints plus a transaction to acquire a hold; lock the slot row, check its current booking and expiry using server time, then insert/update atomically. Expired holds can be reclaimed transactionally, without requiring a scheduled job. Confirmation must reject expired holds. Test simultaneous requests with separate transactions; client countdown is display only. Verify the exact Postgres exclusion/uniqueness strategy in the schema spike, including time overlap and cancellation. Authorization belongs on every server operation; if RLS is used, specify policies and test each actor, never assume its presence alone protects a privileged API.
@@ -75,9 +76,9 @@ Invalid transitions return a clear conflict and leave persisted state unchanged.
 | Booking | held → confirmed or expired or cancelled; confirmed → cancelled or completed | confirm only before expiry; only participants can view; define cancellation cutoff before launch |
 | Session | scheduled → in_progress → completed; scheduled → cancelled | only booking participants enter; completed notes are retained; reconnect must not silently discard edits |
 | AI artifact | requested → generating → ready or failed; failed → requested on explicit retry | show pending/error; never present mock output as generated; validate structured output and retain source version |
-| Review | draft → submitted; submitted → edited if policy allows | only after completed session; no duplicate review per author/booking |
+| Review | draft → submitted; submitted → edited if policy allows | only the booking learner reviews the mentor after completion; no duplicate review |
 
-Slot and booking state must update together in one transaction. Session completion and review eligibility must be coordinated. A simple notes version check is acceptable for the first demo; real-time multi-user editing requires a deliberate conflict-resolution protocol and two-client testing, not last-write-wins disguised as collaboration.
+Slot and booking state must update together in one transaction. Session completion and review eligibility must be coordinated. A simple notes version check is a possible reduced collaboration scope pending agreement; real-time multi-user editing requires a deliberate conflict-resolution protocol and two-client testing, not last-write-wins disguised as collaboration.
 
 ## 5. Subsystems, components and assignable tasks
 
@@ -126,3 +127,7 @@ Definition of done: acceptance criteria met, spec and relevant diagrams reflect 
 4. Agree whether notes need real-time concurrent editing for the demo; if yes, choose a synchronization design and test two clients and reconnects. Whiteboard remains stretch.
 5. Confirm how minors and user-provided study materials are handled, including consent, retention and provider data sharing, before accepting real user data.
 6. Reconcile older PA artifacts and Jira as explicit follow-up work; do not silently rewrite historical submission evidence. Performance targets require a defined workload and measurement, not unverified promises.
+
+## 9. Three-round review outcome
+
+The [iteration review](master-plan/iteration-review.md) records the three additional expand/research/revise/narrow passes. Final scope retains diagnostic intake, quizzes, Koban, resources and admin moderation; deliver them in waves after the first discovery/booking slice. Learner-only mentor reviews are canonical. The review adds cross-mentor learner collision checks, expiry-after-lock tests, AI artifact versioning and restart recovery, explicit final-group owners, and C01–C08 tasks. No implementation or runtime validation is claimed by this planning review.

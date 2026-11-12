@@ -38,3 +38,9 @@ Definition of done: specified acceptance criteria pass; authorized/unauthorized 
 | Unclear policy or minors' data | consent/retention decision absent | use synthetic data until policy and sharing are agreed |
 
 Record decisions with date, decision maker, options, rationale, impact and links. Open items include functional-group scope and dates, backend versions and hosting, cancellation policy, simultaneous editing, verification/moderation, token baseline, and data retention/consent. Ask the owner when a decision is needed; do not silently treat an assumption as approval.
+
+## Round 2 deployment refinement
+
+Use one verified local setup and one selected demo environment first. Hao owns the API/hosting feasibility check; Dat verifies migrations and persistent storage; Duc checks login redirects and permissions in the hosted environment; Tri verifies browser configuration and UI errors; Duc Van records the smoke results. Run migrations as a controlled step, not independently in every worker startup. Process-local variables cannot enforce shared booking or generation state across workers. These deployment concerns follow the [FastAPI deployment concepts](https://fastapi.tiangolo.com/deployment/concepts/); exact hosting, versions and costs remain unselected until checked.
+
+Deployment exit checks: fresh sign-in redirect works, authorized calls reach the API over HTTPS, CORS allows only intended origins, refresh and logout behave as specified, migrations match the running build, notes survive restart and generated errors remain understandable. Preserve a known-good revision and synthetic demo dataset with reset instructions. A local fallback can support rehearsal if hosting fails, but does not satisfy a course requirement for public deployment if one applies.

@@ -38,3 +38,13 @@ The existing UI specification and CSS disagree on color and fonts. Conduct a sho
 | Booking management (new) | see and cancel bookings | upcoming, empty, cancellation failure |
 
 At minimum inspect narrow and wide layouts, focus order, labels, contrast, errors and zoom. Target WCAG 2.2 AA; verify applicable criteria with manual checks and tools rather than equating a score with conformance. Keep visual decisions in one documented token source and ensure the implementation and UI specification agree.
+
+## Round 2 refinement: recovery and asynchronous work
+
+A session completion must succeed independently of AI availability. Persist completion and the selected notes version first; generation is a separate request with requested/generating/ready/failed status. Tie results to that version so an old response cannot overwrite output for newer notes. Show outdated artifacts explicitly after notes change. Do not hold a database transaction open during a provider request. A bounded synchronous call is sufficient initially if deployment timeout permits it; after a server restart, stale generating records need an explicit failed/retry path. Add a worker only if a measured runtime need justifies it.
+
+The first AI output should be a small summary and flashcard set; quiz grading, adaptive plans and diagnostic intake are distinct backlog items, not implied by this first output. Validate lengths, fields and usable content, handle provider rejection/timeout, and review results against source notes. Structured JSON does not guarantee correct study content. [Gemini structured output guidance](https://ai.google.dev/gemini-api/docs/structured-output) supports schema validation but still calls for semantic checks.
+
+For genuine live editing, a candidate spike is an established editor binding plus Yjs document/provider. This is a proposal pending the team's collaboration decision. [Yjs documentation](https://docs.yjs.dev/getting-started/a-collaborative-editor) explains those building blocks; the team must still implement room authorization, persistence, reconnect and testing. Presence indicators do not prove edits are durable. Do not independently write both plain text snapshots and collaborative state without an agreed source of truth.
+
+Recovery scenarios to add to B01–B07: open a private session URL as a third account; edit simultaneously in two clients; disconnect one client, edit and reconnect; restart the service; complete a session while AI is unavailable; retry generation twice; change notes while generation is running. Each test records whether content survived and which version the artifact used.

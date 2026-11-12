@@ -47,3 +47,20 @@ Explicitly decide cancellation cutoff, who may complete sessions, note retention
 ## Security and data lifecycle
 
 Build an actor/resource/action matrix for profile, availability, bookings, notes, AI output and reviews. Test both permitted and denied access, including cross-user IDs. Decide whether the API uses privileged database credentials or user-scoped RLS; if privileged, the API must enforce every rule itself. RLS policies, if enabled, need their own tests. Avoid logging tokens, session notes or raw prompts; minimize provider input and disclose data sharing. Define retention/deletion and consent before real users, especially minors, use the app. No unverified statement about recording, privacy or model behavior belongs in product copy.
+
+## Round 1 refinement: booking and identity contracts
+
+A database row lock lasts for a transaction, not for the ten-minute user interaction. Persist the hold and its expiry, commit immediately, then acquire the same slot lock again for confirmation. Never keep a transaction or connection open while the user writes a brief. After acquiring the lock, sample current database wall time for the expiry comparison: PostgreSQL `CURRENT_TIMESTAMP` is transaction-start time and can be stale after waiting. Test a request that starts before expiry but obtains the lock after expiry. [PostgreSQL locking](https://www.postgresql.org/docs/18/explicit-locking.html) and [time functions](https://www.postgresql.org/docs/current/functions-datetime.html) support these distinctions.
+
+Proposed contract, subject to A03 review:
+
+| Action | Input | Result | Failure / retry |
+| --- | --- | --- | --- |
+| Acquire hold | slot ID; authenticated learner | hold ID, server time, expires_at, status | conflict if already held/booked; repeat for the same actor must have documented reuse semantics |
+| Confirm hold | hold ID and brief; authenticated holder | persisted booking ID and confirmed status | expired or wrong state is conflict; wrong actor denied; repeated confirmation returns existing booking |
+| Inspect booking | booking ID | actor-filtered booking and session details | do not disclose another user's private booking |
+| Save notes | session ID, expected version, content | next version | conflict returns safe recovery metadata; preserve local draft |
+
+For the first slice use explicit slots, one learner per booking and one mentor; recurring schedules and external calendars require separate specifications. Enforce learner schedule overlap as well as mentor availability: a learner can book two mentors at the same time unless the data design explicitly prevents it. Dat proposes the constraint/locking strategy and Hao reviews the transaction order before coding. Where multiple records must be locked, use a deterministic order and a bounded retry policy for deadlocks; test both learner and mentor collision scenarios.
+
+Supabase identity integration must distinguish validated identity from application account status. Use supported token verification on the server; do not authorize with an unverified session payload. Check application suspension and role permissions from the selected authoritative source. Signature/expiry validation alone does not establish immediate revocation. Duc documents session refresh, logout/revocation behavior and the chosen API token transport in A06. [Supabase SSR guidance](https://supabase.com/docs/guides/auth/server-side/creating-a-client) and [advanced session guidance](https://supabase.com/docs/guides/auth/server-side/advanced-guide) describe these differences. Keep authenticated responses out of shared caches.
