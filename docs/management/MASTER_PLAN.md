@@ -2,6 +2,17 @@
 
 Status: working implementation baseline, 12 November 2026. Owner decisions in this document supersede conflicting *implementation intentions* in older plans; preserve those documents as submission history. Course briefs and staff instructions remain authoritative. Task assignments below are proposals, not claims of acceptance or live Jira status. Confirm dates, current work and team capacity at planning.
 
+## How to use this plan
+
+This document is the canonical index and cross-system baseline. Start here for priorities, decisions, dependencies and the complete system map; use the linked plans for execution details. When a feature changes, update its detailed plan and the relevant summary here, then align the formal PA artifacts and Jira. Course briefs remain authoritative, and historical submission documents are not silently rewritten.
+
+1. [Architecture, database and state machines](master-plan/architecture-and-data.md): client/server responsibilities, proposed schema, transactions, authorization and lifecycle rules.
+2. [Subsystems and work packages](master-plan/subsystems-and-work.md): suggested owners and reviewers, implementation tasks, dependencies and acceptance conditions.
+3. [Flows and UI design](master-plan/flows-and-ui.md): user journeys, failure states, screen inventory and design-system work.
+4. [Delivery and quality](master-plan/delivery-and-quality.md): sprint checkpoints, PA traceability, verification, risks and decision tracking.
+
+**Planning workflow:** confirm the live board and team capacity; agree the next slice and unresolved decisions; turn each work package into small Jira issues with one owner, a peer reviewer and acceptance criteria; implement against the relevant Spec Kit feature; integrate, test and record evidence. Treat the named people as suggestions until they accept. Decisions and scope changes should be dated and reflected in all affected plans rather than assumed from a prototype.
+
 ## 1. Reality and decisions
 
 Mentora is a peer tutoring application: a learner discovers a mentor, books time, collaborates in a session and reviews study material. Human mentors teach; Meowtor assists with study organization. The repository currently contains six prototype screens, shared navigation and a canned copilot, plus requirements and course documentation. It does not contain a functional backend, database migrations or feature specifications. Prototype booking timers and AI labels do not establish actual locking or model integration. Check the live branch and Jira before treating any work as complete.
