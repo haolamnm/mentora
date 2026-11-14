@@ -1,7 +1,7 @@
 # User Descriptions & Use Cases
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - Actors, Profiles, Tasks & Workflows
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
 **Author:** Duc Nguyen
@@ -13,10 +13,10 @@
 ---
 
 ## 1. User Descriptions
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 1.1 Actors Overview
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Mentora serves three primary actors. Two of them are end users (Student/Mentee and Peer Mentor) who interact directly with the platform daily; the third (Administrator) operates backstage to keep the credential and course data trustworthy.
 
@@ -43,13 +43,13 @@ flowchart LR
 | **AC-4** | External Services (OAuth, LLM, Storage) | Supporting System | External services providing target SSO, bounded AI assistance and object storage; not invoked by the local booking demo. |
 
 ### 1.2 Persona: Minh Tran — Student / Mentee (AC-1)
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
 | **Name / Age** | Minh Tran, 17 |
 | **Role** | Grade 12 student (cấp 3) at a high school in TP.HCM |
-| **Account** | `minhtran2009@gmail.com` (illustrative Google account; eligibility policy pending reconciliation) |
+| **Account** | `minhtran2009@gmail.com` (illustrative personal Google account; permitted by the open-account policy) |
 | **Context** | Preparing for the high-school graduation exam in Math and Physics, plus midterm/final tests across subjects. Previous attempts at self-study with generic AI chatbots left him copying answers without understanding them. |
 | **Goals** | (1) Find a peer mentor who already mastered the exact same subject and syllabus, (2) book a session without scheduling back-and-forth, (3) retain concepts after the session instead of re-reading notes. |
 | **Frustrations** | Expensive private tutors who don't know his school's syllabus; group study with mismatched pacing; AI tools that hand over finished homework solutions. |
@@ -58,7 +58,7 @@ flowchart LR
 | **Success criteria** | Booked a compatible mentor in one sitting; left the session with a 3-day study plan and 3–5 flashcards. |
 
 ### 1.3 Persona: An Pham — University Student / Mentee (AC-1)
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -72,7 +72,7 @@ flowchart LR
 | **Success criteria** | Books a mentor for the correct course and can explain a difficult concept independently after the session. |
 
 ### 1.4 Persona: Linh Nguyen — Peer Mentor / Tutor (AC-2)
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -87,7 +87,7 @@ flowchart LR
 | **Success criteria** | No calendar conflicts, verified badges displayed on profile, growing rating average and material download counts. |
 
 ### 1.5 Persona: Thao Le — Platform Administrator (AC-3)
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -98,11 +98,11 @@ flowchart LR
 | **Goals** | (1) Verify mentor transcripts and certificates, (2) approve or reject reported content, (3) maintain the global course catalogue, (4) monitor platform metrics (signups, bookings, session completion). |
 | **Frustrations** | Unverified tutors inflating credentials, outdated course codes, unresolved reports lingering during exam weeks. |
 | **Technical proficiency** | High — operates web admin tooling and dashboards daily. |
-| **Access environment** | Desktop-first admin console; WCAG 2.1 AA compliant UI. |
+| **Access environment** | Desktop-first admin console; UI targeting WCAG 2.2 AA (conformance not yet certified). |
 | **Success criteria** | Credential review turnaround < 24 hours; unverified profiles never display a verified badge; pending profiles are clearly labeled. |
 
 ### 1.6 User Environment
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Dimension | Specification |
 | :--- | :--- |
@@ -110,17 +110,17 @@ flowchart LR
 | **Viewports** | Desktop 1440x900 / 1920x1080; mobile (Chrome, Safari). |
 | **Browsers** | Chrome, Safari, Firefox, Edge (latest two versions). |
 | **Connectivity** | School/campus Wi-Fi or 4G; pages must reach FCP < 1.5 s via edge CDN (target; not established by local PA3 tests). |
-| **Accounts** | Target Google SSO; account-domain eligibility is unresolved across source documents. Local PA3 uses synthetic demo identities only. |
+| **Accounts** | Target Google SSO accepts personal and school-issued accounts without a university-domain gate. Local PA3 uses synthetic demo identities only. |
 | **Sessions** | Two-person shared text/whiteboard workspace; no audio/video capture. Legacy Meet integration remains a future product decision, not a PA3 demo feature. |
 | **AI** | Meowtor assists matching, study briefs, formatting and post-session revision; it does not replace human teaching. Latency values are product targets, not measured PA3 results. |
-| **Accessibility** | WCAG 2.1 AA color contrast, readable typography, full keyboard navigation. |
+| **Accessibility** | WCAG 2.2 AA target color contrast, readable typography, full keyboard navigation. |
 
 ### 1.7 User Tasks Summary
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Actor | Task | Priority |
 | :--- | :--- | :--- | :--- |
-| T-1 | Student | Sign in with a Google account under the agreed eligibility policy | Must |
+| T-1 | Student | Sign in with a Google account under the open personal/school-account policy | Must |
 | T-2 | Student | Search and filter mentors by subject, school level, and course code | Must |
 | T-3 | Student | Review compatibility cards and open a match | Must |
 | T-4 | Student | Draft a study brief with Meowtor and request a slot | Must |
@@ -143,10 +143,10 @@ flowchart LR
 ---
 
 ## 2. User Flows
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 2.1 Flow A — Student: Discover, Book, Learn & Retain
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -155,7 +155,7 @@ flowchart LR
 ```
 
 ### 2.2 Flow B — Mentor: Publish Scope, Review & Deliver
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -164,7 +164,7 @@ flowchart LR
 ```
 
 ### 2.3 Flow C — Administrator: Verify & Moderate
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -175,19 +175,19 @@ flowchart LR
 ---
 
 ## PA3 scope and evidence status
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 This document specifies the complete intended product. Only the Session Booking & Availability functional group is implemented end to end for this PA3 increment: React/Next.js UI, Python FastAPI logic, and PostgreSQL persistence. It covers future availability publication, learner slot holds, confirmation, participant-only booking lists, cancellation and calendar-file export. The local implementation uses synthetic demo identities with HTTP-only session cookies. It does not implement Google OAuth, Supabase hosting, Google Meet creation, email delivery, external calendar synchronization, live collaboration or AI inference.
 
 All screenshots labeled **UI prototype** illustrate intended behavior and alternative states; they are not evidence of backend implementation. UC-03 screenshots show the actual local booking implementation. The prototype gallery is available at `/pa3-prototypes?uc=UC-01&state=main`, with `state=alternative` showing the alternate screen. Prototype interactions use local state. Provider names, security and latency statements below are target requirements unless verified separately in the implementation report.
 
-**Open source conflict:** Vision §5.1 mentions university-domain verification, while the existing account policy and high-school audience permit any Google account. PA3 demo accounts do not resolve that production eligibility decision. Likewise, legacy Meet/Socratic-chat wording in older documents is superseded here for workspace prototypes by Vision §5.4–5.6: shared text/whiteboard and a non-teaching AI assistant. The team must reconcile the final vision before production implementation. No claim of organizer approval or completed human review is made.
+**Reconciled PA3 policy:** Vision §1.2/§5.1 and the current project plan accept personal and school-issued Google accounts without a university-domain gate, consistent with the high-school audience. Mentor qualification verification and admin privileges remain separate. Legacy Meet/Socratic-chat wording is superseded for workspace prototypes by the private text/whiteboard and non-teaching study-assistant requirements. Real Google OAuth remains unimplemented in the local booking demo. This is a documented product-policy reconciliation, not organizer approval or completed human peer review.
 
 ## 3. Use Case Model
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 3.1 System boundary and actor relationships
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 The following Mermaid flowchart uses rounded use-case nodes inside the system boundary. Solid lines associate actors with goals. Dotted labeled edges distinguish actor generalization and the optional review extension. Sign-in is a precondition for protected goals, not an artificial include relationship that would repeat login on every action.
 
@@ -246,7 +246,7 @@ flowchart LR
 The UC-08 extension point occurs after UC-05 has saved a completed session. Review is optional and does not block completion. External actor associations describe intended integrations; the local booking demo does not contact them. Mentor and learner are roles that one account may hold; administrator privileges are granted explicitly rather than selected by ordinary onboarding.
 
 ### 3.2 Use-case index
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Use-case name | Primary actor(s) | Vision functional groups | PA3 evidence |
 | :--- | :--- | :--- | :--- | :--- |
@@ -263,10 +263,10 @@ The UC-08 extension point occurs after UC-05 has saved a completed session. Revi
 | UC-11 | Moderate content and manage catalogue | Administrator | 5.1, 5.9 | UI prototype |
 
 ## 4. Detailed Use-Case Specifications
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### UC-01: Sign in and onboard
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -275,7 +275,7 @@ The UC-08 extension point occurs after UC-05 has saved a completed session. Revi
 | **Actor(s)** | Student (AC-1), Mentor (AC-2), Administrator (AC-3) |
 | **Supporting actors** | Google OAuth (target integration) |
 | **Description** | Authenticate the user, establish a secure session and route to the authorized role dashboard. First-time users complete their learner/mentor profile; admin privileges are assigned separately. |
-| **Preconditions** | User has a Google account and can reach the identity provider; account-eligibility policy must be agreed before production. Local PA3 rehearsal instead offers three seeded synthetic identities. |
+| **Preconditions** | User has a Google account and can reach the identity provider; personal and school-issued accounts are eligible without a university-domain gate. Local PA3 rehearsal instead offers three seeded synthetic identities. |
 | **Trigger** | User opens Mentora and selects sign in. |
 | **Postconditions — success** | Authenticated user record and role are available; an HTTP-only session cookie is issued; the authorized dashboard is displayed. |
 | **Postconditions — failure** | No unauthorized role or active session is created; the user receives a retry or support path. |
@@ -314,7 +314,7 @@ Production authentication must use HTTP-only cookies, CSRF protection, server-si
 ---
 
 ### UC-02: Discover and match a peer mentor
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -362,7 +362,7 @@ Only public mentor data is searchable. Compatibility is a suggestion, not a veri
 ---
 
 ### UC-03: Book and manage a conflict-free session
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -421,7 +421,7 @@ The following are screenshots of the implemented local booking group, not provid
 ---
 
 ### UC-04: Collaborate in the private study workspace
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -470,7 +470,7 @@ No audio/video recording or transcription is performed by this workspace. Live s
 ---
 
 ### UC-05: Complete session and generate revision assets
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -520,7 +520,7 @@ AI output is grounded in written session notes and remains labeled. Generation m
 ---
 
 ### UC-06: Publish mentor profile, scope and availability
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -569,7 +569,7 @@ Badge status comes only from administrator verification. File access must be lim
 ---
 
 ### UC-07: Share and access course resources
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -619,7 +619,7 @@ Use private credential storage separately from public study resources. Validate 
 ---
 
 ### UC-08: Rate and review mentor
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -666,7 +666,7 @@ One review per eligible session is enforced on the server. Reputation badge rule
 ---
 
 ### UC-09: Track study progress
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -712,7 +712,7 @@ Show calculation basis and selected period. “Mastered” topics need an agreed
 ---
 
 ### UC-10: Verify mentor credentials
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -760,7 +760,7 @@ Every decision requires an audit entry and server-side admin authorization. Revi
 ---
 
 ### UC-11: Moderate content and manage catalogue
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Field | Specification |
 | :--- | :--- |
@@ -812,7 +812,7 @@ Administrator permissions and an audit trail are mandatory. Destructive actions 
 ---
 
 ## 5. Traceability and completeness check
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Vision functional group | Use-case coverage | Main and alternative UI evidence | Backend status in PA3 |
 | :--- | :--- | :--- | :--- |
@@ -829,9 +829,9 @@ Administrator permissions and an audit trail are mandatory. Destructive actions 
 Every use-case node in the model has a specification above. Each specification states actors, description, preconditions, ordered basic flow, alternative/exception flows, postconditions, special requirements and linked screenshots. The listed alternatives cover identified user, validation, authorization, concurrency and dependency failures; implementation may identify additional exceptions, which must be added rather than treated as impossible. Screens illustrate key main and alternative states, not an exhaustive screenshot for every described error. Prototype coverage and implemented functional coverage are deliberately reported separately.
 
 ## 6. Open decisions and review status
-*Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: pending team review | Edited: Codex assisting Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-- Confirm whether production Google accounts are restricted to university domains; the current vision conflicts with the high-school audience and older open-account policy.
+- Apply the reconciled open Google-account policy consistently when production OAuth is implemented; mentor verification and admin-role assignment remain separate controls.
 - Confirm the final shared-workspace scope and retire contradictory legacy video/Socratic-teaching claims in dependent documents.
 - Decide provider integration, credential retention, cancellation cutoff, rewards/badges and collaboration conflict behavior before those target features are implemented.
 - Human team review is pending for this PA3 revision; author/reviewer/editor lines do not assert a review that has not occurred.
