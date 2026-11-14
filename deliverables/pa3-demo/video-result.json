@@ -1,0 +1,17 @@
+{
+  "result": "recorded real browser actions",
+  "duration_seconds": 177.6,
+  "narration": "macOS Samantha English text-to-speech",
+  "scenes": [
+    "Meet Mentora",
+    "Choose a learner account",
+    "Hold a slot and prepare",
+    "Protect the reservation",
+    "Confirm the booking",
+    "Refresh and export",
+    "Check private access",
+    "Publish mentor availability",
+    "Cancel and release",
+    "Evidence and scope"
+  ]
+}

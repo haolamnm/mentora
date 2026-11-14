@@ -89,9 +89,8 @@ def render_mermaid_png(source):
     ).decode("ascii")
     for attempt in range(2):
         req = urllib.request.Request(
-            "https://kroki.io/mermaid/png",
-            data=post_data,
-            headers={"User-Agent": "mentora-md2pdf", "Content-Type": "application/json"},
+            KROKI_MERMAID_URL + payload,
+            headers={"User-Agent": "mentora-md2pdf"},
         )
         try:
             with urllib.request.urlopen(req, timeout=12) as resp:
