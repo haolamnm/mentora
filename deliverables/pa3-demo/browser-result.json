@@ -1,0 +1,15 @@
+{
+  "result": "passed",
+  "browser": "Chromium",
+  "checks": [
+    "hold",
+    "confirm",
+    "database-backed refresh",
+    "calendar download",
+    "other learner isolation",
+    "mentor participant view",
+    "cancel",
+    "390px mobile overflow",
+    "no browser exceptions"
+  ]
+}
