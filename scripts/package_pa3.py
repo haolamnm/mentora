@@ -31,7 +31,6 @@ REQUIRED = [
     'ui-prototype/package.json', 'ui-prototype/bun.lock', 'ui-prototype/src/app/booking/page.tsx',
     'src/specs/001-session-booking/spec.md', 'src/specs/001-session-booking/plan.md',
     'src/specs/001-session-booking/tasks.md', 'scripts/start_pa3.sh',
-    'deliverables/pa3-demo/mentora-pa3-demo.mp4',
 ]
 
 
@@ -48,7 +47,7 @@ def permitted(path: Path) -> bool:
     return path.suffix.lower() not in EXCLUDED_SUFFIXES
 
 
-def collect_files() -> list[Path]:
+def collect_files(include_video: bool = False) -> list[Path]:
     result: set[Path] = set()
     for directory in SOURCE_DIRS + DOC_DIRS:
         location = ROOT / directory
@@ -66,10 +65,14 @@ def collect_files() -> list[Path]:
     for p in (ROOT / 'scripts').rglob('*'):
         if permitted(p) and p.suffix in {'.py', '.sh', '.ps1', '.md'}:
             result.add(p)
-    for name in ['mentora-pa3-demo.mp4', 'narration.txt', 'captions.srt', 'video-result.json', 'browser-result.json', 'demo-calendar.ics']:
+    for name in ['narration.txt', 'captions.srt', 'video-result.json', 'browser-result.json', 'demo-calendar.ics']:
         artifact = ROOT / 'deliverables/pa3-demo' / name
         if permitted(artifact):
             result.add(artifact)
+    if include_video:
+        video = ROOT / 'deliverables/pa3-demo/mentora-pa3-demo.mp4'
+        if permitted(video):
+            result.add(video)
     return sorted(result, key=lambda p: p.relative_to(ROOT).as_posix())
 
 
@@ -104,9 +107,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--strict', action='store_true', help='Refuse packaging while any evidence gap remains')
     parser.add_argument('--check-only', action='store_true', help='Report files/gaps without writing an archive')
+    parser.add_argument('--include-video', action='store_true', help='Create a separate archive with the standalone MP4; default uses the required YouTube link')
     args = parser.parse_args()
-    files = collect_files()
+    files = collect_files(include_video=args.include_video)
     gaps = evidence_gaps(files)
+    if args.include_video and not (ROOT / 'deliverables/pa3-demo/mentora-pa3-demo.mp4').is_file():
+        gaps.append('Requested standalone MP4 is missing')
     print(f'Allowlisted files: {len(files)}')
     for gap in gaps:
         print(f'OPEN: {gap}')
@@ -132,7 +138,10 @@ def main() -> int:
                 raise RuntimeError('Archive CRC verification failed')
             if any(not name.startswith(PACKAGE + '/') for name in archive.namelist()):
                 raise RuntimeError('Unexpected archive root')
-        destination = dist / f'{PACKAGE}.zip'
+        if not args.include_video and temp_path.stat().st_size >= 20_000_000:
+            raise RuntimeError('Submission archive exceeds 20,000,000 bytes; existing archive preserved')
+        filename = f'{PACKAGE}-with-video.zip' if args.include_video else f'{PACKAGE}.zip'
+        destination = dist / filename
         temp_path.replace(destination)
     finally:
         if temp_path.exists():

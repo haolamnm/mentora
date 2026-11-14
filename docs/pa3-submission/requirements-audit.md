@@ -39,7 +39,7 @@ At authoring time, this work session has no verified PA2 TA feedback, actual PA3
 ## Video completion
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-YouTube Studio confirmed the 1:47 Adam demo was published on 2026-11-14 after selecting Unlisted visibility: https://youtu.be/tdtqLa71HCs . The revised feature-focused MP4, Adam English narration and captions are included in the package. This completes the upload step; human review and other evidence gaps remain.
+YouTube Studio confirmed the 1:47 Adam demo was published on 2026-11-14 after selecting Unlisted visibility: https://youtu.be/tdtqLa71HCs . The submission package includes the YouTube watch URL, Adam narration text and captions. The standalone MP4 is delivered separately and omitted from the default ZIP to keep it under 20,000,000 bytes; the PA3 video requirement is fulfilled through the uploaded Unlisted video. This completes the upload step; human review and other evidence gaps remain.
 
 ## Independent advisor audit — 2026-11-14
 Author: Codex assisting Hao Lam | Reviewer: independent Codex advisor; human review pending | Editor: Codex

@@ -51,7 +51,7 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 6. Switch back, cancel the booking, and verify the slot becomes available.
 7. Select the mentor account and publish a future non-overlapping availability slot.
 
-The narrated MP4 is available at `deliverables/pa3-demo/mentora-pa3-demo.mp4`. The video was uploaded to YouTube as Unlisted and the Studio UI confirmed publication: [Watch the PA3 demo](https://youtu.be/tdtqLa71HCs). The actual URL is saved in `youtube-url.txt`. The MP4 has ElevenLabs Adam English narration and captions.
+The standalone narrated MP4 is available locally at `deliverables/pa3-demo/mentora-pa3-demo.mp4`. The video was uploaded to YouTube as Unlisted and the Studio UI confirmed publication: [Watch the PA3 demo](https://youtu.be/tdtqLa71HCs). The actual URL is saved in `youtube-url.txt`. The MP4 has ElevenLabs Adam English narration and captions. The submission ZIP includes the YouTube link, narration and captions; it omits the standalone MP4 to stay below 20,000,000 bytes. Source code, Markdown/PDF documents and screenshots remain included. To create a separate full archive with the MP4, run `python3 scripts/package_pa3.py --include-video`; it writes `PA3-Group09-with-video.zip`.
 
 ## Package and submit
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
