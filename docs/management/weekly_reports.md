@@ -391,3 +391,8 @@ The team conducted a line-by-line verification of all PA2 deliverables against t
    - Fresh Git commit log exported to `git_log.txt`.
    - Automated packaging pipeline via `scripts/package_pa2.sh` generating `dist/PA2-Group09.zip` (< 20 MB).
    - All 5 team members gave unanimous sign-off for PA2 Moodle submission.
+
+## PA3 progress update — 2026-11-14
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+The current PA3 progress and meeting-evidence report is [2026-11-14_PA3.md](weekly_reports/2026-11-14_PA3.md). It includes a current user-supplied Jira board screenshot and a live read-only API snapshot: two To Do and eight In Review issues. Its planning/Scrum/review sections remain incomplete until authentic meeting details are supplied. Historical PA1/PA2 minutes above remain unchanged. The Jira goal still names Authentication while the local delivered group is Booking & Availability; this mismatch is explicitly tracked.

@@ -34,9 +34,28 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 ## Remaining external evidence
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-At authoring time, this work session has no verified PA2 TA feedback, current PA3 Jira screenshot, actual PA3 meeting minutes, completed human review . These remain open until located or completed. The team must provide authentic records; do not backdate meetings, invent attendance or present old screenshots as current evidence.
+At authoring time, this work session has no verified PA2 TA feedback, actual PA3 meeting minutes, completed human review . These remain open until located or completed. The team must provide authentic records; do not backdate meetings, invent attendance or present old screenshots as current evidence.
 
 ## Video completion
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-YouTube Studio confirmed the 2:58 demo was published on 2026-11-14 after selecting Unlisted visibility: https://youtu.be/zEWkm4OoOC0 . The MP4, English narration and captions are included in the package. This completes the upload step; human review and other evidence gaps remain.
+YouTube Studio confirmed the 1:47 Adam demo was published on 2026-11-14 after selecting Unlisted visibility: https://youtu.be/tdtqLa71HCs . The revised feature-focused MP4, Adam English narration and captions are included in the package. This completes the upload step; human review and other evidence gaps remain.
+
+## Independent advisor audit — 2026-11-14
+Author: Codex assisting Hao Lam | Reviewer: independent Codex advisor; human review pending | Editor: Codex
+
+Verdict: a viable local submission candidate, not full rubric compliance. The advisor independently read the PA3 handout, source and archive. The coordinator accepted the material findings below. A successful packaging check is structural evidence only.
+
+| Requirement | Audit result | Accepted finding and next action |
+| --- | --- | --- |
+| A — 5 points | Partial | Changes.md exists, but plan main-body scope/schedule conflicts with its booking addendum; PA2 TA feedback remains unverified. Reconcile the actual current plan and feedback. |
+| B — 5 points | Partial | Vision has nine groups, NFRs, competition and environment, but account eligibility and duplicate/misplaced headings remain inconsistent. Resolve policy and revise with real TA feedback. |
+| C — 10 points | Structurally covered; semantic review pending | Mermaid actors, relationships and eleven cases map to nine group headings. Review detailed feature coverage, including rewards and target integrations. |
+| D — 45 points | Partial | All eleven cases have required fields and screenshots, but the evidence covers key states, not every specified alternative. UC08 calls for three separate ratings while the prototype has one. Prioritize missing booking error/publish states and a step-to-screen matrix. |
+| E — 20 points | Strong local evidence | Real UI/API/database booking works; source, feature spec/plan/tasks and narrated Unlisted video exist. Local demo auth is disclosed. Spec Kit artifacts/prerequisite checks do not independently prove the historical order of execution; literal slash commands are not a rubric requirement. |
+| F — 5 points | Partial | AI assistance is declared; authentic current meetings and a detailed all-usage log still need review. Current Jira screenshot and live API snapshot are now supplied, but show two To Do/eight In Review and an Authentication goal conflicting with the Booking delivery. |
+| Submission rules | Partial | Archive name/root, source exclusions, Git export and main Markdown/PDF pairs pass. Some older plan/vision/report headings lack the required immediate attribution line. Actual portal limit/deadline and submission receipt remain unverified. |
+
+The reviewed fallback archive was 20.62 MiB, 179 entries, CRC-valid at HEAD 726104c. The PA3 handout states no file-size limit; confirm the actual course portal limit. SDK/narration and report changes made after that snapshot must be repackaged. Requested author identities and clustered commit times are disclosed; they do not demonstrate independent team authorship. Do not rewrite history to imply stronger evidence.
+
+Current Jira evidence was retrieved read-only using the existing locally stored credential and the user supplied a screenshot. No Jira issues were edited. Meeting details remain pending actual participants' records. The separately provided WeeklyReports instructions are still needed for a complete process-format check.

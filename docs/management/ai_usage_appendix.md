@@ -68,3 +68,8 @@ All team members operate under approved academic accounts with strict compliance
 
 **Academic Integrity Attestation:**  
 All final document prose, architecture specifications, test matrices, and code implementations were curated, tested, and approved by the five student contributors of Group 09. Zero third-party proprietary software was used without attribution.
+
+## PA3 assistance record — 2026-11-14
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Current sprint AI-assisted work is documented in [PA3 AI usage](../pa3-submission/ai-usage.md) and [process evidence](../pa3-submission/process-evidence.md). It includes the booking implementation, Spec Kit artifacts, verification, prototype/use-case updates, an independent advisor review, the current Jira snapshot, weekly-report drafting and a feature-focused demo with ElevenLabs Adam narration. Human review remains pending. Historical PA1/PA2 declarations above are preserved and do not establish PA3 attendance or independent team authorship.

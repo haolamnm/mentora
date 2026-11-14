@@ -30,8 +30,13 @@ Google OAuth and hosted Supabase integration, provider quotas, deployment securi
 ## Recorded demo and additional prototype checks
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-The final MP4 is 177.6 seconds, 1440×1000, H.264 video with AAC English narration and an embedded English subtitle track. Audio was decoded and measured (peak -1.5 dB); selected frames were visually inspected. The video records actual learner/mentor browser actions against the local service and ends on the running API documentation. The final production build also includes `/pa3-prototypes`. Twenty prototype screenshots and six local prototype interaction checks passed. These checks do not establish complete alternative-flow screenshot coverage or backend implementation for the other groups.
+The initial fallback MP4 was 177.6 seconds, 1440×1000, H.264 video with AAC English narration and an embedded English subtitle track. Audio was decoded and measured (peak -1.5 dB); selected frames were visually inspected. The video records actual learner/mentor browser actions against the local service and ends on the running API documentation. The final production build also includes `/pa3-prototypes`. Twenty prototype screenshots and six local prototype interaction checks passed. These checks do not establish complete alternative-flow screenshot coverage or backend implementation for the other groups.
 
-YouTube Studio showed “Video published” for the verified 2:58 recording after Unlisted was selected. Watch URL: https://youtu.be/zEWkm4OoOC0 .
+YouTube Studio showed “Video published” for the verified 2:58 recording after Unlisted was selected. Watch URL: https://youtu.be/tdtqLa71HCs .
 
 The complete `scripts/start_pa3.sh` launcher was rehearsed after stopping this session’s own API and web processes. It installed from frozen uv/Bun locks, built the production app and started both services. Two persisted booking records matched exactly before and after the real process restart; both `/booking` and `/pa3-prototypes` returned HTTP 200. Anonymous YouTube oEmbed returned HTTP 200 with the expected demo title.
+
+## Current feature-focused demo
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+The current video is 106.88 seconds (1:47), with ElevenLabs Adam English narration, captions and real learner/mentor actions. It explains what the feature does and ends in the booking UI. H.264 video, AAC audio and subtitle streams were verified; audio was decoded and selected frames inspected. Studio confirmed Unlisted publication at https://youtu.be/tdtqLa71HCs . The earlier 2:58 technical narration remains available as a fallback at https://youtu.be/zEWkm4OoOC0 .

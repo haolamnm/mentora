@@ -10,4 +10,4 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 - [x] T07 Verify frontend build and real-browser user flow.
 - [x] T08 Record browser demo, generate English narration and assemble MP4.
 - [x] T09 Write setup, actual verification report, Changes and AI-use evidence; package source.
-- [ ] T10 Team review and final course submission (human evidence required). YouTube upload is complete: https://youtu.be/zEWkm4OoOC0 .
+- [ ] T10 Team review and final course submission (human evidence required). YouTube upload is complete: https://youtu.be/tdtqLa71HCs .

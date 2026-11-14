@@ -33,4 +33,4 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Implementation, documentation, tests and narration were generated with Codex at Hao Lam's request. Git author identities are taken from existing repository history and used for user-requested component ownership attribution. This is not evidence that each member independently wrote or reviewed the corresponding changes. Pending human reviews are explicitly marked pending; historical report records are preserved.
 
-The narrated 2:58 demonstration was uploaded as Unlisted to YouTube and Studio confirmed publication: https://youtu.be/zEWkm4OoOC0 .
+The narrated 2:58 demonstration was uploaded as Unlisted to YouTube and Studio confirmed publication: https://youtu.be/tdtqLa71HCs .

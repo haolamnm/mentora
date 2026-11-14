@@ -51,7 +51,7 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 6. Switch back, cancel the booking, and verify the slot becomes available.
 7. Select the mentor account and publish a future non-overlapping availability slot.
 
-The narrated MP4 is available at `deliverables/pa3-demo/mentora-pa3-demo.mp4`. The video was uploaded to YouTube as Unlisted and the Studio UI confirmed publication: [Watch the PA3 demo](https://youtu.be/zEWkm4OoOC0). The actual URL is saved in `youtube-url.txt`. The MP4 has English synthetic narration and captions.
+The narrated MP4 is available at `deliverables/pa3-demo/mentora-pa3-demo.mp4`. The video was uploaded to YouTube as Unlisted and the Studio UI confirmed publication: [Watch the PA3 demo](https://youtu.be/tdtqLa71HCs). The actual URL is saved in `youtube-url.txt`. The MP4 has ElevenLabs Adam English narration and captions.
 
 ## Package and submit
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex

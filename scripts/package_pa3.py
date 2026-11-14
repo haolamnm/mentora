@@ -16,7 +16,7 @@ PACKAGE = 'PA3-Group09'
 EXCLUDED_PARTS = {'.git', 'node_modules', '.next', '.venv', 'venv', 'env', '__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache', '.cache', 'build', 'dist', '.DS_Store', '__MACOSX', '.idea', '.vscode'}
 EXCLUDED_SUFFIXES = {'.pyc', '.pyo', '.log', '.tmp', '.pem', '.key', '.p12', '.pfx', '.sqlite', '.sqlite3', '.db', '.aiff', '.webm'}
 SOURCE_DIRS = ['backend', 'ui-prototype', 'src']
-DOC_DIRS = ['docs/requirements', 'docs/analysis-and-design', 'docs/test', 'docs/pa3-submission', 'docs/assets']
+DOC_DIRS = ['docs/requirements', 'docs/analysis-and-design', 'docs/test', 'docs/management/weekly_reports', 'docs/pa3-submission', 'docs/assets']
 MANAGEMENT_NAMES = ['project_plan', 'weekly_reports', 'ai_usage_appendix', 'team_contract']
 REQUIRED = [
     'README.md', 'Changes.md', 'Changes.pdf',

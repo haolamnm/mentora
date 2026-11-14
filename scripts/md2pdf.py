@@ -157,7 +157,7 @@ def convert_file(src, dst):
     h1_s = ParagraphStyle('H1', parent=styles['Heading1'], fontName=bold_font, fontSize=14, leading=18, textColor=colors.HexColor('#1e3a8a'), spaceBefore=12, spaceAfter=4, keepWithNext=True)
     h2_s = ParagraphStyle('H2', parent=styles['Heading2'], fontName=bold_font, fontSize=11, leading=15, textColor=colors.HexColor('#0369a1'), spaceBefore=8, spaceAfter=3, keepWithNext=True)
     body_s = ParagraphStyle('B', parent=styles['Normal'], fontName=regular_font, fontSize=9, leading=13, textColor=colors.HexColor('#1e293b'), spaceAfter=5)
-    meta_s = ParagraphStyle('M', parent=styles['Normal'], fontName=italic_font, fontSize=8, leading=11, textColor=colors.HexColor('#64748b'), spaceAfter=4)
+    meta_s = ParagraphStyle('M', parent=styles['Normal'], fontName=italic_font, fontSize=8, leading=11, textColor=colors.HexColor('#64748b'), spaceAfter=4, keepWithNext=True)
     code_s = ParagraphStyle('C', parent=styles['Normal'], fontName='Courier', fontSize=7.5, leading=10, textColor=colors.HexColor('#0f172a'), backColor=colors.HexColor('#f8fafc'), borderPadding=4, spaceAfter=6)
     cell_s = ParagraphStyle('TC', parent=styles['Normal'], fontName=regular_font, fontSize=7.5, leading=10, textColor=colors.HexColor('#1e293b'))
     head_s = ParagraphStyle('TH', parent=styles['Normal'], fontName=bold_font, fontSize=8, leading=10.5, textColor=colors.whitesmoke)
@@ -224,7 +224,7 @@ def convert_file(src, dst):
                         style = head_s if idx == 0 else cell_s
                         row.append(Paragraph(fmt, style))
                     rows.append(row)
-                t = Table(rows, colWidths=None)
+                t = Table(rows, colWidths=None, repeatRows=1)
                 t.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
                     ('VALIGN', (0, 0), (-1, -1), 'TOP'),
@@ -259,7 +259,7 @@ def convert_file(src, dst):
             story.append(Paragraph(s[3:].strip(), h1_s))
         elif s.startswith('### '):
             story.append(Paragraph(s[4:].strip(), h2_s))
-        elif s.startswith('*Authors:') or s.startswith('*Date:') or s.startswith('**Course:'):
+        elif s.startswith(('Author:', '*Author:', '*Authors:', '*Performed:', '*Date:', '**Course:')):
             txt = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
             story.append(Paragraph(txt, meta_s))
         else:

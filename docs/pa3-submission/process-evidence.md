@@ -33,9 +33,9 @@ If records exist in the team's communication tools, add their authentic content 
 ## Jira evidence
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-Status: pending a current PA3 task-board screenshot. Existing `docs/assets/jira-sprint2.png` is Sprint 2 evidence and does not establish current PA3 assignments or progress. Save an actual current screenshot as `docs/assets/jira-pa3.png` and identify its capture date, board/sprint and task owners in the weekly report. The packager flags its absence.
+Status: current screenshot supplied by Hao Lam on 2026-11-14 at `docs/assets/jira-pa3.png`; live read-only API data is saved in `jira-snapshot.json`. Ten issues were returned: two To Do and eight In Review. The sprint still targets Authentication while the actual local delivery is Booking & Availability. The new weekly report records this mismatch and actual Jira assignees.
 
 ## Review and submission record
 Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
-Human review is pending. PA2 TA feedback has not been supplied to this work session. A YouTube upload and final course submission have not been verified by this document. Record the actual watch URL in `youtube-url.txt`, inspect the archive audit and record real submission confirmation after uploading. No attendance, approval, watch URL or submission receipt is inferred from generated files.
+Human review is pending. PA2 TA feedback has not been supplied to this work session. The first narrated video is published Unlisted at https://youtu.be/tdtqLa71HCs . Final course submission has not been verified. Record the actual watch URL in `youtube-url.txt`, inspect the archive audit and record real submission confirmation after uploading. No attendance, approval, watch URL or submission receipt is inferred from generated files.
