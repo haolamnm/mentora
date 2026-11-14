@@ -1,15 +1,18 @@
 # Test Execution Report
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Sprint 1 (PA1) - Baseline Verification
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Duc Van, Dat Nguyen  
-**Review:** Hao Lam  
-**Edit:** Tri Le, Duc Nguyen  
-**Version:** 1.0  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Duc Van, Dat Nguyen
+**Review:** Hao Lam
+**Edit:** Tri Le, Duc Nguyen
+**Version:** 1.0
 **Date:** 2026-10-16
 
 
 ## 1. Executive summary
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 This report records test execution for Mentora: authentication, tutor discovery, admin verification, session booking, mentor homework and deadlines, reminders, schedule management, materials and workspace, reviews, and AI guardrails.
 
@@ -20,6 +23,7 @@ This report records test execution for Mentora: authentication, tutor discovery,
 - **Release recommendation:** Pending execution results and exit-criteria review
 
 ## 2. Scope tested
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Area | Included checks | Execution status |
 |---|---|---|
@@ -35,6 +39,7 @@ This report records test execution for Mentora: authentication, tutor discovery,
 | AI guardrails | Socratic guidance, no solving, grounded output, injection, privacy, fallback | TBD |
 
 ## 3. Test execution summary
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Fill this table from the actual statuses in `test_cases.md`.
 
@@ -61,6 +66,7 @@ Fill this table from the actual statuses in `test_cases.md`.
 - Reconcile the total against the latest `test_cases.md` if cases are added or removed.
 
 ### 3.1 Results by area
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Test area | Total cases | Pass | Fail | Blocked | Not Run | Notes |
 |---|---:|---:|---:|---:|---:|---|
@@ -77,6 +83,7 @@ Fill this table from the actual statuses in `test_cases.md`.
 | **Total** | **82** | **TBD** | **TBD** | **TBD** | **TBD** | |
 
 ## 4. Execution workflow
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart TD
@@ -95,6 +102,7 @@ flowchart TD
 ```
 
 ## 5. Failed tests and defect log
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Add one row for every failed test. Link the issue tracker item or evidence where available.
 
@@ -103,6 +111,7 @@ Add one row for every failed test. Link the issue tracker item or evidence where
 | TBD | TBD | TBD | TBD | TBD | TBD | Open | TBD |
 
 ### 5.1 Defect status definitions
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Open:** Reported and not yet fixed.
 - **In Progress:** A developer is investigating or implementing a fix.
@@ -111,6 +120,7 @@ Add one row for every failed test. Link the issue tracker item or evidence where
 - **Reopened:** The defect still occurs after a claimed fix.
 
 ## 6. Blocked and unexecuted tests
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Test case ID | Status | Reason | Owner | Next action / target date |
 |---|---|---|---|---|
@@ -119,6 +129,7 @@ Add one row for every failed test. Link the issue tracker item or evidence where
 Do not silently omit blocked or unexecuted cases. State whether the blocker is environmental, data-related, implementation-related, or an unresolved requirement (see the open decisions in the test plan, section 6.1).
 
 ## 7. Retest and regression results
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Original defect ID | Related test case(s) | Build retested | Result | Tester | Date | Notes |
 |---|---|---|---|---|---|---|
@@ -127,20 +138,24 @@ Do not silently omit blocked or unexecuted cases. State whether the blocker is e
 After a fix, retest the failed case and run related regression cases. For example, a slot-locking fix should trigger BOOK-003 to BOOK-008 and SCH-005; a deadline-edit fix should trigger HW-007 and REM-004.
 
 ## 8. Findings and risks
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Document only findings supported by test evidence.
 
 ### 8.1 Confirmed findings
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - TBD — add observed behavior, test case ID, and evidence.
 
 ### 8.2 Remaining risks
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - TBD — state the risk, impact, mitigation, and owner.
 - If an open decision (late submission rule, reminder lead time, etc.) is still unresolved, record it as a requirements risk rather than a confirmed defect.
 - AI output may vary. Assess whether answers leak, content is grounded, and safety holds, rather than requiring identical wording.
 
 ## 9. Exit-criteria review
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Exit criterion | Evidence required | Status |
 |---|---|---|
@@ -153,6 +168,7 @@ Document only findings supported by test evidence.
 | Team reviewed the report | Reviewer names and date | TBD |
 
 ## 10. Release recommendation
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Select one after reviewing the evidence:
 
@@ -165,6 +181,7 @@ Select one after reviewing the evidence:
 **Rationale:** TBD — cite test metrics, open defects, and exit-criteria results.
 
 ## 11. Sign-off
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Reviewer | Name | Decision | Date / Comments |
 |---|---|---|---|

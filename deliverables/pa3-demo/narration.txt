@@ -1,0 +1,29 @@
+1. Book a session
+Here's how booking a session works in Mentora. Let's say you're stuck on a topic and want help from a peer mentor.
+
+2. Find a time
+I'll start as a learner. Here are the mentor's open times, all shown in Vietnam time. Let's pick an afternoon session.
+
+3. Share what you need
+That time is now held for me for ten minutes, so I can finish without rushing. I'll add what I want to study, and a quick note about where I'm getting stuck. That gives the mentor something useful to prepare.
+
+4. A fair reservation
+While I'm writing, someone else might want the same time. From their account, it's marked as held and can't be selected. Now I'll switch back and finish my booking.
+
+5. Confirm your session
+Looks good. I'll confirm it. The session appears below with the time, topic, and my note. The calendar above also shows that this time is now booked.
+
+6. Keep your plans handy
+If I refresh the page, my booking is still here. I can also download a calendar file and add the session to my own calendar, so I don't lose track of it.
+
+7. See the right sessions
+A different learner won't see my bookings. When the mentor signs in, they can see the sessions booked with them, including the question I left. So both of us know what we're meeting about.
+
+8. Make time to mentor
+On the mentor side, I can add another time when I'm free. I'll choose a future date and publish it. It shows up in the calendar straight away, ready for a learner to book.
+
+9. When plans change
+And if my plans change, I can cancel. Mentora asks me to confirm before doing it. The cancelled session stays in my history, and that time becomes available for someone else.
+
+10. Ready for your next session
+That's the booking flow in Mentora: find a time, tell your mentor what you need, and manage the session afterwards. Simple enough to get back to learning.

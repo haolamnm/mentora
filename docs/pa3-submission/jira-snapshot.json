@@ -1,0 +1,92 @@
+{
+  "sprint": {
+    "id": 1,
+    "name": "PA3 - Use Cases & Auth FG",
+    "state": "active",
+    "startDate": "2026-11-05T03:14:47.766Z",
+    "endDate": "2026-11-12T03:14:45.000Z",
+    "goal": "Deliver revised plan & vision with Changes.md, full use-case model & 11 specifications with UI prototype screenshots, and implement Account Registration & Role Setup FG end-to-end via Spec Kit with narrated demo video."
+  },
+  "issues": [
+    {
+      "key": "SCRUM-33",
+      "summary": "PA3-DOC-01: Revise Project Plan & Vision Document (2nd Submission) with Changes.md",
+      "status": "In Review",
+      "assignee": "Đức Văn Phú",
+      "created": "2026-10-31T10:48:33.709+0700",
+      "updated": "2026-11-06T14:57:03.135+0700"
+    },
+    {
+      "key": "SCRUM-36",
+      "summary": "PA3-SPEC-03: Author Detailed Use-Case Specifications for Workspace & AI Booster Flows (UC-07 to UC-11)",
+      "status": "In Review",
+      "assignee": "Trí Lê Nguyễn Anh",
+      "created": "2026-10-31T10:51:43.643+0700",
+      "updated": "2026-11-11T23:12:44.226+0700"
+    },
+    {
+      "key": "SCRUM-37",
+      "summary": "PA3-UI-01: Develop UI Prototype Screens and Screen Captures for every Use Case",
+      "status": "In Review",
+      "assignee": "Trí Lê Nguyễn Anh",
+      "created": "2026-10-31T10:51:44.997+0700",
+      "updated": "2026-11-11T23:12:45.290+0700"
+    },
+    {
+      "key": "SCRUM-40",
+      "summary": "PA3-CODE-03: Implement Full-Stack Authentication: Next.js UI + FastAPI Endpoints & RBAC",
+      "status": "In Review",
+      "assignee": "Trí Lê Nguyễn Anh",
+      "created": "2026-10-31T10:51:48.107+0700",
+      "updated": "2026-11-11T23:12:46.256+0700"
+    },
+    {
+      "key": "SCRUM-41",
+      "summary": "PA3-DEMO-01: Record & Publish Narrated YouTube Video Demo for FG1",
+      "status": "In Review",
+      "assignee": "Trí Lê Nguyễn Anh",
+      "created": "2026-10-31T10:51:49.045+0700",
+      "updated": "2026-11-11T23:12:47.597+0700"
+    },
+    {
+      "key": "SCRUM-35",
+      "summary": "PA3-SPEC-02: Author Detailed Use-Case Specifications for Student & Booking Flows (UC-01 to UC-06)",
+      "status": "In Review",
+      "assignee": "Đức Nguyễn Minh",
+      "created": "2026-10-31T10:51:42.669+0700",
+      "updated": "2026-11-12T20:48:39.307+0700"
+    },
+    {
+      "key": "SCRUM-34",
+      "summary": "PA3-SPEC-01: Author Comprehensive Use-Case Model in Mermaid covering all 11 FGs",
+      "status": "In Review",
+      "assignee": "Đức Nguyễn Minh",
+      "created": "2026-10-31T10:51:41.577+0700",
+      "updated": "2026-11-12T20:48:44.740+0700"
+    },
+    {
+      "key": "SCRUM-38",
+      "summary": "PA3-CODE-01: Execute Spec Kit SDD Workflow for FG1 (Account Registration & Role Setup)",
+      "status": "To Do",
+      "assignee": "Hao Lam",
+      "created": "2026-10-31T10:51:45.918+0700",
+      "updated": "2026-10-31T10:51:51.635+0700"
+    },
+    {
+      "key": "SCRUM-39",
+      "summary": "PA3-CODE-02: Implement PostgreSQL Relational Schema, Migrations & Supabase RLS for FG1",
+      "status": "To Do",
+      "assignee": "Juanedas",
+      "created": "2026-10-31T10:51:47.043+0700",
+      "updated": "2026-10-31T10:51:51.765+0700"
+    },
+    {
+      "key": "SCRUM-42",
+      "summary": "PA3-PKG-01: Compile Sprint 3 AI Usage Log, Weekly Reports & Package PA3-Group09.zip",
+      "status": "In Review",
+      "assignee": "Đức Văn Phú",
+      "created": "2026-10-31T10:51:49.971+0700",
+      "updated": "2026-11-09T22:32:08.488+0700"
+    }
+  ]
+}
