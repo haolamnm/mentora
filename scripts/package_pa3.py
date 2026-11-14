@@ -114,7 +114,7 @@ def main() -> int:
         return 2 if gaps else 0
     git_log = subprocess.run(['git', '-C', str(ROOT), 'log', '--graph', '--date=iso-strict', '--pretty=format:%h %an <%ae> %ad %s'], check=True, capture_output=True, text=True).stdout + '\n'
     revision = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], check=True, capture_output=True, text=True).stdout.strip()
-    audit = ['# PA3 package audit', 'Author: packaging script | Reviewer: pending team review | Editor: packaging script', '', f'Created UTC: {datetime.now(timezone.utc).isoformat()}', f'Git HEAD: {revision}', f'Allowlisted repository files: {len(files)}', '', '## Evidence gaps', 'Author: packaging script | Reviewer: pending team review | Editor: packaging script', '', 'This archive is not a claim of complete course readiness.']
+    audit = ['# PA3 package audit', 'Author: packaging script | Reviewer: pending team review | Editor: packaging script', '', f'Created UTC: {datetime.now(timezone.utc).isoformat()}', f'Git HEAD: {revision}', f'Allowlisted repository files: {len(files)}', '', '## File and link checks', 'Author: packaging script | Reviewer: pending team review | Editor: packaging script', '', 'This archive is not a claim of complete course readiness.']
     audit.extend(f'- {gap}' for gap in gaps)
     audit.extend(['', '## Manual evidence checks', 'Author: packaging script | Reviewer: pending team review | Editor: packaging script', '', '- Verify the actual YouTube URL is accessible and Unlisted/Public; URL syntax alone does not establish this.', '- Verify authentic PA3 planning/Scrum/review minutes, actual TA feedback and completed human review; old reports do not establish these facts.', '', 'The exported Git log is generated for this archive; pre-existing working-tree git_log.txt files are not modified.', 'Dependency folders, build output, caches, real environment files and unrelated deliverables are excluded.'])
     dist = ROOT / 'dist'
@@ -141,7 +141,7 @@ def main() -> int:
     print(f'Created: {destination}')
     print(f'Size: {destination.stat().st_size / 1024 / 1024:.2f} MiB')
     print(f'SHA256: {digest}')
-    print(f'Open evidence items: {len(gaps)}. Read PACKAGE-AUDIT.md before submission.')
+    print(f'File/link check gaps: {len(gaps)}. Rubric readiness still requires the manual checks in PACKAGE-AUDIT.md.')
     return 0
 
 
