@@ -6,6 +6,16 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
+## PA3 working implementation
+
+**Session Booking and Availability** is implemented locally with React/Next.js, Bun, Python FastAPI and PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
+
+```bash
+bash scripts/start_pa3.sh
+```
+
+Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Docker and Python 3.11 or later. Team review and external course evidence are tracked separately.
+
 ## Context
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.

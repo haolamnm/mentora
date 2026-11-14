@@ -614,3 +614,14 @@ flowchart TD
 - **Client Form Factors & Viewports:** Responsive user interface designed and validated across desktop viewports (1440x900, 1920x1080), laptop/tablet viewports (1024x768), and mobile handheld viewports (390x844) with touch-friendly interaction targets (>= 24x24 px).
 - **Server Runtime & Execution Environment:** Node.js 20+ LTS runtime for Next.js 15 App Router frontend deployed on Cloudflare Pages / Vercel Edge; Python 3.12+ ASGI runtime for FastAPI microservices containerized via Docker on Ubuntu 24.04 LTS.
 - **Database & Storage Compatibility:** PostgreSQL 16+ with pgvector extension hosted on Supabase; S3-compatible API specification for Cloudflare R2 object storage.
+
+## PA3 delivered increment and environment clarification — 2026-11-14
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+The nine functional groups remain the intended product scope. For PA3, the implemented group is **Session Booking and Availability**: a learner can hold a future mentor slot for ten minutes, confirm it with a study brief, return to persisted booking history, export an ICS calendar file and cancel a future session. A mentor can publish nonoverlapping future availability and view bookings for their sessions.
+
+The demonstration environment is a local desktop browser connecting through Next.js to Python FastAPI and a dedicated PostgreSQL database. It uses synthetic, explicitly labeled learner and mentor accounts with HTTP-only demo-session cookies. Private booking records are protected by participant row-level policies. This is a development/testing user environment; the product's planned Google OAuth and Supabase deployment are not represented as completed. No real credentials, student transcripts or private study materials are required for this rehearsal.
+
+The local increment does not create Google Meet links, email calendar invites, synchronize Google Calendar or use an LLM to generate study briefs. ICS export is a standalone calendar download. Other product groups are represented by UI prototypes and use-case specifications. These boundaries make the PA3 implementation and expected behavior reviewable without changing the full product target.
+
+Quality verification for this increment covers validation, ownership, persistence, expired holds, cancellation, concurrent reservation handling, browser interaction and narrow-screen layout. Earlier numerical product NFRs remain targets; a passing local test run does not establish production latency, scale, uptime or complete WCAG conformance. Domain-eligibility and other contradictory historical product statements require an explicit team decision before production authentication work. The actual PA2 TA feedback is still needed to complete feedback-specific revisions.

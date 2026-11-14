@@ -697,3 +697,30 @@ flowchart LR
     F -->|contingency fired| G[Update plan]
     G --> B
 ```
+
+## PA3 local implementation update — 2026-11-14
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+The working PA3 increment is **Session Booking and Availability**, centered on UC-03. The local stack is React/Next.js using Bun, Python FastAPI and PostgreSQL. Implemented scope covers publishing mentor availability, authenticated synthetic learner sessions, ten-minute slot holds, transactional booking confirmation, participant-only booking history, cancellation and ICS export. Existing final-product scope and historical sprint commitments above are retained; this update does not establish a new official course deadline.
+
+| Work package | Requested ownership | Acceptance evidence | Current state |
+| --- | --- | --- | --- |
+| Spec Kit requirements and architecture | Hao Lam | `src/specs/001-session-booking/` | Specification, plan and tasks present; human review pending |
+| Python booking API and database | Nguyen Minh Duc | `backend/app.py`, `backend/schema.sql` | Implemented locally; PostgreSQL integration verified |
+| React/Next.js booking UI | Le Nguyen Anh Tri | `/booking`, Bun production build | Implemented locally; browser rehearsal passed |
+| API and browser verification | Nguyen Pham Tuan Dat | `backend/tests/`, PA3 verification report | 17 integration cases and browser rehearsal passed |
+| Demo and submission preparation | Van Phu Duc | PA3 demo artifacts, packaging script | See live submission checklist; upload and submission require actual confirmation |
+
+These assignments reflect the user's requested component ownership attribution. Code and documents were generated with Codex assistance; they are not evidence of independent implementation or completed review by each assignee.
+
+### PA3 dependencies, execution order and remaining risks
+Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+1. Specify and plan before implementation; keep acceptance cases in feature tasks.
+2. Bring up the dedicated local PostgreSQL service and Python API before starting the Bun production frontend.
+3. Run database integration checks and the browser rehearsal before recording the real demo.
+4. Finish prototype screenshots and use-case traceability; render Markdown to PDF and inspect the output.
+5. Collect actual current-sprint Jira and meeting records, reconcile PA2 TA feedback, complete human review, upload the narrated video to YouTube and verify its URL.
+6. Assemble and inspect `PA3-Group09.zip`; the team verifies the course portal's actual deadline and size limit before submission.
+
+Critical dependencies are an available local Docker runtime, ports 55439/8039/3039, current course evidence and an authenticated YouTube account. Do not count UI prototypes as implemented backend groups. Production Google OAuth, hosted Supabase policies, Meet creation and calendar synchronization remain planned integration work. No performance or production-readiness claim follows from the local automated checks. See `docs/pa3-submission/requirements-audit.md` for unmet rubric items. PA2 TA feedback is not available in this checkout; feedback-driven corrections require the actual comments.
