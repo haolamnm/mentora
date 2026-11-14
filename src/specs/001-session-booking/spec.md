@@ -1,10 +1,14 @@
 # Feature specification: persistent session booking
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Created: 2026-11-14. Status: implementation specification. Scope: PA3 functional group, UC-03.
 
 ## User stories and acceptance scenarios
-Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
 
 P1: As a learner, browse mentor availability, hold a slot for ten minutes, enter a study topic and confirm a booking.
 - Given a free future slot, when a learner holds it, another learner cannot hold or book it.
@@ -19,7 +23,9 @@ P2: As a learner, cancel my future booking, release its slot, and see the cancel
 P2: As a mentor, publish future availability and see bookings for my own sessions. Learners cannot publish slots. Overlapping availability is rejected.
 
 ## Functional requirements
-Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
 
 FR-01: React/Next.js calls a Python FastAPI API through a same-origin rewrite.
 FR-02: PostgreSQL persists users, sessions, slots, holds and bookings; database row locks serialize competing bookings.
@@ -30,6 +36,8 @@ FR-06: Never claim a real Meet link, email, calendar synchronization or AI-gener
 FR-07: Default execution binds to loopback. Demo authentication must be disabled for any production deployment.
 
 ## Success criteria and limits
-Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
 
 The verified browser flow is hold → confirm → refresh → cancel, backed by PostgreSQL. API tests cover two-user isolation, authorization, expired holds, validation, overlap, and competing reservations. Record a narrated video of real browser actions. Google OAuth, Supabase hosting/RLS integration, external calendar/Meet, and deployment remain outside this local rehearsal. The existing constitution's Supabase/Google targets remain unchanged; this uses local PostgreSQL with RLS and clearly disclosed demo sessions, not production authentication.

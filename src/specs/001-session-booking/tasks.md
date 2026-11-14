@@ -1,5 +1,7 @@
 # Implementation tasks: persistent booking
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 - [x] T01 Specify user stories, boundaries and acceptance scenarios.
 - [x] T02 Plan API contracts, persistence, RLS and verification.

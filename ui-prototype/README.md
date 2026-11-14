@@ -1,21 +1,25 @@
 # Mentora — UI/UX Interactive Prototype
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-> **Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-> **Group:** 09 | **Project:** Mentora — Academic Peer Tutoring & Socratic AI Platform  
-> **Author:** Le Nguyen Anh Tri (24127567)  
+> **Course:** CSC13002 - Introduction to Software Engineering (24C04)
+> **Group:** 09 | **Project:** Mentora — Academic Peer Tutoring & Socratic AI Platform
+> **Author:** Le Nguyen Anh Tri (24127567)
 > **Tech Stack:** Next.js 16 (Turbopack) • React 19 • Tailwind CSS 4 • TypeScript • Reicon (`reicon-react`)
 
 ---
 
 ## PA3 implemented booking group
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 `/booking` is now a real React UI connected through Next.js to the Python FastAPI backend and PostgreSQL. Start the complete stack from the repository root with `bash scripts/start_pa3.sh`. See `docs/pa3-submission/README.md` for verification and known limitations. The historical booking screenshot below is a prototype; current implementation screenshots are in `docs/analysis-and-design/screenshots/pa3/`.
 
 Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` route provides PA3 basic/alternative screens for the other use cases. Those flows use local prototype interactions and do not represent implemented backend groups.
 
 ## 📸 Historical Prototype Screen Showcase
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 1. Academic Social Feed (`/`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *3-column social network layout uniting the learner identity, peer announcements, trending university courses, and Meowtor AI.*
 
 ![Academic Social Feed](screenshots/screen0_feed.png)
@@ -23,6 +27,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ### 2. Mentor Scope Portfolio (`/profile`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *LinkedIn-style mentor showcase with explicit "What I Can Teach" vs. "Strictly Out of Scope" boundaries to uphold academic integrity.*
 
 ![Mentor Scope Portfolio](screenshots/screen1_profile.png)
@@ -30,6 +35,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ### 3. Mutual Compatibility Match Cards (`/discover`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *Tinder-style swipeable discovery cards powered by Meowtor syllabus overlap score, dynamic course filters, and full keyboard navigation.*
 
 ![Mutual Compatibility Match Cards](screenshots/screen2_discover.png)
@@ -37,6 +43,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ### 4. Smart Booking Matrix (`/booking`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *Conflict-free slot reservation with real-time 10-minute hold lock and Meowtor pre-session study brief generator.*
 
 ![Smart Booking Matrix](screenshots/screen3_booking.png)
@@ -44,6 +51,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ### 5. Live Private Study Room (`/study-room`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *Split-pane collaborative workspace with 100% client-side privacy guarantee (0% audio/video recording) and synchronized Markdown/C++ scratchpad.*
 
 ![Live Private Study Room](screenshots/screen4_study_room.png)
@@ -51,6 +59,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ### 6. Post-Session Synthesis & Flashcards (`/post-session`)
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 *Automated synthesis into core concept takeaways, 3-day adaptive spaced repetition action plan, and interactive 3D active-recall flashcards.*
 
 ![Post-Session Synthesis](screenshots/screen5_post_session.png)
@@ -58,6 +67,7 @@ Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` rou
 ---
 
 ## 🚀 Running the Prototype Locally
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```bash
 # Navigate to prototype directory
@@ -75,6 +85,7 @@ Open **`http://127.0.0.1:3039`** in your browser.
 ---
 
 ## 🎮 Interactive Features Checklist
+Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Screen | Route | Interactive Capabilities |
 |:---|:---|:---|

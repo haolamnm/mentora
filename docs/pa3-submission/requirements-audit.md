@@ -1,13 +1,19 @@
 # PA3 requirements audit
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 ## Evidence standard
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 This checklist follows `docs/pa3/pa3-2026.md`. It lists the files to inspect and outstanding evidence; it is not a declaration of full marks or final acceptance. The local implementation scope is Session Booking & Availability, centered on UC-03. See `verification.md` for executed checks.
 
 ## Assignment checklist
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 | Section | Points | Evidence to inspect | Completion condition |
 | --- | ---: | --- | --- |
@@ -19,7 +25,9 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 | F: AI and weekly report | 5 | `process-evidence.md`, actual current-sprint minutes/logs and Jira screenshots | Detailed actual AI usage, planning/Scrum/review records, task assignments and current progress are included. PA2 records do not prove PA3 meetings happened. |
 
 ## Submission gates
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 - English Markdown and matching reviewed PDF exports are included for submission documents.
 - Mermaid diagrams render in the PDFs; no raw diagram code replaces a required figure.
@@ -32,19 +40,25 @@ Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 - Inspect the course portal's actual size/deadline restrictions. The PA3 brief in this checkout does not specify a size limit; a PA2 script's limit is not evidence of a current PA3 limit.
 
 ## Remaining external evidence
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 At authoring time, this work session has no verified PA2 TA feedback, actual PA3 meeting minutes, completed human review . These remain open until located or completed. The team must provide authentic records; do not backdate meetings, invent attendance or present old screenshots as current evidence.
 
 ## Video completion
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 YouTube Studio confirmed the 1:47 Adam demo was published on 2026-11-14 after selecting Unlisted visibility: https://youtu.be/tdtqLa71HCs . The submission package includes the YouTube watch URL, Adam narration text and captions. The standalone MP4 is delivered separately and omitted from the default ZIP to keep it under 20,000,000 bytes; the PA3 video requirement is fulfilled through the uploaded Unlisted video. This completes the upload step; human review and other evidence gaps remain.
 
 ## Independent advisor audit — 2026-11-14
-Author: Codex assisting Hao Lam | Reviewer: independent Codex advisor; human review pending | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Verdict: a viable local submission candidate, not full rubric compliance. The advisor independently read the PA3 handout, source and archive. The coordinator accepted the material findings below. A successful packaging check is structural evidence only.
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: independent Codex advisor; human review pending | Editor: Codex
+
+Original audit verdict before the focused reconciliation: a viable local candidate, not full rubric compliance. The table below is retained as historical findings; the dated closure section records which items have now been resolved. A successful packaging check remains structural evidence only.
 
 | Requirement | Audit result | Accepted finding and next action |
 | --- | --- | --- |
@@ -59,3 +73,15 @@ Verdict: a viable local submission candidate, not full rubric compliance. The ad
 The reviewed fallback archive was 20.62 MiB, 179 entries, CRC-valid at HEAD 726104c. The PA3 handout states no file-size limit; confirm the actual course portal limit. SDK/narration and report changes made after that snapshot must be repackaged. Requested author identities and clustered commit times are disclosed; they do not demonstrate independent team authorship. Do not rewrite history to imply stronger evidence.
 
 Current Jira evidence was retrieved read-only using the existing locally stored credential and the user supplied a screenshot. No Jira issues were edited. Meeting details remain pending actual participants' records. The separately provided WeeklyReports instructions are still needed for a complete process-format check.
+
+## Focused reconciliation closure — 2026-11-14
+Performed: Codex assisting Hao Lam | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Earlier finding | Current outcome | Remaining boundary |
+| --- | --- | --- |
+| Plan scope, nine/ten counts and obsolete PA3 forecasts conflict | Resolved in the authoritative rewritten plan: nine groups, Booking for PA3, user-directed November 14 target, two further PA4 groups and remaining six PA5 groups | Official portal cutoff and future calendar dates still need actual confirmation; Jira's stale goal/configuration is disclosed and not silently edited |
+| Vision account eligibility, repeated headings and environment/NFR claims conflict | Resolved: personal/school Google accounts eligible; unique sections; preserved stakeholder/competitor context; 4–5-sentence feature paragraphs and measurable targets distinct from verified behavior | Real OAuth/provider deployment and TA-feedback-specific acceptance are not claimed |
+| Missing immediate author/reviewer/editor lines | Resolved for all 26 submitted student-authored documents in this formatting pass | Templates and shared policy instructions are not rewritten as new student reports |
+| No actual current review attribution | Actual Codex independent review completed and recorded with its scope | Human student peer approval is still pending; AI review is not represented as that approval |
+
+The independent reviewer verified the plan/vision/use-case reconciliation, all 356 non-code headings across the 26 documents at review time, and a closure pass for feature paragraph length, video duration, weekly-demo status and WCAG target consistency. Scope/provenance is recorded in `review-record.md`. Existing prototype coverage, real meeting records, TA feedback, human approval and portal-receipt gaps remain separate.

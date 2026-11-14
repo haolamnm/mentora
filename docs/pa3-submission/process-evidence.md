@@ -1,8 +1,12 @@
 # PA3 AI usage and process evidence
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 ## Actual AI assistance on 2026-11-14
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Hao Lam requested an urgent audit against PA3 followed by an end-to-end React/Next.js and Python implementation, Spec Kit records and a narrated demo video. He requested Bun for the frontend, component commits using identities found in repository history, and parallel subagents for completion. Codex inspected the repository's assignment, constitution, existing prototype, documents and Git history before producing the local booking slice.
 
@@ -18,7 +22,9 @@ Hao Lam requested an urgent audit against PA3 followed by an end-to-end React/Ne
 AI output is assistance, not evidence that named team members independently wrote, reviewed or approved every change. Requested component author attribution is recorded in the repository; actual review status remains pending unless separately documented. Do not infer an automated Spec Kit slash-command execution from manually authored feature artifacts.
 
 ## Current sprint meetings
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Status: pending authentic PA3 records. Existing PA1/PA2 weekly reports are historical evidence and have not been relabeled as PA3 meetings. The separate `WeeklyReports` instruction document was not supplied to this task; the team should check it for all required fields and attendance rules.
 
@@ -31,11 +37,15 @@ Status: pending authentic PA3 records. Existing PA1/PA2 weekly reports are histo
 If records exist in the team's communication tools, add their authentic content and provenance to the current weekly report. Do not manufacture a meeting to fill this table.
 
 ## Jira evidence
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Status: current screenshot supplied by Hao Lam on 2026-11-14 at `docs/assets/jira-pa3.png`; live read-only API data is saved in `jira-snapshot.json`. Ten issues were returned: two To Do and eight In Review. The sprint still targets Authentication while the actual local delivery is Booking & Availability. The new weekly report records this mismatch and actual Jira assignees.
 
 ## Review and submission record
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Human review is pending. PA2 TA feedback has not been supplied to this work session. The first narrated video is published Unlisted at https://youtu.be/tdtqLa71HCs . Final course submission has not been verified. Record the actual watch URL in `youtube-url.txt`, inspect the archive audit and record real submission confirmation after uploading. No attendance, approval, watch URL or submission receipt is inferred from generated files.

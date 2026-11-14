@@ -1,21 +1,25 @@
 # Test Plan
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - Verification & Quality Assurance Plan
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Duc Van, Dat Nguyen  
-**Review:** Hao Lam  
-**Edit:** Tri Le, Duc Nguyen  
-**Version:** 1.0  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Duc Van, Dat Nguyen
+**Review:** Hao Lam
+**Edit:** Tri Le, Duc Nguyen
+**Version:** 1.0
 **Date:** 2026-10-16
 
 
 ## 1. Purpose
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 This plan defines the objectives, scope, test levels, approach, responsibilities, entry/exit criteria, risks, and schedule for testing Mentora. It is aligned with `test_cases.md` (82 cases) and supports Scrum review, defect tracking, and release-readiness decisions. It replaces the earlier "Mentor Matching Platform" draft, which described a different product.
 
 Mentora is a university peer tutoring web app with three roles (Student, Tutor, Admin). Students find verified tutors by course, book sessions, receive homework and deadlines from their mentor, get reminders, and manage their study schedule. A lightweight AI supports learning with guidance only: it does not teach directly and does not solve homework or exams.
 
 ## 2. Test objectives
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 1. Verify registration, login, logout, university-email validation, and role-based access.
 2. Verify that students can find only verified tutors by course, subject, and availability.
@@ -29,8 +33,10 @@ Mentora is a university peer tutoring web app with three roles (Student, Tutor, 
 10. Detect and document defects before sprint sign-off.
 
 ## 3. Scope
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 3.1 In scope
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - Authentication, university-domain validation, and RBAC.
 - Course-based tutor search, filters, and profiles (verified grades, rate, reviews).
@@ -44,6 +50,7 @@ Mentora is a university peer tutoring web app with three roles (Student, Tutor, 
 - AI features: Socratic guidance, pre-session brief, post-session summary, flashcards, and their guardrails.
 
 ### 3.2 Out of scope
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - Payment processing or tutor monetization.
 - Native iOS/Android apps and real-time video conferencing infrastructure.
@@ -53,6 +60,7 @@ Mentora is a university peer tutoring web app with three roles (Student, Tutor, 
 - Verifying real transcripts outside the verification process the project implements.
 
 ## 4. Test strategy and levels
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Testing level | Focus | Example |
 |---|---|---|
@@ -65,8 +73,10 @@ Mentora is a university peer tutoring web app with three roles (Student, Tutor, 
 | User acceptance testing (UAT) | Behavior matches agreed user stories | Student completes the full learning flow without confusion |
 
 ## 5. Test environment and data
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 5.1 Environment
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Record actual values before execution:
 
@@ -80,6 +90,7 @@ Record actual values before execution:
 - Test date: `TBD`
 
 ### 5.2 Test data
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Prepare synthetic data covering:
 
@@ -95,6 +106,7 @@ Prepare synthetic data covering:
 Do not put real passwords, API keys, real transcripts, or real personal information in test evidence.
 
 ## 6. Entry criteria
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Testing may begin when:
 
@@ -106,6 +118,7 @@ Testing may begin when:
 - The open decisions in 6.1 are decided or recorded as open.
 
 ### 6.1 Open decisions (affect expected results)
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Decision | Affects |
 |---|---|
@@ -117,6 +130,7 @@ Testing may begin when:
 | Deletion rule for assignments that already have submissions | HW-008 |
 
 ## 7. Exit criteria
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Testing can be considered complete when:
 
@@ -130,6 +144,7 @@ Testing can be considered complete when:
 A target pass percentage may be set by the team; do not claim it was achieved without execution evidence.
 
 ## 8. Defect severity and priority
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Severity | Definition | Example |
 |---|---|---|
@@ -141,6 +156,7 @@ A target pass percentage may be set by the team; do not claim it was achieved wi
 Severity describes impact; priority describes fix urgency. Record both if the tracker supports them.
 
 ## 9. Milestone schedule
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 > Proposed relative schedule (2-week sprint). Replace with actual dates.
 
@@ -157,6 +173,7 @@ Severity describes impact; priority describes fix urgency. Record both if the tr
 Time-dependent cases (reminders) need a way to advance or simulate time; confirm this with developers during M2.
 
 ## 10. Roles and responsibilities
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Role | Responsibility |
 |---|---|
@@ -170,6 +187,7 @@ Time-dependent cases (reminders) need a way to advance or simulate time; confirm
 Assign a named tester to every case in the report or issue tracker.
 
 ## 11. Risks and mitigations
+Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Risk | Impact | Mitigation |
 |---|---|---|

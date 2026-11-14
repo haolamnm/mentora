@@ -1,4 +1,5 @@
 # Mentora
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 **Match Minds. Make Progress.**
 
@@ -7,6 +8,7 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
 ## PA3 working implementation
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 **Session Booking and Availability** is implemented locally with React/Next.js, Bun, Python FastAPI and PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
 
@@ -17,6 +19,7 @@ bash scripts/start_pa3.sh
 Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Docker and Python 3.11 or later. Team review and external course evidence are tracked separately.
 
 ## Context
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
 - **Core Loop**: Search by school subject or university course -> Pick open slot -> Run session -> AI generates review summary and flashcards.
@@ -25,6 +28,7 @@ Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-su
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
 
 ## Team (Group 09)
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Student ID | Full Name | Role | Email |
 | :---: | :--- | :--- | :--- |
@@ -35,6 +39,7 @@ Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-su
 | 24127567 | Le Nguyen Anh Tri | Full Stack Engineer | lnatri2431@clc.fitus.edu.vn |
 
 ## Document Ownership
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
@@ -55,6 +60,7 @@ Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-su
 | `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
 
 ## Structure
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - `src/`: Application source code.
 - `docs/`: Requirements, management, architecture, and test specifications.

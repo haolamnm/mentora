@@ -1,20 +1,24 @@
 # Appendix: AI Usage Notes & Declaration
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - Process & Task Management
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Group:** Group 09 - Mentora  
-**Author:** Team (All)  
-**Review:** Hao Lam  
-**Edit:** Tri Le, Dat Nguyen  
-**Version:** 2.0 (PA2 Standards-Harmonized Edition)  
-**Date:** 2026-10-21  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Group:** Group 09 - Mentora
+**Author:** Team (All)
+**Review:** Hao Lam
+**Edit:** Tri Le, Dat Nguyen
+**Version:** 2.0 (PA2 Standards-Harmonized Edition)
+**Date:** 2026-10-21
 
 ---
 
 ## 1. Declaration
-*Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen*
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)** and **Project Assignment 2 (PA2 - Sprint 2)**. 
+Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen
+
+In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)** and **Project Assignment 2 (PA2 - Sprint 2)**.
 
 The team affirms the following governance principles:
 1. **Strict Human-in-the-Loop Oversight:** AI models were utilized strictly for structural brainstorming, formatting assistance, boilerplate scaffolding, and document consistency checks. Every architectural decision, code artifact, database schema, and written requirement underwent independent human verification, manual editing, and team review prior to commit and merge.
@@ -24,10 +28,14 @@ The team affirms the following governance principles:
 ---
 
 ## 2. Interaction Log
-*Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen
 
 ### 2.1 Sprint 1 (PA1) Interaction Log
-*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen
 
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
@@ -44,7 +52,9 @@ The team affirms the following governance principles:
 ---
 
 ### 2.2 Sprint 2 (PA2) Interaction Log
-*Author: Hao Lam | Review: Tri Le | Edit: Van Phu Duc*
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Van Phu Duc
 
 
 | Tool | Access Time | Prompt / Interaction Context | Purpose & Ticket Reference | Output & Student Verification / Revisions |
@@ -59,17 +69,21 @@ The team affirms the following governance principles:
 ---
 
 ## 3. Tool Accounts & Governance
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le
 
 All team members operate under approved academic accounts with strict compliance logging:
 * **GitHub Education:** Verified student developer pack access for all 5 team members (`haolamnm`, `anhtri2407`, `JohnZ9696`, `Duc21026`, `Juanedas`).
 * **Google Antigravity (Gemini 3.8 Flash):** Student-tier pairing CLI for code analysis, markdown compilation, and document validation.
 * **Specify CLI (`specify-cli` v1.2.2):** Official Specification-Driven Development CLI installed via `uv tool` for repository specification management.
 
-**Academic Integrity Attestation:**  
+**Academic Integrity Attestation:**
 All final document prose, architecture specifications, test matrices, and code implementations were curated, tested, and approved by the five student contributors of Group 09. Zero third-party proprietary software was used without attribution.
 
 ## PA3 assistance record — 2026-11-14
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Current sprint AI-assisted work is documented in [PA3 AI usage](../pa3-submission/ai-usage.md) and [process evidence](../pa3-submission/process-evidence.md). It includes the booking implementation, Spec Kit artifacts, verification, prototype/use-case updates, an independent advisor review, the current Jira snapshot, weekly-report drafting and a feature-focused demo with ElevenLabs Adam narration. Human review remains pending. Historical PA1/PA2 declarations above are preserved and do not establish PA3 attendance or independent team authorship.

@@ -1,13 +1,15 @@
 # Weekly Scrum Reports & Meeting Minutes
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Sprint 1-2 (PA1-PA2) - Mentora
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Hao Lam  
-**Review:** Dat Nguyen, Duc Van  
-**Edit:** Duc Nguyen, Tri Le  
-**Process:** Scrum (Sprint 1: 2026-10-01 to 2026-10-16; Sprint 2: 2026-10-17 to 2026-11-06)  
-**Version:** 1.1  
-**Date:** 2026-10-21  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Hao Lam
+**Review:** Dat Nguyen, Duc Van
+**Edit:** Duc Nguyen, Tri Le
+**Process:** Scrum (Sprint 1: 2026-10-01 to 2026-10-16; Sprint 2: 2026-10-17 to 2026-11-06)
+**Version:** 1.1
+**Date:** 2026-10-21
 
 ---
 
@@ -21,12 +23,16 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 ---
 
 ## 1. Sprint 1 Planning Meeting Minutes
-*Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le*  
-*Date: 2026-10-02 (20:00 - 21:30) | Channel: Google Meet*  
-*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le
+*Date: 2026-10-02 (20:00 - 21:30) | Channel: Google Meet*
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### Objectives
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 1. Finalize project proposal: **Mentora** (Course-grounded peer tutoring with Socratic AI).
 2. Clarify PA1 deliverables and establish team roles.
@@ -34,7 +40,9 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 4. Decompose PA1 scope into Jira tickets (`MEN-1` through `MEN-9`).
 
 ### Initial Allocations
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 - **Tri Le:** Proposal & Positioning (Vision Doc 1-2).
 - **Hao Lam:** 9 Functional Groups, NFRs, Weekly Scrum Reports, Package Gating.
@@ -45,44 +53,58 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 ---
 
 ## 2. Weekly Scrum Meeting 1 Minutes
-*Author: Hao Lam | Review: Duc Van | Edit: Duc Nguyen*  
-*Date: 2026-10-07 (19:30 - 20:30) | Channel: Google Meet*  
-*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Duc Van | Edit: Duc Nguyen
+*Date: 2026-10-07 (19:30 - 20:30) | Channel: Google Meet*
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### Status Reports
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 
 ### Hao Lam (AI Engineer / Tech Lead)
-*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen
 
 - **Done:** Specified 9 Functional Groups and Non-Functional Requirements in Vision Document.
 - **To-do:** Draft Software Development Plan WBS and compile weekly minutes.
 - **Blockers:** None.
 
 ### Tri Le (Fullstack Developer & Project Manager)
-*Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen
 
 - **Done:** Completed Vision Document Section 1 (Introduction) and Section 2 (Positioning).
 - **To-do:** Review Use Case diagrams with Duc Nguyen.
 - **Blockers:** None.
 
 ### Duc Nguyen (Full Stack Engineer)
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 - **Done:** Defined 3 user personas (Minh Tran, Linh Nguyen, Thao Le) and high-level use case model.
 - **To-do:** Complete detailed use case specifications for core workflows (`UC-01` to `UC-05`).
 - **Blockers:** None.
 
 ### Dat Nguyen (Data Engineer & Tester)
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van
 
 - **Done:** Completed survey teardown of Wyzant and Preply; configured Jira sprint board.
 - **To-do:** Complete comparative matrix and extract adopted UI/UX patterns.
 - **Blockers:** None.
 
 ### Duc Van (Data Engineer & Tester)
-*Author: Van Phu Duc | Review: Hao Lam | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Van Phu Duc | Review: Hao Lam | Edit: Dat Nguyen
 
 - **Done:** Drafted Team Contract governance, meeting rules, and SLA.
 - **To-do:** Finalize Risk Management Matrix in Project Plan.
@@ -91,44 +113,58 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 ---
 
 ## 3. Weekly Scrum Meeting 2 Minutes
-*Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le*  
-*Date: 2026-10-12 (20:00 - 21:00) | Channel: Google Meet*  
-*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le
+*Date: 2026-10-12 (20:00 - 21:00) | Channel: Google Meet*
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### Status Reports
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 
 ### Hao Lam (AI Engineer / Tech Lead)
-*Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen
 
 - **Done:** Reviewed all team deliverables; updated Project Plan with Gantt timeline.
 - **To-do:** Lead Sprint Review and verify final PDF export scripts.
 - **Blockers:** None.
 
 ### Tri Le (Fullstack Developer & Project Manager)
-*Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen
 
 - **Done:** Finalized Vision Document review with Hao Lam.
 - **To-do:** Assist in reviewing team documentation consistency.
 - **Blockers:** None.
 
 ### Duc Nguyen (Full Stack Engineer)
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 - **Done:** Finalized `use_cases.md` with 5 detailed core flows.
 - **To-do:** Assist Dat Nguyen on AI Usage Appendix prompt records.
 - **Blockers:** None.
 
 ### Dat Nguyen (Data Engineer & Tester)
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Duc Van
 
 - **Done:** Completed `existing_app_survey.md` with 4-dimensional comparative matrix.
 - **To-do:** Verify all Jira tickets reflect correct completion dates.
 - **Blockers:** None.
 
 ### Duc Van (Data Engineer & Tester)
-*Author: Van Phu Duc | Review: Hao Lam | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Van Phu Duc | Review: Hao Lam | Edit: Dat Nguyen
 
 - **Done:** Finalized `team_contract.md` with unanimous agreement.
 - **To-do:** Verify Git repository cleanliness and pre-commit checks.
@@ -137,12 +173,16 @@ Individual weekly reports and templates are located in `docs/management/weekly_r
 ---
 
 ## 4. Sprint 1 Review & Retrospective Minutes
-*Author: Hao Lam | Review: Team (All) | Edit: Hao Lam*  
-*Date: 2026-10-14 (17:00 - 18:00) | Location: Campus C, HCMUS*  
-*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Team (All) | Edit: Hao Lam
+*Date: 2026-10-14 (17:00 - 18:00) | Location: Campus C, HCMUS*
+*Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### 4.1 Sprint Review
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 All deliverables completed on time and verified against rubric:
 - Project Proposal (`docs/management/project_proposal.md`)
@@ -156,7 +196,9 @@ All deliverables completed on time and verified against rubric:
 - Automated build scripts (`scripts/build_docs.sh` & `.ps1`)
 
 ### 4.2 Sprint Retrospective
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Dat Nguyen
 
 - **Went Well:** Clean task ownership via Jira; Google Meet standups kept everyone aligned; timely consultation with TA Mai Anh Tuan to establish strict human mentor time/deadline management oversight versus LLM study assistant boundaries.
 - **Bottlenecks:** Initial debate on mobile vs responsive web resolved early in favor of web.
@@ -165,12 +207,16 @@ All deliverables completed on time and verified against rubric:
 ---
 
 ## 5. Sprint 2 Planning Meeting Minutes
-*Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen*  
-*Date: 2026-10-17 (20:00 - 21:30) | Channel: Google Meet*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen
+*Date: 2026-10-17 (20:00 - 21:30) | Channel: Google Meet*
 *Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### 5.1 Objectives
-*Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc
 
 1. Close PA1 and confirm that the submitted package, PDFs, and Git history are complete.
 2. Confirm the Sprint 2 window (`2026-10-17` to `2026-11-06`) and the PA2 deliverables.
@@ -179,7 +225,9 @@ All deliverables completed on time and verified against rubric:
 5. Set internal quality gates for Spec Kit initialization, PDF builds, and the PA2 package.
 
 ### 5.2 Planning Decisions
-*Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc
 
 - **Sprint scope:** PA2 covers the project plan, vision document, Spec Kit initialization and training evidence, AI usage report, weekly reports, and Jira task evidence.
 - **Schedule:** Internal content freeze is `2026-11-04`; the PA2 package is submitted by `2026-11-06`, preserving the 24-48 hour buffer in the team contract.
@@ -190,7 +238,9 @@ All deliverables completed on time and verified against rubric:
 - **Standups:** Daily asynchronous updates are posted in Discord/Messenger by **20:00**; blockers are tagged for the one-hour response SLA. The weekly sync remains Wednesday evening.
 
 ### 5.3 Task Allocation
-*Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc
 
 
 | ID | Task | Owner | Reviewer | Target date | Deliverable |
@@ -207,7 +257,9 @@ All deliverables completed on time and verified against rubric:
 | S2-10 | Build PDFs, assemble `PA2-Group09`, and submit the package | Hao Lam | All | 2026-11-05 | PA2 submission package |
 
 ### 5.4 Risks and Mitigations
-*Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc
 
 - **Spec Kit learning curve:** Pair sessions and a shared command checklist reduce setup errors.
 - **PDF and Mermaid rendering instability:** Cache rendered diagrams locally and verify every PDF before packaging.
@@ -216,7 +268,9 @@ All deliverables completed on time and verified against rubric:
 - **Scope creep into Sprint 3 coding:** Defer implementation work unless it is required for PA2 evidence.
 
 ### 5.5 Action Items
-*Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Van Phu Duc
 
 1. **Dat Nguyen:** create the Sprint 2 Jira board and confirm owners and dates by `2026-10-19`.
 2. **Tri Le:** confirm the Spec Kit commands and training links by `2026-10-20`.
@@ -227,11 +281,15 @@ All deliverables completed on time and verified against rubric:
 ---
 
 ## 6. Daily Standup Logs
-*Author: Duc Nguyen | Review: Tri Le | Edit: Hao Lam*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Tri Le | Edit: Hao Lam
 *Cadence: Daily asynchronous update in Discord/Messenger by 20:00. Blockers are tagged for the one-hour response SLA in the team contract.*
 
 ### 6.1 2026-10-19 (Monday)
-*Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen
 
 
 | Member | Done | Next | Blockers |
@@ -243,7 +301,9 @@ All deliverables completed on time and verified against rubric:
 | **Duc Van** | Reviewed the team contract and risk matrix for Sprint 2. | Update the project plan risks and confirm the sprint windows. | None. |
 
 ### 6.2 2026-10-20 (Tuesday)
-*Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen
 
 
 | Member | Done | Next | Blockers |
@@ -255,7 +315,9 @@ All deliverables completed on time and verified against rubric:
 | **Duc Van** | Updated the project plan risks and sprint windows. | Cross-check the schedule against the Jira board. | None. |
 
 ### 6.3 2026-10-21 (Wednesday)
-*Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Van Phu Duc | Review: Tri Le | Edit: Dat Nguyen
 
 
 | Member | Done | Next | Blockers |
@@ -269,12 +331,16 @@ All deliverables completed on time and verified against rubric:
 ---
 
 ## 7. Sprint 2 Mid-Sprint Review
-*Author: Hao Lam | Review: Team (All) | Edit: Duc Nguyen*  
-*Date: 2026-10-24 (midpoint of Sprint 2: 2026-10-17 to 2026-11-06) | Channel: Google Meet*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Team (All) | Edit: Duc Nguyen
+*Date: 2026-10-24 (midpoint of Sprint 2: 2026-10-17 to 2026-11-06) | Channel: Google Meet*
 *Present: Hao Lam, Dat Nguyen, Duc Nguyen, Duc Van, Tri Le | Absent: None*
 
 ### 7.1 Progress Against Sprint 2 Goals
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 
 | ID | Task | Owner | Target | Status at Mid-Sprint |
@@ -291,7 +357,9 @@ All deliverables completed on time and verified against rubric:
 | S2-10 | Build PDFs, assemble `PA2-Group09`, and submit the package | Hao Lam | 2026-11-05 | **Pending:** Depends on S2-04 through S2-09. |
 
 ### 7.2 Scope and Schedule Health
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 - **On track:** 6 of 10 tasks are complete or complete in an open PR; 2 are in progress; 2 remain pending.
 - **Merge dependency:** S2-04 and S2-05 are complete in PR #21 but not on `main`; PR #21 is currently dirty. S2-08 has Jira evidence in PR #28 but the weekly package is not assembled.
@@ -299,14 +367,18 @@ All deliverables completed on time and verified against rubric:
 - **Buffer intact:** The internal content freeze remains `2026-11-04` and the submission date remains `2026-11-06`; the 24-48 hour buffer is preserved.
 
 ### 7.3 Blockers and Risks
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 - **Spec Kit initialization and training (S2-04, S2-05):** The work exists in PR #21, but the PR is dirty and unmerged. Resolving its conflicts and agreeing merge order is now the dependency; the 2026-10-27 and 2026-10-29 targets still have buffer.
 - **Mermaid/PDF renderer stability:** Mitigated by local caching; the project plan and vision PDFs rebuilt successfully after the latest merge.
 - **Terminology alignment:** The 9/10 functional-group drift is tracked in the W3 issues table and is targeted for resolution by 2026-10-24.
 
 ### 7.4 Action Items from Mid-Sprint Review
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le
 
 1. **Tri Le:** resolve PR #21 conflicts and complete review so the Spec Kit work can merge by `2026-10-27` (S2-04).
 2. **Hao Lam:** submit architecture review notes against the PA2 rubric by `2026-10-28` (S2-07).
@@ -317,7 +389,9 @@ All deliverables completed on time and verified against rubric:
 ---
 
 ## 8. Sprint 2 Jira Board Progress & Evidence
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le
 *Date: 2026-10-31 | Jira Cloud: [Mentora SCRUM Board](https://clc-team-eg19w8mh.atlassian.net/jira/software/projects/SCRUM/boards/1)*
 
 In compliance with PA2 Section D requirements, the team tracks and manages all Sprint 2 deliverables through Jira Cloud. The screenshot below provides verifiable progress evidence of Sprint 2 task assignments, workflow states, and completion status:
@@ -325,7 +399,9 @@ In compliance with PA2 Section D requirements, the team tracks and manages all S
 ![Jira Sprint 2 Board](../assets/jira-sprint2.png)
 
 ### 8.1 Sprint 2 Work Breakdown & Status Audit
-*Author: Dat Nguyen | Review: Hao Lam | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Van Phu Duc
 
 
 | Jira Key | Task Summary | Owner | Reviewer | Due Date | Status |
@@ -352,12 +428,16 @@ In compliance with PA2 Section D requirements, the team tracks and manages all S
 ---
 
 ## 9. Sprint 2 Review & PA2 Submission Acceptance
-*Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen*  
-*Date: 2026-10-31 (10:00 - 11:30) | Channel: Google Meet*  
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen
+*Date: 2026-10-31 (10:00 - 11:30) | Channel: Google Meet*
 *Present: Hao Lam, Le Nguyen Anh Tri, Nguyen Pham Tuan Dat, Nguyen Minh Duc, Van Phu Duc | Absent: None*
 
 ### 9.1 Sprint Review & Deliverables Audit
-*Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Van Phu Duc*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Tri Le, Hao Lam | Review: Duc Nguyen | Edit: Van Phu Duc
 
 
 The team conducted a line-by-line verification of all PA2 deliverables against the course syllabus (`docs/pa2/pa2-2026.md`) and confirmed 100% readiness:
@@ -393,6 +473,8 @@ The team conducted a line-by-line verification of all PA2 deliverables against t
    - All 5 team members gave unanimous sign-off for PA2 Moodle submission.
 
 ## PA3 progress update — 2026-11-14
-Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 The current PA3 progress and meeting-evidence report is [2026-11-14_PA3.md](weekly_reports/2026-11-14_PA3.md). It includes a current user-supplied Jira board screenshot and a live read-only API snapshot: two To Do and eight In Review issues. Its planning/Scrum/review sections remain incomplete until authentic meeting details are supplied. Historical PA1/PA2 minutes above remain unchanged. The Jira goal still names Authentication while the local delivered group is Booking & Availability; this mismatch is explicitly tracked.

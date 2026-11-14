@@ -1,19 +1,23 @@
 # Software Architecture Document
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - System Architecture
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Hao Lam  
-**Review:** Dat Nguyen, Duc Van  
-**Edit:** Tri Le, Duc Nguyen  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Hao Lam
+**Review:** Dat Nguyen, Duc Van
+**Edit:** Tri Le, Duc Nguyen
 **Version:** 1.2
 **Date:** 2026-10-16
 
 ---
 
 ## 1. System Overview
-*Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Mentora is built for zero out-of-pocket hosting costs ($0/month) using student and free tiers. We deliberately avoid expensive cloud providers like AWS or GCP that charge credit cards for unexpected spikes. 
+Source attribution retained from the prior version: Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le
+
+Mentora is built for zero out-of-pocket hosting costs ($0/month) using student and free tiers. We deliberately avoid expensive cloud providers like AWS or GCP that charge credit cards for unexpected spikes.
 
 Instead, Mentora runs on:
 1. **Cloudflare Pages & Workers (Free Tier):** Worldwide edge CDN for the web app, with lightweight edge workers for API routing, SSL termination, and rate limiting.
@@ -68,6 +72,7 @@ flowchart TD
 ---
 
 ## 2. Tech Stack & Zero-Cost Infrastructure
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Layer | Technology | Free / Student Tier Provider | Why We Picked It |
 |---|---|---|---|
@@ -81,7 +86,9 @@ flowchart TD
 ---
 
 ## 3. Data Design (Main Tables)
-*Author: Hao Lam | Review: Duc Van | Edit: Dat Nguyen*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Duc Van | Edit: Dat Nguyen
 
 The database schema keeps data clean and strictly enforces student privacy with foreign keys and Row-Level Security.
 
@@ -150,11 +157,14 @@ erDiagram
 ---
 
 ## 4. Key Workflows (Mermaid Flows)
-*Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Dat Nguyen | Edit: Tri Le
 
 Here is how the main user actions flow through our zero-cost architecture:
 
 ### 4.1 Student Login and Role Onboarding
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 Students in grades 10-12 and at university can sign in with a personal or school-issued Google account. On first login, they select their role and school level; the backend verifies the Google identity and stores the resulting profile.
 
 ```mermaid
@@ -186,6 +196,7 @@ sequenceDiagram
 ```
 
 ### 4.2 Booking a Peer Tutoring Session
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 Prevents double-booking using a fast database transaction lock.
 
 ```mermaid
@@ -218,6 +229,7 @@ sequenceDiagram
 ```
 
 ### 4.3 Socratic AI Companion (Guided Learning)
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 Instead of spitting out full homework solutions, the Prompt Guard ensures the AI responds with guiding questions.
 
 ```mermaid
@@ -243,6 +255,7 @@ sequenceDiagram
 ```
 
 ### 4.4 Direct-to-R2 Study Material Upload
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 Uploads large PDF slide decks directly to Cloudflare R2, bypassing our backend RAM to keep server requirements tiny.
 
 ```mermaid
@@ -271,6 +284,7 @@ sequenceDiagram
 ```
 
 ### 4.5 Post-Session Summary & Automatic Flashcard Generation
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 At the end of a tutoring session, the LLM model analyzes the shared notes and outputs 3 to 5 study flashcards.
 
 ```mermaid
@@ -299,7 +313,9 @@ sequenceDiagram
 ---
 
 ## 5. Security & Student Cost Control
-*Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van*
+Performed: Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Hao Lam | Review: Dat Nguyen | Edit: Duc Van
 
 - **Zero-cost guarantee:** Everything is hosted on free quotas (Cloudflare Pages, Cloudflare Workers, DigitalOcean Student Pack, Supabase, Cloudflare R2, Google AI Studio). No credit card overage risks.
 - **Open Google sign-in:** The backend verifies Google identity and enforces role-based access; personal and school-issued accounts can join, while first-time users select their school level during onboarding.
