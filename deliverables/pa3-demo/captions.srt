@@ -1,151 +1,111 @@
 1
-00:00:00,000 --> 00:00:03,653
-Welcome to Mentora, Group Nine’s peer mentoring project.
+00:00:00,000 --> 00:00:02,764
+Here's how booking a session works in Mentora.
 
 2
-00:00:03,653 --> 00:00:09,895
-This is our PA3 demonstration of one functional group: session booking and mentor availability.
+00:00:02,764 --> 00:00:06,880
+Let's say you're stuck on a topic and want help from a peer mentor.
 
 3
-00:00:09,895 --> 00:00:17,533
-The interface uses React and Next J S, the backend uses Python Fast A P I, and the data is persisted in PostgreSQL.
+00:00:08,080 --> 00:00:09,597
+I'll start as a learner.
 
 4
-00:00:19,033 --> 00:00:22,224
-We begin with a clearly labeled local demo account.
+00:00:09,597 --> 00:00:13,489
+Here are the mentor's open times, all shown in Vietnam time.
 
 5
-00:00:22,224 --> 00:00:25,798
-This is a synthetic learner identity, not Google sign in.
+00:00:13,489 --> 00:00:15,600
+Let's pick an afternoon session.
 
 6
-00:00:25,798 --> 00:00:28,925
-The availability cards come from the Python A P I.
+00:00:16,800 --> 00:00:21,118
+That time is now held for me for ten minutes, so I can finish without rushing.
 
 7
-00:00:28,925 --> 00:00:31,158
-All times are shown in Vietnam time.
+00:00:21,118 --> 00:00:25,436
+I'll add what I want to study, and a quick note about where I'm getting stuck.
 
 8
-00:00:31,158 --> 00:00:34,477
-Slots can be available, temporarily held, or booked.
+00:00:25,436 --> 00:00:28,240
+That gives the mentor something useful to prepare.
 
 9
-00:00:35,977 --> 00:00:39,288
-Selecting a slot creates a real ten minute database hold.
+00:00:29,440 --> 00:00:32,884
+While I'm writing, someone else might want the same time.
 
 10
-00:00:39,288 --> 00:00:42,126
-The countdown is based on the server expiry time.
+00:00:32,884 --> 00:00:36,636
+From their account, it's marked as held and can't be selected.
 
 11
-00:00:42,126 --> 00:00:44,846
-We add a session topic and a short study brief.
+00:00:36,636 --> 00:00:39,280
+Now I'll switch back and finish my booking.
 
 12
-00:00:44,846 --> 00:00:50,109
-The confirm button becomes available only after we have a valid topic and an active hold.
+00:00:40,480 --> 00:00:41,140
+Looks good.
 
 13
-00:00:51,609 --> 00:00:53,463
-Now we switch to a second learner.
+00:00:41,140 --> 00:00:42,130
+I'll confirm it.
 
 14
-00:00:53,463 --> 00:00:57,566
-The same slot is marked as held by another learner and cannot be selected.
+00:00:42,130 --> 00:00:46,025
+The session appears below with the time, topic, and my note.
 
 15
-00:00:57,566 --> 00:01:00,825
-We return to the original account and select our held slot.
+00:00:46,025 --> 00:00:49,920
+The calendar above also shows that this time is now booked.
 
 16
-00:01:00,825 --> 00:01:05,153
-The backend checks ownership again; the interface is not the only protection.
+00:00:51,120 --> 00:00:53,984
+If I refresh the page, my booking is still here.
 
 17
-00:01:06,653 --> 00:01:07,864
-We confirm the session.
+00:00:53,984 --> 00:01:00,320
+I can also download a calendar file and add the session to my own calendar, so I don't lose track of it.
 
 18
-00:01:07,864 --> 00:01:13,975
-The Python backend locks the slot in a database transaction, validates the hold and saves one confirmed booking.
+00:01:01,520 --> 00:01:03,909
+A different learner won't see my bookings.
 
 19
-00:01:13,975 --> 00:01:20,471
-The slot becomes booked, and the new session appears in our booking list with its study brief and a booking reference.
+00:01:03,909 --> 00:01:09,677
+When the mentor signs in, they can see the sessions booked with them, including the question I left.
 
 20
-00:01:21,971 --> 00:01:25,321
-After refreshing the page, the booking is still here.
+00:01:09,677 --> 00:01:12,240
+So both of us know what we're meeting about.
 
 21
-00:01:25,321 --> 00:01:29,896
-It is stored in PostgreSQL, not in React state or browser local storage.
+00:01:13,440 --> 00:01:16,766
+On the mentor side, I can add another time when I'm free.
 
 22
-00:01:29,896 --> 00:01:32,474
-We can download a standard calendar file.
+00:01:16,766 --> 00:01:19,143
+I'll choose a future date and publish it.
 
 23
-00:01:32,474 --> 00:01:39,046
-This local demo does not generate a Google Meet link, send email, or synchronize an external calendar.
+00:01:19,143 --> 00:01:23,360
+It shows up in the calendar straight away, ready for a learner to book.
 
 24
-00:01:40,546 --> 00:01:44,992
-When we switch to the second learner, the first learner’s booking is absent.
+00:01:24,560 --> 00:01:26,830
+And if my plans change, I can cancel.
 
 25
-00:01:44,992 --> 00:01:53,943
-The A P I derives identity from an H T T P only session cookie, and PostgreSQL row level security restricts booking records to the session participants.
+00:01:26,830 --> 00:01:29,479
+Mentora asks me to confirm before doing it.
 
 26
-00:01:53,943 --> 00:01:56,314
-The mentor can view the learner session.
+00:01:29,479 --> 00:01:35,280
+The cancelled session stays in my history, and that time becomes available for someone else.
 
 27
-00:01:57,814 --> 00:02:01,709
-The mentor workspace also lets us publish a new future time slot.
+00:01:36,480 --> 00:01:43,380
+That's the booking flow in Mentora: find a time, tell your mentor what you need, and manage the session afterwards.
 
 28
-00:02:01,709 --> 00:02:05,970
-It is saved through the Python A P I and becomes available to learners.
-
-29
-00:02:05,970 --> 00:02:13,151
-Input validation rejects past dates, and a PostgreSQL constraint rejects overlapping availability for the same mentor.
-
-30
-00:02:14,651 --> 00:02:18,199
-We return to the original learner and cancel the booked session.
-
-31
-00:02:18,199 --> 00:02:21,409
-A confirmation step helps prevent accidental cancellation.
-
-32
-00:02:21,409 --> 00:02:26,590
-The booking remains in history with a cancelled status, and the slot becomes available again.
-
-33
-00:02:26,590 --> 00:02:28,899
-Other learners can now reserve that time.
-
-34
-00:02:30,399 --> 00:02:37,622
-Our Spec Kit artifacts contain the specification, plan, tasks, and verification evidence for this implementation.
-
-35
-00:02:37,622 --> 00:02:45,683
-Seventeen database backed A P I tests pass, including competing reservations, expired holds, cancellation, and private access.
-
-36
-00:02:45,683 --> 00:02:49,294
-The Bun production build and real browser rehearsal pass.
-
-37
-00:02:49,294 --> 00:02:54,066
-Google authentication and external calendar integration remain future work.
-
-38
-00:02:54,066 --> 00:02:56,065
-Thank you for watching Mentora.
+00:01:43,380 --> 00:01:45,680
+Simple enough to get back to learning.

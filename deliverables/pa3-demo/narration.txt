@@ -1,29 +1,29 @@
-1. Meet Mentora
-Welcome to Mentora, Group Nine’s peer mentoring project. This is our P A three demonstration of one functional group: session booking and mentor availability. The interface uses React and Next J S, the backend uses Python Fast A P I, and the data is persisted in PostgreSQL.
+1. Book a session
+Here's how booking a session works in Mentora. Let's say you're stuck on a topic and want help from a peer mentor.
 
-2. Choose a learner account
-We begin with a clearly labeled local demo account. This is a synthetic learner identity, not Google sign in. The availability cards come from the Python A P I. All times are shown in Vietnam time. Slots can be available, temporarily held, or booked.
+2. Find a time
+I'll start as a learner. Here are the mentor's open times, all shown in Vietnam time. Let's pick an afternoon session.
 
-3. Hold a slot and prepare
-Selecting a slot creates a real ten minute database hold. The countdown is based on the server expiry time. We add a session topic and a short study brief. The confirm button becomes available only after we have a valid topic and an active hold.
+3. Share what you need
+That time is now held for me for ten minutes, so I can finish without rushing. I'll add what I want to study, and a quick note about where I'm getting stuck. That gives the mentor something useful to prepare.
 
-4. Protect the reservation
-Now we switch to a second learner. The same slot is marked as held by another learner and cannot be selected. We return to the original account and select our held slot. The backend checks ownership again; the interface is not the only protection.
+4. A fair reservation
+While I'm writing, someone else might want the same time. From their account, it's marked as held and can't be selected. Now I'll switch back and finish my booking.
 
-5. Confirm the booking
-We confirm the session. The Python backend locks the slot in a database transaction, validates the hold and saves one confirmed booking. The slot becomes booked, and the new session appears in our booking list with its study brief and a booking reference.
+5. Confirm your session
+Looks good. I'll confirm it. The session appears below with the time, topic, and my note. The calendar above also shows that this time is now booked.
 
-6. Refresh and export
-After refreshing the page, the booking is still here. It is stored in PostgreSQL, not in React state or browser local storage. We can download a standard calendar file. This local demo does not generate a Google Meet link, send email, or synchronize an external calendar.
+6. Keep your plans handy
+If I refresh the page, my booking is still here. I can also download a calendar file and add the session to my own calendar, so I don't lose track of it.
 
-7. Check private access
-When we switch to the second learner, the first learner’s booking is absent. The A P I derives identity from an H T T P only session cookie, and PostgreSQL row level security restricts booking records to the session participants. The mentor can view the learner session.
+7. See the right sessions
+A different learner won't see my bookings. When the mentor signs in, they can see the sessions booked with them, including the question I left. So both of us know what we're meeting about.
 
-8. Publish mentor availability
-The mentor workspace also lets us publish a new future time slot. It is saved through the Python A P I and becomes available to learners. Input validation rejects past dates, and a PostgreSQL constraint rejects overlapping availability for the same mentor.
+8. Make time to mentor
+On the mentor side, I can add another time when I'm free. I'll choose a future date and publish it. It shows up in the calendar straight away, ready for a learner to book.
 
-9. Cancel and release
-We return to the original learner and cancel the booked session. A confirmation step helps prevent accidental cancellation. The booking remains in history with a cancelled status, and the slot becomes available again. Other learners can now reserve that time.
+9. When plans change
+And if my plans change, I can cancel. Mentora asks me to confirm before doing it. The cancelled session stays in my history, and that time becomes available for someone else.
 
-10. Evidence and scope
-Our Spec Kit artifacts contain the specification, plan, tasks, and verification evidence for this implementation. Seventeen database backed A P I tests pass, including competing reservations, expired holds, cancellation, and private access. The Bun production build and real browser rehearsal pass. Google authentication and external calendar integration remain future work. Thank you for watching Mentora.
+10. Ready for your next session
+That's the booking flow in Mentora: find a time, tell your mentor what you need, and manage the session afterwards. Simple enough to get back to learning.
