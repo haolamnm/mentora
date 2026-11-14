@@ -7,7 +7,13 @@
 
 ---
 
-## 📸 Prototype Screen Showcase
+## PA3 implemented booking group
+
+`/booking` is now a real React UI connected through Next.js to the Python FastAPI backend and PostgreSQL. Start the complete stack from the repository root with `bash scripts/start_pa3.sh`. See `docs/pa3-submission/README.md` for verification and known limitations. The historical booking screenshot below is a prototype; current implementation screenshots are in `docs/analysis-and-design/screenshots/pa3/`.
+
+Use Bun for all frontend commands. The `/pa3-prototypes?uc=UC-01&state=main` route provides PA3 basic/alternative screens for the other use cases. Those flows use local prototype interactions and do not represent implemented backend groups.
+
+## 📸 Historical Prototype Screen Showcase
 
 ### 1. Academic Social Feed (`/`)
 *3-column social network layout uniting the learner identity, peer announcements, trending university courses, and Meowtor AI.*
@@ -58,13 +64,13 @@
 cd ui-prototype
 
 # Install dependencies (including official Reicon SVG icons)
-npm install
+bun install --frozen-lockfile
 
 # Start development server with Turbopack
-npm run dev
+bun run dev
 ```
 
-Open **`http://localhost:3000`** in your browser.
+Open **`http://127.0.0.1:3039`** in your browser.
 
 ---
 
