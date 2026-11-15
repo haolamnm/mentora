@@ -1,6 +1,6 @@
 """Deterministic provider fixtures. Never imported by application code."""
 
-from learning_models import RevisionContent
+from mentora.features.learning.models import RevisionContent
 
 
 def content():

@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 from pydantic import ValidationError
 
-from learning_models import RevisionContent
+from mentora.features.learning.models import RevisionContent
 
 PROMPT_VERSION = "notes-revision-v1"
 SYSTEM_INSTRUCTION = """You are Meowtor, a study-organizing assistant to a human mentor.

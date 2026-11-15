@@ -8,9 +8,9 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -18,7 +18,7 @@ import psycopg
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "backend"))
 NOTES = """An AVL tree is a binary search tree. Each node stores a height. A node's
 balance factor equals left-subtree height minus right-subtree height. A balanced
@@ -53,8 +53,9 @@ def main():
     load_dotenv(ROOT / "backend/.env", override=False)
     os.environ["DATABASE_URL"] = args.database_url
     os.environ["MENTORA_DEMO_AUTH"] = "1"
-    import app
-    from ai_adapter import configured_provider
+    from mentora import main
+    from mentora.ai.adapter import configured_provider
+    from mentora.core.db import db
 
     provider = configured_provider()
     calls = []
@@ -67,7 +68,7 @@ def main():
             calls.append(1)
             return provider.generate(notes)
 
-    app.learning.provider_factory = CountedProvider
+    main.learning.provider_factory = CountedProvider
     with psycopg.connect(
         args.database_url.rsplit("/", 1)[0] + "/postgres", autocommit=True
     ) as conn:
@@ -75,12 +76,12 @@ def main():
             "SELECT 1 FROM pg_database WHERE datname='mentora_s4_live_test'"
         ).fetchone():
             conn.execute("CREATE DATABASE mentora_s4_live_test")
-    app.initialize()
-    with app.db() as conn:
+    main.initialize()
+    with db() as conn:
         conn.execute("TRUNCATE bookings,slots,sessions CASCADE")
-    app.initialize()
+    main.initialize()
     started = time.monotonic()
-    with TestClient(app.app) as client:
+    with TestClient(main.app) as client:
 
         def check(response, expected=200):
             assert response.status_code == expected, (
@@ -117,7 +118,7 @@ def main():
         cached = check(client.post(f"/api/workspaces/{wid}/revisions", json=payload))
         assert cached == asset and len(calls) == 1
         assert asset["source_sha256"] == hashlib.sha256(NOTES.encode()).hexdigest()
-        with TestClient(app.app) as restarted:
+        with TestClient(main.app) as restarted:
             restarted.cookies.update(client.cookies)
             snapshot = check(restarted.get(f"/api/workspaces/{wid}"))
             assert (

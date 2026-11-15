@@ -4,14 +4,15 @@ Run from repository root: backend/.venv/bin/python backend/tests/run_learning_re
 """
 
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
 import uvicorn
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+BACKEND = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(BACKEND), str(BACKEND / "tests")]
 TEST_URL = os.getenv(
     "MENTORA_BROWSER_DATABASE_URL",
     "postgresql://postgres@127.0.0.1:55439/mentora_s4_browser_test",
@@ -23,8 +24,10 @@ if (
     raise RuntimeError("Browser rehearsal requires its exact local disposable database")
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["MENTORA_DEMO_AUTH"] = "1"
-from learning_fixtures import TestProvider  # noqa: E402
-import app  # noqa: E402
+from fakes import TestProvider  # noqa: E402
+
+from mentora import main  # noqa: E402
+from mentora.core.db import db  # noqa: E402
 
 if __name__ == "__main__":
     with psycopg.connect(
@@ -34,10 +37,10 @@ if __name__ == "__main__":
             "SELECT 1 FROM pg_database WHERE datname='mentora_s4_browser_test'"
         ).fetchone():
             conn.execute("CREATE DATABASE mentora_s4_browser_test")
-    app.initialize()
-    with app.db() as conn:
+    main.initialize()
+    with db() as conn:
         # Exact fixed disposable database name above, never the demo or dev DB.
         conn.execute("TRUNCATE bookings,slots,sessions CASCADE")
-    app.initialize()
-    app.learning.provider_factory = lambda: TestProvider()
-    uvicorn.run(app.app, host="127.0.0.1", port=8039)
+    main.initialize()
+    main.learning.provider_factory = lambda: TestProvider()
+    uvicorn.run(main.app, host="127.0.0.1", port=8039)

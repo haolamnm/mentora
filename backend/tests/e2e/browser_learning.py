@@ -6,7 +6,8 @@ production environment flag. This check is not real Gemini evidence.
 
 from pathlib import Path
 from uuid import uuid4
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 BASE = "http://127.0.0.1:3039"
 OUT = Path("/tmp/mentora-learning-evidence")

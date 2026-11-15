@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter, Depends, Query
 
-from learning_models import (
+from mentora.core.security import current_user
+from mentora.features.learning.models import (
     ConsentInput,
     ConsentResult,
     MentorProfile,
@@ -14,10 +15,10 @@ from learning_models import (
     WorkspaceRecord,
     WorkspaceSnapshot,
 )
-from learning_service import LearningService
+from mentora.features.learning.service import LearningService
 
 
-def learning_router(service: LearningService, current_user):
+def learning_router(service: LearningService) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["Learning core"])
 
     @router.get("/mentors", response_model=MentorResults)

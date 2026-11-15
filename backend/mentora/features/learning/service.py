@@ -3,17 +3,14 @@
 import hashlib
 from contextlib import contextmanager
 
-from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 
-import ai_adapter
-from learning_models import RevisionContent
-from learning_repository import LearningRepository
-from matching import StoredProfileStrategy
-
-
-def fail(status, code, message):
-    raise HTTPException(status, {"code": code, "message": message})
+from mentora.ai import adapter as ai_adapter
+from mentora.core.db import act_as
+from mentora.core.errors import fail
+from mentora.features.learning.matching import StoredProfileStrategy
+from mentora.features.learning.models import RevisionContent
+from mentora.features.learning.repository import LearningRepository
 
 
 class LearningService:
@@ -25,10 +22,7 @@ class LearningService:
     @contextmanager
     def transaction(self, user):
         with self.db() as conn:
-            conn.execute("SET LOCAL ROLE mentora_app")
-            conn.execute(
-                "SELECT set_config('mentora.user_id', %s, true)", (user["id"],)
-            )
+            act_as(conn, user["id"])
             yield conn
 
     @staticmethod

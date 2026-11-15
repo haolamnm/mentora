@@ -5,20 +5,23 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
+from fakes import TestProvider, content
 from fastapi.testclient import TestClient
+from helpers import book, login
 
-from test_booking import module, login, book
-from ai_adapter import GeminiProvider, ProviderError, PROMPT_VERSION
-from learning_fixtures import content, TestProvider
+from mentora import main
+from mentora.ai.adapter import PROMPT_VERSION, GeminiProvider, ProviderError
+from mentora.core.db import db, participant_db
+from mentora.features.learning.repository import LearningRepository
 
 NOTES = "An AVL tree maintains heights. A balance factor is left height minus right height. A rotation rewires pointers in constant time."
 
 
 @pytest.fixture(autouse=True)
 def restore_provider():
-    original = module.learning.provider_factory
+    original = main.learning.provider_factory
     yield
-    module.learning.provider_factory = original
+    main.learning.provider_factory = original
 
 
 def workspace(client):
@@ -70,14 +73,14 @@ def generate(client, wid, key=None, version=1):
 def test_booking_creates_exactly_one_workspace_atomically(client):
     bid, wid = workspace(client)
     assert client.post(f"/api/bookings/{bid}/workspace").json()["id"] == wid
-    with module.db() as conn:
+    with db() as conn:
         assert (
             conn.execute(
                 "SELECT count(*) AS n FROM workspaces WHERE booking_id=%s", (bid,)
             ).fetchone()["n"]
             == 1
         )
-    with TestClient(module.app) as restarted:
+    with TestClient(main.app) as restarted:
         restarted.cookies.update(client.cookies)
         assert restarted.get(f"/api/workspaces/{wid}").json()["booking_id"] == bid
 
@@ -132,7 +135,7 @@ def test_cancel_revokes_workspace_and_prevents_reopen(client):
 
 def test_concurrent_saves_have_one_winner(client):
     _, wid = workspace(client)
-    with TestClient(module.app) as other:
+    with TestClient(main.app) as other:
         other.cookies.update(client.cookies)
         with ThreadPoolExecutor(2) as pool:
             results = list(
@@ -173,7 +176,7 @@ def test_revision_requires_both_participants_and_latest_source(client):
     _, wid = workspace(client)
     saved(client, wid)
     provider = TestProvider()
-    module.learning.provider_factory = lambda: provider
+    main.learning.provider_factory = lambda: provider
     assert generate(client, wid).status_code == 409
     client.post(f"/api/workspaces/{wid}/complete")
     assert generate(client, wid).status_code == 403
@@ -188,7 +191,7 @@ def test_revision_requires_both_participants_and_latest_source(client):
 def test_revision_persists_source_and_retry_is_idempotent(client):
     _, wid = ready(client)
     provider = TestProvider()
-    module.learning.provider_factory = lambda: provider
+    main.learning.provider_factory = lambda: provider
     key = uuid4()
     result = generate(client, wid, key)
     assert result.status_code == 200, result.text
@@ -199,7 +202,7 @@ def test_revision_persists_source_and_retry_is_idempotent(client):
     assert len(result.json()["source_sha256"]) == 64
     assert generate(client, wid, key).json() == result.json()
     assert provider.calls == [NOTES]
-    with TestClient(module.app) as restarted:
+    with TestClient(main.app) as restarted:
         restarted.cookies.update(client.cookies)
         assert (
             restarted.get(f"/api/workspaces/{wid}").json()["revisions"][0]
@@ -222,7 +225,7 @@ def test_provider_failure_keeps_notes_completion_and_allows_new_attempt(
 
     provider = TestProvider()
     provider.generate = lambda notes: bad()
-    module.learning.provider_factory = lambda: provider
+    main.learning.provider_factory = lambda: provider
     result = generate(client, wid)
     assert result.status_code in (502, 503) and "secret" not in result.text
     snapshot = client.get(f"/api/workspaces/{wid}").json()
@@ -231,7 +234,7 @@ def test_provider_failure_keeps_notes_completion_and_allows_new_attempt(
         and snapshot["notes"] == NOTES
         and snapshot["revisions"] == []
     )
-    module.learning.provider_factory = lambda: TestProvider()
+    main.learning.provider_factory = lambda: TestProvider()
     assert generate(client, wid).status_code == 200
 
 
@@ -239,7 +242,7 @@ def test_consent_revocation_during_provider_call_discards_output(client):
     _, wid = ready(client)
 
     def revoke():
-        with TestClient(module.app) as other:
+        with TestClient(main.app) as other:
             login(other, "mentor-hao")
             assert (
                 other.put(
@@ -248,7 +251,7 @@ def test_consent_revocation_during_provider_call_discards_output(client):
                 == 200
             )
 
-    module.learning.provider_factory = lambda: TestProvider(revoke)
+    main.learning.provider_factory = lambda: TestProvider(revoke)
     result = generate(client, wid)
     assert result.status_code == 409
     assert client.get(f"/api/workspaces/{wid}").json()["revisions"] == []
@@ -260,20 +263,20 @@ def test_pending_generation_rejects_overlap_and_recovers_after_worker_exit(clien
     def overlap():
         assert generate(client, wid).status_code == 409
 
-    module.learning.provider_factory = lambda: TestProvider(overlap)
+    main.learning.provider_factory = lambda: TestProvider(overlap)
     assert generate(client, wid).status_code == 200
-    with module.db() as conn:
+    with db() as conn:
         conn.execute(
             "INSERT INTO revision_requests(id,workspace_id,requested_by,source_version,status,created_at) VALUES (%s,%s,'learner-tri',1,'pending',now()-interval '61 seconds')",
             (uuid4(), wid),
         )
-    module.learning.provider_factory = lambda: TestProvider()
+    main.learning.provider_factory = lambda: TestProvider()
     assert generate(client, wid).status_code == 200
 
 
 def test_revision_rate_limit(client):
     _, wid = ready(client)
-    module.learning.provider_factory = lambda: TestProvider()
+    main.learning.provider_factory = lambda: TestProvider()
     assert [generate(client, wid).status_code for _ in range(4)] == [200, 200, 200, 429]
 
 
@@ -293,7 +296,7 @@ def test_empty_or_hostile_notes_do_not_reach_provider(client, notes):
         client.put(f"/api/workspaces/{wid}/ai-consent", json={"allowed": True})
     client.post(f"/api/workspaces/{wid}/complete")
     provider = TestProvider()
-    module.learning.provider_factory = lambda: provider
+    main.learning.provider_factory = lambda: provider
     assert generate(client, wid).status_code == 422
     assert provider.calls == []
 
@@ -367,15 +370,16 @@ def test_mutations_reject_foreign_origin_and_invalid_board(client):
 def test_additive_migration_rehearsal_preserves_booking_and_workspace(client):
     bid, wid = workspace(client)
     saved(client, wid)
-    module.initialize()
-    module.initialize()
+    main.initialize()
+    main.initialize()
     assert client.get("/api/bookings").json()[0]["id"] == bid
     assert client.get(f"/api/workspaces/{wid}").json()["notes"] == NOTES
 
 
 def test_gemini_adapter_validates_request_and_response(monkeypatch):
     from io import BytesIO
-    from ai_adapter import SYSTEM_INSTRUCTION
+
+    from mentora.ai.adapter import SYSTEM_INSTRUCTION
 
     captured = []
 
@@ -396,7 +400,7 @@ def test_gemini_adapter_validates_request_and_response(monkeypatch):
             ).encode()
         )
 
-    monkeypatch.setattr("ai_adapter.urlopen", respond)
+    monkeypatch.setattr("mentora.ai.adapter.urlopen", respond)
     result = GeminiProvider("private-key", "configured-test-model").generate(NOTES)
     assert result == content()
     payload, headers, timeout = captured[0]
@@ -421,7 +425,9 @@ def test_gemini_adapter_validates_request_and_response(monkeypatch):
 def test_gemini_adapter_rejects_invalid_or_refused_output(monkeypatch, payload):
     from io import BytesIO
 
-    monkeypatch.setattr("ai_adapter.urlopen", lambda *args, **kwargs: BytesIO(payload))
+    monkeypatch.setattr(
+        "mentora.ai.adapter.urlopen", lambda *args, **kwargs: BytesIO(payload)
+    )
     with pytest.raises(ProviderError):
         GeminiProvider("private-key", "configured-test-model").generate(NOTES)
 
@@ -430,9 +436,9 @@ def test_learning_rls_hides_private_rows_and_rejects_forged_writes(client):
     import psycopg
 
     _, wid = ready(client)
-    module.learning.provider_factory = lambda: TestProvider()
+    main.learning.provider_factory = lambda: TestProvider()
     assert generate(client, wid).status_code == 200
-    with module.participant_db({"id": "learner-minh"}) as conn:
+    with participant_db({"id": "learner-minh"}) as conn:
         for table in (
             "workspaces",
             "workspace_versions",
@@ -442,18 +448,18 @@ def test_learning_rls_hides_private_rows_and_rejects_forged_writes(client):
         ):
             assert conn.execute(f"SELECT * FROM {table}").fetchall() == [], table
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
-        with module.participant_db({"id": "learner-minh"}) as conn:
+        with participant_db({"id": "learner-minh"}) as conn:
             conn.execute(
                 "INSERT INTO workspace_consents(workspace_id,user_id,allowed) VALUES (%s,%s,true)",
                 (wid, "learner-minh"),
             )
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
-        with module.participant_db({"id": "learner-tri"}) as conn:
+        with participant_db({"id": "learner-tri"}) as conn:
             conn.execute(
                 "UPDATE workspace_consents SET allowed=false,user_id=%s WHERE user_id=%s",
                 ("mentor-hao", "learner-tri"),
             )
-    with module.participant_db({"id": "mentor-hao"}) as conn:
+    with participant_db({"id": "mentor-hao"}) as conn:
         assert len(conn.execute("SELECT * FROM revision_assets").fetchall()) == 1
 
 
@@ -479,7 +485,6 @@ def test_learning_response_models_are_in_openapi(client):
 
 def test_workspace_failure_rolls_back_booking_and_preserves_hold(client, monkeypatch):
     from test_booking import first_slot
-    from learning_repository import LearningRepository
 
     login(client)
     slot = first_slot(client)
@@ -518,7 +523,7 @@ def test_gemini_explicit_thinking_and_bounded_timeout(monkeypatch):
             ).encode()
         )
 
-    monkeypatch.setattr("ai_adapter.urlopen", respond)
+    monkeypatch.setattr("mentora.ai.adapter.urlopen", respond)
     GeminiProvider(
         "private-key", "configured-test-model", timeout=45, thinking_level="low"
     ).generate(NOTES)
