@@ -112,11 +112,20 @@ class RelevanceSignals(Contract):
     availability_points: int
 
 
+class RelevanceMax(Contract):
+    """Points each signal could earn for this query (they sum to 100)."""
+
+    goal: int
+    course: int
+    availability: int
+
+
 class Relevance(Contract):
     strategy: str
     score: int
     label: str
     signals: RelevanceSignals
+    max_points: RelevanceMax
     matched_terms: list[str]
     credential_status: str
 

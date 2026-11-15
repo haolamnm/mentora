@@ -1,11 +1,16 @@
 import { Fragment } from "react";
 import styles from "./discovery.module.css";
 
-/** Marks whole-word matches of the ranking's matched terms, so the reason for a match is visible in the text itself. */
+/** Same folding as the server's need-first ranking: lower case, no accents, light plural folding. */
+function fold(word: string): string {
+  const plain = word.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/\p{Mn}/gu, "");
+  return plain.length > 3 && plain.endsWith("s") && !plain.endsWith("ss") ? plain.slice(0, -1) : plain;
+}
+
+/** Marks the words the ranking matched, so the reason for a suggestion is visible in the mentor's own text. */
 export default function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  const words = terms.filter(Boolean).map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  if (!words.length) return <>{text}</>;
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${words.join("|")})(?![\\p{L}\\p{N}_])`, "giu");
-  const parts = text.split(pattern);
-  return <>{parts.map((part, i) => i % 2 ? <mark key={i} className={styles.mark}>{part}</mark> : <Fragment key={i}>{part}</Fragment>)}</>;
+  const wanted = new Set(terms.filter(Boolean));
+  if (!wanted.size) return <>{text}</>;
+  const parts = text.split(/([\p{L}\p{N}_]+)/u);
+  return <>{parts.map((part, i) => i % 2 && wanted.has(fold(part)) ? <mark key={i} className={styles.mark}>{part}</mark> : <Fragment key={i}>{part}</Fragment>)}</>;
 }

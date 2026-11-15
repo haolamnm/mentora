@@ -19,6 +19,8 @@ export type MentorResult = {
     matched_terms: string[];
     credential_status: string;
     signals: { course_points: number; goal_points: number; availability_points: number };
+    /** Points each signal could earn for this query; they sum to 100. */
+    max_points: { goal: number; course: number; availability: number };
   };
 };
 
@@ -34,6 +36,14 @@ export type DiscoveryQuery = { course: string; subject: string; level: string; g
 
 export const EMPTY_QUERY: DiscoveryQuery = { course: "", subject: "", level: "", goal: "" };
 export const PAGE_SIZE = 10;
+
+/** Free-text needs offered as a starting point; anyone can write their own. */
+export const EXAMPLE_NEEDS = [
+  "AVL tree rotations before my exam",
+  "Đạo hàm lớp 12",
+  "IELTS speaking part 2",
+  "Writing a scholarship essay",
+];
 
 const LIMITS: Record<keyof DiscoveryQuery, number> = { course: 100, subject: 100, level: 80, goal: 500 };
 
@@ -70,6 +80,8 @@ export function bookingHref(mentor: MentorResult, query: DiscoveryQuery): string
   if (query.course.trim()) params.set("course", query.course.trim());
   return `/booking?${params}`;
 }
+
+export const levelText = (level: string) => level === "high_school" ? "High school" : level === "university" ? "University" : "Level not given";
 
 export function credentialText(status: string): string {
   switch (status) {

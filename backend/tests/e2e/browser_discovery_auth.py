@@ -6,7 +6,7 @@ with MENTORA_DEMO_AUTH=1) and its own disposable database:
     MENTORA_E2E_DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_s4 \
         uv run --project backend python backend/tests/browser_discovery_auth.py
 
-Discovery and sign-in use the real API and database. Two cases inject responses with
+Discovery and sign-in use the real API and database. Discovery is need-first: the\nlearner writes what they need and mentors are dealt one at a time (keep / skip / book). Two cases inject responses with
 Playwright routing and say so: a one-off network failure (to prove retry), and the
 onboarding form, whose server endpoint belongs to S4-05 and is not merged yet. Those
 injected responses are test fixtures only; the app never falls back to them.
@@ -14,7 +14,6 @@ injected responses are test fixtures only; the app never falls back to them.
 
 import json
 import os
-import re
 from pathlib import Path
 
 import psycopg
@@ -76,7 +75,9 @@ def main():
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1440, "height": 1000})
+        ctx = browser.new_context(
+            viewport={"width": 1440, "height": 1000}, reduced_motion="reduce"
+        )
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -94,70 +95,91 @@ def main():
         # 2. Demo sign-in returns to the original search; results come from the API.
         sign_in(page, "Anh Tri (demo)")
         expect(page).to_have_url(BASE + "/discover?course=CS162&goal=AVL+rotations")
-        expect(page.get_by_label("Course", exact=True)).to_have_value("CS162")
-        first = page.get_by_test_id("mentor-result").first
-        expect(first).to_contain_text("Hao Lam (demo)")
-        expect(page.get_by_test_id("mentor-profile")).to_contain_text(
-            "Why this ranking"
+        expect(page.get_by_label("What are you stuck on?")).to_have_value(
+            "AVL rotations"
         )
-        expect(
-            page.get_by_text("Showing 7 of 7", exact=True)
-        ).to_be_visible()  # Hao + 6 odd-numbered CS162 mentors
+        expect(page.get_by_label("Course code")).to_have_value("CS162")
+        card = page.get_by_test_id("mentor-card")
+        expect(card).to_contain_text("Hao Lam (demo)")
+        expect(card).to_contain_text("Why Hao Lam")
+        expect(card.locator("mark").first).to_have_text("AVL")
+        position = page.get_by_test_id("deck-position")
+        expect(position).to_have_text("1 of 7")  # Hao + 6 odd-numbered CS162 mentors
         page.screenshot(path=OUT / "s4-04-discover-results-desktop.png", full_page=True)
-        print("ok  sign-in returns to filtered discovery with API results")
+        print("ok  sign-in returns to the need-first deck with API results")
 
         # 3. Refresh keeps the same stored-data query.
         page.reload()
-        expect(page.get_by_test_id("mentor-result").first).to_contain_text(
-            "Hao Lam (demo)"
-        )
+        expect(page.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         print("ok  refresh re-runs the same query")
 
-        # 4. Keyboard selection + mentor without slots + booking handoff keeps context.
-        page.get_by_test_id("mentor-result").nth(1).focus()
-        page.keyboard.press("Enter")
-        expect(page.get_by_test_id("mentor-profile")).to_contain_text(
-            "No open times right now"
-        )
-        page.get_by_test_id("mentor-result").first.focus()
-        page.keyboard.press("Enter")
-        page.get_by_role("link", name="Choose a time with Hao Lam (demo)").click()
-        expect(page).to_have_url(BASE + "/booking?mentor=mentor-hao&course=CS162")
-        print("ok  keyboard selection, no-slot state, booking handoff with course")
-
-        # 5. Pagination over all published mentors.
-        page.goto(BASE + "/discover")
-        expect(page.get_by_text("Showing 10 of 13", exact=True)).to_be_visible()
-        page.get_by_role("button", name=re.compile(r"^Show \d+ more$")).click()
-        expect(page.get_by_text("Showing 13 of 13", exact=True)).to_be_visible()
+        # 4. Keyboard keep/skip, mentor without slots, kept pile, back, booking handoff.
+        deck = page.locator('[aria-roledescription="mentor deck"]')
+        deck.focus()
+        page.keyboard.press("ArrowRight")
+        expect(page.get_by_test_id("kept-pile")).to_contain_text("Hao Lam (demo)")
+        expect(position).to_have_text("2 of 7")
         expect(
-            page.get_by_role("button", name=re.compile(r"^Show \d+ more$"))
-        ).to_have_count(0)
-        print("ok  pagination 10 -> 13")
+            page.get_by_role("button", name="No open times right now")
+        ).to_be_disabled()
+        page.keyboard.press("ArrowLeft")
+        expect(position).to_have_text("3 of 7")
+        # Pointer drag to the right keeps the mentor, like a swipe on a phone.
+        box = page.get_by_test_id("mentor-card").bounding_box()
+        y = box["y"] + box["height"] / 2
+        page.mouse.move(box["x"] + 200, y)
+        page.mouse.down()
+        page.mouse.move(box["x"] + 300, y, steps=4)
+        page.mouse.move(box["x"] + 420, y, steps=4)
+        page.mouse.up()
+        expect(position).to_have_text("4 of 7")
+        expect(page.get_by_test_id("kept-pile").get_by_role("listitem")).to_have_count(
+            2
+        )
+        for _ in range(3):
+            page.get_by_role("button", name="Back to the previous mentor").click()
+        expect(position).to_have_text("1 of 7")
+        page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()
+        expect(page).to_have_url(BASE + "/booking?mentor=mentor-hao&course=CS162")
+        print("ok  keep/skip by keyboard and drag, kept pile, back, booking handoff")
 
-        # 6. No results, then clear filters.
-        page.get_by_label("Course", exact=True).fill("ZZZ999")
-        page.get_by_role("button", name="Find mentors").click()
+        # 5. Paging: the deck fetches more mentors as the learner moves through it.
+        page.goto(BASE + "/discover")
+        expect(position).to_have_text("1 of 13")
+        deck.focus()
+        for i in range(2, 14):
+            page.keyboard.press("ArrowLeft")
+            expect(position).to_have_text(f"{i} of 13")
+        page.keyboard.press("ArrowLeft")
+        expect(page.get_by_test_id("deck-end")).to_be_visible()
+        page.get_by_role("button", name="Go through again").click()
+        expect(position).to_have_text("1 of 13")
+        print("ok  deck pages 10 -> 13 and ends with a clear state")
+
+        # 6. No results, then start over.
+        page.get_by_text("Add details (optional)").click()
+        page.get_by_label("Course code").fill("ZZZ999")
+        page.get_by_role("button", name="Show my mentors").click()
         expect(page.get_by_test_id("no-results")).to_be_visible()
         expect(page).to_have_url(BASE + "/discover?course=ZZZ999")
         page.screenshot(path=OUT / "s4-04-discover-no-results.png")
-        page.get_by_role("button", name="Clear filters").click()
+        page.get_by_test_id("no-results").get_by_role(
+            "button", name="Start over"
+        ).click()
         expect(page).to_have_url(BASE + "/discover")
-        expect(page.get_by_test_id("mentor-result").first).to_be_visible()
-        print("ok  no-results state and clear filters")
+        expect(page.get_by_test_id("mentor-card")).to_be_visible()
+        print("ok  no-results state and start over")
 
         # 7. Injected one-off network failure -> error with retry (fixture: aborted request).
         page.route("**/api/mentors?*", lambda route: route.abort())
-        page.get_by_label("Course", exact=True).fill("CS162")
-        page.get_by_role("button", name="Find mentors").click()
+        page.get_by_label("What are you stuck on?").fill("cây AVL")
+        page.get_by_role("button", name="Show my mentors").click()
         alert = page.get_by_role("alert").filter(has_text="Cannot reach Mentora")
         expect(alert).to_contain_text("Cannot reach Mentora")
         page.screenshot(path=OUT / "s4-04-discover-error.png")
         page.unroute("**/api/mentors?*")
         alert.get_by_role("button", name="Try again").click()
-        expect(page.get_by_test_id("mentor-result").first).to_contain_text(
-            "Hao Lam (demo)"
-        )
+        expect(page.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         print("ok  network failure shows error; retry recovers")
 
         # 8. Mentor accounts can browse but not book.
@@ -165,10 +187,10 @@ def main():
         expect(page).to_have_url(BASE + "/login")
         sign_in(page, "Hao Lam (demo)")
         expect(page).to_have_url(BASE + "/discover")
-        page.goto(BASE + "/discover?course=CS162")
-        expect(page.get_by_test_id("mentor-profile")).to_contain_text(
-            "Only learner accounts can book sessions"
-        )
+        page.goto(BASE + "/discover?goal=AVL")
+        expect(
+            page.get_by_text("Only learner accounts can book sessions")
+        ).to_be_visible()
         print("ok  sign-out works; mentor cannot book")
 
         # 9. Expired/invalid session cookie -> login explains expiry.
@@ -284,18 +306,16 @@ def main():
             viewport={"width": 390, "height": 844}, is_mobile=True
         )
         mp = mobile.new_page()
-        mp.goto(BASE + "/login?next=%2Fdiscover%3Fcourse%3DCS162")
+        mp.goto(BASE + "/login?next=%2Fdiscover%3Fgoal%3DAVL%2Brotations")
         sign_in(mp, "Minh Tran (demo)")
-        expect(mp.get_by_test_id("mentor-result").first).to_be_visible()
+        expect(mp.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         width = mp.evaluate("document.documentElement.scrollWidth")
         assert width <= 390, f"horizontal overflow on mobile: {width}px"
         mp.screenshot(path=OUT / "s4-04-discover-mobile.png", full_page=True)
-        mp.get_by_test_id("mentor-result").nth(1).click()
-        expect(mp.get_by_test_id("mentor-profile")).to_contain_text("E2E Mentor 01")
-        expect(mp.get_by_test_id("mentor-profile")).to_be_in_viewport()
-        print(
-            "ok  mobile discovery has no horizontal overflow; selection scrolls to profile"
-        )
+        mp.get_by_role("button", name="Skip").click()
+        expect(mp.get_by_test_id("deck-position")).to_have_text("2 of 13")
+        expect(mp.get_by_test_id("mentor-card")).to_be_in_viewport()
+        print("ok  mobile deck has no horizontal overflow; skip moves to the next card")
 
         browser.close()
     assert not errors, errors

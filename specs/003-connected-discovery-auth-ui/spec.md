@@ -18,10 +18,12 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Ng
 - Validation errors are announced next to each field and focus moves to the first invalid field.
 - On success the user returns to `next` (or the role home). Mentor details are saved through `PUT /api/mentors/me/profile`.
 
-**US3 — Discover mentors from stored data (S4-04).** A signed-in user searches by course, subject, level and learning goal. Results come only from `GET /api/mentors`; no mentor data is hard-coded.
+**US3 — Discover mentors from stored data (S4-04).** Anyone can use Mentora, not only students of a particular course (`docs/management/project_proposal.md` §3.2, `docs/analysis-and-design/ui_design.md` Screen 2). A signed-in user writes what they are stuck on in their own words; subject, course code and level are optional details. Mentora deals matching mentors one at a time, best fit first, as a deck: Skip, Keep for later, or Book a time. Results come only from `GET /api/mentors`; no mentor data is hard-coded.
 - Filters are kept in the URL, so refresh or a shared link re-runs the same query.
 - Each result shows stored bio, courses, level, open-slot count and relevance points, labelled as profile relevance, not a success probability or verified qualification.
-- The profile panel explains the score signals and credential status.
+- Each card explains why the mentor is suggested: words shared with the learner's need (also highlighted in the bio), the optional course, and open times, each with its points; plus credential status.
+- The deck works by buttons, by keyboard (← skip, → keep) and by dragging the card left or right. Kept mentors are listed beside the deck and stored on this device only (no server endpoint yet), and the UI says so.
+- The ranking is need-first (`need-first-v2`, see `docs/pa4-implementation/api-contracts.md`): a free-text need alone can reach 100 points.
 - Loading, no-results (with clear filters), error-with-retry and paginated "show more" states work. On narrow screens selecting a mentor scrolls to the profile.
 - Learners book through `/booking?mentor=<id>&course=<course>`; mentors without open slots show a disabled booking action; mentor accounts cannot book.
 

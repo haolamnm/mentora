@@ -10,8 +10,9 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Ng
 | T05 | SCRUM-55 | Navbar shows server-reported account and sign out on connected screens | Done — browser step 8 |
 | T06 | SCRUM-56 | Discovery client and URL filter mapping | Done — `src/lib/discovery-api.ts` |
 | T07 | SCRUM-56 | Reusable filters, result card and profile/explanation panel | Done — `src/components/discovery/` |
-| T08 | SCRUM-56 | `/discover` connected: results, refresh, keyboard selection, pagination, no-results, error/retry, no-slot and mentor-cannot-book states, booking handoff | Done — browser steps 2–8 |
+| T08 | SCRUM-56 | `/discover` connected, need-first deck: results, refresh, keep/skip by keyboard and drag, kept pile, back, paging, deck end, no-results, error/retry, no-slot and mentor-cannot-book states, booking handoff | Done — browser steps 2–8 |
 | T09 | SCRUM-56 | Mobile layout without horizontal overflow; selection scrolls to profile; canned copilot hidden on connected screens | Done — browser step 12 |
 | T10 | — | Propose auth endpoint contract to S4-05 owner | Done — [contracts/auth-ui.md](contracts/auth-ui.md); needs Minh/Hao agreement |
+| T11 | SCRUM-56 | Need-first rework (2026-11-15, Tri's review of the first version): free-text need as the main input, deck UI, `need-first-v2` ranking in `backend/mentora/features/learning/matching.py` with `tests/test_matching.py` | Done — pytest + browser steps 2–8, 12 |
 
 Open: Google sign-in and onboarding against the real S4-05 backend; human peer PR approval (Nguyen Minh Duc) before Jira Done.

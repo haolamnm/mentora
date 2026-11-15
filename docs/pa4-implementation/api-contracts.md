@@ -13,6 +13,8 @@ Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited:
 
 GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, available slots and explicit score signals. Points are not probabilities or verified qualifications. AI failure cannot break this query.
 
+Ranking strategy `need-first-v2` (Tri, 2026-11-15, replacing `stored-profile-v1`; see `specs/003-connected-discovery-auth-ui/spec.md` US3): anyone may describe their need in free text, so `goal` carries most of the score. Topic words (filler words removed, case/accent-insensitive, light plural folding) are compared with the mentor's bio, courses and subjects; three shared topic words count as a full match. Without `course`, the need is worth 90 points; with `course`, the need is worth 70 and a taught course adds 20. Open slots add 10. `match.max_points` returns what each signal could earn for that query (sum 100), and `matched_terms` lists the shared words in folded form.
+
 PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level and published; only the current mentor can write. This minimal table contract gives Minh/Dat a compatible extension point; it does not implement credential review. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
 
 ## Booking / workspace

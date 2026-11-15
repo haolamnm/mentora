@@ -329,7 +329,7 @@ def test_profile_ownership_discovery_filters_and_relevance(client):
     row = results["items"][0]
     assert row["match"]["score"] == 100 and row["match"]["matched_terms"] == [
         "avl",
-        "rotations",
+        "rotation",
     ]
     assert row["match"]["credential_status"] == "not_verified_by_this_service"
     assert client.get("/api/mentors?course=unknown").json()["items"] == []
