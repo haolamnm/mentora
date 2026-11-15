@@ -124,12 +124,11 @@
       "use_cases": "UC-06",
       "functional_groups": "FG1,FG2",
       "title": "Implement mentor profile editing and visibility",
-      "scope": "Persist teaching scope, courses, biography and credential-review status; expose owner-only update and public-safe profile reads.",
-      "acceptance": "Profile edits survive refresh; another mentor cannot edit; unverified credentials clearly marked; API tests cover private-field exclusion.",
+      "scope": "Already on main (PR #43): mentor_profiles table and owner-only PUT /api/mentors/me/profile with RLS. Remaining: GET /api/mentors/me/profile (owner read, includes unpublished); GET /api/mentors/{id} public-safe read (published only, no private fields); teaching scope / out-of-scope fields after S4-07; replace the placeholder credential_status 'not_verified_by_this_service' with the real status from S4-07 credentials. Code: backend/mentora/features/learning/ (or a new features/profiles/ if it grows).",
+      "acceptance": "Profile edits survive refresh; another mentor cannot edit; unpublished profiles invisible to others; unverified credentials clearly marked; API tests cover private-field exclusion; existing PUT tests stay green.",
       "depends_on": [
         "S4-01",
-        "S4-07",
-        "S4-09"
+        "S4-07"
       ],
       "due": "2026-11-15",
       "jira_key": "SCRUM-58"
@@ -143,8 +142,8 @@
       "use_cases": "UC-01,02,06",
       "functional_groups": "FG1,FG2",
       "title": "Migrate profiles, courses and mentor scope",
-      "scope": "Add versioned schema changes as a new idempotent backend/migrations/NNN_*.sql without destroying PA3 bookings; add foreign keys, uniqueness, query indexes and synthetic fixtures.",
-      "acceptance": "Migration applies to existing PA3 data and empty DB; constraints reject duplicates; schema/ERD and rollback limitations recorded.",
+      "scope": "Already on main (002_learning.sql): mentor_profiles(bio, courses[], subjects[], school_level, published). Remaining, as new idempotent backend/migrations/003_profiles_catalogue.sql: courses catalogue table (code, name, level) with seed rows; mentor teaching_scope and out_of_scope fields; credentials table (mentor_id, kind, evidence, status pending/approved/rejected, reviewed_by, reviewed_at) for S4-16; extend users.role CHECK with 'admin' plus a demo admin account in features/auth/demo.py; GIN indexes on mentor_profiles(courses) and (subjects).",
+      "acceptance": "Migration applies on existing PA3/S4 data and on an empty DB, and re-runs safely (pytest initializes twice); constraints reject duplicates; ERD in the architecture document updated; all existing tests stay green.",
       "depends_on": [
         "S4-01"
       ],
@@ -160,8 +159,8 @@
       "use_cases": "UC-02",
       "functional_groups": "FG2",
       "title": "Implement mentor search repository query",
-      "scope": "Implement stored-profile filters for course, subject, level, rating and availability; parameterize SQL and define pagination/order.",
-      "acceptance": "Seeded query cases return only visible matching profiles; empty/filter/pagination cases tested; no invented match percentages.",
+      "scope": "Already on main: LearningRepository.mentors filters course/subject/level; StoredProfileStrategy ranks; pagination is sliced in memory in LearningService.discover. Remaining: availability filter (only mentors with open slots); move pagination into SQL (LIMIT/OFFSET plus total count); use the S4-07 GIN indexes; rating filter/sort as a tested no-op until reviews exist (S4-35).",
+      "acceptance": "Seeded query cases return only visible matching profiles; empty/filter/pagination cases tested; no invented match percentages; existing discovery tests stay green.",
       "depends_on": [
         "S4-01",
         "S4-07"
@@ -287,12 +286,11 @@
       "use_cases": "UC-04",
       "functional_groups": "FG4",
       "title": "Implement participant workspace and versioned notes API",
-      "scope": "Implement workspace read/save using participant authorization, note version and optimistic conflict check; document simple shared-note synchronization contract.",
-      "acceptance": "Two participants read persisted notes; stale saves return conflict instead of overwrite; outsider denied; reconnect reloads latest version.",
+      "scope": "Already on main: GET /api/workspaces/{id} and PUT /api/workspaces/{id}/notes with expected_version conflict (409 stale_notes), participant RLS, outsider 404, tests in backend/tests/test_learning.py. Remaining: independent review of that implementation; GET /api/workspaces/{id}/versions (history list); a cheap polling contract (since_version returns unchanged/latest) for S4-23; document the synchronization contract in docs/pa4-implementation/api-contracts.md.",
+      "acceptance": "Two participants read persisted notes; stale saves return conflict instead of overwrite; outsider denied; polling returns the latest version after another participant saves; history lists versions in order.",
       "depends_on": [
         "S4-01",
-        "S4-12",
-        "S4-17"
+        "S4-12"
       ],
       "due": "2026-11-16",
       "jira_key": "SCRUM-67"
@@ -325,8 +323,8 @@
       "use_cases": "UC-04,05",
       "functional_groups": "FG4,FG6",
       "title": "Migrate workspaces, note versions and revision assets",
-      "scope": "Add participant-linked workspace, versioned notes, completion and source-version-linked revision asset tables with integrity constraints.",
-      "acceptance": "One workspace per booking; asset references valid note version; migration preserves PA3 data; outsider reads denied by application/DB policy tests.",
+      "scope": "Already on main (002_learning.sql): workspaces, workspace_versions, workspace_consents, revision_requests, revision_assets with FKs, one workspace per booking and RLS. Remaining: independent integrity audit of 002; add missing indexes in a new idempotent migration (e.g. workspace_versions(author_id), revision_requests(workspace_id, created_at) used by the rate-limit query); document the learning tables in the ERD.",
+      "acceptance": "EXPLAIN shows index use for the rate-limit and history queries; migrations re-run safely; ERD updated; audit findings filed as tickets or fixed with tests.",
       "depends_on": [
         "S4-07"
       ],
@@ -381,7 +379,7 @@
       "use_cases": "UC-04,10",
       "functional_groups": "FG1,FG4",
       "title": "Test workspace and admin access boundaries",
-      "scope": "Implement API regression for outsider workspace/notes reads, stale saves, revoked access and non-admin credential decisions.",
+      "scope": "Most workspace negatives already exist in backend/tests/test_learning.py (outsider read/write, stale save, cancelled booking, RLS forged writes). Remaining: map them to the S4-09 acceptance matrix; add the admin credential-decision cases once S4-16 lands; keep learner/mentor/outsider/admin helpers in backend/tests/helpers.py.",
       "acceptance": "Negative cases return intended 401/403/409 with unchanged stored data; fixtures isolate learner, mentor, outsider and admin.",
       "depends_on": [
         "S4-15",
@@ -437,7 +435,7 @@
       "use_cases": "UC-04",
       "functional_groups": "FG4",
       "title": "Connect shared notes and whiteboard workspace UI",
-      "scope": "Wire study-room notes and persisted whiteboard snapshot to workspace API; show save/version/conflict/reconnect states, code/LaTeX formatting and participant context.",
+      "scope": "Already on main: /learn saves notes and a drawn whiteboard snapshot through the API, with conflict-draft preservation (frontend/src/app/learn/page.tsx). Remaining: wire the designed study-room screen (frontend/src/app/study-room/page.tsx, fixtures today) to the same API via src/lib/learning-api.ts, reusing the /learn logic; show save/version/conflict states, code/LaTeX formatting and participant context.",
       "acceptance": "Two accounts see saved changes using agreed synchronization; stale edits recover; whiteboard reloads; snapshot/polling behavior accurately labeled rather than called live co-editing.",
       "depends_on": [
         "S4-15",
@@ -455,7 +453,7 @@
       "use_cases": "UC-05",
       "functional_groups": "FG6",
       "title": "Connect post-session revision and retry screens",
-      "scope": "Replace post-session fixtures with completion, summary, quiz, flashcards and regeneration APIs; show source note version and suggestion label.",
+      "scope": "Already on main: /learn shows revision summary, plan, quiz and flashcards with retry. Remaining: wire the designed post-session screen (frontend/src/app/post-session/page.tsx, fixtures today) to the real revision API; show the source note version and the suggestion label; empty/error/retry states.",
       "acceptance": "Completion survives generation failure; retry/empty/error states work; real saved assets reopen after refresh; fixture outputs restricted to tests.",
       "depends_on": [
         "S4-22",
@@ -473,11 +471,10 @@
       "use_cases": "UC-04",
       "functional_groups": "FG4",
       "title": "Persist whiteboard content and session completion",
-      "scope": "Extend participant workspace API with versioned whiteboard snapshot and idempotent completion transition; prohibit audio/video recording.",
+      "scope": "Already on main: whiteboard snapshots are versioned together with notes; POST /api/workspaces/{id}/complete is idempotent and makes content read-only; tests exist. Remaining: decide and implement (or document) separate whiteboard-only saves so board edits don't conflict with note edits; enforce stroke/point size limits with 422 tests; confirm no audio/video capture path exists.",
       "acceptance": "Both participants can reload board; outsider denied; repeated completion safe; stale board writes detected; notes preserved after completion.",
       "depends_on": [
-        "S4-15",
-        "S4-17"
+        "S4-15"
       ],
       "due": "2026-11-17",
       "jira_key": "SCRUM-77"
@@ -545,7 +542,7 @@
       "use_cases": "UC-04,05",
       "functional_groups": "FG4,FG5,FG6",
       "title": "Test notes-to-revision persistence and AI failure paths",
-      "scope": "Add integration cases for consent denial, hostile input, malformed output, timeout, stale source version and completion retry using deterministic test adapter.",
+      "scope": "Already covered in backend/tests/test_learning.py with tests/fakes.TestProvider: consent denial, malformed/refused/oversized output, timeout, stale source, idempotent retry, mid-call consent revocation. Remaining: trace each case to UC-05 rows in the acceptance matrix; add hostile-input (prompt-injection) samples; verify browser-level retry with backend/tests/e2e/browser_learning.py.",
       "acceptance": "Notes and completion remain intact on failures; unauthorized content never sent; successful outputs tied to saved version; no real provider calls needed for regression.",
       "depends_on": [
         "S4-20",
