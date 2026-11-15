@@ -21,7 +21,7 @@ specs/                   Spec Kit: constitution.md + NNN-feature/{spec,plan,task
 .agents/skills/          Agent skills (shared). setup.py links .claude/skills → here
 docs/                    Course deliverables (requirements, design, management, tests)
 scripts/                 setup.py, dev.py (cross-platform) · doc/packaging tools
-compose.yaml             local PostgreSQL 17 on 127.0.0.1:55440
+compose.yaml             local PostgreSQL 17 on 127.0.0.1:55440 (hosting: docs/deployment.md)
 .github/                 CI, PR template, Dependabot
 ```
 
