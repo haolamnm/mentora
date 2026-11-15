@@ -30,13 +30,13 @@ Supabase dashboards, never in git.
 ## 2. Vercel (one project, two services)
 
 1. vercel.com → Add New → Project → import `haolamnm/mentora` (create it under the repo owner's Hobby account).
-2. Because `vercel.json` defines services, Vercel imports it as a multi-service project. Name it `mentorus`. Do not pick "Import single project".
+2. Because `vercel.json` defines services, Vercel imports it as a multi-service project. Name it `mentora-vn` (URL `https://mentora-vn.vercel.app`). Do not pick "Import single project".
 3. Environment variables (Production):
 
    | Name | Value |
    |---|---|
    | `DATABASE_URL` | the Supabase string from step 1.4 |
-   | `MENTORA_ORIGIN` | `https://<project>.vercel.app`, exact, no trailing slash. Read the real URL from the dashboard. |
+   | `MENTORA_ORIGIN` | `https://mentora-vn.vercel.app`, exact, no trailing slash. If Vercel assigned a different URL, use the one shown in the dashboard. |
    | `MENTORA_DEMO_AUTH` | `1` only while real sign-in (SCRUM-57) does not exist. Anyone can then sign in as a synthetic account, so use **no real student data**. |
    | `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL` | optional. Unset means AI is "unavailable", which is the safe default. |
 
@@ -48,7 +48,7 @@ How startup works: each cold start runs the FastAPI lifespan, which applies `bac
 
 ## 3. Verify (record results below)
 
-1. `https://<project>.vercel.app/api/health` returns `{"status":"ok",...}`.
+1. `https://mentora-vn.vercel.app/api/health` returns `{"status":"ok",...}`.
 2. Open `/learn`, sign in as `learner-tri`, search mentors, book a slot, open the workspace, save a note.
 3. DevTools → Application → Cookies: `mentora_session` is `HttpOnly`, `Secure`, `SameSite=Strict`.
 4. Supabase → Table Editor shows the new booking row.
