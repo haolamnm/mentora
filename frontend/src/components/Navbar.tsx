@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getSession, signOut, type SessionUser } from "@/lib/session";
+import { grotesk } from "@/lib/fonts";
 import {
   Home,
   Cards,
@@ -20,9 +21,9 @@ import {
 /** Screens backed by the real API use a simple header with the server-reported account. */
 const CONNECTED = ["/discover", "/booking", "/learn", "/login", "/onboarding"];
 const CONNECTED_LINKS = [
-  { label: "Discover mentors", href: "/discover" },
-  { label: "Session booking", href: "/booking" },
-  { label: "Learning workspace", href: "/learn" },
+  { label: "Find a mentor", href: "/discover" },
+  { label: "My sessions", href: "/booking" },
+  { label: "Study room", href: "/learn" },
 ];
 
 function ConnectedNavbar({ pathname }: { pathname: string }) {
@@ -41,30 +42,36 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
     setUser(null); setBusy(false);
     router.push("/login");
   }
+  const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2346D5]";
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav aria-label="Main navigation" className="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-        <Link href="/" className="font-bold text-lg text-slate-900">Mentora<span className="text-amber-500">.</span></Link>
+    <header className={`border-b-[1.5px] border-[#18223B] bg-white text-[#18223B] ${grotesk.className}`}>
+      <nav aria-label="Main navigation" className="max-w-[1160px] mx-auto px-4 sm:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <Link href={authScreen ? "/login" : "/discover"} className={`flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em] rounded ${focus}`}>
+          <Image src="/meowtor-avatar.svg" alt="" width={28} height={28} className="rounded-[4px] border border-[#18223B] bg-[#FFE45C]" />
+          Mentora
+        </Link>
         {!authScreen && (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
-            {CONNECTED_LINKS.map(link => (
-              <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
-                className={`font-bold text-emerald-800 py-2 ${pathname === link.href ? "underline underline-offset-4" : ""}`}>{link.label}</Link>
-            ))}
-            <Link href="/" className="py-2">UI prototype</Link>
+          <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm font-semibold overflow-x-auto">
+            {CONNECTED_LINKS.map(link => {
+              const current = pathname === link.href;
+              return (
+                <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined}
+                  className={`whitespace-nowrap px-3 py-2 rounded-[5px] ${current ? "bg-[#FFE45C] text-[#18223B]" : "text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>{link.label}</Link>
+              );
+            })}
           </div>
         )}
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex items-center gap-3 text-sm">
           {user ? (
             <>
-              <span className="text-slate-600"><strong className="text-slate-900">{user.name}</strong> · {user.role}</span>
+              <span className="text-[#5B6680] hidden sm:inline"><strong className="text-[#18223B] font-semibold">{user.name}</strong> <span className="text-xs">({user.role})</span></span>
               <button type="button" onClick={() => void leave()} disabled={busy}
-                className="px-3 py-1.5 rounded-md border border-slate-300 font-semibold hover:bg-slate-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] font-semibold hover:bg-[#EEF1F7] disabled:opacity-50 ${focus}`}>
                 {busy ? "Signing out…" : "Sign out"}
               </button>
             </>
           ) : pathname !== "/login" && (
-            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="px-3 py-1.5 rounded-md border border-slate-300 font-semibold">Sign in</Link>
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] font-semibold ${focus}`}>Sign in</Link>
           )}
         </div>
       </nav>

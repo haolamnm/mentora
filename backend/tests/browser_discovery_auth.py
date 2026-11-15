@@ -13,6 +13,7 @@ injected responses are test fixtures only; the app never falls back to them.
 """
 
 import json
+import re
 import os
 from pathlib import Path
 
@@ -60,6 +61,7 @@ def main():
         page.goto(BASE + "/discover?course=CS162&goal=AVL+rotations")
         expect(page).to_have_url(BASE + "/login?next=%2Fdiscover%3Fcourse%3DCS162%26goal%3DAVL%2Brotations&reason=signin")
         expect(page.get_by_test_id("google-unavailable")).to_be_visible()
+        page.wait_for_timeout(1200)  # let the one-off flashcard entrance finish
         page.screenshot(path=OUT / "s4-03-login-desktop.png")
         print("ok  signed-out /discover redirects to /login with next")
 
@@ -82,7 +84,7 @@ def main():
         # 4. Keyboard selection + mentor without slots + booking handoff keeps context.
         page.get_by_test_id("mentor-result").nth(1).focus()
         page.keyboard.press("Enter")
-        expect(page.get_by_test_id("mentor-profile")).to_contain_text("No open slots right now")
+        expect(page.get_by_test_id("mentor-profile")).to_contain_text("No open times right now")
         page.get_by_test_id("mentor-result").first.focus()
         page.keyboard.press("Enter")
         page.get_by_role("link", name="Choose a time with Hao Lam (demo)").click()
@@ -92,9 +94,9 @@ def main():
         # 5. Pagination over all published mentors.
         page.goto(BASE + "/discover")
         expect(page.get_by_text("Showing 10 of 13", exact=True)).to_be_visible()
-        page.get_by_role("button", name="Show more mentors").click()
+        page.get_by_role("button", name=re.compile(r"^Show \d+ more$")).click()
         expect(page.get_by_text("Showing 13 of 13", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="Show more mentors")).to_have_count(0)
+        expect(page.get_by_role("button", name=re.compile(r"^Show \d+ more$"))).to_have_count(0)
         print("ok  pagination 10 -> 13")
 
         # 6. No results, then clear filters.

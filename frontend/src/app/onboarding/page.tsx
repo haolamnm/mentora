@@ -8,6 +8,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
+import { grotesk } from "@/lib/fonts";
 import { ApiError } from "@/lib/learning-api";
 import {
   completeOnboarding, homeFor, isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding,
@@ -78,18 +79,17 @@ export default function OnboardingPage() {
   const fieldError = (key: keyof Errors) => errors[key] && <span id={`error-${key}`} className={styles.fieldError}>{errors[key]}</span>;
 
   if (loadError) {
-    return <div className={styles.page}><div role="alert" className={styles.alert}>{loadError} <button onClick={() => location.reload()} style={{ marginTop: 10 }}>Try again</button></div></div>;
+    return <div className={`${styles.page} ${grotesk.className}`}><div role="alert" className={styles.alert}>{loadError} <button onClick={() => location.reload()} style={{ marginTop: 10 }}>Try again</button></div></div>;
   }
-  if (!user) return <div className={styles.page}><p className={styles.muted} aria-busy="true">Checking your account…</p></div>;
+  if (!user) return <div className={`${styles.page} ${grotesk.className}`}><p className={styles.muted} aria-busy="true">Checking your account…</p></div>;
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.grid}>
         <section>
-          <p className={styles.eyebrow}>Mentora / Welcome</p>
-          <h1>One step <em>before you start.</em></h1>
-          <p className={styles.lead}>Tell us how you will use Mentora. You can learn now and apply to mentor later.</p>
-          <p className={styles.muted}>Signed in as {user.email || user.name}. Administrator access is assigned by the Mentora team only.</p>
+          <h1>One more step before you start</h1>
+          <p className={styles.lead}>Tell us how you will use Mentora. You can start as a learner and apply to mentor later.</p>
+          <p className={styles.muted}>Signed in as {user.email || user.name}. Administrator access is only granted by the Mentora team.</p>
         </section>
 
         <form className={`${styles.card} ${styles.form}`} onSubmit={e => void submit(e)} noValidate aria-labelledby="onboarding-title">
@@ -97,15 +97,15 @@ export default function OnboardingPage() {
           {formError && <p role="alert" className={styles.alert}>{formError}</p>}
 
           <fieldset aria-describedby={errors.role ? "error-role" : undefined}>
-            <legend>I want to</legend>
+            <legend>How will you use Mentora?</legend>
             <div className={styles.roles}>
               <label className={styles.role}>
                 <input id="field-role" type="radio" name="role" value="learner" checked={role === "learner"} onChange={() => setRole("learner")} />
-                <strong>Learn</strong><span>Find mentors and book study sessions.</span>
+                <strong>Learn</strong><span>Find a mentor for a course and book study sessions.</span>
               </label>
               <label className={styles.role}>
                 <input type="radio" name="role" value="mentor" checked={role === "mentor"} onChange={() => setRole("mentor")} />
-                <strong>Mentor</strong><span>Share courses you have mastered and publish availability.</span>
+                <strong>Mentor</strong><span>Teach courses you did well in and choose when you are free.</span>
               </label>
             </div>
             {fieldError("role")}
@@ -132,16 +132,16 @@ export default function OnboardingPage() {
                 <span className={styles.muted}>Separate with commas.</span>
                 {fieldError("courses")}
               </label>
-              <label>Subjects <span className={styles.muted}>(optional)</span>
+              <label>Subjects <span className={styles.optional}>(optional)</span>
                 <input type="text" value={subjects} placeholder="computer science, discrete math" onChange={e => setSubjects(e.target.value)} />
               </label>
-              <label>Short biography <span className={styles.muted}>(optional)</span>
+              <label>Short biography <span className={styles.optional}>(optional)</span>
                 <textarea id="field-bio" rows={4} maxLength={2000} value={bio} onChange={e => setBio(e.target.value)} {...invalid("bio")} />
                 {fieldError("bio")}
               </label>
               <label className={styles.check}>
                 <input type="checkbox" checked={publish} onChange={e => setPublish(e.target.checked)} />
-                <span>Show my profile in mentor discovery. Credentials are labelled “not verified” until an administrator reviews them.</span>
+                <span>Show my profile in mentor search. It says “not verified” until an administrator checks my grades.</span>
               </label>
             </div>
           )}

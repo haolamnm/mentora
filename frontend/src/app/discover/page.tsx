@@ -11,6 +11,7 @@ import DiscoveryFilters from "@/components/discovery/DiscoveryFilters";
 import MentorProfilePanel from "@/components/discovery/MentorProfilePanel";
 import MentorResultCard from "@/components/discovery/MentorResultCard";
 import styles from "@/components/discovery/discovery.module.css";
+import { grotesk } from "@/lib/fonts";
 import {
   EMPTY_QUERY, PAGE_SIZE, hasFilters, queryFromSearch, queryToParams, searchMentors,
   type DiscoveryQuery, type MentorResult,
@@ -109,14 +110,14 @@ export default function DiscoverPage() {
   const selected = items.find(item => item.user_id === selectedId) ?? null;
   const filtered = query ? hasFilters(query) : false;
 
+  const course = query?.course.trim().toUpperCase();
+
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${grotesk.className}`}>
+      <div className={styles.inner}>
       <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>Mentora / Discover</p>
-          <h1>Find a mentor <em>for your course.</em></h1>
-          <p>Search published mentor profiles by course, subject, level and learning goal. Rankings use stored profile data and open availability.</p>
-        </div>
+        <h1>{course ? `Mentors for ${course}` : "Find a mentor who just passed your course"}</h1>
+        <p>Students who have done well in a course teach the ones taking it now. Search by course, subject, level or the topic you are stuck on.</p>
       </header>
 
       {query && <DiscoveryFilters key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} onClear={() => search(EMPTY_QUERY)} />}
@@ -124,31 +125,31 @@ export default function DiscoverPage() {
       <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
 
       {status === "error" && (
-        <div role="alert" className={styles.error} style={{ marginTop: 20 }}>
+        <div role="alert" className={styles.error}>
           <span>{error || "Mentor search is unavailable."}</span>
           <button onClick={() => query ? void run(query) : location.reload()}>Try again</button>
         </div>
       )}
 
       {status === "loading" && (
-        <div className={styles.layout} style={{ marginTop: 20 }} aria-busy="true" aria-label="Loading mentors">
+        <div className={styles.layout} style={{ marginTop: 40 }} aria-busy="true" aria-label="Loading mentors">
           <div className={styles.results}>{[0, 1, 2].map(i => <div key={i} className={styles.skeleton} />)}</div>
-          <div className={styles.skeleton} style={{ height: 320 }} />
+          <div className={styles.skeleton} style={{ height: 360 }} />
         </div>
       )}
 
       {status === "ready" && query && (items.length === 0 ? (
-        <div className={styles.state} style={{ marginTop: 24 }} data-testid="no-results">
-          <h2>No mentors match yet</h2>
+        <div className={styles.state} data-testid="no-results">
+          <h2>{filtered ? "No mentor matches this search" : "No mentors have published a profile yet"}</h2>
           <p>{filtered
-            ? "No published profile matches these filters. Try a broader course code, remove the level, or clear the filters."
-            : "No mentor has published a profile yet. Check back soon."}</p>
+            ? "Try a shorter course code, remove the level, or describe your goal in fewer words."
+            : "Profiles appear here as soon as mentors publish them."}</p>
           {filtered && <button onClick={() => search(EMPTY_QUERY)}>Clear filters</button>}
         </div>
       ) : (
         <>
           <div className={styles.summary}>
-            <span>{total} mentor{total === 1 ? "" : "s"} · ranked by profile relevance, not a success probability</span>
+            <span><strong>{total} mentor{total === 1 ? "" : "s"}</strong>, best match first</span>
             <span>Showing {items.length} of {total}</span>
           </div>
           <div className={styles.layout}>
@@ -156,10 +157,10 @@ export default function DiscoverPage() {
               <ul className={styles.results} aria-label="Mentor results">
                 {items.map(mentor => <MentorResultCard key={mentor.user_id} mentor={mentor} selected={mentor.user_id === selectedId} onSelect={select} />)}
               </ul>
-              {error && <div role="alert" className={styles.error} style={{ marginTop: 14 }}><span>{error}</span><button onClick={() => void loadMore()}>Try again</button></div>}
+              {error && <div role="alert" className={styles.error}><span>{error}</span><button onClick={() => void loadMore()}>Try again</button></div>}
               {items.length < total && !error && (
                 <div className={styles.more}>
-                  <button onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : "Show more mentors"}</button>
+                  <button onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : `Show ${Math.min(PAGE_SIZE, total - items.length)} more`}</button>
                 </div>
               )}
             </div>
@@ -167,6 +168,7 @@ export default function DiscoverPage() {
           </div>
         </>
       ))}
+      </div>
     </div>
   );
 }

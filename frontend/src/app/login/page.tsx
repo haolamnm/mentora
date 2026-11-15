@@ -8,10 +8,13 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
+import { grotesk } from "@/lib/fonts";
 import {
   LOGIN_ERRORS, demoLogin, getAuthConfig, getDemoAccounts, googleStartHref, homeFor, loadSession,
   needsOnboarding, safeNext, type AuthConfig, type DemoAccount, type SessionUser,
 } from "@/lib/session";
+
+const DESTINATIONS: Record<string, string> = { "/discover": "mentor search", "/booking": "your sessions", "/learn": "the study room" };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -71,18 +74,24 @@ export default function LoginPage() {
   const noMethod = config && !config.google_enabled && accounts.length === 0;
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.grid}>
         <section>
-          <p className={styles.eyebrow}>Mentora / Sign in</p>
-          <h1>Learn with a peer <em>who just aced it.</em></h1>
-          <p className={styles.lead}>Sign in to find mentors, book sessions and keep your study notes. Any Google account works — no school email needed.</p>
-          <p className={styles.muted}>Administrator access is granted by the Mentora team. It can never be chosen during sign-up.</p>
+          <h1>Learn from a student who just passed the course</h1>
+          <p className={styles.lead}>Find a peer mentor, book an hour together and keep the notes you write. Any Google account works.</p>
+          <div className={styles.stack} aria-hidden="true">
+            <div className={`${styles.flash} ${styles.back}`} />
+            <div className={`${styles.flash} ${styles.front}`}>
+              <span className={styles.flashTab}>CS162</span>
+              <p className={styles.flashQ}>When does an AVL tree need a rotation?</p>
+              <p className={styles.flashA}>When a node&apos;s <mark>balance factor</mark> leaves −1, 0 or 1 after an insert.</p>
+            </div>
+          </div>
         </section>
 
         <section className={styles.card} aria-labelledby="signin-title">
           <h2 id="signin-title">Sign in</h2>
-          <p className={styles.muted}>You will return to <code>{next}</code> afterwards.</p>
+          <p className={styles.cardIntro}>{DESTINATIONS[next.split("?")[0]] ? `After signing in you will go to ${DESTINATIONS[next.split("?")[0]]}.` : "After signing in you will go back to the page you opened."}</p>
 
           <div aria-live="polite">
             {expired && !callbackError && <p role="status" className={styles.info}>Your session expired. Sign in again to continue where you left off.</p>}
@@ -103,20 +112,20 @@ export default function LoginPage() {
           ) : !config ? (
             <p className={styles.muted} aria-busy="true">Checking sign-in options…</p>
           ) : (
-            <div className={styles.stack}>
+            <div className={styles.stackList}>
               {config.google_enabled ? (
                 <a className={`${styles.button} ${styles.primary}`} href={googleStartHref(next)} aria-disabled={!!pending}>
                   Continue with Google
                 </a>
               ) : (
                 <p className={styles.info} data-testid="google-unavailable">
-                  Google sign-in is not available on this server yet{config.auth_service ? "." : " — it arrives with the authentication service (S4-05)."}
+                  Google sign-in is not set up on this server yet.{config.auth_service ? "" : " It arrives with the authentication service (S4-05)."}
                 </p>
               )}
 
               {accounts.length > 0 && (
                 <>
-                  <div className={styles.divider}>or use a local demo account</div>
+                  <div className={styles.divider}>or use a demo account</div>
                   <div className={styles.accounts} role="group" aria-label="Local demo accounts">
                     {accounts.map(account => (
                       <button key={account.id} disabled={!!pending} onClick={() => void chooseDemo(account)}>
@@ -125,7 +134,7 @@ export default function LoginPage() {
                       </button>
                     ))}
                   </div>
-                  <p className={styles.muted}>Synthetic accounts for local rehearsal only. They are not Google accounts.</p>
+                  <p className={styles.muted}>Demo accounts hold made-up data for local testing. They are not Google accounts. Administrator access is only granted by the Mentora team.</p>
                 </>
               )}
 
