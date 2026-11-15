@@ -23,3 +23,4 @@ export type Mentor = { user_id: string; name: string; bio: string; courses: stri
 
 // Kept for existing imports; new code should import `api` from "@/lib/api".
 export const learningApi = api;
+export { ApiError } from "./api";

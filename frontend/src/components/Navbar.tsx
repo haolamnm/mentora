@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getSession, signOut, type SessionUser } from "@/lib/session";
 import {
   Home,
   Cards,
@@ -15,6 +16,61 @@ import {
   MedalStar,
   Star,
 } from "reicon-react";
+
+/** Screens backed by the real API use a simple header with the server-reported account. */
+const CONNECTED = ["/discover", "/booking", "/learn", "/login", "/onboarding"];
+const CONNECTED_LINKS = [
+  { label: "Discover mentors", href: "/discover" },
+  { label: "Session booking", href: "/booking" },
+  { label: "Learning workspace", href: "/learn" },
+];
+
+function ConnectedNavbar({ pathname }: { pathname: string }) {
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    getSession().then(value => { if (alive) setUser(value); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [pathname]);
+  const authScreen = pathname === "/login" || pathname === "/onboarding";
+  async function leave() {
+    setBusy(true);
+    try { await signOut(); } catch { /* the login page re-checks the session */ }
+    setUser(null); setBusy(false);
+    router.push("/login");
+  }
+  return (
+    <header className="border-b border-slate-200 bg-white">
+      <nav aria-label="Main navigation" className="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <Link href="/" className="font-bold text-lg text-slate-900">Mentora<span className="text-amber-500">.</span></Link>
+        {!authScreen && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
+            {CONNECTED_LINKS.map(link => (
+              <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
+                className={`font-bold text-emerald-800 py-2 ${pathname === link.href ? "underline underline-offset-4" : ""}`}>{link.label}</Link>
+            ))}
+            <Link href="/" className="py-2">UI prototype</Link>
+          </div>
+        )}
+        <div className="flex items-center gap-3 text-xs">
+          {user ? (
+            <>
+              <span className="text-slate-600"><strong className="text-slate-900">{user.name}</strong> · {user.role}</span>
+              <button type="button" onClick={() => void leave()} disabled={busy}
+                className="px-3 py-1.5 rounded-md border border-slate-300 font-semibold hover:bg-slate-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                {busy ? "Signing out…" : "Sign out"}
+              </button>
+            </>
+          ) : pathname !== "/login" && (
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="px-3 py-1.5 rounded-md border border-slate-300 font-semibold">Sign in</Link>
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -29,14 +85,7 @@ export default function Navbar() {
     { label: "Flashcards", href: "/post-session", icon: Flash },
   ];
 
-  if (pathname === "/booking" || pathname === "/learn") return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav aria-label="Main navigation" className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
-        <Link href="/" className="font-bold text-lg text-slate-900">Mentora<span className="text-amber-500">.</span></Link>
-        <div className="flex items-center gap-5 text-xs text-slate-600"><Link href="/">UI prototype</Link><Link href="/booking" aria-current={pathname === "/booking" ? "page" : undefined} className="font-bold text-emerald-800">Session booking</Link><Link href="/learn" aria-current={pathname === "/learn" ? "page" : undefined} className="font-bold text-emerald-800">Learning workspace</Link></div>
-      </nav>
-    </header>
-  );
+  if (CONNECTED.includes(pathname)) return <ConnectedNavbar pathname={pathname} />;
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-2xs">
