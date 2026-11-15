@@ -24,7 +24,8 @@ def set_session_cookie(response: Response, token: str) -> None:
         httponly=True,
         samesite="strict",
         max_age=settings.session_hours * 3600,
-        secure=not settings.demo_auth,
+        # HTTPS deployments keep the cookie off plain HTTP; local demo stays usable.
+        secure=settings.allowed_origin.startswith("https://"),
         path="/",
     )
 
