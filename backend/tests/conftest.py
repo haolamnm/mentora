@@ -39,7 +39,10 @@ def client(database):
     """A TestClient on a freshly migrated, re-seeded database."""
     main.initialize()
     with db() as conn:
-        conn.execute("TRUNCATE bookings, slots, sessions CASCADE")
+        conn.execute(
+            "TRUNCATE users, slots, bookings, sessions, identities, oauth_states, "
+            "signup_tickets CASCADE"
+        )
     main.initialize()
     with TestClient(main.app) as c:
         yield c
