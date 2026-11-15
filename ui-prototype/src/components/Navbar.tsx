@@ -29,6 +29,15 @@ export default function Navbar() {
     { label: "Flashcards", href: "/post-session", icon: Flash },
   ];
 
+  if (pathname === "/booking" || pathname === "/learn") return (
+    <header className="border-b border-slate-200 bg-white">
+      <nav aria-label="Main navigation" className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+        <Link href="/" className="font-bold text-lg text-slate-900">Mentora<span className="text-amber-500">.</span></Link>
+        <div className="flex items-center gap-5 text-xs text-slate-600"><Link href="/">UI prototype</Link><Link href="/booking" aria-current={pathname === "/booking" ? "page" : undefined} className="font-bold text-emerald-800">Session booking</Link><Link href="/learn" aria-current={pathname === "/learn" ? "page" : undefined} className="font-bold text-emerald-800">Learning workspace</Link></div>
+      </nav>
+    </header>
+  );
+
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

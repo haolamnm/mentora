@@ -1,58 +1,55 @@
 # User Descriptions & Use Cases
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - Actors, Profiles, Tasks & Workflows
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Duc Nguyen  
-**Review:** Hao Lam  
-**Edit:** Dat Nguyen, Tri Le  
-**Version:** 1.4
-**Date:** 2026-11-12
-
-> PA3 revision scope: use-case model, functional-group traceability and the detailed specifications for UC-01 to UC-06. UC-07 to UC-11 remain at their PA2 baseline in this revision; the model still covers all eleven use cases.
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Duc Nguyen
+**Review:** pending team review for PA3
+**Edit:** Codex assisting Hao Lam (PA3); Dat Nguyen, Tri Le (source)
+**Version:** 2.0 (PA3)
+**Date:** 2026-11-14
 
 ---
 
 ## 1. User Descriptions
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Tri Le*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 1.1 Actors Overview
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Mentora serves three actor roles. Two of them are end users (Student/Mentee and Peer Mentor) who interact directly with the platform daily; the third (Administrator) operates backstage to keep the credential and course data trustworthy.
+Mentora serves three primary actors. Two of them are end users (Student/Mentee and Peer Mentor) who interact directly with the platform daily; the third (Administrator) operates backstage to keep the credential and course data trustworthy.
 
 ```mermaid
 flowchart LR
     subgraph External ["External Actors"]
-        RU["Registered User<br>(abstract base actor)"]
         S["Student / Mentee<br>(Primary)"]
         T["Peer Mentor / Tutor<br>(Primary)"]
         A["Platform Administrator<br>(Secondary)"]
+        G["External Services (OAuth / LLM / Storage)<br>(Supporting System)"]
     end
-    G["External Services (OAuth / LLM / Meet)<br>(Supporting System)"]
 
-    S -.->|generalizes| RU
-    T -.->|generalizes| RU
     S -->|uses| P["Mentora Platform"]
     T -->|uses| P
     A -->|manages| P
-    G <-->|SSO, AI inference,<br>video sessions| P
+    G <-->|SSO, bounded AI assistance,<br>protected files| P
 ```
-
-Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the abstract **Registered User** actor, which owns the shared sign-in and session behaviours. The Administrator is deliberately not a specialization of Registered User because administrative capabilities are granted by role assignment, not self-selected during onboarding.
 
 | ID | Actor | Type | Summary |
 | :--- | :--- | :--- | :--- |
 | **AC-1** | Student / Mentee | Primary | Student in grades 10-12 (cấp 3) or at university seeking subject guidance, exam prep, and study materials from verified peer mentors. |
 | **AC-2** | Peer Mentor / Tutor | Primary | High-achieving university student or top high-school student who showcases credentials, defines a mentorship scope, delivers 1-on-1 sessions, and earns reputation. |
 | **AC-3** | Platform Administrator | Secondary | System manager who verifies academic credentials, supervises community standards, and maintains the global course catalogue. |
-| **AC-4** | External Services (OAuth, LLM, Meet) | Supporting System | External service providing SSO, Socratic AI inference, and video conference links. |
+| **AC-4** | External Services (OAuth, LLM, Storage) | Supporting System | External services providing target SSO, bounded AI assistance and object storage; not invoked by the local booking demo. |
 
 ### 1.2 Persona: Minh Tran — Student / Mentee (AC-1)
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
 | **Name / Age** | Minh Tran, 17 |
 | **Role** | Grade 12 student (cấp 3) at a high school in TP.HCM |
-| **Account** | `minhtran2009@gmail.com` (Google SSO — open to any Google account) |
+| **Account** | `minhtran2009@gmail.com` (illustrative personal Google account; permitted by the open-account policy) |
 | **Context** | Preparing for the high-school graduation exam in Math and Physics, plus midterm/final tests across subjects. Previous attempts at self-study with generic AI chatbots left him copying answers without understanding them. |
 | **Goals** | (1) Find a peer mentor who already mastered the exact same subject and syllabus, (2) book a session without scheduling back-and-forth, (3) retain concepts after the session instead of re-reading notes. |
 | **Frustrations** | Expensive private tutors who don't know his school's syllabus; group study with mismatched pacing; AI tools that hand over finished homework solutions. |
@@ -61,6 +58,7 @@ Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the a
 | **Success criteria** | Booked a compatible mentor in one sitting; left the session with a 3-day study plan and 3–5 flashcards. |
 
 ### 1.3 Persona: An Pham — University Student / Mentee (AC-1)
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -74,6 +72,7 @@ Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the a
 | **Success criteria** | Books a mentor for the correct course and can explain a difficult concept independently after the session. |
 
 ### 1.4 Persona: Linh Nguyen — Peer Mentor / Tutor (AC-2)
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -88,6 +87,7 @@ Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the a
 | **Success criteria** | No calendar conflicts, verified badges displayed on profile, growing rating average and material download counts. |
 
 ### 1.5 Persona: Thao Le — Platform Administrator (AC-3)
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Attribute | Description |
 | :--- | :--- |
@@ -98,38 +98,40 @@ Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the a
 | **Goals** | (1) Verify mentor transcripts and certificates, (2) approve or reject reported content, (3) maintain the global course catalogue, (4) monitor platform metrics (signups, bookings, session completion). |
 | **Frustrations** | Unverified tutors inflating credentials, outdated course codes, unresolved reports lingering during exam weeks. |
 | **Technical proficiency** | High — operates web admin tooling and dashboards daily. |
-| **Access environment** | Desktop-first admin console; WCAG 2.1 AA compliant UI. |
-| **Success criteria** | Credential review turnaround < 24 hours; zero unverified profiles visible in search results. |
+| **Access environment** | Desktop-first admin console; UI targeting WCAG 2.2 AA (conformance not yet certified). |
+| **Success criteria** | Credential review turnaround < 24 hours; unverified profiles never display a verified badge; pending profiles are clearly labeled. |
 
 ### 1.6 User Environment
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Dimension | Specification |
 | :--- | :--- |
-| **Client** | Responsive web application (Next.js 16, Tailwind CSS 4, TypeScript 7); no native install required. |
+| **Client** | Responsive web application (Next.js 16, React 19, Tailwind CSS 4, TypeScript); no native install required. Exact installed versions are in the source lockfiles. |
 | **Viewports** | Desktop 1440x900 / 1920x1080; mobile (Chrome, Safari). |
 | **Browsers** | Chrome, Safari, Firefox, Edge (latest two versions). |
-| **Connectivity** | School/campus Wi-Fi or 4G; pages must reach FCP < 1.5 s via edge CDN. |
-| **Accounts** | Google SSO open to any Google account (personal or school-issued); no school or university domain restriction. |
-| **Sessions** | 1-on-1 video via generated Google Meet links; no in-meeting audio/video capture. |
-| **AI** | Meowtor (LLM Model) invoked only before/after sessions; responses stream < 800 ms. |
-| **Accessibility** | WCAG 2.1 AA color contrast, readable typography, full keyboard navigation. |
+| **Connectivity** | School/campus Wi-Fi or 4G; pages must reach FCP < 1.5 s via edge CDN (target; not established by local PA3 tests). |
+| **Accounts** | Target Google SSO accepts personal and school-issued accounts without a university-domain gate. Local PA3 uses synthetic demo identities only. |
+| **Sessions** | Two-person shared text/whiteboard workspace; no audio/video capture. Legacy Meet integration remains a future product decision, not a PA3 demo feature. |
+| **AI** | Meowtor assists matching, study briefs, formatting and post-session revision; it does not replace human teaching. Latency values are product targets, not measured PA3 results. |
+| **Accessibility** | WCAG 2.2 AA target color contrast, readable typography, full keyboard navigation. |
 
 ### 1.7 User Tasks Summary
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Actor | Task | Priority |
 | :--- | :--- | :--- | :--- |
-| T-1 | Student | Sign in with a Google account (open to all) | Must |
+| T-1 | Student | Sign in with a Google account under the open personal/school-account policy | Must |
 | T-2 | Student | Search and filter mentors by subject, school level, and course code | Must |
 | T-3 | Student | Review compatibility cards and open a match | Must |
 | T-4 | Student | Draft a study brief with Meowtor and request a slot | Must |
 | T-5 | Student | Join the private study room and collaborate on the shared notepad | Must |
-| T-6 | Student | Ask Meowtor Socratic questions during study | Should |
+| T-6 | Student | Use Meowtor formatting and revision-tag shortcuts during study | Should |
 | T-7 | Student | Review generated summary, study plan, and flashcards | Must |
 | T-8 | Student | Rate the mentor after a completed session | Must |
 | T-9 | Student | Track study hours, mastered topics, and upcoming sessions | Should |
 | T-10 | Student | Bookmark and download course resources | Could |
 | T-11 | Mentor | Publish mentorship scope, credentials, and availability | Must |
-| T-12 | Mentor | Accept or decline booking requests conflict-free | Must |
+| T-12 | Mentor | Publish availability and review confirmed learner bookings | Must |
 | T-13 | Mentor | Run the session and submit wrap-up notes | Must |
 | T-14 | Mentor | Upload cheatsheets and past-exam walkthroughs | Should |
 | T-15 | Mentor | Monitor rating, badges, and teaching analytics | Should |
@@ -141,9 +143,10 @@ Actor generalization: Student/Mentee and Peer Mentor/Tutor both specialize the a
 ---
 
 ## 2. User Flows
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Dat Nguyen*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 2.1 Flow A — Student: Discover, Book, Learn & Retain
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -151,15 +154,17 @@ flowchart LR
     A2 --> A3["Learn and retain<br>Private session; summary;<br>flashcards; review"]
 ```
 
-### 2.2 Flow B — Mentor: Publish Scope, Accept & Deliver
+### 2.2 Flow B — Mentor: Publish Scope, Review & Deliver
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
-    B1["Publish<br>Profile; credentials;<br>scope; availability"] --> B2["Accept and teach<br>Review brief; resolve slot;<br>run private session"]
+    B1["Publish<br>Profile; credentials;<br>scope; availability"] --> B2["Review and teach<br>Review brief; confirmed slot;<br>run private session"]
     B2 --> B3["Reflect and share<br>Submit notes; receive review;<br>upload resources"]
 ```
 
 ### 2.3 Flow C — Administrator: Verify & Moderate
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -169,680 +174,665 @@ flowchart LR
 
 ---
 
+## PA3 scope and evidence status
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+This document specifies the complete intended product. Only the Session Booking & Availability functional group is implemented end to end for this PA3 increment: React/Next.js UI, Python FastAPI logic, and PostgreSQL persistence. It covers future availability publication, learner slot holds, confirmation, participant-only booking lists, cancellation and calendar-file export. The local implementation uses synthetic demo identities with HTTP-only session cookies. It does not implement Google OAuth, Supabase hosting, Google Meet creation, email delivery, external calendar synchronization, live collaboration or AI inference.
+
+All screenshots labeled **UI prototype** illustrate intended behavior and alternative states; they are not evidence of backend implementation. UC-03 screenshots show the actual local booking implementation. The prototype gallery is available at `/pa3-prototypes?uc=UC-01&state=main`, with `state=alternative` showing the alternate screen. Prototype interactions use local state. Provider names, security and latency statements below are target requirements unless verified separately in the implementation report.
+
+**Reconciled PA3 policy:** Vision §1.2/§5.1 and the current project plan accept personal and school-issued Google accounts without a university-domain gate, consistent with the high-school audience. Mentor qualification verification and admin privileges remain separate. Legacy Meet/Socratic-chat wording is superseded for workspace prototypes by the private text/whiteboard and non-teaching study-assistant requirements. Real Google OAuth remains unimplemented in the local booking demo. This is a documented product-policy reconciliation, not organizer approval or completed human peer review.
+
 ## 3. Use Case Model
-*Author: Duc Nguyen | Review: Tri Le | Edit: Hao Lam*
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-### 3.1 System Boundary & Actor–Use Case Diagram
+### 3.1 System boundary and actor relationships
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-The diagram below is the unified use-case model for all ten functional groups. Actors sit outside the system boundary; the system contains the eleven use cases plus the included and extending behaviours needed to make the relationships explicit.
+The following Mermaid flowchart uses rounded use-case nodes inside the system boundary. Solid lines associate actors with goals. Dotted labeled edges distinguish actor generalization and the optional review extension. Sign-in is a precondition for protected goals, not an artificial include relationship that would repeat login on every action.
 
 ```mermaid
-flowchart TB
-    S["Student / Mentee"]
-    T["Peer Mentor / Tutor"]
-    A["Platform Administrator"]
-    G["External Services<br/>(OAuth / AI provider / meeting link)"]
-
-    subgraph MentoraSystem["Mentora System"]
-        UC01["UC-01 Sign In and Role Onboarding"]
-        UC02["UC-02 Discover and Match a Mentor"]
-        UC03["UC-03 Book a Conflict-Free Session"]
-        UC04["UC-04 Conduct Private Study Session<br/>in the Shared Workspace"]
-        UC05["UC-05 Complete Session and<br/>Generate Study Synthesis"]
-        UC06["UC-06 Publish Mentor Profile and Scope"]
-        UC07["UC-07 Upload Course Resource"]
-        UC08["UC-08 Rate and Review Mentor"]
-        UC09["UC-09 Track Study Progress Analytics"]
-        UC10["UC-10 Verify Mentor Credentials"]
-        UC11["UC-11 Moderate Content and Manage Catalogue"]
-
-        I01["Filter Mentor Catalogue"]
-        I02["Acquire 10-Minute Slot Hold"]
-        I03["Draft Study Brief"]
-        I04["Open Shared Workspace"]
-        I05["Persist Session Notes"]
-        I06["Manage Availability Slots"]
-        E01["Advanced Semantic Compatibility Scoring<br/>(stretch)"]
-        E02["Ask Meowtor a Socratic Question"]
-        E03["Generate AI Summary and Flashcards"]
-        E04["Request Credential Verification"]
-        E05["Submit Post-Session Review"]
+flowchart LR
+    U["Registered user"]
+    S["Student / Mentee (AC-1)"]
+    T["Peer Mentor (AC-2)"]
+    A["Administrator (AC-3)"]
+    O["Google OAuth (supporting)"]
+    L["LLM provider (supporting)"]
+    R["Object storage (supporting)"]
+    S -.->|generalization| U
+    T -.->|generalization| U
+    A -.->|generalization| U
+    subgraph SYS["Mentora system boundary"]
+        UC01(["UC-01 Sign in and onboard"])
+        UC02(["UC-02 Discover and match mentor"])
+        UC03(["UC-03 Book and manage session"])
+        UC04(["UC-04 Collaborate in study workspace"])
+        UC05(["UC-05 Complete session and revise"])
+        UC06(["UC-06 Publish mentor profile and scope"])
+        UC07(["UC-07 Share and access course resources"])
+        UC08(["UC-08 Rate and review mentor"])
+        UC09(["UC-09 Track study progress"])
+        UC10(["UC-10 Verify mentor credentials"])
+        UC11(["UC-11 Moderate content and catalogue"])
     end
-
-    S --> UC01
-    S --> UC02
-    S --> UC03
-    S --> UC04
-    S --> UC08
-    S --> UC09
-
-    T --> UC01
-    T --> UC04
-    T --> UC05
-    T --> UC06
-    T --> UC07
-    T --> UC09
-
-    A --> UC10
-    A --> UC11
-
-    UC01 -.-> G
-    UC03 -.-> G
-    UC04 -.-> G
-    UC05 -.-> G
-
-    UC02 -.->|"«include»"| I01
-    UC03 -.->|"«include»"| I02
-    UC03 -.->|"«include»"| I03
-    UC04 -.->|"«include»"| I04
-    UC05 -.->|"«include»"| I05
-    UC06 -.->|"«include»"| I06
-
-    E01 -.->|"«extend»"| UC02
-    E02 -.->|"«extend»"| UC04
-    E03 -.->|"«extend»"| UC05
-    E04 -.->|"«extend»"| UC06
-    E05 -.->|"«extend»"| UC08
+    U --- UC01
+    S --- UC02
+    S --- UC03
+    T --- UC03
+    S --- UC04
+    T --- UC04
+    S --- UC05
+    T --- UC05
+    T --- UC06
+    S --- UC07
+    T --- UC07
+    S --- UC08
+    S --- UC09
+    T --- UC09
+    A --- UC10
+    A --- UC11
+    O --- UC01
+    L --- UC02
+    L --- UC03
+    L --- UC04
+    L --- UC05
+    R --- UC06
+    R --- UC07
+    R --- UC10
+    UC08 -.->|"extend: optional feedback after completion"| UC05
 ```
 
-Relationship rationale:
+The UC-08 extension point occurs after UC-05 has saved a completed session. Review is optional and does not block completion. External actor associations describe intended integrations; the local booking demo does not contact them. Mentor and learner are roles that one account may hold; administrator privileges are granted explicitly rather than selected by ordinary onboarding.
 
-- **Include** means the base use case always performs the included behaviour: discovery always filters the catalogue; booking always acquires a hold and attaches a brief; a study session always opens the workspace; completion always persists notes; mentor publishing always manages availability.
-- **Extend** means the behaviour is optional or conditional: advanced semantic scoring is a stretch feature; Meowtor chat is optional during a session; AI synthesis may fail and therefore cannot be mandatory; verification is requested only when the mentor submits credentials; a review is submitted only after completion.
-- **Actor generalization** is documented in §1.1: Student/Mentee and Peer Mentor/Tutor specialize the abstract Registered User actor.
+### 3.2 Use-case index
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-### 3.2 Use Case Index
+| ID | Use-case name | Primary actor(s) | Vision functional groups | PA3 evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| UC-01 | Sign in and onboard | Student, Mentor, Administrator | 5.1 | UI prototype; demo-account substitute for local booking |
+| UC-02 | Discover and match a peer mentor | Student | 5.2, 5.5 | UI prototype |
+| UC-03 | Book and manage a conflict-free session | Student, Mentor | 5.3, pre-session part of 5.5 | Working local booking group; manual study brief |
+| UC-04 | Collaborate in the private study workspace | Student, Mentor | 5.4, in-workspace part of 5.5 | UI prototype |
+| UC-05 | Complete session and generate revision assets | Student, Mentor | 5.6, post-session part of 5.5 | UI prototype |
+| UC-06 | Publish mentor profile, scope and availability | Mentor | 5.1, 5.2, 5.3 | Profile UI prototype; availability publication works in booking |
+| UC-07 | Share and access course resources | Mentor, Student | 5.9 | UI prototype |
+| UC-08 | Rate and review mentor | Student | 5.7 | UI prototype |
+| UC-09 | Track study progress | Student, Mentor | 5.8 | UI prototype |
+| UC-10 | Verify mentor credentials | Administrator | 5.1, 5.2 | UI prototype |
+| UC-11 | Moderate content and manage catalogue | Administrator | 5.1, 5.9 | UI prototype |
 
-| ID | Use Case Name | Primary Actor | Supporting Actors | Proposal FG | Priority |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| UC-01 | Sign In and Role Onboarding | Student, Mentor | Google OAuth identity provider, application identity module | FG1 | Must |
-| UC-02 | Discover & Match a Peer Mentor | Student | Application catalogue/search; advanced semantic scoring is a stretch extension | FG2 | Must |
-| UC-03 | Book a Conflict-Free Session | Student | Mentor, meeting-link provider, AI intake (optional) | FG3, FG5 | Must |
-| UC-04 | Conduct Private Study Session in the Shared Workspace | Student, Mentor | Meowtor (Socratic), meeting-link provider | FG4 | Must |
-| UC-05 | Complete Session & Generate Study Synthesis | Mentor | Student (consumes the result), Meowtor (LLM adapter), flashcard store | FG6, FG7 | Must |
-| UC-06 | Publish Mentor Profile & Scope | Mentor | Administrator (verification) | FG1, FG2 (cross-cutting) | Must |
-| UC-07 | Upload Course Resource | Mentor | Object storage provider | FG9 | Should |
-| UC-08 | Rate & Review Mentor | Student | Reputation engine | FG8 | Must |
-| UC-09 | Track Study Progress Analytics | Student, Mentor | — | FG7, FG8 (cross-cutting) | Should |
-| UC-10 | Verify Mentor Credentials | Administrator | — | FG10 | Must |
-| UC-11 | Moderate Content & Manage Catalogue | Administrator | — | FG10 | Should |
+## 4. Detailed Use-Case Specifications
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-### 3.3 Functional Group Coverage
+### UC-01: Sign in and onboard
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-The proposal defines **10 functional groups**; this document models **11 use cases**. The groups are not a one-to-one renaming of use cases: FG5 and FG7 are realized inside UC-03/UC-05 as included or extending behaviour, while UC-06 and UC-09 are cross-cutting.
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-01 |
+| **Use-case name** | Sign in and onboard |
+| **Actor(s)** | Student (AC-1), Mentor (AC-2), Administrator (AC-3) |
+| **Supporting actors** | Google OAuth (target integration) |
+| **Description** | Authenticate the user, establish a secure session and route to the authorized role dashboard. First-time users complete their learner/mentor profile; admin privileges are assigned separately. |
+| **Preconditions** | User has a Google account and can reach the identity provider; personal and school-issued accounts are eligible without a university-domain gate. Local PA3 rehearsal instead offers three seeded synthetic identities. |
+| **Trigger** | User opens Mentora and selects sign in. |
+| **Postconditions — success** | Authenticated user record and role are available; an HTTP-only session cookie is issued; the authorized dashboard is displayed. |
+| **Postconditions — failure** | No unauthorized role or active session is created; the user receives a retry or support path. |
 
-| FG | Proposal functional group | Covered by | Coverage note |
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Select Sign in with Google. | Start an OAuth request with state/CSRF protection. |
+| 2 | Choose an account and grant required consent. | Verify the provider response and locate the account. |
+| 3 | For first login, enter display name and choose learner or mentor. | Validate required fields; persist profile and approved role. |
+| 4 | Continue. | Issue the secure session and show the role dashboard. |
+
+**Alternative and exception flows**
+
+- 2a. Consent denied or provider unreachable: show sign-in failure with Retry; return to step 1 without a session.
+- 2b. Expired/invalid OAuth state or token: reject the response and start a fresh sign-in.
+- 2c. Suspended account: deny access and show the support route; do not issue a session.
+- 3a. Missing profile field: preserve entered values, mark invalid inputs and resume step 3.
+- 3b. Ordinary user requests admin: deny self-elevation; an authorized administrator must assign this role.
+- 4a. Existing account: skip onboarding and route using its saved role.
+- 4b. Session expires later or user logs out: clear/revoke session and return to sign-in; protected requests receive unauthorized status.
+
+**Special requirements**
+
+Production authentication must use HTTP-only cookies, CSRF protection, server-side role checks and HTTPS. The local demo account selector is explicitly a development substitute and must be disabled before hosting publicly.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-01&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-01 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-01-main.png)
+
+![UC-01 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-01-alt.png)
+
+---
+
+### UC-02: Discover and match a peer mentor
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-02 |
+| **Use-case name** | Discover and match a peer mentor |
+| **Actor(s)** | Student (AC-1) |
+| **Supporting actors** | LLM provider for compatibility explanation (target) |
+| **Description** | Find mentors whose subjects, syllabus coverage, scope and availability match the learner goal; inspect transparent compatibility rationale before booking. |
+| **Preconditions** | User is authenticated; mentor catalogue is available. Matching does not require a successful AI response to show ordinary search results. |
+| **Trigger** | Learner opens Discover or enters a course/subject. |
+| **Postconditions — success** | Matching mentor cards and profile details are displayed; the learner may proceed to UC-03. |
+| **Postconditions — failure** | No private credentials or false verification badge is exposed; search terms remain available for correction. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Enter subject/course code and learning goal. | Search public mentor profiles and relevant syllabus tags. |
+| 2 | Apply school level, verified status, rating and availability filters. | Update results and applied-filter summary. |
+| 3 | Browse mentor cards. | Show scope, badge status, availability and compatibility rationale. |
+| 4 | Open a profile. | Display mentoring boundaries, public credentials summary and reviews. |
+| 5 | Choose Book this mentor. | Open UC-03 with the selected mentor. |
+
+**Alternative and exception flows**
+
+- 2a. No results: show a clear empty state, keep search terms and offer Clear filters.
+- 2b. Invalid or overlong query: explain allowed input before searching.
+- 3a. AI timeout or malformed response: show normal filtered results with compatibility explanation unavailable; offer retry.
+- 3b. Pending credential verification: label the profile pending and never show a verified badge.
+- 4a. Profile removed/suspended or changed while browsing: refresh results and explain why booking is unavailable.
+- 5a. Selected availability was taken: UC-03 refreshes slots and asks for a different time.
+
+**Special requirements**
+
+Only public mentor data is searchable. Compatibility is a suggestion, not a verified guarantee. Search latency and catalogue-size goals require separate measurement; the prototype does not prove them.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-02&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-02 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-02-main.png)
+
+![UC-02 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-02-alt.png)
+
+---
+
+### UC-03: Book and manage a conflict-free session
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-03 |
+| **Use-case name** | Book and manage a conflict-free session |
+| **Actor(s)** | Student (AC-1), Mentor (AC-2) |
+| **Supporting actors** | External calendar / Meet services and optional brief assistant are future integrations, not called by PA3 |
+| **Description** | Let a mentor publish availability and a learner reserve a future session, save a study brief, view the booking and cancel it without double-booking. |
+| **Preconditions** | Mentor has published a future slot. Learner is authenticated. PA3 uses a seeded synthetic account; server derives account and role from its HTTP-only session cookie. |
+| **Trigger** | Mentor publishes availability or learner selects an available slot. |
+| **Postconditions — success** | Exactly one confirmed booking is persisted for the selected slot; only its learner and assigned mentor can view it. Cancellation preserves history and releases the slot. |
+| **Postconditions — failure** | No conflicting or unauthorized booking is saved; an expired/foreign hold produces a visible conflict and refreshed availability. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Mentor enters a future start time and publishes a 60-minute slot. | Validate role, future time and non-overlap; persist the availability. |
+| 2 | Learner selects a free future slot. | Acquire a database row lock and create a learner-owned hold expiring after ten minutes. |
+| 3 | Enter a topic and optional questions in the study brief. | Validate topic length and notes length; display selected time and remaining hold. |
+| 4 | Confirm booking. | Recheck slot/hold in a database transaction; save one confirmed booking and clear the hold. |
+| 5 | Refresh or return to My bookings. | Load the saved booking from PostgreSQL using participant-only access. |
+| 6 | Download calendar file, if desired. | Return an ICS file for the confirmed booking; no email, Meet link or external calendar sync is claimed. |
+
+**Alternative and exception flows**
+
+- 1a. Learner attempts to publish: reject with forbidden status; only mentors can publish.
+- 1b. Past/invalid time or overlapping mentor availability: reject with validation/conflict feedback; preserve form input.
+- 2a. Another learner holds or has booked the slot: reject with conflict; refresh choices and return to step 2.
+- 2b. Slot no longer exists or is in the past: mark it unavailable and ask for another slot.
+- 3a. Topic is blank/too short/too long or notes exceed the limit: explain the invalid field; do not save.
+- 4a. Hold expires or belongs to another learner: reject; select and hold an available slot again.
+- 4b. Concurrent or repeated confirmation: a row lock and unique confirmed-booking constraint allow one booking; subsequent requests report conflict.
+- 4c. API/database/network failure: show failure; keep study-brief input, refresh saved bookings before retrying an uncertain submission.
+- 5a. Another learner guesses a booking ID: return no record; prevent read, calendar export and cancellation.
+- 5b. Session expired: require sign-in again; existing persisted booking remains unchanged.
+- 5c. Learner cancels a future booking: request confirmation, save Cancelled, retain history and release the slot; repeated cancellation is harmless.
+- 5d. Learner keeps the session after opening cancellation confirmation: return without changing it.
+- 5e. Mentor attempts cancellation, or learner attempts to cancel a past session: reject according to the local API policy.
+- 6a. Booking was cancelled before export: no confirmed calendar file is available.
+
+**Special requirements**
+
+The implemented stack is React/Next.js, Python FastAPI and PostgreSQL with row-level policies on bookings. Slot state refreshes every ten seconds; final conflict checks are transactional, not browser-only. Calendar export is an ICS download. Google SSO, notifications, Meet generation and external calendar synchronization remain target product capabilities. Tests must separately verify contention, participant isolation, cancellation and persistence.
+
+**Prototype / implementation screen evidence**
+
+The following are screenshots of the implemented local booking group, not provider-integrated production screens. The manual brief, demo sign-in, local calendar download and stated limits are visible in the UI.
+
+![Actual local booking: selected slot and server-backed hold](../analysis-and-design/screenshots/pa3/booking-held.png)
+
+![Actual local booking: confirmed persisted session](../analysis-and-design/screenshots/pa3/booking-confirmed.png)
+
+![Actual local booking: cancelled record and released slot](../analysis-and-design/screenshots/pa3/booking-cancelled.png)
+
+---
+
+### UC-04: Collaborate in the private study workspace
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-04 |
+| **Use-case name** | Collaborate in the private study workspace |
+| **Actor(s)** | Student (AC-1), Mentor (AC-2) |
+| **Supporting actors** | LLM provider for optional formatting only (target) |
+| **Description** | Use a two-person shared text/code/math workspace and whiteboard during human-led peer mentoring. Meowtor supports formatting and revision tags, not homework solving. |
+| **Preconditions** | User is an authorized participant of a confirmed session; the workspace is open for the session. |
+| **Trigger** | Participant opens the study workspace from a confirmed session. |
+| **Postconditions — success** | Notes, whiteboard content and revision tags are saved with participant ownership and available for UC-05. |
+| **Postconditions — failure** | Unauthorized users receive no session content; unsaved edits are identified for recovery rather than silently overwritten. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Open the session workspace. | Check participant access and show notes, whiteboard and presence. |
+| 2 | Learner describes the question; mentor guides the discussion. | Display a shared text/code/math editor and whiteboard. |
+| 3 | Edit notes or draw an explanation. | Synchronize authorized changes and indicate save/sync state. |
+| 4 | Optionally mark #quiz or #flashcard content, or request formatting. | Store revision tags; format written content without teaching or solving homework. |
+| 5 | Choose End session. | Save workspace content and continue to UC-05. |
+
+**Alternative and exception flows**
+
+- 1a. User is not a session participant or session is unavailable: deny access without exposing content.
+- 1b. Peer has not joined: show waiting state; allow permitted local preparation.
+- 3a. Connection drops: show offline/unsaved status and offer reconnection; preserve recoverable local edits.
+- 3b. Concurrent edit conflict: show a conflict/recovery state; do not silently overwrite another participant.
+- 3c. Drawing unavailable or user cannot drag: provide text/keyboard alternatives and retain existing notes.
+- 4a. AI unavailable or request is unsafe/asks for homework answers: explain the limitation; keep human collaboration usable.
+- 5a. Save fails: keep the workspace open, identify unsaved work and offer retry/export before ending.
+
+**Special requirements**
+
+No audio/video recording or transcription is performed by this workspace. Live synchronization and whiteboard persistence are target requirements illustrated by UI prototypes, not working PA3 backend features. Participant-only access, recoverable edits and accessible drawing alternatives must be verified when implemented.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-04&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-04 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-04-main.png)
+
+![UC-04 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-04-alt.png)
+
+---
+
+### UC-05: Complete session and generate revision assets
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-05 |
+| **Use-case name** | Complete session and generate revision assets |
+| **Actor(s)** | Mentor (AC-2), Student (AC-1) |
+| **Supporting actors** | LLM provider (target) |
+| **Description** | Close the human-led session, preserve its notes, then generate a concept summary, three-day study plan, diagnostic quiz and flashcards from authorized written content. |
+| **Preconditions** | An authorized participant has a session to complete; session notes or wrap-up notes may be supplied. Only permitted written content is sent for generation. |
+| **Trigger** | Participant chooses End session and reviews the wrap-up. |
+| **Postconditions — success** | Session is completed and notes retained. Valid generated assets are linked to that session; the learner can self-test and optionally proceed to UC-08. |
+| **Postconditions — failure** | Completion and notes remain saved even if AI generation fails; no invented success state or unusable output is presented as complete. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Review the saved notes and submit wrap-up. | Validate participant access; save session as completed independently of AI. |
+| 2 | Request revision assets from authorized notes. | Generate a summary and three-day plan, three to five diagnostic questions and flashcards. |
+| 3 | Inspect the generated assets. | Show each asset with its session source and an AI-generated label. |
+| 4 | Answer quiz questions and flip/rate flashcards. | Show answer feedback and record permitted revision progress. |
+| 5 | Optionally choose Leave a review. | Open the optional UC-08 extension; otherwise return to session history. |
+
+**Alternative and exception flows**
+
+- 1a. No notes: request a short wrap-up or finish without generation; do not fabricate a summary.
+- 1b. Completion/save fails: preserve text and retry; do not show Completed prematurely.
+- 2a. AI timeout, rate limit or provider failure: retain completed session and offer Retry generation.
+- 2b. Invalid/malformed/irrelevant output: reject it and offer retry; show no invented generated assets.
+- 2c. Repeated generation request: reuse or version assets safely; avoid duplicate progress/reward events.
+- 3a. Learner spots an incorrect generated statement: flag/correct it and seek mentor clarification; AI is not authoritative.
+- 4a. User leaves before finishing quiz: retain supported progress and permit return; incomplete questions do not count as mastered.
+- 5a. Review already exists or learner skips it: show existing feedback or return to history; completion is unaffected.
+
+**Special requirements**
+
+AI output is grounded in written session notes and remains labeled. Generation must not require audio/video capture or replace human teaching. Provider latency, safe content, structured output and privacy need behavioral verification; prototypes alone do not establish these properties.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-05&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-05 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-05-main.png)
+
+![UC-05 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-05-alt.png)
+
+---
+
+### UC-06: Publish mentor profile, scope and availability
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-06 |
+| **Use-case name** | Publish mentor profile, scope and availability |
+| **Actor(s)** | Mentor (AC-2) |
+| **Supporting actors** | Administrator (AC-3) for verification; object storage for credentials (target) |
+| **Description** | Publish a truthful mentor profile describing subjects, teaching boundaries, credentials and open hours, then request credential verification. |
+| **Preconditions** | Mentor is authenticated and authorized to edit their own profile. |
+| **Trigger** | Mentor opens Edit mentor profile. |
+| **Postconditions — success** | Profile and permitted availability are saved; verification status is Pending until UC-10 approves it. Public profile does not expose private credential documents. |
+| **Postconditions — failure** | Invalid data is not published; draft inputs are retained and no verified badge is awarded. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Enter biography, course coverage and what is in/out of mentoring scope. | Validate required fields and display a public-profile preview. |
+| 2 | Attach required credential documents. | Validate file metadata and upload through protected storage. |
+| 3 | Add future availability. | Check valid times and overlaps; save permitted slots. |
+| 4 | Submit profile for verification. | Persist profile with Pending status and create a verification request. |
+| 5 | Inspect the published preview. | Show public scope, availability and pending status while credentials remain private. |
+
+**Alternative and exception flows**
+
+- 1a. Required fields missing or invalid: mark fields and preserve draft.
+- 1b. User tries to edit another mentor: deny access.
+- 2a. Unsupported/oversized credential or upload failure: explain error; retry without publishing an incomplete verification request.
+- 3a. Past or overlapping availability: reject conflicting times and preserve the rest of the draft.
+- 4a. Existing request is pending: show its status instead of creating duplicate requests.
+- 4b. Previously rejected credentials: show the reason and permit corrected resubmission.
+- 4c. Saving fails or session expires: retain recoverable draft and require retry/sign-in; do not claim publication.
+
+**Special requirements**
+
+Badge status comes only from administrator verification. File access must be limited to the mentor and authorized reviewers. The local PA3 booking screen implements availability publication; the broader profile/credential flow is a UI prototype.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-06&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-06 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-06-main.png)
+
+![UC-06 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-06-alt.png)
+
+---
+
+### UC-07: Share and access course resources
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-07 |
+| **Use-case name** | Share and access course resources |
+| **Actor(s)** | Mentor (AC-2) for upload; Student (AC-1) for browse/download |
+| **Supporting actors** | Object storage such as Cloudflare R2 (target) |
+| **Description** | Let mentors publish course-tagged PDF study materials and learners search, preview and download relevant resources. |
+| **Preconditions** | Uploader is an authenticated mentor with a published profile; learner has access to the resource catalogue. Uploads are permitted PDF files up to the documented 50 MB limit. |
+| **Trigger** | Mentor chooses Upload resource or learner opens the resource library. |
+| **Postconditions — success** | Validated resource metadata links to a stored object, or an authorized learner receives the selected resource. Download/upvote events use the agreed deduplication policy. |
+| **Postconditions — failure** | Invalid or failed uploads do not create a public broken resource record; inaccessible files remain protected. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Mentor selects a PDF and enters title, course/week and topic. | Validate metadata, file type, size and uploader role. |
+| 2 | Confirm upload. | Issue a short-lived upload URL, store the object, then finalize resource metadata. |
+| 3 | Learner searches by course/topic. | List available resources and applied filters. |
+| 4 | Open a resource preview and select Download. | Check resource availability and return an authorized object/download URL. |
+| 5 | Optionally bookmark or upvote. | Save one permitted user action and reflect its state. |
+
+**Alternative and exception flows**
+
+- 1a. Missing title/course, non-PDF or oversized file: reject with field/file feedback.
+- 1b. Learner tries to upload as mentor: deny the action.
+- 2a. Upload URL expires: obtain a new authorized URL and retry.
+- 2b. Network/object-store failure: retry/resume when supported; do not publish unverified metadata.
+- 2c. Object stored but finalization fails: retain recoverable state and clean unreferenced objects according to retention policy.
+- 3a. No matching resources: show empty state and Clear filters.
+- 4a. Resource removed/moderated or URL expired: explain unavailability and refresh/reissue if still authorized.
+- 5a. Repeated bookmark/upvote: show existing state without duplicate credit; removal reverses only the current user action.
+
+**Special requirements**
+
+Use private credential storage separately from public study resources. Validate content and authorization on the server; client file checks alone are insufficient. Course resource backend, object storage and counters are target requirements represented by prototypes.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-07&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-07 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-07-main.png)
+
+![UC-07 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-07-alt.png)
+
+---
+
+### UC-08: Rate and review mentor
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-08 |
+| **Use-case name** | Rate and review mentor |
+| **Actor(s)** | Student (AC-1) |
+| **Supporting actors** | Mentor public profile / reputation service (target) |
+| **Description** | Collect feedback from the actual learner of a completed session and update the mentor rating without duplicate reviews or reward events. |
+| **Preconditions** | Learner is authenticated, owns the completed session and has not submitted a review for it. |
+| **Trigger** | Learner chooses Leave a review after completion (UC-05 extension point). |
+| **Postconditions — success** | One review is stored against the completed session; rating aggregates and configured reputation events are updated. |
+| **Postconditions — failure** | No duplicate or unauthorized review is created; rejected content is explained. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Open review form for the completed session. | Verify eligibility and show the mentor/session context. |
+| 2 | Rate clarity, patience and punctuality from one to five; enter a comment. | Validate values and comment limits. |
+| 3 | Submit feedback. | Persist a unique review for that learner/session and update aggregates. |
+| 4 | View confirmation. | Display submitted review and refreshed reputation summary. |
+
+**Alternative and exception flows**
+
+- 1a. Session not completed or learner is not the participant: deny review and explain eligibility.
+- 1b. Review already exists: display existing feedback instead of a second form.
+- 2a. Missing/out-of-range rating or invalid comment: mark input and retain draft.
+- 3a. Concurrent duplicate submit: return existing result without duplicate rating/reward events.
+- 3b. Network failure: check saved review before retrying an uncertain submission.
+- 3c. Abusive/private content violates moderation rules: reject or flag under agreed policy and explain next action.
+
+**Special requirements**
+
+One review per eligible session is enforced on the server. Reputation badge rules and Koban reward values remain explicit product decisions and must not be inferred from a prototype number.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-08&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-08 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-08-main.png)
+
+![UC-08 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-08-alt.png)
+
+---
+
+### UC-09: Track study progress
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-09 |
+| **Use-case name** | Track study progress |
+| **Actor(s)** | Student (AC-1), Mentor (AC-2) |
+| **Supporting actors** | None beyond internal analytics data |
+| **Description** | View personal learning or mentoring activity, upcoming sessions, study hours and supported revision trends without exposing another user’s private data. |
+| **Preconditions** | User is authenticated; history may be empty. |
+| **Trigger** | User opens Analytics and selects a period. |
+| **Postconditions — success** | An authorized dashboard shows available metrics with their time period and source, or a meaningful empty state. |
+| **Postconditions — failure** | No fabricated measurements are shown as personal history; stale/error data is labeled. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Open the analytics view. | Select the role-specific authorized dataset. |
+| 2 | Choose a time range. | Aggregate completed sessions, permitted reviews and revision progress for that period. |
+| 3 | Inspect metrics and upcoming sessions. | Show hours, topics and confidence/progress where source data supports them; mentor sees teaching/feedback trends. |
+| 4 | Open a related session or revision item. | Navigate to the authorized underlying record. |
+
+**Alternative and exception flows**
+
+- 1a. No history: show zero/empty states and Find your first mentor or Publish availability.
+- 2a. Invalid date range: explain the problem and retain previous valid selection.
+- 2b. Source data delayed or aggregation unavailable: label stale data and offer retry rather than inventing totals.
+- 3a. Only some sources exist: show available metrics and label unavailable ones.
+- 4a. Record removed or not authorized: deny access and refresh the summary.
+
+**Special requirements**
+
+Show calculation basis and selected period. “Mastered” topics need an agreed evidence rule; a completed session alone does not prove mastery. Dashboard numbers in UI prototypes are synthetic.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-09&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-09 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-09-main.png)
+
+![UC-09 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-09-alt.png)
+
+---
+
+### UC-10: Verify mentor credentials
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-10 |
+| **Use-case name** | Verify mentor credentials |
+| **Actor(s)** | Administrator (AC-3) |
+| **Supporting actors** | Mentor applicant (AC-2); protected object storage (target) |
+| **Description** | Review submitted credential evidence and approve or reject a verification request with an audit trail. |
+| **Preconditions** | Authorized administrator is signed in; a pending request exists. Credential access is restricted to authorized reviewers. |
+| **Trigger** | Administrator opens the verification queue. |
+| **Postconditions — success** | Approval enables the verified badge; rejection retains no verified badge and records a reason. Applicant can see the outcome. |
+| **Postconditions — failure** | No unreviewed credential is marked verified; failed or conflicting decisions leave a clear state. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Select a pending request. | Display applicant context, credential metadata and protected document preview. |
+| 2 | Inspect evidence and choose Approve. | Validate admin authority and ensure the request is still pending. |
+| 3 | Confirm the decision. | Save Verified status and reviewer/time audit data; enable the public badge. |
+| 4 | Return to the queue. | Remove the resolved request from pending items and show its recorded outcome. |
+
+**Alternative and exception flows**
+
+- 1a. Queue empty: display No pending requests.
+- 1b. Non-admin requests credentials: deny access without exposing documents.
+- 1c. Preview URL expired or file missing: retry protected access; do not approve unread evidence.
+- 2a. Evidence unreadable, inconsistent or tampered: choose Reject, enter a mandatory reason, save Rejected and invite corrected resubmission.
+- 2b. Missing rejection reason: block rejection and highlight the reason field.
+- 3a. Another administrator already resolved the request: show the latest state and prevent overwriting it silently.
+- 3b. Save/notification failure: preserve the decision audit state; distinguish an unsaved decision from a saved decision awaiting notification.
+
+**Special requirements**
+
+Every decision requires an audit entry and server-side admin authorization. Review-turnaround targets are operational goals, not measured PA3 results. Credential review is a UI prototype in this increment.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-10&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-10 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-10-main.png)
+
+![UC-10 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-10-alt.png)
+
+---
+
+### UC-11: Moderate content and manage catalogue
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-11 |
+| **Use-case name** | Moderate content and manage catalogue |
+| **Actor(s)** | Administrator (AC-3) |
+| **Supporting actors** | Reported content owner; reporting user (target notifications) |
+| **Description** | Investigate reports, apply proportionate moderation decisions and maintain accurate course codes/tags used by search and resources. |
+| **Preconditions** | Authorized administrator is authenticated. A report or catalogue-maintenance task may be available. |
+| **Trigger** | Administrator opens reports or course catalogue maintenance. |
+| **Postconditions — success** | Moderation action/reason is audited and content visibility updated; valid catalogue edits are saved without breaking existing references. |
+| **Postconditions — failure** | Unauthorized or invalid actions do not change content/catalogue state; unresolved items remain visible for follow-up. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Open reports queue and inspect an item. | Show report context, current visibility and relevant history. |
+| 2 | Choose Dismiss, Warn, Hide or Suspend and enter a reason. | Validate authority and required reason; show confirmation for impactful actions. |
+| 3 | Confirm decision. | Persist action/audit record and update relevant visibility/account state. |
+| 4 | Open catalogue and add/correct/retire a course code. | Validate unique code, name and affected references; save the permitted update. |
+| 5 | Inspect the updated queue/catalogue. | Show saved state and notification status without claiming unsent delivery. |
+
+**Alternative and exception flows**
+
+- 1a. No reports: show empty queue; catalogue maintenance remains available.
+- 1b. Non-admin access: deny protected data/actions.
+- 2a. Insufficient evidence: dismiss or leave pending with a reason rather than hide content automatically.
+- 2b. Missing reason or invalid action: preserve selection and request correction.
+- 2c. Administrator abandons confirmation: make no change.
+- 3a. Item already changed/deleted by another administrator: refresh current state and require reconsideration.
+- 3b. Save fails: keep item unresolved and offer retry; distinguish notification failures after a saved action.
+- 4a. Duplicate/blank course code or invalid name: reject with field feedback.
+- 4b. Course has linked mentors/resources: retire or migrate references under the agreed policy; do not delete silently.
+- 4c. Catalogue edit and moderation are separate tasks: administrator may complete either without the other.
+
+**Special requirements**
+
+Administrator permissions and an audit trail are mandatory. Destructive actions require visible confirmation. Moderation criteria, appeals and catalogue-retirement policy must be agreed by the team; prototypes do not establish implemented enforcement.
+
+**Prototype / implementation screen evidence**
+
+**UI prototype:** `/pa3-prototypes?uc=UC-11&state=main` and `state=alternative`. Screens show intended main-flow and alternative-flow states. Additional failures listed above follow the same error, retry or denied-access pattern and remain specified requirements.
+
+![UC-11 main-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-11-main.png)
+
+![UC-11 alternative-flow UI prototype](../analysis-and-design/screenshots/pa3/uc-11-alt.png)
+
+---
+
+## 5. Traceability and completeness check
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+| Vision functional group | Use-case coverage | Main and alternative UI evidence | Backend status in PA3 |
 | :--- | :--- | :--- | :--- |
-| FG1 | Account Registration and Role Setup | UC-01, UC-06 | UC-01 covers sign-in, onboarding, role/level selection and suspension. UC-06 covers the mentor capability of the same account. |
-| FG2 | Meowtor-Powered Mentor Discovery and Semantic Matching | UC-02, UC-06 | UC-02 covers real catalogue search/filter and mentor detail. Advanced semantic scoring is the `<<extend>>` stretch path, not a fabricated score. |
-| FG3 | Session Booking and Smart Schedule Coordinator | UC-03 | UC-03 covers the 10-minute hold, confirmation, expiry, cancellation and concurrency. |
-| FG4 | Two-Person Shared Academic Workspace | UC-04 | UC-04 covers participant-only workspace access, notes and the optional Meowtor dock. Whiteboard remains a stretch item. |
-| FG5 | AI Diagnostic Intake | UC-03 (included behaviour) | The study brief is produced by the intake path inside booking; a manual brief remains available when AI is unavailable. |
-| FG6 | Post-Session Concept Synthesis | UC-05 (extending behaviour) | Synthesis is requested after completion and cannot block session completion or data retention. |
-| FG7 | Practice Quiz and Flashcard Generator | UC-05, UC-09 | UC-05 produces the artifact; UC-09 displays progress derived from persisted events. |
-| FG8 | Ratings, Reputation Badges & Koban Rewards | UC-08, UC-09 | UC-08 covers learner-only review; UC-09 exposes derived progress. Reward rules require a separate policy decision. |
-| FG9 | Course Resource Repository | UC-07 | UC-07 covers authorized upload/download and metadata limits. |
-| FG10 | Admin Verification and Content Moderation | UC-10, UC-11 | UC-10 covers credential decisions; UC-11 covers reports, moderation and catalogue maintenance. |
-
-**Coverage claim:** all ten proposal groups map to at least one use case, and all eleven use cases map to at least one proposal group. UC-06 and UC-09 are intentionally cross-cutting and are not standalone proposal groups.
-
----
-
-## 4. Detailed Use Case Specifications
-*Author: Duc Nguyen | Review: Hao Lam | Edit: Dat Nguyen*
-
-### 4.0 Decisions applied in this PA3 revision
-
-| Decision | Applied value | Consequence |
-| :--- | :--- | :--- |
-| Cancellation cutoff | A participant may cancel until the session start time. After start time, cancellation is rejected. | UC-03 reopens the slot only when the booking was still cancellable. |
-| Notes collaboration | Optimistic version check using an expected version; real-time co-editing is not claimed. | UC-04 preserves a local draft and surfaces a conflict instead of silent last-write-wins. |
-| Session completion authority | Only the mentor may complete the session and submit wrap-up notes. | UC-05 rejects student and non-participant completion requests. |
-| Discovery matching | Deterministic catalogue filter and ordering. Advanced semantic scoring is an explicitly labelled stretch extension. | UC-02 never presents a fabricated AI percentage as a real feature. |
-| Functional-group baseline | 10 proposal functional groups mapped to 11 use cases. | §3.3 is the authoritative traceability table. |
-
-> These decisions are implementation baselines for PA3, not evidence that later PA4/PA5 features already exist. Any change must be recorded here and in the affected specification.
-
----
-
-### UC-01: Sign In and Role Onboarding
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-01 |
-| **Use Case Name** | Sign In and Role Onboarding |
-| **Primary Actor** | Student / Mentee (AC-1), Peer Mentor (AC-2) |
-| **Supporting Actors** | Google OAuth identity provider; application identity module |
-| **Description** | Gain authenticated access to a role-specific dashboard with a server-verified identity — open to any Google account, with no school or university domain restriction. |
-| **Preconditions** | User possesses any Google account (personal or school-issued), e.g. `minhtran2009@gmail.com`, and is not already signed in. |
-| **Postconditions (Success)** | Identity is verified server-side; an HTTP-only session cookie is set; a user record exists in `pending` or `active` state; the user is redirected to onboarding or to the dashboard matching their role. |
-| **Postconditions (Failure)** | No authenticated session is issued; any pending account row remains pending and reusable on a later retry; a friendly, non-technical error is displayed. |
-| **Trigger** | User clicks "Sign in with Google". |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | User opens Mentora and chooses Google SSO. | Landing page presents the sign-in option and the data-sharing notice. |
-| 2 | User selects their Google account (any domain) and grants consent. | The identity provider returns an authorization response to the registered callback URI. |
-| 3 | — | Application API verifies the token/authorization code signature, issuer, audience, expiry and CSRF `state`; no email-domain restriction is applied. |
-| 4 | — | API finds or idempotently creates the user record in `pending` state and issues an HTTP-only session cookie. |
-| 5 | — | First-time user is redirected to onboarding; an active returning user is redirected to their role dashboard. |
-| 6 | First-time user selects role (Student or Mentor) and school level (THPT or University) and submits. | API validates the role against an allowlist, stores the profile, activates the account and redirects to the matching dashboard. |
-| 7 | — | The login outcome is audited without storing tokens, authorization codes or raw provider payloads. |
-
-**Alternative Flows**
-
-- **2a. User denies consent or closes the provider window:** provider returns `access_denied`; API issues no session; UI shows "Sign-in cancelled" and the user remains on the landing page.
-- **2b. OAuth token revoked or authorization expired:** API rejects the token with `401`; no session is created; UI asks the user to sign in again.
-- **2c. Invalid signature, wrong issuer/audience or expired token:** API rejects with `401`; the failure is logged without the raw token; no user is created.
-- **2d. CSRF `state` mismatch, replay or missing state:** API rejects with `400`; no session or account is created; the user restarts sign-in.
-- **2e. Callback URI mismatch or authorization code already used:** API rejects with `400`; UI explains that sign-in expired; the user restarts.
-- **3a. Identity provider unavailable or times out:** API returns `503`; UI offers retry; no partial session or account activation.
-- **4a. Concurrent first logins with the same identity:** a uniqueness constraint on the verified identity ensures one user row; the second request reuses the same account instead of creating a duplicate.
-- **4b. Account is suspended:** API denies access, shows "Account under review" and the configured dispute contact; no dashboard data is returned.
-- **4c. Account is pending from an interrupted previous attempt:** the user resumes onboarding instead of creating a second account.
-- **5a. Session cookie cannot be set (browser policy or insecure transport):** UI reports that the browser blocked the session; no authenticated navigation occurs; HTTPS is required outside development.
-- **6a. Invalid or unsupported role/school level:** API returns a validation error; the account remains pending; the user corrects the selection.
-- **6b. User attempts to submit `admin` or another privileged role:** API rejects the request; the account remains pending; the attempt is audited.
-- **6c. Duplicate onboarding submission or double-click:** the operation is idempotent; an already-active account is not re-onboarded and is redirected to its dashboard.
-- **6d. Role change after activation:** rejected as a normal user action; role changes require an administrator action.
-- **7a. Protected route reached with an expired or revoked session:** user is redirected to sign-in with a safe return path; no protected data is rendered.
-- **7b. Open-redirect attempt in the return path:** absolute or protocol-relative return URLs are ignored; the user lands on the role dashboard.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Sign-in landing | `/login` | Default, loading, provider error, cancelled, suspended-account message |
-| Role onboarding | `/onboarding` | Default, validation error, duplicate submission, role-tampering error |
-| Forbidden | `/forbidden` | Wrong-role access explanation and safe return link |
-| Suspended | `/suspended` | Account-under-review message and dispute contact |
-
-**Special Requirements**
-
-- Identity is verified on the server; the client never decides its own role, account status or permissions.
-- No email-domain gating at any layer; TLS is required outside development; the session cookie is HTTP-only and not stored in `localStorage`.
-- Suspension and revocation are checked against the authoritative application record, not only against token expiry.
-- Rate limiting applies to sign-in and callback endpoints; logs exclude tokens, authorization codes and raw provider payloads.
-- Target first-contentful-paint is under 1.5 s on the supported browsers; the sign-in path must remain usable on mobile.
-
----
-
-### UC-02: Discover & Match a Peer Mentor
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-02 |
-| **Use Case Name** | Discover & Match a Peer Mentor |
-| **Primary Actor** | Student / Mentee (AC-1) |
-| **Supporting Actors** | Persisted catalogue/search service (profiles, subjects, availability); advanced semantic scoring is a stretch extension, not a baseline dependency |
-| **Description** | Find an active, permitted mentor whose real course coverage and schedule fit the mentee's need, then open the mentor profile and choose a slot. |
-| **Preconditions** | Student is authenticated (UC-01). The catalogue may legitimately be empty; that case is handled explicitly rather than hidden. |
-| **Postconditions (Success)** | Student sees persisted, authorized results and a real mentor profile, and can proceed to booking (UC-03). |
-| **Postconditions (Failure)** | Student sees an honest empty or error state; no invented mentor, review, availability or compatibility score is displayed. |
-| **Trigger** | Student selects "Find a Mentor" or enters a subject/course code. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Student enters a subject, school level, or course code (e.g., "Toán 12", "Vật lý 10", `IT3100 - Data Structures`). | API validates the query and returns only active, permitted mentor profiles from persisted data. |
-| 2 | Student applies facets: subject, school level, verified badge, rating, availability. | Deterministic filters are applied to the permitted result set and the response states the ordering rule used. |
-| 3 | Student browses mentor cards. | Cards show persisted fields: name, subjects/scope, verification state, rating if one exists, and open-slot summary. No AI percentage is shown unless the stretch scoring extension is enabled. |
-| 4 | Student opens a mentor profile. | Profile shows credentials, Mentee Scope, real reviews and open slots; unavailable sections are labelled, not fabricated. |
-| 5 | Student selects "Book this mentor" or a specific slot. | System transitions to UC-03. |
-
-**Alternative Flows**
-
-- **1a. Empty catalogue:** API returns an empty result; UI shows "No mentors are published yet" with a call to action, not a fake profile.
-- **1b. Unsupported or malformed course code:** API returns a validation error; UI explains the accepted format and keeps the user's input.
-- **1c. Course code is valid but unknown to the catalogue:** API returns no matches and suggests only real adjacent subjects; it does not invent mentoring offers.
-- **1d. Query is too short or empty:** API applies the documented minimum-length rule or returns the permitted default listing; no client-only filtering is treated as the source of truth.
-- **1e. School level is outside the supported values:** API rejects the filter and lists the supported values.
-- **2a. Filters produce no results:** UI preserves the applied filters, offers to clear them and shows the actual count (zero); it does not silently widen the search.
-- **2b. Invalid filter combination:** API normalizes or rejects the combination with a readable explanation; no silent fallback to sensitive data.
-- **2c. Large result set:** API applies the documented page size and returns a next-page cursor; the UI never silently truncates results.
-- **2d. Search service unavailable:** API returns `503`; UI shows a retry state; cached private data is not served.
-- **3a. Advanced semantic scoring unavailable or not enabled:** UI uses the deterministic ordering and labels it as rule-based; it never displays a fabricated percentage.
-- **3b. Rating is absent:** Card shows "No reviews yet" rather than a synthetic rating.
-- **4a. Mentor is unverified:** The verified badge is hidden; the profile may be browsable if policy permits, but it is clearly flagged as pending verification.
-- **4b. Mentor is suspended, inactive or outside policy:** The profile is excluded from results; direct access returns not-found or forbidden without leaking private data.
-- **4c. Mentor has no open slots:** Profile shows an honest "No open slots" state and does not offer a fake booking action.
-- **4d. Session expired or user unauthorized:** Request is rejected with `401`/`403`; UI redirects to UC-01 instead of rendering protected data.
-- **5a. Student opens a stale profile after a slot was booked:** Booking transition re-checks authoritative state in UC-03 and reports the conflict there.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Discovery feed | `/discover` | Loading, results, empty catalogue, no matches, invalid filter, service error, pagination |
-| Mentor profile | `/profile` | Verified, pending verification, no reviews, no open slots, unauthorized direct access |
-
-**Special Requirements**
-
-- Only active, permitted mentor profiles are returned; authorization is enforced on the server and cannot be bypassed by the client.
-- Results use persisted data. Seed accounts are explicitly synthetic and never presented as real mentors.
-- The target of "under 300 ms" applies to a defined catalogue size and measured environment; without that measurement it remains a target, not a guarantee.
-- Filters and keyboard operation meet the accessibility baseline; focus is visible and results announce changes.
-- ≤ 3 clicks from a result card to a booking action.
-- No invented AI compatibility percentage. If the stretch semantic extension is enabled later, its score must be labelled, explainable and backed by a real provider call.
-
----
-
-### UC-03: Book a Conflict-Free Session
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-03 |
-| **Use Case Name** | Book a Conflict-Free Session |
-| **Primary Actor** | Student / Mentee (AC-1) |
-| **Supporting Actors** | Peer Mentor (AC-2, recipient), meeting-link provider, optional AI intake, authoritative persistence/transaction layer |
-| **Description** | Acquire a short server-issued hold on an open slot, attach a study brief and convert the hold into exactly one confirmed booking, without double-booking either participant. |
-| **Preconditions** | Student completed UC-02; the mentor has published an open future slot; the student is authenticated and is not the mentor; a study brief can be drafted with AI or entered manually. |
-| **Postconditions (Success)** | The hold is converted to `Confirmed` and the slot becomes `Booked` in the same transaction; a session record exists or is provisioned idempotently; a meeting link is available; both participants see the authoritative booking. |
-| **Postconditions (Failure)** | No confirmed booking is persisted; an expired or released hold leaves the slot open; the student is prompted to select another slot; no half-written session or link is exposed. |
-| **Trigger** | Student selects a slot and clicks "Confirm booking" after reviewing the brief. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Student selects a duration (30 or 60 minutes) and an open slot on the mentor's calendar. | API returns the authoritative slot, the server time and the brief requirement; the client countdown is not yet authoritative. |
-| 2 | Student requests the slot. | API starts a transaction, locks the slot row, samples database wall time **after** acquiring the lock, reclaims an expired hold if safe, and inserts a `held` booking with `expires_at = server_now + 10 minutes`; the transaction commits immediately. |
-| 3 | — | UI displays a countdown derived from the server `expires_at`; the student drafts the study brief through Meowtor intake or manually. |
-| 4 | Student submits the brief and confirms before expiry. | API starts a second transaction, locks the same slot row, samples wall time after the lock, and verifies hold ID, holder identity, `held` status and `server_now < expires_at`. |
-| 5 | — | The hold is converted to `Confirmed` and the slot to `Booked` in one atomic step; the session record is created idempotently. |
-| 6 | — | A meeting link is provisioned, both participants can see the booking, and the mentor is notified. |
-| 7 | — | Any refresh or reload reconciles the client to the persisted server state rather than to a local timer. |
-
-**Alternative Flows**
-
-- **1a. Slot is in the past or starts too soon:** API rejects the hold with `409`; UI explains the rule and offers the next open slots.
-- **1b. Student tries to book their own mentor slot:** API returns `403`; no hold is created.
-- **1c. Slot belongs to a suspended or inactive mentor:** API returns not-found or conflict; no private data is leaked.
-- **2a. Slot is already held by another learner and the hold is still live:** API returns `409 Conflict`; the UI shows "This slot is temporarily held by another learner" and offers alternatives.
-- **2b. Slot is already confirmed:** API returns `409`; no second booking is created.
-- **2c. Two learners request the same slot in the same millisecond:** the row lock serializes the transactions; exactly one acquires the hold, the other receives `409`; the database constraint remains the final guard.
-- **2d. An expired hold exists on the slot:** the transaction reclaims it only if it is genuinely expired under server time; then the new hold may proceed; otherwise the request loses with `409`.
-- **2e. Hold creation fails after the lock:** the transaction rolls back; no partial booking, slot status change or session row remains.
-- **2f. Deterministic lock order is violated across multiple rows:** the transaction retries a bounded number of times or fails cleanly; no deadlock is exposed as a success.
-- **3a. Student cannot produce a brief:** a manual brief is accepted; Meowtor is optional and its unavailability does not block booking.
-- **3b. AI intake times out or is unavailable:** UI switches to manual entry and preserves what the student already typed; the hold continues to count down.
-- **4a. Hold has expired before confirmation:** API returns `409 expired`; the hold is released and the slot reopens; UI tells the student to select the slot again; no booking is created.
-- **4b. Confirmation request starts before expiry but obtains the row lock after expiry:** API samples wall time after the lock and rejects with `409`; this is the critical expiry-after-lock test.
-- **4c. Student submits confirmation twice (double-click or retry):** the operation is idempotent for the same holder and returns the existing confirmed booking; no duplicate booking or session is created.
-- **4d. A different user tries to confirm someone else's hold:** API returns `403`; the hold remains unchanged for its legitimate holder.
-- **4e. Network drops after the server commits:** the client retries with the same idempotency key; the server returns the committed result rather than creating a second booking.
-- **5a. Learner already has an overlapping confirmed booking with another mentor:** API rejects the request with `409`; the cross-mentor learner collision check runs in the same transaction.
-- **5b. Mentor's slot overlaps another active slot or booking:** the database constraint rejects the write; no inconsistent availability is persisted.
-- **5c. Session provisioning fails after the booking commits:** the booking remains confirmed; provisioning is retried idempotently and the failure is surfaced without losing the booking.
-- **5d. Cancellation before session start:** an authorized participant may cancel; the booking becomes `cancelled`; the slot reopens only if the cancellation policy permits and no other hold exists.
-- **5e. Cancellation at or after session start:** API rejects with `409`; the UI explains the cutoff; no slot is reopened.
-- **5f. Mentor edits or removes a slot that is held or booked:** the edit is rejected or routed through the cancellation policy; a confirmed booking is never silently destroyed.
-- **5g. Timezone difference between browser and server:** storage and expiry use UTC/server time; the UI displays the user's timezone; the server remains authoritative.
-- **5h. Reclaim and confirmation race on the same slot:** both acquire the same slot lock in a deterministic order; only one outcome commits; the other receives a conflict.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Slot selection | `/booking` | Default, loading, slot unavailable, past slot, mentor unavailable |
-| Study brief | `/booking` | AI-assisted, manual fallback, AI unavailable, required-field error |
-| Hold countdown | `/booking` | Live countdown from server time, expiring, expired, release |
-| Confirmation | `/booking` | Confirming, confirmed, concurrent conflict, expired hold, retry |
-| Cancellation | `/booking` | Cancellable, cutoff reached, cancelled, reopen result |
-
-**Special Requirements**
-
-- The server clock is authoritative; the client countdown is display-only and must never be used to decide a state transition.
-- The hold is persisted with an expiry; a database transaction or connection is never held open while the student writes the brief.
-- The slot row is locked before checking or reclaiming a hold and before confirming; wall time is sampled after the lock is acquired.
-- One active hold or confirmed booking per slot; learner and mentor collisions are both tested with separate transactions.
-- Confirmation is idempotent and safe on retry; expired, cancelled and wrong-actor transitions return stable conflict/forbidden errors and leave persisted state unchanged.
-- Authorization is enforced on every operation; private booking data is never returned to a non-participant.
-- ≤ 3 clicks from the selected slot to confirmation; the booking screen remains usable on mobile and by keyboard.
-
----
-
-### UC-04: Conduct Private Study Session in the Shared Workspace
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-04 |
-| **Use Case Name** | Conduct Private Study Session in the Shared Workspace |
-| **Primary Actor** | Student / Mentee (AC-1), Peer Mentor (AC-2) |
-| **Supporting Actors** | Meeting-link provider, Meowtor (Socratic prompt guard), shared notes store |
-| **Description** | Hold a private one-to-one session with a shared notes workspace and optional guided AI assistance that never dumps finished answers. |
-| **Preconditions** | A booking exists with status `Confirmed` (UC-03); both participants are authenticated; the session is within its allowed join window. |
-| **Postconditions (Success)** | Notes are persisted with a version for UC-05; both participants saw the same persisted content; no audio or video was recorded. |
-| **Postconditions (Failure)** | The user's local draft is retained; the UI reports an unsaved or conflicting state; no unauthorized user gains access to notes. |
-| **Trigger** | Either participant clicks "Join session". |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | A participant clicks "Join session". | API verifies that the caller is a participant of a confirmed or in-progress booking and that the join window is valid. |
-| 2 | — | Workspace loads the persisted notes, their current version and the meeting link for the booking. |
-| 3 | Either participant edits notes or the scratchpad and saves. | Server compares the submitted expected version with the stored version, writes the next version, and returns the new version. |
-| 4 | Student optionally asks Meowtor a question (e.g., "Write my SQL for Lab 3"). | Prompt guard applies the Socratic policy and returns guiding questions, not a finished solution. |
-| 5 | Mentor ends the session and submits wrap-up notes (UC-05). | Session completion follows UC-05; the student cannot complete the session. |
-
-**Alternative Flows**
-
-- **1a. Non-participant or anonymous user attempts to join:** API returns `401`/`403`; no notes, meeting link or participant identity is exposed; UI redirects to sign-in or a forbidden page.
-- **1b. Booking is cancelled or already completed:** API denies entry with a clear state message; notes remain readable only under the retention policy.
-- **1c. Session has not started:** UI shows the scheduled time and does not open editing; the participant may return at the allowed join window.
-- **1d. Meeting link is missing or invalid:** UI offers link regeneration from the booking; notes remain usable if policy permits.
-- **2a. Notes load fails:** UI shows an error state and does not present stale content as current; retry is available.
-- **2b. Participant reconnects after a disconnect:** workspace reloads persisted notes and version, preserves the local draft and reconciles without silently discarding either side.
-- **3a. Concurrent save by the other participant:** the expected version no longer matches; server returns `409` with the current version and safe recovery metadata; the local draft is preserved for a deliberate merge or retry.
-- **3b. Duplicate save request:** idempotent handling returns the already-written version or a conflict; no duplicated content is appended.
-- **3c. Save fails or the network drops:** UI shows "not saved" rather than a false success; the draft remains local; retry is explicit.
-- **3d. User attempts last-write-wins silently:** rejected by the version check; the system never claims real-time co-editing when only optimistic concurrency is implemented.
-- **4a. Direct-answer or homework-completion request:** prompt guard refuses to emit the finished answer and replies with a leading diagnostic question.
-- **4b. Off-topic, unsafe or prompt-injection input:** input is sanitized and the model returns a policy notice; the exchange is not treated as teaching content.
-- **4c. AI provider timeout, quota or failure:** the workspace and notes continue to work; the UI shows AI unavailable and allows retry.
-- **4d. Unauthorized user attempts to call the AI endpoint directly:** API checks session participation before contacting the provider; the request is denied.
-- **5a. Student tries to complete the session:** rejected; only the mentor may complete (decision in §4.0).
-- **5b. Mentor completes while a save is in flight:** version check and completion are ordered so the last saved version is the one attached to the session; a stale save cannot overwrite completed notes.
-- **5c. Session completion fails after notes were saved:** notes remain persisted; completion is retried idempotently; the session is not marked complete on a failed write.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Study room | `/study-room` | Loading, participant view, unauthorized, not-started, reconnect, save pending, saved, conflict, AI unavailable, session completed |
-
-**Special Requirements**
-
-- Participant-only access is enforced on the server for every read, write and AI request.
-- Notes use an optimistic version check. Real-time multi-user co-editing is **not** claimed unless a synchronization protocol is implemented and tested with two clients and reconnects.
-- No in-meeting audio/video capture or speech-to-text recording occurs; private conversation stays between the participants.
-- Notes and drafts are protected in transit; secrets and note content are excluded from logs.
-- The workspace remains usable when the AI provider is unavailable, and AI output is clearly labelled as generated.
-- Token streaming, if used, targets under 800 ms to first useful response on the defined environment; this is a target, not a guarantee.
-
----
-
-### UC-05: Complete Session & Generate Study Synthesis
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-05 |
-| **Use Case Name** | Complete Session & Generate Study Synthesis |
-| **Primary Actor** | Peer Mentor (AC-2) — the only actor allowed to complete the session and submit wrap-up notes; Student (AC-1) consumes the result |
-| **Supporting Actors** | Meowtor AI adapter, artifact store, notification service |
-| **Description** | Close the session safely, retain the notes, and produce durable learning assets — a summary, a short study plan and 3–5 flashcards — without letting AI failure block completion. |
-| **Preconditions** | A session was conducted (UC-04) and is currently `in_progress`; the mentor is a participant; notes may exist in the workspace. |
-| **Postconditions (Success)** | The session is `completed`, the booking state is consistent, the notes version is retained, a ready AI artifact is linked to that version, and the student is notified. |
-| **Postconditions (Partial)** | The session is still `completed` and notes are preserved, but the AI artifact is `failed` with an explicit retry action; no mock output is shown. |
-| **Postconditions (Failure)** | The session is not marked complete if the completion write fails; notes remain persisted and the operation can be retried idempotently. |
-| **Trigger** | Mentor clicks "End session & submit notes". |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Mentor submits rough wrap-up notes or accepts the current workspace notes. | API verifies that the caller is the mentor participant and that the session is `in_progress`. |
-| 2 | — | API saves the notes with the expected version, marks the session `completed` and keeps the booking consistent in one transaction. |
-| 3 | — | API records an AI artifact request with the input notes version and returns a `pending` status to the client. |
-| 4 | — | AI adapter requests a bounded structured output: executive summary, 3-day plan and 3–5 flashcards; the request minimizes student data. |
-| 5 | — | Output is validated against the schema and stored as `ready`, linked to the source notes version. |
-| 6 | — | Mentor sees "Session completed"; student is notified that the learning assets are ready. |
-| 7 | Student reviews the summary, plan or flashcards. | Progress is derived from persisted completion and artifact events (UC-09). |
-
-**Alternative Flows**
-
-- **1a. Student or non-participant attempts completion:** API returns `403`; only the mentor may complete (decision in §4.0); no state changes.
-- **1b. Session does not exist:** API returns `404` without disclosing another user's session.
-- **1c. Session is not `in_progress` (scheduled, already completed or cancelled):** API returns `409`; a repeat completion of an already-completed session returns the existing idempotent result.
-- **1d. Duplicate completion request:** idempotent; no second completion event, duplicate artifact or duplicate reward is created.
-- **2a. Notes are empty:** the API falls back to the persisted workspace notes; if those are also empty, the session still completes with an explicit "no notes to synthesize" notice.
-- **2b. Notes version conflict at completion:** API rejects the completion with `409` and the current version; the mentor reconciles the draft and retries; the session is not silently completed with stale notes.
-- **2c. Completion write fails:** transaction rolls back; session remains `in_progress`; notes stay persisted; retry is safe.
-- **3a. AI is unavailable, over quota or times out:** session completion succeeds; artifact becomes `failed`; UI shows "Synthesis unavailable" with "Retry"; no fabricated summary or flashcards appear.
-- **3b. AI returns malformed or schema-invalid output:** output is rejected; artifact becomes `failed`; no partial artifact is displayed; retry is explicit.
-- **3c. AI returns unsafe or off-policy content:** output is rejected or sanitized according to policy; the failure is recorded; no unsafe content reaches the student.
-- **3d. Provider request would disclose unnecessary data:** input is minimized before sending; notes and prompts are excluded from logs; the request is denied if the data-sharing policy is not satisfied.
-- **4a. Student opens the artifact before it is ready:** UI shows `pending` and no mock content; polling or refresh reflects the persisted status.
-- **4b. Student opens the artifact after failure:** UI shows the failure and retry action; notes remain readable.
-- **4c. Unauthorized user requests the artifact or session notes:** API returns `403`; no private content is returned.
-- **5a. Retry after failure:** a new attempt is recorded; only one ready artifact per input version is presented; repeated retries cannot create duplicate rewards or progress events.
-- **5b. Notes change after the artifact was generated:** the artifact stays linked to its input version; it is not silently presented as describing newer notes.
-- **6a. Notification fails:** session and artifact remain persisted; notification is retried independently; the UI still shows the real state.
-- **7a. Review submitted before completion:** UC-08 eligibility check rejects it until the session is completed.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Post-session workspace | `/post-session` | Completing, completed, no notes, synthesis pending, synthesis ready, synthesis failed, retry |
-| Study room completion | `/study-room` | Mentor-only completion control, student read-only state, conflict, completion error |
-
-**Special Requirements**
-
-- Session completion is independent of AI success: a provider outage must never lose the session or notes.
-- Generated content is clearly labelled and linked to the source notes version; it is never presented as human-authored or as certain truth.
-- Output validation covers schema, required fields, item counts and unsafe content; malformed output is a failure, not a partial success.
-- Student data is minimized before provider calls and is not sent to public model training; secrets and raw prompts are not logged.
-- Artifacts and notes inherit participant-only authorization; another user cannot read them by guessing an identifier.
-- Completion and artifact creation are idempotent and safe on retry.
-
----
-
-### UC-06: Publish Mentor Profile & Scope
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-06 |
-| **Use Case Name** | Publish Mentor Profile & Scope |
-| **Primary Actor** | Peer Mentor (AC-2) |
-| **Supporting Actors** | Administrator (AC-3, for verification); authorized credential storage provider |
-| **Description** | Present an accurate mentor profile, Mentee Scope and future availability, and optionally request credential verification without claiming a verified badge before a decision exists. |
-| **Preconditions** | The user is authenticated (UC-01) and has the mentor capability; the account is not suspended. |
-| **Postconditions (Success)** | The profile and valid future slots are published under the current visibility policy; a verification request, if submitted, is queued for UC-10; the badge reflects the real decision state. |
-| **Postconditions (Failure)** | Validation errors are shown; nothing invalid is published; existing bookings and slots remain intact. |
-| **Trigger** | Mentor opens "My Profile" or completes onboarding. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Mentor enters profile fields, subjects/courses and teaching scope (e.g., target courses, exam prep, freshman guidance). | API validates ownership, field lengths, subject/course references and allowed values, then stores the profile. |
-| 2 | Mentor optionally attaches credential files through the authorized upload flow. | Files use private storage keys; only the mentor and authorized administrators can read them; metadata is stored only after a successful upload. |
-| 3 | Mentor defines future availability slots. | API validates start/end, timezone and overlap rules and persists the slots; a held or booked slot is not silently overwritten. |
-| 4 | Mentor publishes the profile. | Profile becomes visible under the current policy; if verification is pending or absent, the verified badge is hidden. |
-| 5 | Mentor optionally submits for verification. | Request is queued for UC-10 with a `pending` status; the public profile shows the true state and no verified claim. |
-
-**Alternative Flows**
-
-- **1a. Missing required profile field:** API returns validation errors; publishing and verification submission are blocked until corrected.
-- **1b. Unknown or malformed subject/course code:** API rejects the value and returns the accepted catalogue values; no invented subject is stored.
-- **1c. Unsupported school level or profile value:** API rejects the value and lists the supported options.
-- **1d. Field exceeds its length or contains unsafe markup:** API rejects or sanitizes the input; the stored profile never contains executable content.
-- **2a. File type or size is not allowed:** API rejects the upload before storage; the profile is unchanged.
-- **2b. Upload fails or is interrupted:** no orphan metadata is written; the mentor can retry; a partial file is not exposed.
-- **2c. Upload URL or authorization expires:** the flow issues a fresh authorized upload path; the mentor is not asked to publish an incomplete credential.
-- **2d. A non-owner requests a credential file:** API returns `403`; private storage keys are never returned in public profile metadata.
-- **3a. Slot start is in the past:** API rejects the slot; no invalid availability is persisted.
-- **3b. Slot end is before or equal to start:** API rejects the slot with a validation error.
-- **3c. Slot overlaps another active slot for the same mentor:** the database constraint rejects the write; the mentor sees the conflicting interval.
-- **3d. Mentor edits or removes a held or confirmed slot:** the write is rejected or routed through the cancellation policy; an active booking is never silently destroyed.
-- **3e. Browser timezone differs from stored timezone:** slots are stored in UTC and displayed in the mentor's selected timezone; the server remains authoritative.
-- **3f. Two edits race on the same slot:** the database constraint or version check makes one write fail cleanly; the mentor retries with fresh data.
-- **3g. Mentor tries to edit another mentor's profile or slot:** API returns `403`; ownership is enforced on the server.
-- **4a. Mentor publishes without verification:** allowed only if policy permits; the profile is clearly unverified and the badge is absent.
-- **4b. Account is suspended:** publishing and slot changes are denied; existing data is not exposed as active.
-- **4c. Dual-role account switches from learner to mentor:** mentor capabilities require the mentor role/capability; the user cannot gain another user's mentor permissions.
-- **4d. Profile is incomplete:** the public view hides unavailable sections and does not fabricate credentials, reviews or slots.
-- **5a. Duplicate verification submission:** idempotent; the existing pending request is returned; no duplicate queue item is created.
-- **5b. Verification was rejected:** the mentor may resubmit only with corrected evidence; the public profile remains unverified with the rejection state handled privately.
-- **5c. Administrator decision is pending:** the badge remains hidden; the profile does not claim verification.
-
-**UI Screens**
-
-| Screen | Route | Required states |
-| :--- | :--- | :--- |
-| Mentor profile editor | `/profile` | Default, validation errors, upload pending, upload failed, publishing, published, unverified, verification pending/rejected |
-| Availability editor | `/profile` | Empty, valid slots, past slot, inverted slot, overlap, held/booked slot, timezone |
-| Onboarding handoff | `/onboarding` | Mentor role selected, profile incomplete, continuation to profile |
-
-**Special Requirements**
-
-- Ownership and role checks are enforced on the server for every profile and slot write.
-- Availability invariants are enforced in the database as well as the UI: start before end, no overlapping active slots, no newly created past slots.
-- Verification state is never self-asserted: the badge comes from an administrator decision, and unverified profiles never display a verified claim.
-- Credential files are private to the mentor and authorized administrators; public metadata contains no private object URL.
-- Slot editing must not damage existing holds or bookings; the cancellation policy governs removal of an active slot.
-- The profile and availability screens remain usable with keyboard and on mobile widths.
-
----
-
-### UC-07: Upload Course Resource
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-07 |
-| **Use Case Name** | Upload Course Resource |
-| **Primary Actor** | Peer Mentor (AC-2) |
-| **Supporting Actors** | Cloudflare R2 (direct-to-storage), COURSES catalogue |
-| **Description** | Share a curated cheatsheet or past-exam walkthrough tagged by course week/topic. |
-| **Preconditions** | Mentor has a published profile; file is a PDF ≤ 50 MB. |
-| **Postconditions** | Material live in the course library with download counter initialized. |
-| **Trigger** | Mentor clicks "Upload resource". |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Mentor selects the PDF and target course/week. | `POST /api/materials/presigned-url` returns a temporary PUT URL (10-min expiry). |
-| 2 | Mentor's browser uploads the file directly to R2. | Backend RAM untouched; 200 OK returned. |
-| 3 | Mentor confirms metadata (title, course code). | `STUDY_MATERIALS` row inserted; material appears in the course library. |
-
-**Extensions**
-- **1a. Expired URL:** System issues a fresh presigned URL.
-- **2a. Upload failure:** Retry prompt shown; no orphan metadata written.
-
----
-
-### UC-08: Rate & Review Mentor
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-08 |
-| **Use Case Name** | Rate & Review Mentor |
-| **Primary Actor** | Student / Mentee (AC-1) |
-| **Supporting Actors** | Reputation Engine, Mentor's public profile |
-| **Description** | Provide multi-dimensional feedback that updates the mentor's reputation. |
-| **Preconditions** | Booking status is `Completed` (UC-05); student is the booking's mentee; no prior review exists for this booking. |
-| **Postconditions** | Review stored; `rating_avg` recalculated; verified badge thresholds re-evaluated. |
-| **Trigger** | Post-session screen or "Leave a review" prompt. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Student rates clarity, patience, and punctuality (1–5) and writes a comment. | Input validated. |
-| 2 | Student submits. | `REVIEWS` row inserted against the booking ID. |
-| 3 | — | Reputation engine recalculates the average and may award badges (e.g., "Top 5% Mentor in Algorithms"). |
-
-**Extensions**
-- **1a. Booking not completed:** Review option disabled.
-- **2a. Duplicate review:** System returns the existing review (idempotent).
-
----
-
-### UC-09: Track Study Progress Analytics
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-09 |
-| **Use Case Name** | Track Study Progress Analytics |
-| **Primary Actor** | Student / Mentee (AC-1), Peer Mentor (AC-2) |
-| **Description** | Visualize study hours, mastered topics, upcoming sessions, ratings, and retention trends. |
-| **Preconditions** | User authenticated; at least one completed session exists. |
-| **Postconditions** | Dashboard renders up-to-date metrics (read-only). |
-| **Trigger** | User opens "Dashboard" / "Analytics". |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | User opens the analytics view. | System aggregates bookings, flashcard decks, and reviews. |
-| 2 | — | Student sees hours, topics, upcoming sessions, confidence trend; mentor sees retention, teaching hours, and feedback trend. |
-
-**Extensions**
-- **1a. No history:** Empty-state illustrations with a call to action ("Find your first mentor").
-
----
-
-### UC-10: Verify Mentor Credentials
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-10 |
-| **Use Case Name** | Verify Mentor Credentials |
-| **Primary Actor** | Platform Administrator (AC-3) |
-| **Supporting Actors** | Peer Mentor (AC-2, applicant) |
-| **Description** | Confirm submitted grades/certificates before granting the verified badge. |
-| **Preconditions** | Admin authenticated with admin role; a pending verification request exists (from UC-06). |
-| **Postconditions** | Profile becomes `Verified` (badge shown in search) or `Rejected` with reason; applicant notified. |
-| **Trigger** | Admin opens the verification queue. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Admin reviews the applicant's uploaded credentials. | Documents displayed from R2 with metadata. |
-| 2 | Admin approves. | `is_verified = true`; badge enabled; applicant notified. |
-
-**Extensions**
-- **2a. Document tampered or unreadable:** Admin rejects with a mandatory reason; badge withheld; applicant may resubmit.
-
-**Special Requirements**
-- Target review turnaround < 24 hours; unverified profiles never display a verified badge (trust guarantee).
-
----
-
-### UC-11: Moderate Content & Manage Catalogue
-
-| Field | Description |
-| :--- | :--- |
-| **Use Case ID** | UC-11 |
-| **Use Case Name** | Moderate Content & Manage Catalogue |
-| **Primary Actor** | Platform Administrator (AC-3) |
-| **Description** | Keep community standards and the global course catalogue accurate. |
-| **Preconditions** | Admin authenticated with admin role. |
-| **Postconditions** | Reported items warned/hidden/suspended; course codes added, corrected, or retired. |
-| **Trigger** | Report received or catalogue maintenance scheduled. |
-
-**Main Flow (Basic Success Scenario)**
-
-| Step | Actor Action | System Response |
-| :---: | :--- | :--- |
-| 1 | Admin opens the reports queue. | Reported profiles/resources listed with context. |
-| 2 | Admin issues a warning, hides the item, or suspends the account. | Action logged; owner notified; UI updated. |
-| 3 | Admin edits the course catalogue (code, name, department). | Search facets and mentor course links refreshed. |
-
-**Extensions**
-- **1a. No reports:** Queue shows an empty state.
-
----
-
-## 5. Traceability to Product Features
-*Author: Duc Nguyen | Review: Hao Lam*
-
-| Use Case | Vision Doc Feature (Section 3) | Architecture Workflow (Section 4) |
-| :--- | :--- | :--- |
-| UC-01 | 3.1 Authentication & Role-Based Access Control | 4.1 Student Login and Role Onboarding |
-| UC-02 | 3.2 Mentor Discovery & Mutual Compatibility Matching | — |
-| UC-03 | 3.3 Interactive Booking & Smart Calendar Dispatcher | 4.2 Booking a Peer Tutoring Session |
-| UC-04 | 3.4 Private Study Room & 3.5 Meowtor AI Cat Companion | 4.3 Socratic AI Companion |
-| UC-05 | 3.6 Post-Session Synthesis & Adaptive Study Planner | 4.5 Post-Session Summary & Flashcard Generation |
-| UC-06 / UC-10 | 3.2 Verified credentials, 3.1 Role-based access | — |
-| UC-07 | 3.9 Resource Repository & Syllabus Notes Management | 4.4 Direct-to-R2 Study Material Upload |
-| UC-08 | 3.7 Peer Review, Rating & Reputation Management | — |
-| UC-09 | 3.8 Study Progress & Goal Analytics Dashboard | — |
-| UC-11 | 3.1 Role-Based Access Control (admin scope) | — |
+| 5.1 Authentication and role access | UC-01, UC-06, UC-10, UC-11 | Sign-in/onboarding, invalid login, mentor/admin screens | Demo sessions and API roles only; Google SSO pending |
+| 5.2 Mentor discovery and matching | UC-02, UC-06, UC-10 | Search/profile, empty results, pending credentials | Prototype |
+| 5.3 Booking and calendar dispatcher | UC-03, availability part of UC-06 | Actual hold/confirm/cancel screens; mentor publication | Local PostgreSQL-backed implementation; ICS export only |
+| 5.4 Shared notes and whiteboard | UC-04 | Collaborative text/drawing and connection-failure states | Prototype |
+| 5.5 Meowtor lifecycle assistance | UC-02, UC-03, UC-04, UC-05 | Match explanation, brief, formatting/tags, generation failure | Prototype; local booking brief is manual |
+| 5.6 Summary, plan, quiz and flashcards | UC-05 | Generated assets and failed-generation/retry states | Prototype |
+| 5.7 Review, rating and reputation | UC-08 | Review form and duplicate/ineligible state | Prototype |
+| 5.8 Progress analytics | UC-09 | Metrics and no-history state | Prototype |
+| 5.9 Resource repository | UC-07, UC-11 | Upload/browse/download and invalid upload/moderation | Prototype |
+
+Every use-case node in the model has a specification above. Each specification states actors, description, preconditions, ordered basic flow, alternative/exception flows, postconditions, special requirements and linked screenshots. The listed alternatives cover identified user, validation, authorization, concurrency and dependency failures; implementation may identify additional exceptions, which must be added rather than treated as impossible. Screens illustrate key main and alternative states, not an exhaustive screenshot for every described error. Prototype coverage and implemented functional coverage are deliberately reported separately.
+
+## 6. Open decisions and review status
+Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+- Apply the reconciled open Google-account policy consistently when production OAuth is implemented; mentor verification and admin-role assignment remain separate controls.
+- Confirm the final shared-workspace scope and retire contradictory legacy video/Socratic-teaching claims in dependent documents.
+- Decide provider integration, credential retention, cancellation cutoff, rewards/badges and collaboration conflict behavior before those target features are implemented.
+- Human team review is pending for this PA3 revision; author/reviewer/editor lines do not assert a review that has not occurred.
+- Final screenshot presence and PDF rendering must be checked after the prototype/booking capture jobs finish. A linked filename alone is not evidence of a rendered screen.

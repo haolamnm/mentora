@@ -1,0 +1,969 @@
+{
+  "title": "Sprint 4 · Five days to build Mentora end to end",
+  "sprint_id": 4,
+  "start": "2026-11-15",
+  "finish": "2026-11-19",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "owners": {
+    "Hao": {
+      "name": "Hao Lam",
+      "account_id": "712020:11d6d4bf-f40a-45f1-b622-e89fc2224886",
+      "reviewer": "Dat"
+    },
+    "Tri": {
+      "name": "Tri Le",
+      "account_id": "712020:22b2089f-6731-48d0-9870-da0287d34f87",
+      "reviewer": "Minh"
+    },
+    "Minh": {
+      "name": "Nguyen Minh Duc",
+      "account_id": "712020:8e5ebad2-929f-4ccb-b396-e605db9c6efd",
+      "reviewer": "Tri"
+    },
+    "Dat": {
+      "name": "Dat Nguyen",
+      "account_id": "712020:bb5f79b6-0ae4-4c28-b933-110501526fea",
+      "reviewer": "Van"
+    },
+    "Van": {
+      "name": "Van Phu Duc",
+      "account_id": "712020:09e23b06-622a-4753-9748-680413dc0cf8",
+      "reviewer": "Hao"
+    }
+  },
+  "tasks": [
+    {
+      "id": "S4-01",
+      "day": 1,
+      "owner": "Hao",
+      "parent": "SCRUM-44",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Agree API boundaries and design-pattern contracts",
+      "scope": "Record Client–Server boundaries, Repository interfaces, Service Layer transactions, Strategy matching and Adapter AI contracts in docs/analysis-and-design/software_architecture_document.md; publish request/response examples used by parallel owners.",
+      "acceptance": "Each interface has owner, input/output/error shapes and consumer; patterns solve named problems and are targets until code exists.",
+      "depends_on": [],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-53"
+    },
+    {
+      "id": "S4-02",
+      "day": 1,
+      "owner": "Hao",
+      "parent": "SCRUM-44",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Draw C4 context and subsystem views",
+      "scope": "Update C4 Level 1 and Level 2 Mermaid diagrams and technology rationale using current backend/app.py and ui-prototype/src; separate implemented systems from planned integrations.",
+      "acceptance": "Actors, trust boundaries, responsibilities and protocols explained; diagrams render and do not claim imaginary cloud deployment.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-54"
+    },
+    {
+      "id": "S4-03",
+      "day": 1,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 3,
+      "use_cases": "UC-01",
+      "functional_groups": "FG1",
+      "title": "Connect sign-in and onboarding screens",
+      "scope": "Replace prototype account selection with API-connected sign-in/onboarding views; include learner/mentor choice, profile fields and return navigation.",
+      "acceptance": "Real account persists across refresh; loading, denied consent, expiry and validation states work; admin cannot be self-selected.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-55"
+    },
+    {
+      "id": "S4-04",
+      "day": 1,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 2,
+      "use_cases": "UC-02,06",
+      "functional_groups": "FG2",
+      "title": "Build discovery UI against agreed API shapes",
+      "scope": "Replace hard-coded mentor cards/filter logic in ui-prototype/src/app/discover/page.tsx with API client and reusable result/profile components.",
+      "acceptance": "Search, filter, no-results, error and retry render; tests use fixtures until real API lands and fixtures never masquerade as live data.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-56"
+    },
+    {
+      "id": "S4-05",
+      "day": 1,
+      "owner": "Minh",
+      "parent": "SCRUM-45",
+      "hours": 3,
+      "use_cases": "UC-01",
+      "functional_groups": "FG1",
+      "title": "Implement account authentication and role authorization",
+      "scope": "Implement sign-in callback/session validation/logout and server-owned learner/mentor onboarding in backend; retain PA3 demo login behind explicit demo mode only.",
+      "acceptance": "New and returning accounts work; expired sessions rejected; forged role/admin input denied; identity contract and endpoint tests included.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-57"
+    },
+    {
+      "id": "S4-06",
+      "day": 1,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 2,
+      "use_cases": "UC-06",
+      "functional_groups": "FG1,FG2",
+      "title": "Implement mentor profile editing and visibility",
+      "scope": "Persist teaching scope, courses, biography and credential-review status; expose owner-only update and public-safe profile reads.",
+      "acceptance": "Profile edits survive refresh; another mentor cannot edit; unverified credentials clearly marked; API tests cover private-field exclusion.",
+      "depends_on": [
+        "S4-01",
+        "S4-07",
+        "S4-09"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-58"
+    },
+    {
+      "id": "S4-07",
+      "day": 1,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 3,
+      "use_cases": "UC-01,02,06",
+      "functional_groups": "FG1,FG2",
+      "title": "Migrate profiles, courses and mentor scope",
+      "scope": "Add versioned schema changes extending backend/schema.sql without destroying PA3 bookings; add foreign keys, uniqueness, query indexes and synthetic fixtures.",
+      "acceptance": "Migration applies to existing PA3 data and empty DB; constraints reject duplicates; schema/ERD and rollback limitations recorded.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-59"
+    },
+    {
+      "id": "S4-08",
+      "day": 1,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 2,
+      "use_cases": "UC-02",
+      "functional_groups": "FG2",
+      "title": "Implement mentor search repository query",
+      "scope": "Implement stored-profile filters for course, subject, level, rating and availability; parameterize SQL and define pagination/order.",
+      "acceptance": "Seeded query cases return only visible matching profiles; empty/filter/pagination cases tested; no invented match percentages.",
+      "depends_on": [
+        "S4-01",
+        "S4-07"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-60"
+    },
+    {
+      "id": "S4-09",
+      "day": 1,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Create executable use-case acceptance matrix",
+      "scope": "Map all nine vision functional groups to eleven use cases, main/alternative flows, tests and evidence paths under docs/test; include separate student, mentor, outsider and admin fixtures.",
+      "acceptance": "Every use case has named acceptance scenarios and owner; distinguish PA3 working booking from remaining prototypes; record missing TA feedback honestly.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-61"
+    },
+    {
+      "id": "S4-10",
+      "day": 1,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 3,
+      "use_cases": "UC-01,03,06",
+      "functional_groups": "FG1,FG3",
+      "title": "Add authentication and booking regression tests",
+      "scope": "Extend backend/tests around PA3 baseline: login expiry, role/owner denial, hold/confirm/cancel persistence and overlapping availability.",
+      "acceptance": "Repeatable tests fail on authorization/booking regressions; include independent DB connections for simultaneous holds; record actual results only.",
+      "depends_on": [
+        "S4-01"
+      ],
+      "due": "2026-11-15",
+      "jira_key": "SCRUM-62"
+    },
+    {
+      "id": "S4-11",
+      "day": 2,
+      "owner": "Hao",
+      "parent": "SCRUM-48",
+      "hours": 3,
+      "use_cases": "UC-02",
+      "functional_groups": "FG2,FG5",
+      "title": "Implement explainable matching strategy",
+      "scope": "Provide deterministic matching Strategy behind discovery service; agree score inputs and explanation, optional semantic adapter isolated from normal filtering.",
+      "acceptance": "Known inputs produce reproducible ranking/explanations; missing data and unavailable AI retain working stored-profile search; no unverified qualification claims.",
+      "depends_on": [
+        "S4-01",
+        "S4-08"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-63"
+    },
+    {
+      "id": "S4-12",
+      "day": 2,
+      "owner": "Hao",
+      "parent": "SCRUM-44",
+      "hours": 2,
+      "use_cases": "UC-03,04",
+      "functional_groups": "FG3,FG4",
+      "title": "Define and enforce booking-to-workspace transition",
+      "scope": "Extend existing booking Service Layer to create one participant-only workspace from a valid confirmed booking; keep booking SQL transaction invariants.",
+      "acceptance": "Retries never create duplicate workspaces; cancelled/nonparticipant access rejected; existing hold/confirm/cancel tests remain green.",
+      "depends_on": [
+        "S4-01",
+        "S4-10",
+        "S4-17"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-64"
+    },
+    {
+      "id": "S4-13",
+      "day": 2,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 3,
+      "use_cases": "UC-02,03,06",
+      "functional_groups": "FG2,FG3",
+      "title": "Integrate real discovery with booking navigation",
+      "scope": "Wire discovery API/profile view to selected mentor availability and existing booking UI; preserve selected course/mentor context.",
+      "acceptance": "Saved mentor data renders after refresh; booking opens correct mentor slots; removed profiles and no availability recover visibly.",
+      "depends_on": [
+        "S4-04",
+        "S4-06",
+        "S4-08",
+        "S4-11"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-65"
+    },
+    {
+      "id": "S4-14",
+      "day": 2,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 2,
+      "use_cases": "UC-03",
+      "functional_groups": "FG3",
+      "title": "Finish booking error and lifecycle screens",
+      "scope": "Connect actual hold expiry/conflict, confirmation/cancellation and duration controls to server state; preserve existing ICS export.",
+      "acceptance": "Two browsers see one booking winner; refresh uses server time; supported durations match spec; cancellation frees slot and keeps history.",
+      "depends_on": [
+        "S4-10",
+        "S4-12"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-66"
+    },
+    {
+      "id": "S4-15",
+      "day": 2,
+      "owner": "Minh",
+      "parent": "SCRUM-46",
+      "hours": 3,
+      "use_cases": "UC-04",
+      "functional_groups": "FG4",
+      "title": "Implement participant workspace and versioned notes API",
+      "scope": "Implement workspace read/save using participant authorization, note version and optimistic conflict check; document simple shared-note synchronization contract.",
+      "acceptance": "Two participants read persisted notes; stale saves return conflict instead of overwrite; outsider denied; reconnect reloads latest version.",
+      "depends_on": [
+        "S4-01",
+        "S4-12",
+        "S4-17"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-67"
+    },
+    {
+      "id": "S4-16",
+      "day": 2,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 2,
+      "use_cases": "UC-10",
+      "functional_groups": "FG1,FG2",
+      "title": "Implement administrator credential-review decisions",
+      "scope": "Add admin-only pending-mentor queue, credential evidence access and approve/reject with recorded reason/audit entry.",
+      "acceptance": "Learner/mentor cannot approve self; decisions persist and change visible verification status; invalid/repeated transitions tested.",
+      "depends_on": [
+        "S4-05",
+        "S4-06",
+        "S4-07"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-68"
+    },
+    {
+      "id": "S4-17",
+      "day": 2,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 3,
+      "use_cases": "UC-04,05",
+      "functional_groups": "FG4,FG6",
+      "title": "Migrate workspaces, note versions and revision assets",
+      "scope": "Add participant-linked workspace, versioned notes, completion and source-version-linked revision asset tables with integrity constraints.",
+      "acceptance": "One workspace per booking; asset references valid note version; migration preserves PA3 data; outsider reads denied by application/DB policy tests.",
+      "depends_on": [
+        "S4-07"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-69"
+    },
+    {
+      "id": "S4-18",
+      "day": 2,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 2,
+      "use_cases": "UC-03",
+      "functional_groups": "FG3",
+      "title": "Verify booking database invariants under concurrency",
+      "scope": "Review existing row-lock, hold expiry and overlap constraints; extend duration/reschedule data rules only where required by current UC-03; add concurrent connection tests.",
+      "acceptance": "One winner per slot; expiry/reclaim, cancel/reopen and timezone tests pass; unsupported reschedule behavior explicitly tracked against UC rather than claimed.",
+      "depends_on": [
+        "S4-07",
+        "S4-10"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-70"
+    },
+    {
+      "id": "S4-19",
+      "day": 2,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 3,
+      "use_cases": "UC-01,02,03,06",
+      "functional_groups": "FG1,FG2,FG3",
+      "title": "Automate learner discovery-to-booking journey",
+      "scope": "Add browser test using real backend, database fixtures and two accounts: onboarding, published mentor, search, hold and confirmation.",
+      "acceptance": "Saved booking survives fresh page; second learner cannot take held/booked slot; no production-screen hard-coded data; captured failure evidence actionable.",
+      "depends_on": [
+        "S4-03",
+        "S4-05",
+        "S4-06",
+        "S4-13",
+        "S4-14"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-71"
+    },
+    {
+      "id": "S4-20",
+      "day": 2,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 2,
+      "use_cases": "UC-04,10",
+      "functional_groups": "FG1,FG4",
+      "title": "Test workspace and admin access boundaries",
+      "scope": "Implement API regression for outsider workspace/notes reads, stale saves, revoked access and non-admin credential decisions.",
+      "acceptance": "Negative cases return intended 401/403/409 with unchanged stored data; fixtures isolate learner, mentor, outsider and admin.",
+      "depends_on": [
+        "S4-15",
+        "S4-16",
+        "S4-17"
+      ],
+      "due": "2026-11-16",
+      "jira_key": "SCRUM-72"
+    },
+    {
+      "id": "S4-21",
+      "day": 3,
+      "owner": "Hao",
+      "parent": "SCRUM-48",
+      "hours": 3,
+      "use_cases": "UC-02,04,05",
+      "functional_groups": "FG5",
+      "title": "Implement consented Meowtor adapter and safety boundaries",
+      "scope": "Create one provider Adapter with structured schemas, authorized selected-note input, consent, timeouts, output validation and safe guidance policy; do not add provider spend as part of this planning ticket.",
+      "acceptance": "Consent/authorization checked before calls; unsafe requests and malformed/timeout output handled; fake adapter only in tests; provider-unavailable UI never pretends inference succeeded.",
+      "depends_on": [
+        "S4-01",
+        "S4-15",
+        "S4-17"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-73"
+    },
+    {
+      "id": "S4-22",
+      "day": 3,
+      "owner": "Hao",
+      "parent": "SCRUM-48",
+      "hours": 2,
+      "use_cases": "UC-05",
+      "functional_groups": "FG6",
+      "title": "Implement source-linked revision generation service",
+      "scope": "Generate/persist concept summary, three-day plan, 3–5 quiz questions and difficulty-rated flashcards from authorized note version through adapter.",
+      "acceptance": "Saved outputs link to exact source version; retry does not lose notes/completion; empty-note and stale-source cases tested; provider access is a visible dependency.",
+      "depends_on": [
+        "S4-17",
+        "S4-21"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-74"
+    },
+    {
+      "id": "S4-23",
+      "day": 3,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 3,
+      "use_cases": "UC-04",
+      "functional_groups": "FG4",
+      "title": "Connect shared notes and whiteboard workspace UI",
+      "scope": "Wire study-room notes and persisted whiteboard snapshot to workspace API; show save/version/conflict/reconnect states, code/LaTeX formatting and participant context.",
+      "acceptance": "Two accounts see saved changes using agreed synchronization; stale edits recover; whiteboard reloads; snapshot/polling behavior accurately labeled rather than called live co-editing.",
+      "depends_on": [
+        "S4-15",
+        "S4-17"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-75"
+    },
+    {
+      "id": "S4-24",
+      "day": 3,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 2,
+      "use_cases": "UC-05",
+      "functional_groups": "FG6",
+      "title": "Connect post-session revision and retry screens",
+      "scope": "Replace post-session fixtures with completion, summary, quiz, flashcards and regeneration APIs; show source note version and suggestion label.",
+      "acceptance": "Completion survives generation failure; retry/empty/error states work; real saved assets reopen after refresh; fixture outputs restricted to tests.",
+      "depends_on": [
+        "S4-22",
+        "S4-23"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-76"
+    },
+    {
+      "id": "S4-25",
+      "day": 3,
+      "owner": "Minh",
+      "parent": "SCRUM-46",
+      "hours": 3,
+      "use_cases": "UC-04",
+      "functional_groups": "FG4",
+      "title": "Persist whiteboard content and session completion",
+      "scope": "Extend participant workspace API with versioned whiteboard snapshot and idempotent completion transition; prohibit audio/video recording.",
+      "acceptance": "Both participants can reload board; outsider denied; repeated completion safe; stale board writes detected; notes preserved after completion.",
+      "depends_on": [
+        "S4-15",
+        "S4-17"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-77"
+    },
+    {
+      "id": "S4-26",
+      "day": 3,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 2,
+      "use_cases": "UC-07",
+      "functional_groups": "FG9",
+      "title": "Implement course-resource upload and download API",
+      "scope": "Add mentor-owned course-tagged resource upload/list/download with configured storage adapter, file size/type limits and access/removal checks.",
+      "acceptance": "Authorized upload persists metadata/content; forbidden type/oversize rejected; traversal and outsider/private download denied; removed files unavailable.",
+      "depends_on": [
+        "S4-01",
+        "S4-27"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-78"
+    },
+    {
+      "id": "S4-27",
+      "day": 3,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 3,
+      "use_cases": "UC-07,08,11",
+      "functional_groups": "FG7,FG9",
+      "title": "Migrate resources, reviews and moderation records",
+      "scope": "Add course-tagged resource metadata, per-completed-session three-dimension review constraints and auditable moderation state; define reputation aggregation query.",
+      "acceptance": "Duplicate/ineligible reviews rejected; clarity/patience/punctuality range constrained; resource/moderation relationships valid; migration preserves booking/workspace data.",
+      "depends_on": [
+        "S4-07",
+        "S4-17"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-79"
+    },
+    {
+      "id": "S4-28",
+      "day": 3,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 2,
+      "use_cases": "UC-05,09",
+      "functional_groups": "FG6,FG8",
+      "title": "Implement progress aggregation repository",
+      "scope": "Derive completed counts, study hours, topic history and revision activity from owned stored events; document formulas and privacy scope.",
+      "acceptance": "Known fixture totals match calculations; empty history sensible; outsiders cannot aggregate another learner; confidence never presented as proof of mastery.",
+      "depends_on": [
+        "S4-17",
+        "S4-25"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-80"
+    },
+    {
+      "id": "S4-29",
+      "day": 3,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 3,
+      "use_cases": "UC-04,05",
+      "functional_groups": "FG4,FG5,FG6",
+      "title": "Test notes-to-revision persistence and AI failure paths",
+      "scope": "Add integration cases for consent denial, hostile input, malformed output, timeout, stale source version and completion retry using deterministic test adapter.",
+      "acceptance": "Notes and completion remain intact on failures; unauthorized content never sent; successful outputs tied to saved version; no real provider calls needed for regression.",
+      "depends_on": [
+        "S4-20",
+        "S4-21",
+        "S4-22",
+        "S4-25"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-81"
+    },
+    {
+      "id": "S4-30",
+      "day": 3,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 2,
+      "use_cases": "UC-07",
+      "functional_groups": "FG9",
+      "title": "Test resource ownership and file validation",
+      "scope": "Add upload/download/removal integration cases for allowed and forbidden actors, oversize/disallowed files and missing content.",
+      "acceptance": "Assertions verify stored state and bytes as well as status; no traversal or private-resource leak; failed upload leaves no usable orphan.",
+      "depends_on": [
+        "S4-26",
+        "S4-27"
+      ],
+      "due": "2026-11-17",
+      "jira_key": "SCRUM-82"
+    },
+    {
+      "id": "S4-31",
+      "day": 4,
+      "owner": "Hao",
+      "parent": "SCRUM-44",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Document implemented design patterns and component views",
+      "scope": "Update C4 Level 3 and pattern rationale with real file/symbol pointers for Client–Server, Repository, Service Layer, Strategy and Adapter; remove planned-only components from implemented views.",
+      "acceptance": "Each claimed pattern has actual consumer, problem and trade-off; component arrows match calls; diagrams render; intended future work clearly separated.",
+      "depends_on": [
+        "S4-01",
+        "S4-11",
+        "S4-15",
+        "S4-21",
+        "S4-26",
+        "S4-33"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-83"
+    },
+    {
+      "id": "S4-32",
+      "day": 4,
+      "owner": "Hao",
+      "parent": "SCRUM-44",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Record logical deployment view and own Docker support",
+      "scope": "Provide PA4-required high-level Mermaid node/protocol mapping of actual runnable app; handle any Docker support personally, outside teammates’ feature workload.",
+      "acceptance": "Diagram matches actual runtime and distinguishes logical nodes; no invented hosting or CI/CD requirement; support work never substitutes for functional acceptance.",
+      "depends_on": [
+        "S4-02",
+        "S4-31"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-84"
+    },
+    {
+      "id": "S4-33",
+      "day": 4,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 3,
+      "use_cases": "UC-08,09",
+      "functional_groups": "FG7,FG8",
+      "title": "Connect review and study-progress screens",
+      "scope": "Add completed-session clarity/patience/punctuality review form and API-backed progress view with counts, hours and topic/revision history.",
+      "acceptance": "Eligible review persists once; duplicate/ineligible states visible; real aggregates replace illustrative totals; refresh and empty states work.",
+      "depends_on": [
+        "S4-28",
+        "S4-35"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-85"
+    },
+    {
+      "id": "S4-34",
+      "day": 4,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 2,
+      "use_cases": "UC-07,10,11",
+      "functional_groups": "FG1,FG9",
+      "title": "Build course-resource and administrator screens",
+      "scope": "Connect upload/list/preview/download plus credential queue, reported-resource decisions and catalogue editing; show correct role navigation.",
+      "acceptance": "Mentor upload and admin decisions persist; errors recover; non-admin pages cannot expose private data; backend enforces access regardless of UI.",
+      "depends_on": [
+        "S4-16",
+        "S4-26",
+        "S4-35"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-86"
+    },
+    {
+      "id": "S4-35",
+      "day": 4,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 3,
+      "use_cases": "UC-08",
+      "functional_groups": "FG7",
+      "title": "Implement eligible reviews and reputation service",
+      "scope": "Allow one learner review after completed attended session with separate clarity/patience/punctuality ratings; implement agreed edit policy and aggregate recalculation.",
+      "acceptance": "Duplicate, incomplete and other-learner review denied; ratings persist; aggregate math tested; badge/Koban rules remain explicit decisions and cannot be invented.",
+      "depends_on": [
+        "S4-25",
+        "S4-27"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-87"
+    },
+    {
+      "id": "S4-36",
+      "day": 4,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 2,
+      "use_cases": "UC-11",
+      "functional_groups": "FG1,FG9",
+      "title": "Implement content reports, moderation and catalogue API",
+      "scope": "Add report queue and admin-only hide/restore/remove decisions with reasons and audit history; add course catalogue create/update with safe references.",
+      "acceptance": "Non-admin denied; repeated decisions safe; hidden/removed resources excluded from permitted search/download; historical references remain consistent.",
+      "depends_on": [
+        "S4-16",
+        "S4-26",
+        "S4-27"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-88"
+    },
+    {
+      "id": "S4-37",
+      "day": 4,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Audit migration and cross-group data integrity",
+      "scope": "Exercise full schema from empty and existing PA3 DB with synthetic accounts, mentor, booking, workspace, assets, resources and review; update ERD and constraints matrix.",
+      "acceptance": "No lost PA3 bookings; foreign keys/uniqueness/access policy cover lifecycle; broken references fail; include repeatable regression commands and results.",
+      "depends_on": [
+        "S4-17",
+        "S4-27",
+        "S4-28",
+        "S4-33",
+        "S4-35"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-89"
+    },
+    {
+      "id": "S4-38",
+      "day": 4,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 2,
+      "use_cases": "UC-08,09",
+      "functional_groups": "FG7,FG8",
+      "title": "Verify reputation and analytics calculations",
+      "scope": "Add database/integration tests for multiple ratings, completed/cancelled sessions, hours/timezones, review edits and moderation effects.",
+      "acceptance": "Expected fixture totals match API; cancellations and duplicated events never inflate progress; access scope holds; policies/formulas documented.",
+      "depends_on": [
+        "S4-28",
+        "S4-33",
+        "S4-35"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-90"
+    },
+    {
+      "id": "S4-39",
+      "day": 4,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 3,
+      "use_cases": "UC-07–11",
+      "functional_groups": "FG1,FG7,FG8,FG9",
+      "title": "Automate resources, review, progress and admin journeys",
+      "scope": "Add browser scenarios for resource sharing, post-completion review, progress, credential approval and reported-content moderation.",
+      "acceptance": "Run with distinct real account roles and DB state; persisted changes visible after refresh; failures produce reproducible defect ticket inputs.",
+      "depends_on": [
+        "S4-30",
+        "S4-33",
+        "S4-34",
+        "S4-35",
+        "S4-36",
+        "S4-38"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-91"
+    },
+    {
+      "id": "S4-40",
+      "day": 4,
+      "owner": "Van",
+      "parent": "SCRUM-43",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Reconcile eleven use cases with implemented behavior",
+      "scope": "Cross-check specs against working screens/API/data and actual TA feedback if available; prepare discrepancy matrix and Changes.md updates.",
+      "acceptance": "Main/alternative flows link to tests and evidence; polling/whiteboard snapshots/provider limits honestly specified; unresolved feedback remains unknown; no fake approval.",
+      "depends_on": [
+        "S4-09",
+        "S4-23",
+        "S4-24",
+        "S4-34",
+        "S4-39"
+      ],
+      "due": "2026-11-18",
+      "jira_key": "SCRUM-92"
+    },
+    {
+      "id": "S4-41",
+      "day": 5,
+      "owner": "Hao",
+      "parent": "SCRUM-48",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Integrate cross-group contracts and resolve critical defects",
+      "scope": "Review integration across sign-in, discovery, booking, workspace, AI, review, progress, resources and admin; fix interface failures with owning developer.",
+      "acceptance": "All eleven use-case journeys run on one revision; no fixture-only screen counts as delivered; critical defects get reproducible tests; missed scope escalated same day.",
+      "depends_on": [
+        "S4-19",
+        "S4-29",
+        "S4-39",
+        "S4-40"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-93"
+    },
+    {
+      "id": "S4-42",
+      "day": 5,
+      "owner": "Hao",
+      "parent": "SCRUM-52",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Audit architecture and final feature evidence",
+      "scope": "Verify C4/pattern/deployment claims against integrated source and actual test evidence; review selected PA4 two-new-group evidence and complete-app target separately.",
+      "acceptance": "Every claimed component exists; real OAuth/storage/provider status explicit; course minimum not confused with full app completion; peer-review gaps remain visible.",
+      "depends_on": [
+        "S4-31",
+        "S4-32",
+        "S4-41",
+        "S4-48"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-94"
+    },
+    {
+      "id": "S4-43",
+      "day": 5,
+      "owner": "Tri",
+      "parent": "SCRUM-50",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Resolve responsive, keyboard and recovery defects",
+      "scope": "Walk integrated student, mentor and admin flows on small/large viewports with keyboard; fix inaccessible forms, focus, navigation and loading/error recovery.",
+      "acceptance": "No blocked core action at mobile/laptop sizes; labels/focus/error messages usable; every fix links to scenario and reviewer evidence.",
+      "depends_on": [
+        "S4-34",
+        "S4-39",
+        "S4-41"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-95"
+    },
+    {
+      "id": "S4-44",
+      "day": 5,
+      "owner": "Tri",
+      "parent": "SCRUM-51",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Record narrated complete-app demonstration",
+      "scope": "Record real persisted student discovery→booking→workspace→revision→review/progress plus mentor resource and admin flows; upload narrated demo and record verified URL following team publication authorization.",
+      "acceptance": "Demonstration matches integrated commit; separate disclosure for unavailable provider/integrations; no prototype substituted for live feature; required narrated YouTube evidence verified.",
+      "depends_on": [
+        "S4-41",
+        "S4-43",
+        "S4-47"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-96"
+    },
+    {
+      "id": "S4-45",
+      "day": 5,
+      "owner": "Minh",
+      "parent": "SCRUM-43",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Finalize use-case specifications and change traceability",
+      "scope": "Revise docs/requirements/use_cases.md and Changes.md from reconciliation; link each implemented FG to source, specification/plan/tasks and main/alternative test evidence.",
+      "acceptance": "All eleven cases covered across nine groups; documented behavior matches actual code; reviewers/performers/editors recorded honestly; TA feedback gaps explicit.",
+      "depends_on": [
+        "S4-40",
+        "S4-41"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-97"
+    },
+    {
+      "id": "S4-46",
+      "day": 5,
+      "owner": "Minh",
+      "parent": "SCRUM-49",
+      "hours": 2,
+      "use_cases": "UC-01,04,06,10,11",
+      "functional_groups": "FG1,FG4,FG9",
+      "title": "Resolve role and lifecycle acceptance defects",
+      "scope": "Close defects in onboarding, mentor editing, completion, credential review and moderation; keep backend authorization and audit history consistent.",
+      "acceptance": "Regression cases reproduce before fix and pass after; no role escalation, outsider access or destructive retry; peer reviews link to fixes.",
+      "depends_on": [
+        "S4-20",
+        "S4-39",
+        "S4-41"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-98"
+    },
+    {
+      "id": "S4-47",
+      "day": 5,
+      "owner": "Dat",
+      "parent": "SCRUM-47",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Run final persistence and data-regression rehearsal",
+      "scope": "Execute migrations and DB/API regression on integrated commit; verify bookings, notes, assets, resources, reviews and progress survive restart/refresh.",
+      "acceptance": "Saved data and access boundaries verified with synthetic accounts; concurrency tests one winner; report exact revision/commands/results and unresolved defects.",
+      "depends_on": [
+        "S4-37",
+        "S4-38",
+        "S4-41",
+        "S4-46"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-99"
+    },
+    {
+      "id": "S4-48",
+      "day": 5,
+      "owner": "Dat",
+      "parent": "SCRUM-52",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Complete functional-group traceability and test report",
+      "scope": "Link nine FG/eleven UC rows to Spec Kit specs/plans/tasks, source modules, tests and evidence; record real results, not inferred completion.",
+      "acceptance": "One owner/reviewer per row; failed/not-run cases visible; PA4 requires two further groups beyond PA3 booking—use Authentication and Discovery, not booking again.",
+      "depends_on": [
+        "S4-45",
+        "S4-47"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-100"
+    },
+    {
+      "id": "S4-49",
+      "day": 5,
+      "owner": "Van",
+      "parent": "SCRUM-51",
+      "hours": 3,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Run independent complete-app acceptance rehearsal",
+      "scope": "Execute student, mentor and admin journeys on the integrated revision with persisted data and alternate/error flows; classify blockers and coordinate retest.",
+      "acceptance": "All nine groups and eleven cases evidenced or explicitly failed; no critical unresolved defect accepted as complete; human peer review still required by contract.",
+      "depends_on": [
+        "S4-41",
+        "S4-43",
+        "S4-46",
+        "S4-47"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-101"
+    },
+    {
+      "id": "S4-50",
+      "day": 5,
+      "owner": "Van",
+      "parent": "SCRUM-52",
+      "hours": 2,
+      "use_cases": "UC-01–11",
+      "functional_groups": "Cross-cutting",
+      "title": "Package PA4 evidence and authentic process records",
+      "scope": "Collect C4/deployment, revised use cases/Changes, Markdown/PDF pairs, Spec Kit artifacts/tests, narrated demo link, AI log, genuine meetings/Jira screenshot and Git log into PA4-Group09.zip.",
+      "acceptance": "Archive exclusions/structure checked and opened; current course/portal limits verified rather than invented; actual records/peer approvals only; missing items block submission readiness.",
+      "depends_on": [
+        "S4-42",
+        "S4-44",
+        "S4-45",
+        "S4-48",
+        "S4-49"
+      ],
+      "due": "2026-11-19",
+      "jira_key": "SCRUM-102"
+    }
+  ]
+}

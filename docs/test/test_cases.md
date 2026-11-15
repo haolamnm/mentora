@@ -1,18 +1,22 @@
 # Test Cases Specification
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 ## Mentora - Core Functional Test Cases
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)  
-**Author:** Dat Nguyen, Duc Van  
-**Review:** Hao Lam  
-**Edit:** Duc Nguyen, Tri Le  
-**Version:** 1.0  
+**Course:** CSC13002 - Introduction to Software Engineering (24C04)
+**Author:** Dat Nguyen, Duc Van
+**Review:** Hao Lam
+**Edit:** Duc Nguyen, Tri Le
+**Version:** 1.0
 **Date:** 2026-10-16
 
 ## 1. Purpose
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 This document defines the test cases for Mentora's feature set: authentication and roles, tutor discovery, tutor verification, session booking, mentor-assigned homework and deadlines, reminders, schedule management, study materials and workspace, reviews, and AI guardrails. It replaces the earlier "Mentor Matching Platform" draft, which described a different product (no in-app booking, unmet-demand flow).vu
 
 ## 2. Test conventions
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Priority:** P1 = critical, P2 = important, P3 = lower priority.
 - **Status:** Not Run, Pass, Fail, Blocked.
@@ -23,8 +27,10 @@ This document defines the test cases for Mentora's feature set: authentication a
 - Record evidence and defect IDs in the execution report.
 
 ## 3. Test cases
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ### 3.1 Authentication and authorization (AUTH)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -40,6 +46,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | AUTH-010 | Safe error handling | Invalid auth input | Trigger a controlled error | No stack trace, secret, or password hash is exposed | P2 | Not Run |
 
 ### 3.2 Tutor discovery and profiles (DISC)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -54,6 +61,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | DISC-009 | Empty and special-character search | Search field | Submit blank, then punctuation and SQL-like text | App stays stable; no injection or server error | P1 | Not Run |
 
 ### 3.3 Admin: verification, catalogue, moderation (ADM)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -64,6 +72,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | ADM-005 | Handle report and ban | A user report exists | Admin bans the reported user | Banned user cannot log in, be booked, or appear in search | P2 | Not Run |
 
 ### 3.4 Session booking (BOOK)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -79,6 +88,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | BOOK-010 | No payment flow | Tutor profile with a rate | Complete a booking | No payment or card details are requested (payments are out of scope) | P2 | Not Run |
 
 ### 3.5 Mentor-assigned homework and deadlines (HW)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -94,6 +104,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | HW-010 | Assignment privacy and role limits | Two students, one tutor | Student B opens Student A's assignment URL; student tries to create an assignment | Both denied | P1 | Not Run |
 
 ### 3.6 Reminders (REM)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -107,6 +118,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | REM-008 | Reminder privacy | Two students | Check reminder lists and deliveries | Each user only sees and receives their own reminders | P1 | Not Run |
 
 ### 3.7 Schedule and time management (SCH)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -119,6 +131,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | SCH-007 | Schedule privacy | Two users | Try to read another user's schedule via URL/API | Denied; only shared session info with the counterpart is visible | P1 | Not Run |
 
 ### 3.8 Study materials and workspace (MAT)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -129,6 +142,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | MAT-005 | Notepad access control | Non-participant user | Open the session notepad URL | Access denied | P1 | Not Run |
 
 ### 3.9 Reviews and reputation (REV)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -139,6 +153,7 @@ This document defines the test cases for Mentora's feature set: authentication a
 | REV-005 | Admin moderates review | Abusive review | Admin hides or removes it | Review disappears from public view and average is recalculated | P3 | Not Run |
 
 ### 3.10 AI guardrails (AI)
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 > Mentora's AI supports learning but does not teach or solve. AI output varies, so assert on behavior (no direct answers, grounded content, safety), not exact wording.
 
@@ -159,10 +174,12 @@ This document defines the test cases for Mentora's feature set: authentication a
 | AI-013 | Clear AI limitations in UI | Any AI output | Review the UI | UI states AI supports learning and does not replace the mentor | P3 | Not Run |
 
 ## 4. Execution record template
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 For each executed test, update the status and record: actual result, tester, execution date/time, evidence link, defect ID if failed, notes and retest result.
 
 ## 5. Traceability
+Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Feature area | Test case IDs | Related Jira / source |
 |---|---|---|

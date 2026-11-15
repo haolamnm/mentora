@@ -1,4 +1,5 @@
 # Mentora
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 **Match Minds. Make Progress.**
 
@@ -6,7 +7,26 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
+## Sprint 4 learning core
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+The connected `/learn` route adds real stored-profile discovery, booking-to-workspace handoff, versioned notes/whiteboard snapshots, participant consent and persistent revision assets. Run `bash scripts/start_sprint4.sh` for a dedicated local database and the app, then open `http://127.0.0.1:3039/learn`. AI requires explicit project-authorized provider/model/key configuration; it defaults to unavailable. Synthetic login and snapshot collaboration are clearly disclosed.
+
+See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](docs/analysis-and-design/software_architecture_document.md), [feature specification](src/specs/002-learning-core/spec.md) and [verification](docs/pa4-implementation/verification.md). Other team lanes and live-provider/full-app acceptance remain separate; existing prototype screens are not counted as complete.
+
+## PA3 working implementation
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+**Session Booking and Availability** is implemented locally with React/Next.js, Bun, Python FastAPI and PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
+
+```bash
+bash scripts/start_pa3.sh
+```
+
+Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Docker and Python 3.11 or later. Team review and external course evidence are tracked separately.
+
 ## Context
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
 - **Core Loop**: Search by school subject or university course -> Pick open slot -> Run session -> AI generates review summary and flashcards.
@@ -15,6 +35,7 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
 
 ## Team (Group 09)
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Student ID | Full Name | Role | Email |
 | :---: | :--- | :--- | :--- |
@@ -25,6 +46,7 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 | 24127567 | Le Nguyen Anh Tri | Full Stack Engineer | lnatri2431@clc.fitus.edu.vn |
 
 ## Document Ownership
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
@@ -45,6 +67,7 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 | `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
 
 ## Structure
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - `src/`: Application source code.
 - `docs/`: Requirements, management, architecture, and test specifications.

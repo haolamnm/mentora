@@ -1,0 +1,68 @@
+# PA3 changes from PA2
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Date: 2026-11-14. Baseline: repository PA2 documents and application prototype before this PA3 implementation. This file records actual changes; no TA feedback or team meeting evidence is invented.
+
+## Project plan
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Added a dated PA3 implementation update to the project plan with actual delivered scope, requested component owners, acceptance evidence, execution order, dependencies and outstanding risks. Historical planning evidence is retained. The new PA3 implementation plan and task checklist in `src/specs/001-session-booking/` identify the bounded functional group, dependencies and acceptance checks. PA3 submission readiness and missing evidence are listed in `docs/pa3-submission/requirements-audit.md`. Official deadline, current Jira schedule and PA2 TA feedback require team confirmation; this package does not claim the revised project-plan grading requirement is complete merely because a technical plan exists.
+
+## Vision document
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Added a dated PA3 delivered-increment and environment clarification to the vision document. It preserves the full product target with nine functional groups and distinguishes local demonstration requirements from planned production capabilities. PA3 implements session booking and mentor availability locally. Local HTTP-only demo sessions, PostgreSQL RLS and ICS export do not constitute Google OAuth, Supabase hosting, Google Meet generation, calendar sync or deployed production functionality. Product-scope contradictions and outstanding decisions are identified in the revised use-case document. No final-product feature is silently removed to fit the deadline. TA feedback has not been supplied, so feedback-driven vision revision is not claimed complete.
+
+## Use-case model and specifications
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+The PA3 update checks the 11 use cases against the nine functional groups, repairs specification completeness, distinguishes target product behavior from this local implementation, and embeds prototype evidence alongside the use cases. Added screens include basic and alternative states for learner, mentor and administrator workflows. The booking evidence captures the actual running implementation; other new screens are explicitly UI prototypes.
+
+## Functional implementation and Spec Kit
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Replaced the simulated React booking page with a Next.js frontend using Bun, Python FastAPI REST endpoints and persistent PostgreSQL data. Added server-owned ten-minute holds, transactional confirmation, confirmed/cancelled history, cancellation, ICS download, mentor availability publication, overlap protection and participant RLS. Added specification, plan and tasks before code; ran the installed Spec Kit prerequisite checker against the feature directory. No automated Spec Kit slash-command execution is claimed.
+
+## Verification, demo and packaging
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Added real PostgreSQL integration tests, a Playwright browser rehearsal, real implementation screenshots, a reproducible recording script and English synthetic narration. Added local setup and packaging scripts, fresh packaged Git history and submission instructions. Current Jira evidence, real sprint meeting records, team review, course-portal submission remain external completion steps unless separately verified in the submission audit.
+
+## Attribution and AI use
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+
+Implementation, documentation, tests and narration were generated with Codex at Hao Lam's request. Git author identities are taken from existing repository history and used for user-requested component ownership attribution. This is not evidence that each member independently wrote or reviewed the corresponding changes. Pending human reviews are explicitly marked pending; historical report records are preserved.
+
+The narrated 1:47 Adam demonstration was uploaded as Unlisted to YouTube and Studio confirmed publication: https://youtu.be/tdtqLa71HCs .
+
+## Plan, vision and attribution reconciliation
+Performed: Codex assisting Hao Lam | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+
+Replaced contradictory current-plan forecasts with a nine-group booking-first baseline and a current 2026-11-14 delivery target, separate from the stale Jira configuration and unverified portal cutoff. Authentication and Discovery are planned as the two further PA4 groups; the remaining six groups follow in PA5 subject to verified capacity/dates. Current tasks have one owner, a distinct assigned reviewer and a target date; no future meeting attendance is fabricated.
+
+The vision now has unique section numbering, PA2 problem/position tables, preserved stakeholder needs and historical competitor context, three-to-five-sentence feature paragraphs and measurable NFR targets separated from verified behavior. Personal and school-issued Google accounts are eligible without a university-domain gate; use-case consumers are aligned and production Google OAuth remains unimplemented.
+
+Immediate section attribution is standardized across the 26 submitted student-authored Markdown documents. Prior attribution is retained as source history, while the actual independent Codex review and pending human peer approval are separately labeled. The signed team contract, shared agent instructions and source constitution were not amended.
+
+## Sprint 4 learning-core revision - 2026-11-15
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+- Extend PA3 confirmation with atomic, idempotent participant workspace creation; retain booking/RLS regression behavior.
+- Add stored-profile ranking, versioned notes/board snapshots, completion, two-party AI consent and source-linked revision generation/persistence with failure/retry bounds.
+- Add the connected /learn path and selected-mentor booking handoff, plus typed API contracts and additive RLS migration.
+- Replace the historical architecture's unverified cloud/free-tier claims with C4 L1-L3, actual pattern/source consumers and the local logical deployment diagram.
+- Keep real auth, other team groups, rich/live collaboration, real-provider validation and human peer approval explicit; this is no claim of full-app or submission readiness.

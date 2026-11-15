@@ -1,307 +1,142 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  ShieldTick,
-  Verify,
-  Star,
-  Document,
-} from "reicon-react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import styles from "./booking.module.css";
+
+type User = { id: string; name: string; role: "learner" | "mentor" };
+type Slot = { id: string; mentor_id: string; mentor_name: string; starts_at: string; ends_at: string; state: "available" | "held" | "held_by_you" | "booked"; held_until: string | null };
+type Booking = { id: string; mentor_name: string; learner_name: string; starts_at: string; ends_at: string; topic: string; notes: string; status: "confirmed" | "cancelled" };
+
+async function api<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`/api${path}`, { cache: "no-store", credentials: "same-origin", ...(body !== undefined ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = data?.detail;
+    throw new Error(typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((d: { msg: string }) => d.msg).join(" ") : "The API is unavailable. Check the Python server and try again.");
+  }
+  return data;
+}
+const date = (value: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
+const time = (value: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 
 export default function BookingPage() {
-  const [selectedSlot, setSelectedSlot] = useState<string>("Sat-14");
-  const [lockSeconds, setLockSeconds] = useState(600); // 10 minutes lock
-  const [topic, setTopic] = useState("AVL Tree Left-Right Rotations & Midterm Prep");
-  const [briefNotes, setBriefNotes] = useState("Need help understanding when to use double rotation vs single rotation for CS162 midterm.");
+  const [mentorFilter, setMentorFilter] = useState("");
+  const [accounts, setAccounts] = useState<User[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [selected, setSelected] = useState("");
+  const [topic, setTopic] = useState("");
+  const [notes, setNotes] = useState("");
+  const [pending, setPending] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [now, setNow] = useState(0);
+  const [startsAt, setStartsAt] = useState("");
+  const [cancelId, setCancelId] = useState("");
 
-  // Countdown timer simulation for conflict-free slot lock
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setLockSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
+  const refresh = useCallback(async () => {
+    const [nextSlots, nextBookings] = await Promise.all([api<Slot[]>("/slots"), api<Booking[]>("/bookings")]);
+    setSlots(nextSlots); setBookings(nextBookings);
   }, []);
 
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      setMentorFilter(new URLSearchParams(location.search).get("mentor") || "");
+      try {
+        const choices = await api<User[]>("/demo/accounts");
+        if (!alive) return;
+        setAccounts(choices);
+        const me = await api<User>("/me").catch(() => null);
+        if (alive && me) { setUser(me); await refresh(); }
+      } catch (e) { if (alive) setError((e as Error).message); }
+      finally { if (alive) setLoading(false); }
+    }
+    void load();
+    return () => { alive = false; };
+  }, [refresh]);
 
-  const timeSlots = [
-    { time: "08:00 - 09:00", mon: "Busy", tue: "Busy", wed: "Open", thu: "Busy", fri: "Open", sat: "Busy" },
-    { time: "14:00 - 15:00", mon: "Open", tue: "Busy", wed: "Open", thu: "Open", fri: "Busy", sat: "Sat-14" },
-    { time: "19:00 - 20:00", mon: "Open", tue: "Open", wed: "Open", thu: "Open", fri: "Open", sat: "Open" },
-    { time: "20:30 - 21:30", mon: "Busy", tue: "Open", wed: "Busy", thu: "Open", fri: "Busy", sat: "Sat-20" },
-  ];
+  useEffect(() => {
+    if (!user) return;
+    const clock = setInterval(() => setNow(Date.now()), 1000);
+    const poll = setInterval(() => { void refresh().catch((e: Error) => setError(e.message)); }, 10000);
+    return () => { clearInterval(clock); clearInterval(poll); };
+  }, [user, refresh]);
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        
-        {/* Navigation Breadcrumb */}
-        <div className="mb-4 flex items-center justify-between">
-          <Link
-            href="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Hao Lam's Profile</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <span className="text-xs px-2.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-medium">
-              Duration: 60 mins
-            </span>
-          </div>
-        </div>
+  const slot = slots.find((s) => s.id === selected);
+  const remaining = slot?.held_until ? Math.max(0, Math.ceil((new Date(slot.held_until).getTime() - now) / 1000)) : 0;
+  const canConfirm = !!slot && slot.state === "held_by_you" && remaining > 0;
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Column (2 Cols): Calendar Matrix & Study Brief */}
-          <div className="lg:col-span-2 space-y-5">
-            
-            {/* Step 1: Calendar Matrix Card */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Calendar size={16} className="text-amber-600" />
-                    <h2 className="text-sm font-extrabold text-slate-900">1. Select Available Time Slot</h2>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5 font-medium">Week of Oct 19 - Oct 25, 2026 (Real-time synchronization)</p>
-                </div>
-                
-                {/* Hold Lock Timer Badge */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
-                  <Clock size={13} className="text-amber-600" />
-                  <span>Locked: {formatTime(lockSeconds)}</span>
-                </div>
-              </div>
+  async function action(work: () => Promise<void>) {
+    setPending(true); setError(""); setNotice("");
+    try { await work(); }
+    catch (e) { setError((e as Error).message); await refresh().catch(() => undefined); }
+    finally { setPending(false); }
+  }
+  async function login(id: string) {
+    if (!id) return;
+    await action(async () => {
+      await api("/demo/login", { user_id: id });
+      setUser(await api<User>("/me")); setSelected(""); setCancelId("");
+      await refresh();
+    });
+  }
+  async function choose(s: Slot) {
+    await action(async () => {
+      await api(`/slots/${s.id}/hold`, {});
+      setSelected(s.id); setNow(Date.now()); await refresh();
+      setNotice("This slot is held for you for 10 minutes. Add your study brief to confirm.");
+    });
+  }
+  async function confirm(e: FormEvent) {
+    e.preventDefault();
+    await action(async () => {
+      await api("/bookings", { slot_id: selected, topic: topic.trim(), notes: notes.trim() });
+      setSelected(""); setTopic(""); setNotes(""); await refresh();
+      setNotice("Booking confirmed. Your session is saved to the database.");
+    });
+  }
+  async function publish(e: FormEvent) {
+    e.preventDefault();
+    await action(async () => {
+      await api("/slots", { starts_at: new Date(`${startsAt}+07:00`).toISOString(), duration_minutes: 60 });
+      setStartsAt(""); await refresh(); setNotice("Availability published. Learners can now book this session.");
+    });
+  }
+  const visibleSlots = slots.filter(s => !mentorFilter || s.mentor_id === mentorFilter);
+  const active = bookings.filter((b) => b.status === "confirmed");
 
-              {/* Weekly Slot Grid */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-center border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-600">
-                      <th className="py-2.5 px-2 text-left font-bold">Time</th>
-                      <th className="py-2.5 px-2 font-bold">Mon 19</th>
-                      <th className="py-2.5 px-2 font-bold">Tue 20</th>
-                      <th className="py-2.5 px-2 font-bold">Wed 21</th>
-                      <th className="py-2.5 px-2 font-bold">Thu 22</th>
-                      <th className="py-2.5 px-2 font-bold">Fri 23</th>
-                      <th className="py-2.5 px-2 font-bold text-amber-900 bg-amber-50 rounded-t">Sat 24</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {timeSlots.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50 transition-colors">
-                        <td className="py-2.5 px-2 text-left font-mono text-[11px] text-slate-600 font-medium">{row.time}</td>
-                        {["mon", "tue", "wed", "thu", "fri", "sat"].map((day) => {
-                          const val = (row as any)[day];
-                          const isBusy = val === "Busy";
-                          const isSelected = selectedSlot === val;
-                          const isMatchSlot = val === "Sat-14";
-
-                          return (
-                            <td key={day} className="py-1.5 px-1">
-                              {isBusy ? (
-                                <span className="inline-block px-2 py-1 rounded text-[10px] text-slate-400 bg-slate-100 cursor-not-allowed">
-                                  Busy
-                                </span>
-                              ) : (
-                                <button
-                                  onClick={() => setSelectedSlot(val)}
-                                  className={`w-full py-1.5 px-2 rounded-lg font-bold text-[11px] transition-colors cursor-pointer ${
-                                    isSelected
-                                      ? "bg-slate-900 text-white font-extrabold"
-                                      : isMatchSlot
-                                      ? "bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold"
-                                      : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200"
-                                  }`}
-                                >
-                                  {isMatchSlot ? "Match" : "Open"}
-                                </button>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-                <span>Highlighted slot matches your weekend availability profile.</span>
-                <span className="text-emerald-700 font-bold flex items-center gap-1">
-                  <ShieldTick size={13} weight="Filled" />
-                  <span>10-Minute Lock Hold Active</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Step 2: Mentee Study Brief with Meowtor AI */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Document size={16} className="text-amber-600" />
-                  <h2 className="text-sm font-extrabold text-slate-900">2. Mentee Study Brief (Meowtor AI Assisted)</h2>
-                </div>
-                <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 font-bold">
-                  Pre-Session Prep
-                </span>
-              </div>
-
-              {/* Meowtor AI Smart Suggestion */}
-              <div className="mb-4 p-3.5 rounded-xl bg-[#FFFDF5] border border-amber-300 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg overflow-hidden bg-white border border-amber-400 flex-shrink-0">
-                  <Image
-                    src="/meowtor-avatar.svg"
-                    alt="Meowtor"
-                    width={28}
-                    height={28}
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900">Meowtor Recommendation:</div>
-                  <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                    "Nya~ I analyzed your upcoming CS162 midterm schedule! Would you like to focus on Left-Right double rotations and Red-Black tree properties?"
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button
-                      onClick={() => setTopic("CS162: AVL Tree Left-Right Rotations & Rebalancing")}
-                      className="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer"
-                    >
-                      + Use AVL Rotation Topic
-                    </button>
-                    <button
-                      onClick={() => setTopic("CS162: Graph Traversal BFS vs DFS Proofs")}
-                      className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer"
-                    >
-                      + Use Graph Traversal Topic
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Topic Input */}
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Target Session Topic:
-                  </label>
-                  <input
-                    type="text"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Specific Questions or Problem Code:
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={briefNotes}
-                    onChange={(e) => setBriefNotes(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Right Column (1 Col): Booking Confirmation Summary Card */}
-          <div className="lg:col-span-1">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sticky top-20">
-              <h2 className="text-sm font-extrabold text-slate-900 pb-2.5 border-b border-slate-100">
-                Session Summary
-              </h2>
-
-              {/* Mentor Snapshot */}
-              <div className="mt-3.5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-black border border-slate-300">
-                  HL
-                </div>
-                <div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-slate-900">Hao Lam</span>
-                    <Verify size={13} className="text-emerald-700" weight="Filled" />
-                  </div>
-                  <div className="text-[11px] text-slate-500">HCMUS • Computer Science</div>
-                  <div className="text-[10px] text-emerald-800 font-semibold flex items-center gap-1 mt-0.5">
-                    <Star size={11} className="text-amber-500" weight="Filled" />
-                    <span>4.95 Rating (42 Sessions)</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Mentee (Logged-in User) */}
-              <div className="mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold">
-                  AT
-                </div>
-                <div>
-                  <div className="text-[11px] font-bold text-slate-900">Anh Tri (Learner)</div>
-                  <div className="text-[10px] text-slate-500">Year 2 CS • ID: 24127567</div>
-                </div>
-              </div>
-
-              {/* Session Meta */}
-              <div className="mt-4 space-y-2.5 text-xs border-t border-slate-100 pt-3">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Date:</span>
-                  <span className="font-bold text-slate-900">Saturday, Oct 24, 2026</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Time:</span>
-                  <span className="font-bold text-slate-900">14:00 - 15:00 (60 mins)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Platform:</span>
-                  <span className="font-bold text-emerald-800">Google Meet (Auto-Link)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Audio Surveillance:</span>
-                  <span className="font-bold text-emerald-800">0% (Strictly Private)</span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-slate-100">
-                  <span className="text-slate-500 font-semibold">Fee / Exchange:</span>
-                  <span className="font-black text-slate-900 text-sm">0 VND (Peer Credit)</span>
-                </div>
-              </div>
-
-              {/* Confirm & Transition CTA */}
-              <div className="mt-5 pt-3 border-t border-slate-100">
-                <Link
-                  href="/study-room"
-                  className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2"
-                >
-                  <ShieldTick size={15} weight="Filled" />
-                  <span>Confirm &amp; Enter Study Room</span>
-                  <span>→</span>
-                </Link>
-                <p className="text-[10px] text-center text-slate-400 mt-2.5">
-                  Calendar invite (.ics) and instant Meet link dispatched upon confirmation.
-                </p>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-
-      </div>
+  return <div className={styles.page}>
+    <div className={styles.topline}><span>MENTORA / SESSION BOOKING</span><span>PA3 · Working full-stack demo</span></div>
+    <header className={styles.heading}>
+      <div><p className={styles.eyebrow}>MAKE TIME FOR PROGRESS</p><h1>Your next breakthrough<br />starts with a session.</h1><p className={styles.subtitle}>Pick a time, share your goal, and learn with a peer mentor.</p></div>
+      <div className={styles.account}><label htmlFor="demo-account">Local demo account</label><select id="demo-account" value={user?.id || ""} disabled={pending || loading} onChange={(e) => void login(e.target.value)}><option value="" disabled>Select an account</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.role}</option>)}</select><small>Synthetic accounts · demo sign-in, not Google OAuth</small></div>
+    </header>
+    <div aria-live="polite" className={styles.feedback}>
+      {error && <div role="alert" className={styles.error}>{error} <button onClick={() => window.location.reload()}>Retry</button></div>}
+      {notice && <div role="status" className={styles.success}>{notice}</div>}
     </div>
-  );
+    {loading ? <div className={styles.empty}>Connecting to the booking service…</div> : !user ? <div className={styles.welcome}><div className={styles.step}>01</div><h2>Start with a demo account</h2><p>Choose Anh Tri or Minh Tran to book a session. Choose Hao Lam to publish mentor availability.</p><p>Bookings, slot holds and cancellations are saved in PostgreSQL.</p></div> : <>
+    <div className={styles.statusbar}><span><i /> Python API + PostgreSQL</span><span>Signed in as <strong>{user.name}</strong></span><span>All times: Vietnam (UTC+7)</span><button disabled={pending} onClick={() => void action(async () => { await refresh(); setNotice("Availability and bookings refreshed."); })}>Refresh data ↻</button></div>
+    <div className={styles.columns}>
+      <section className={styles.availability} aria-labelledby="availability-title">
+        <div className={styles.sectionhead}><div><p className={styles.eyebrow}>01 / FIND YOUR TIME</p><h2 id="availability-title">Mentor availability</h2></div><span className={styles.badge}>60-minute sessions</span></div>
+        <p className={styles.description}>{mentorFilter ? (visibleSlots[0]?.mentor_name || "Selected mentor") : "Published mentor availability"} · Peer mentoring</p>
+        {visibleSlots.length === 0 ? <p className={styles.empty}>No upcoming slots. Ask the mentor to publish availability.</p> : <div className={styles.slots}>{visibleSlots.map((s) => <button key={s.id} data-testid="slot" data-state={s.state} aria-pressed={selected === s.id} aria-label={`${date(s.starts_at)}, ${time(s.starts_at)}, ${s.state.replaceAll("_", " ")}`} disabled={pending || user.role !== "learner" || s.state === "booked" || s.state === "held"} onClick={() => void choose(s)} className={`${styles.slot} ${selected === s.id ? styles.selected : ""}`}><span>{date(s.starts_at)}</span><strong>{time(s.starts_at)} – {time(s.ends_at)}</strong><small>{s.state === "available" ? "Available →" : s.state === "held_by_you" ? "Held for you" : s.state === "held" ? "Held by another learner" : "Booked"}</small></button>)}</div>}
+        <p className={styles.footnote}>Slot holds expire after 10 minutes. Availability refreshes every 10 seconds. Final availability is checked again when you confirm.</p>
+        {user.role === "mentor" && <form onSubmit={(e) => void publish(e)} className={styles.mentorform}><h3>Publish availability</h3><label htmlFor="starts-at">Session start (Vietnam time)</label><input id="starts-at" type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /><button className={styles.primary} disabled={pending || !startsAt}>Publish 60-minute slot</button><small>Future times only. Overlapping slots are rejected.</small></form>}
+      </section>
+      <section className={styles.brief} aria-labelledby="brief-title"><p className={styles.eyebrow}>02 / SET YOUR INTENTION</p><h2 id="brief-title">A little prep goes a long way.</h2><p className={styles.description}>Tell your mentor what you want to understand.</p>
+      {user.role === "learner" ? <form onSubmit={(e) => void confirm(e)}><div className={styles.summary}>{slot ? <><strong>{date(slot.starts_at)} · {time(slot.starts_at)} – {time(slot.ends_at)}</strong><span>{canConfirm ? `Your hold: ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")} remaining` : "Hold expired. Select an available slot again."}</span></> : <><strong>No time selected yet</strong><span>Select an available slot to place a real hold.</span></>}</div><label htmlFor="topic">Session topic</label><input id="topic" placeholder="e.g. Understanding AVL tree rotations" required minLength={3} maxLength={160} value={topic} onChange={(e) => setTopic(e.target.value)} /><label htmlFor="notes">Questions for your mentor <span>(optional)</span></label><textarea id="notes" rows={3} maxLength={2000} placeholder="What have you tried? Where are you getting stuck?" value={notes} onChange={(e) => setNotes(e.target.value)} /><button className={styles.primary} disabled={pending || !canConfirm || topic.trim().length < 3}>{pending ? "Saving…" : "Confirm booking →"}</button><p className={styles.footnote}>Free peer session. No payment required. A calendar file is available after confirmation; no Meet link or email is generated.</p></form> : <div className={styles.summary}><strong>Mentor workspace</strong><span>Publish your open hours on the left. Confirmed learner sessions appear below.</span></div>}
+      </section>
+    </div>
+    <section className={styles.bookings} aria-labelledby="bookings-title"><div className={styles.sectionhead}><div><p className={styles.eyebrow}>03 / KEEP THE MOMENTUM</p><h2 id="bookings-title">{user.role === "mentor" ? "Your learner sessions" : "Your bookings"}</h2></div><span className={styles.badge}>{active.length} confirmed</span></div>
+      {!bookings.length ? <p className={styles.empty}>No bookings yet. Your confirmed sessions will appear here and stay saved after refresh.</p> : <div className={styles.bookinglist}>{bookings.map((b) => <article key={b.id} data-testid="booking" className={styles.booking}><div className={styles.bookingdate}><strong>{date(b.starts_at)}</strong><span>{time(b.starts_at)} – {time(b.ends_at)}</span></div><div className={styles.bookinginfo}><h3>{b.topic}</h3><p>{user.role === "mentor" ? b.learner_name : b.mentor_name}</p>{b.notes && <p>{b.notes}</p>}<small>Booking {b.id.slice(0, 8)}</small></div><div className={styles.bookingactions}><span className={b.status === "confirmed" ? styles.confirmed : styles.cancelled}>{b.status}</span>{b.status === "confirmed" && <><a href={`/api/bookings/${b.id}/calendar`}>Download calendar</a><Link href="/learn">Open learning workspace →</Link>{user.role === "learner" && (cancelId === b.id ? <div className={styles.cancelprompt}><span>Cancel this session?</span><button disabled={pending} onClick={() => void action(async () => { await api(`/bookings/${b.id}/cancel`, {}); setCancelId(""); await refresh(); setNotice("Booking cancelled. The slot is available again."); })}>Yes, cancel</button><button onClick={() => setCancelId("")}>Keep session</button></div> : <button disabled={pending} onClick={() => setCancelId(b.id)}>Cancel booking</button>)}</>}</div></article>)}</div>}
+    </section>
+    </>}
+    <footer className={styles.footer}><span>Mentora · Match minds. Make progress.</span><span>Booking and the learning workspace use saved data. Other screens remain prototypes.</span></footer>
+  </div>;
 }

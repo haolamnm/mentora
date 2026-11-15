@@ -1,0 +1,758 @@
+{
+  "verified_on": "2026-11-15",
+  "sprint": {
+    "id": 4,
+    "name": "PA4 - Five-Day Complete App Build",
+    "state": "active",
+    "startDate": "2026-11-15T05:07:08.543Z",
+    "endDate": "2026-11-19T16:59:00.000Z",
+    "goal": "Team-locked Nov 15–19 complete-app build: all 9 functional groups / 11 use cases with UI + API + persistence; use cases, design patterns, DB integrity and executable acceptance. PA3 Booking is baseline; Authentication and Discovery are PA4 new-group evidence. C4/logical deployment retained; Docker support Hao only. No CI/CD or setup workstream."
+  },
+  "counts": {
+    "workstreams": 10,
+    "atomic_subtasks": 50,
+    "dependency_links": 134,
+    "tasks_per_owner": {
+      "Hao Lam": 10,
+      "Tri Le": 10,
+      "Nguyen Minh Duc": 10,
+      "Dat Nguyen": 10,
+      "Van Phu Duc": 10
+    }
+  },
+  "issues": [
+    {
+      "id": "S4-01",
+      "key": "SCRUM-53",
+      "parent": "SCRUM-44",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": []
+    },
+    {
+      "id": "S4-02",
+      "key": "SCRUM-54",
+      "parent": "SCRUM-44",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-03",
+      "key": "SCRUM-55",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-04",
+      "key": "SCRUM-56",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-05",
+      "key": "SCRUM-57",
+      "parent": "SCRUM-45",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-06",
+      "key": "SCRUM-58",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-59",
+        "SCRUM-61"
+      ]
+    },
+    {
+      "id": "S4-07",
+      "key": "SCRUM-59",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-08",
+      "key": "SCRUM-60",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-59"
+      ]
+    },
+    {
+      "id": "S4-09",
+      "key": "SCRUM-61",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-10",
+      "key": "SCRUM-62",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-15",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53"
+      ]
+    },
+    {
+      "id": "S4-11",
+      "key": "SCRUM-63",
+      "parent": "SCRUM-48",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-60"
+      ]
+    },
+    {
+      "id": "S4-12",
+      "key": "SCRUM-64",
+      "parent": "SCRUM-44",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-62",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-13",
+      "key": "SCRUM-65",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-56",
+        "SCRUM-58",
+        "SCRUM-60",
+        "SCRUM-63"
+      ]
+    },
+    {
+      "id": "S4-14",
+      "key": "SCRUM-66",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-62",
+        "SCRUM-64"
+      ]
+    },
+    {
+      "id": "S4-15",
+      "key": "SCRUM-67",
+      "parent": "SCRUM-46",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-64",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-16",
+      "key": "SCRUM-68",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-57",
+        "SCRUM-58",
+        "SCRUM-59"
+      ]
+    },
+    {
+      "id": "S4-17",
+      "key": "SCRUM-69",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-59"
+      ]
+    },
+    {
+      "id": "S4-18",
+      "key": "SCRUM-70",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-59",
+        "SCRUM-62"
+      ]
+    },
+    {
+      "id": "S4-19",
+      "key": "SCRUM-71",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-55",
+        "SCRUM-57",
+        "SCRUM-58",
+        "SCRUM-65",
+        "SCRUM-66"
+      ]
+    },
+    {
+      "id": "S4-20",
+      "key": "SCRUM-72",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-16",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-67",
+        "SCRUM-68",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-21",
+      "key": "SCRUM-73",
+      "parent": "SCRUM-48",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-67",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-22",
+      "key": "SCRUM-74",
+      "parent": "SCRUM-48",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-69",
+        "SCRUM-73"
+      ]
+    },
+    {
+      "id": "S4-23",
+      "key": "SCRUM-75",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-67",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-24",
+      "key": "SCRUM-76",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-74",
+        "SCRUM-75"
+      ]
+    },
+    {
+      "id": "S4-25",
+      "key": "SCRUM-77",
+      "parent": "SCRUM-46",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-67",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-26",
+      "key": "SCRUM-78",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-79"
+      ]
+    },
+    {
+      "id": "S4-27",
+      "key": "SCRUM-79",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-59",
+        "SCRUM-69"
+      ]
+    },
+    {
+      "id": "S4-28",
+      "key": "SCRUM-80",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-69",
+        "SCRUM-77"
+      ]
+    },
+    {
+      "id": "S4-29",
+      "key": "SCRUM-81",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-72",
+        "SCRUM-73",
+        "SCRUM-74",
+        "SCRUM-77"
+      ]
+    },
+    {
+      "id": "S4-30",
+      "key": "SCRUM-82",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-17",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-78",
+        "SCRUM-79"
+      ]
+    },
+    {
+      "id": "S4-31",
+      "key": "SCRUM-83",
+      "parent": "SCRUM-44",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-53",
+        "SCRUM-63",
+        "SCRUM-67",
+        "SCRUM-73",
+        "SCRUM-78",
+        "SCRUM-85"
+      ]
+    },
+    {
+      "id": "S4-32",
+      "key": "SCRUM-84",
+      "parent": "SCRUM-44",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-54",
+        "SCRUM-83"
+      ]
+    },
+    {
+      "id": "S4-33",
+      "key": "SCRUM-85",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-80",
+        "SCRUM-87"
+      ]
+    },
+    {
+      "id": "S4-34",
+      "key": "SCRUM-86",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-68",
+        "SCRUM-78",
+        "SCRUM-87"
+      ]
+    },
+    {
+      "id": "S4-35",
+      "key": "SCRUM-87",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-77",
+        "SCRUM-79"
+      ]
+    },
+    {
+      "id": "S4-36",
+      "key": "SCRUM-88",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-68",
+        "SCRUM-78",
+        "SCRUM-79"
+      ]
+    },
+    {
+      "id": "S4-37",
+      "key": "SCRUM-89",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-69",
+        "SCRUM-79",
+        "SCRUM-80",
+        "SCRUM-85",
+        "SCRUM-87"
+      ]
+    },
+    {
+      "id": "S4-38",
+      "key": "SCRUM-90",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-80",
+        "SCRUM-85",
+        "SCRUM-87"
+      ]
+    },
+    {
+      "id": "S4-39",
+      "key": "SCRUM-91",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-82",
+        "SCRUM-85",
+        "SCRUM-86",
+        "SCRUM-87",
+        "SCRUM-88",
+        "SCRUM-90"
+      ]
+    },
+    {
+      "id": "S4-40",
+      "key": "SCRUM-92",
+      "parent": "SCRUM-43",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-18",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-61",
+        "SCRUM-75",
+        "SCRUM-76",
+        "SCRUM-86",
+        "SCRUM-91"
+      ]
+    },
+    {
+      "id": "S4-41",
+      "key": "SCRUM-93",
+      "parent": "SCRUM-48",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-71",
+        "SCRUM-81",
+        "SCRUM-91",
+        "SCRUM-92"
+      ]
+    },
+    {
+      "id": "S4-42",
+      "key": "SCRUM-94",
+      "parent": "SCRUM-52",
+      "owner": "Hao Lam",
+      "jira_display_name": "Hao Lam",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-100",
+        "SCRUM-83",
+        "SCRUM-84",
+        "SCRUM-93"
+      ]
+    },
+    {
+      "id": "S4-43",
+      "key": "SCRUM-95",
+      "parent": "SCRUM-50",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-86",
+        "SCRUM-91",
+        "SCRUM-93"
+      ]
+    },
+    {
+      "id": "S4-44",
+      "key": "SCRUM-96",
+      "parent": "SCRUM-51",
+      "owner": "Tri Le",
+      "jira_display_name": "Trí Lê Nguyễn Anh",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-93",
+        "SCRUM-95",
+        "SCRUM-99"
+      ]
+    },
+    {
+      "id": "S4-45",
+      "key": "SCRUM-97",
+      "parent": "SCRUM-43",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-92",
+        "SCRUM-93"
+      ]
+    },
+    {
+      "id": "S4-46",
+      "key": "SCRUM-98",
+      "parent": "SCRUM-49",
+      "owner": "Nguyen Minh Duc",
+      "jira_display_name": "Đức Nguyễn Minh",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-72",
+        "SCRUM-91",
+        "SCRUM-93"
+      ]
+    },
+    {
+      "id": "S4-47",
+      "key": "SCRUM-99",
+      "parent": "SCRUM-47",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-89",
+        "SCRUM-90",
+        "SCRUM-93",
+        "SCRUM-98"
+      ]
+    },
+    {
+      "id": "S4-48",
+      "key": "SCRUM-100",
+      "parent": "SCRUM-52",
+      "owner": "Dat Nguyen",
+      "jira_display_name": "Juanedas",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-97",
+        "SCRUM-99"
+      ]
+    },
+    {
+      "id": "S4-49",
+      "key": "SCRUM-101",
+      "parent": "SCRUM-51",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 3,
+      "blocked_by": [
+        "SCRUM-93",
+        "SCRUM-95",
+        "SCRUM-98",
+        "SCRUM-99"
+      ]
+    },
+    {
+      "id": "S4-50",
+      "key": "SCRUM-102",
+      "parent": "SCRUM-52",
+      "owner": "Van Phu Duc",
+      "jira_display_name": "Đức Văn Phú",
+      "due": "2026-11-19",
+      "status": "To Do",
+      "estimate_hours": 2,
+      "blocked_by": [
+        "SCRUM-100",
+        "SCRUM-101",
+        "SCRUM-94",
+        "SCRUM-96",
+        "SCRUM-97"
+      ]
+    }
+  ]
+}

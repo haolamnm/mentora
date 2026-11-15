@@ -1,0 +1,67 @@
+"""Real browser acceptance check; API and production Next server must be running."""
+from pathlib import Path
+import json
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'docs/analysis-and-design/screenshots/pa3'
+OUT.mkdir(parents=True, exist_ok=True)
+BASE = 'http://127.0.0.1:3039'
+
+def main():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(viewport={'width': 1440, 'height': 1050}, accept_downloads=True)
+        page = context.new_page()
+        errors = []
+        page.on('pageerror', lambda err: errors.append(str(err)))
+        page.goto(BASE + '/booking')
+        page.get_by_label('Local demo account').select_option('learner-tri')
+        expect(page.get_by_role('heading', name='Mentor availability')).to_be_visible()
+        slot = page.locator('[data-testid="slot"][data-state="available"]').first
+        slot.click()
+        expect(page.get_by_role('status')).to_contain_text('held for you')
+        page.get_by_label('Session topic', exact=True).fill('Browser acceptance: AVL rotations')
+        page.get_by_label('Questions for your mentor').fill('Please explain left-right and right-left cases.')
+        expect(page.get_by_role('button', name='Confirm booking')).to_be_enabled()
+        page.screenshot(path=str(OUT / 'booking-held.png'), full_page=True)
+        page.get_by_role('button', name='Confirm booking').click()
+        expect(page.get_by_role('status')).to_contain_text('Booking confirmed')
+        booking = page.get_by_test_id('booking').filter(has_text='Browser acceptance: AVL rotations').last
+        expect(booking).to_contain_text('confirmed')
+        booking.scroll_into_view_if_needed()
+        page.screenshot(path=str(OUT / 'booking-confirmed.png'), full_page=True)
+        with page.expect_download() as download_info:
+            booking.get_by_role('link', name='Download calendar').click()
+        download = download_info.value
+        assert 'BEGIN:VEVENT' in Path(download.path()).read_text()
+        page.reload()
+        booking = page.get_by_test_id('booking').filter(has_text='Browser acceptance: AVL rotations').last
+        expect(booking).to_be_visible()
+        expect(booking).to_contain_text('confirmed')
+        page.screenshot(path=str(OUT / 'booking-persisted.png'), full_page=True)
+        page.get_by_label('Local demo account').select_option('learner-minh')
+        expect(page.locator('[data-testid="booking"]').filter(has_text='Browser acceptance: AVL rotations')).to_have_count(0)
+        page.get_by_label('Local demo account').select_option('mentor-hao')
+        expect(page.get_by_role('heading', name='Publish availability')).to_be_visible()
+        expect(page.get_by_test_id('booking').filter(has_text='Browser acceptance: AVL rotations').last).to_be_visible()
+        page.screenshot(path=str(OUT / 'booking-mentor.png'), full_page=True)
+        page.get_by_label('Local demo account').select_option('learner-tri')
+        booking = page.get_by_test_id('booking').filter(has_text='Browser acceptance: AVL rotations').last
+        booking.get_by_role('button', name='Cancel booking').click()
+        booking.get_by_role('button', name='Yes, cancel').click()
+        expect(page.get_by_role('status')).to_contain_text('Booking cancelled')
+        expect(booking).to_contain_text('cancelled')
+        page.screenshot(path=str(OUT / 'booking-cancelled.png'), full_page=True)
+        page.set_viewport_size({'width':390,'height':844})
+        page.evaluate('window.scrollTo(0,0)')
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile page overflows'
+        page.screenshot(path=str(OUT / 'booking-mobile.png'), full_page=True)
+        assert not errors, errors
+        report = {'result':'passed','browser':'Chromium','checks':['hold','confirm','database-backed refresh','calendar download','other learner isolation','mentor participant view','cancel','390px mobile overflow','no browser exceptions']}
+        (ROOT/'deliverables/pa3-demo/browser-result.json').write_text(json.dumps(report,indent=2)+'\n')
+        print(json.dumps(report))
+        context.close(); browser.close()
+
+if __name__ == '__main__':
+    main()

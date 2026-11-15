@@ -32,3 +32,8 @@ scratch/
 .envrc
 .commandcode/
 .opencode/
+
+# PA3 local verification
+.pytest_cache/
+*.tsbuildinfo
+backend/.env

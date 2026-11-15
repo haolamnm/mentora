@@ -1,0 +1,65 @@
+"""Thin HTTP boundary. Teammates can consume the generated /openapi.json contract."""
+
+from fastapi import APIRouter, Depends, Query
+
+from learning_models import (
+    ConsentInput,
+    ConsentResult,
+    MentorProfile,
+    MentorResults,
+    NotesInput,
+    RevisionInput,
+    SavedProfile,
+    SavedRevision,
+    WorkspaceRecord,
+    WorkspaceSnapshot,
+)
+from learning_service import LearningService
+
+
+def learning_router(service: LearningService, current_user):
+    router = APIRouter(prefix="/api", tags=["Learning core"])
+
+    @router.get("/mentors", response_model=MentorResults)
+    def discover(
+        course: str = Query("", max_length=100),
+        subject: str = Query("", max_length=100),
+        level: str = Query("", max_length=80),
+        goal: str = Query("", max_length=500),
+        limit: int = Query(20, ge=1, le=50),
+        offset: int = Query(0, ge=0, le=10000),
+        user=Depends(current_user),
+    ):
+        return service.discover(user, course, subject, level, goal, limit, offset)
+
+    @router.put("/mentors/me/profile", response_model=SavedProfile)
+    def profile(body: MentorProfile, user=Depends(current_user)):
+        return service.profile(user, body)
+
+    @router.post("/bookings/{booking_id}/workspace", response_model=WorkspaceRecord)
+    def open_workspace(booking_id: str, user=Depends(current_user)):
+        return service.open_booking(booking_id, user)
+
+    @router.get("/workspaces/{workspace_id}", response_model=WorkspaceSnapshot)
+    def read_workspace(workspace_id: str, user=Depends(current_user)):
+        return service.read(workspace_id, user)
+
+    @router.put("/workspaces/{workspace_id}/notes", response_model=WorkspaceSnapshot)
+    def save_notes(workspace_id: str, body: NotesInput, user=Depends(current_user)):
+        return service.save(workspace_id, user, body)
+
+    @router.put("/workspaces/{workspace_id}/ai-consent", response_model=ConsentResult)
+    def consent(workspace_id: str, body: ConsentInput, user=Depends(current_user)):
+        return service.consent(workspace_id, user, body.allowed)
+
+    @router.post(
+        "/workspaces/{workspace_id}/complete", response_model=WorkspaceSnapshot
+    )
+    def complete(workspace_id: str, user=Depends(current_user)):
+        return service.complete(workspace_id, user)
+
+    @router.post("/workspaces/{workspace_id}/revisions", response_model=SavedRevision)
+    def revision(workspace_id: str, body: RevisionInput, user=Depends(current_user)):
+        return service.generate(workspace_id, user, body)
+
+    return router

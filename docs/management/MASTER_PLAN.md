@@ -1,5 +1,7 @@
 # Mentora master implementation plan
 
+**Current execution decision — 15 November 2026:** Hao reports the team has locked a five-day, complete-app Sprint 4 (November 15–19). Use the [Sprint 4 plan](sprint4/README.md), [atomic task data](sprint4/plan.json), and [HTML roadmap](../../deliverables/mentora-roadmap.html) for active assignments, dates and acceptance. They supersede the provisional stage/capacity/assignment forecasts below and in linked planning notes. The November 12 implementation statements below are historical: PA3 now has a real booking backend/database, while other flows still need implementation. Course briefs remain authoritative; this target does not establish completion or the portal deadline.
+
 Status: working implementation baseline, 12 November 2026. Owner decisions in this document supersede conflicting *implementation intentions* in older plans; preserve those documents as submission history. Course briefs and staff instructions remain authoritative. Task assignments below are proposals, not claims of acceptance or live Jira status. Confirm dates, current work and team capacity at planning.
 
 ## How to use this plan

@@ -1,0 +1,41 @@
+{
+  "checked_on": "2026-11-15",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "credential_authorized_by_user": true,
+  "credential_source": "Obsidian MCP environment reference GEMINI_API_KEY; stored only in ignored backend/.env",
+  "model_metadata_http_status": 200,
+  "live_revision_status": "blocked_by_provider_timeout",
+  "attempts": [
+    {
+      "socket_timeout_seconds": 20,
+      "result": "provider_unavailable"
+    },
+    {
+      "socket_timeout_seconds": 20,
+      "observed_elapsed_seconds": 20.08,
+      "result": "TimeoutError"
+    },
+    {
+      "socket_timeout_seconds": 45,
+      "thinking_level": "low",
+      "observed_elapsed_seconds": 45.13,
+      "result": "TimeoutError"
+    }
+  ],
+  "saved_notes_sha256": "e2d12c97fd0d5a4e0831b00063d6734a90e79cd8859343e11e314ee9d823b9a7",
+  "saved_notes_preserved": true,
+  "completed_session_preserved": true,
+  "failed_job_recorded": true,
+  "revision_assets_created": 0,
+  "live_success": false,
+  "usage_or_cost_verified": false,
+  "endpoint_isolation_probe": {
+    "prompt": "Reply with the single word OK.",
+    "structured_schema": false,
+    "max_output_tokens": 16,
+    "socket_timeout_seconds": 10,
+    "observed_elapsed_seconds": 10.13,
+    "result": "TimeoutError"
+  }
+}
