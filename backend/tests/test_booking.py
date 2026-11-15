@@ -27,7 +27,7 @@ def client(database):
     module.DEMO_AUTH = True
     module.initialize()
     with module.db() as conn:
-        conn.execute('TRUNCATE bookings, slots, sessions')
+        conn.execute('TRUNCATE bookings, slots, sessions CASCADE')
     module.initialize()
     with TestClient(module.app) as c:
         yield c

@@ -1,4 +1,4 @@
-"""Local PA3 booking rehearsal. Demo authentication is deliberately opt-in."""
+"""Local booking and learning rehearsal. Demo authentication is deliberately opt-in."""
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -13,21 +13,30 @@ from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field, field_validator
 
+from learning_api import learning_router
+from learning_repository import LearningRepository
+from learning_service import LearningService
+
 DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql://postgres@127.0.0.1:55439/mentora')
 DEMO_AUTH = os.getenv('MENTORA_DEMO_AUTH', '0') == '1'
 ACCOUNTS = [('learner-tri', 'Anh Tri (demo)', 'learner'), ('learner-minh', 'Minh Tran (demo)', 'learner'), ('mentor-hao', 'Hao Lam (demo)', 'mentor')]
 
 @contextmanager
 def db():
-    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=5) as conn:
         yield conn
 
 
 def initialize():
     with db() as conn:
         conn.execute(Path(__file__).with_name('schema.sql').read_text())
+        conn.execute((Path(__file__).parent / 'migrations/002_learning.sql').read_text())
+        if not DEMO_AUTH:
+            return
         for account in ACCOUNTS:
             conn.execute('INSERT INTO users VALUES (%s,%s,%s) ON CONFLICT DO NOTHING', account)
+        conn.execute("""INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
+                VALUES ('mentor-hao','Synthetic mentor for data structures and AVL tree revision.',ARRAY['cs162'],ARRAY['computer science'],'university',true) ON CONFLICT DO NOTHING""")
         # Seed one stable future demo week only when the database is empty.
         if not conn.execute('SELECT 1 FROM slots LIMIT 1').fetchone():
             day = (datetime.now(timezone.utc) + timedelta(days=2)).replace(hour=7, minute=0, second=0, microsecond=0)
@@ -41,12 +50,12 @@ async def lifespan(app):
     initialize()
     yield
 
-app = FastAPI(title='Mentora PA3 — Session Booking', version='0.1.0', lifespan=lifespan)
+app = FastAPI(title='Mentora — Booking and Learning', version='0.2.0', lifespan=lifespan)
 
 @app.middleware('http')
 async def private_responses(request: Request, call_next):
     # JSON POST requests are not cross-origin simple requests; reject explicit foreign origins.
-    if request.method in ('POST', 'DELETE'):
+    if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
         origin = request.headers.get('origin')
         allowed = os.getenv('MENTORA_ORIGIN', 'http://127.0.0.1:3039')
         if origin and origin not in (allowed, 'http://localhost:3039'):
@@ -192,7 +201,8 @@ def confirm(body: BookingInput, user=Depends(current_user)):
         conn.execute('INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic,notes) VALUES (%s,%s,%s,%s,%s,%s)', (booking_id, body.slot_id, user['id'], slot['mentor_id'], body.topic, body.notes))
         conn.execute('RESET ROLE')
         conn.execute('UPDATE slots SET held_by=NULL, held_until=NULL WHERE id=%s', (body.slot_id,))
-        return {'id': booking_id, 'status': 'confirmed'}
+        workspace = LearningRepository(conn).ensure_workspace(booking_id)
+        return {'id': booking_id, 'status': 'confirmed', 'workspace_id': workspace['id']}
 
 @app.get('/api/bookings')
 def bookings(user=Depends(current_user)):
@@ -213,6 +223,9 @@ def cancel(booking_id: str, user=Depends(current_user)):
         slot = conn.execute('SELECT *, now() AS db_now FROM slots WHERE id=%s FOR UPDATE', (item['slot_id'],)).fetchone()
         if slot['starts_at'] <= slot['db_now']:
             raise HTTPException(409, 'Past sessions cannot be cancelled.')
+        conn.execute('SELECT id FROM bookings WHERE id=%s FOR UPDATE', (booking_id,))
+        if conn.execute('SELECT 1 FROM workspaces WHERE booking_id=%s AND completed_at IS NOT NULL', (booking_id,)).fetchone():
+            raise HTTPException(409, 'Completed sessions cannot be cancelled.')
         conn.execute('SET LOCAL ROLE mentora_app')
         conn.execute("SELECT set_config('mentora.user_id', %s, true)", (user['id'],))
         conn.execute("UPDATE bookings SET status='cancelled' WHERE id=%s AND learner_id=%s", (booking_id, user['id']))
@@ -227,3 +240,7 @@ def calendar(booking_id: str, user=Depends(current_user)):
     fmt = lambda d: d.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     content = '\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mentora//PA3//EN','BEGIN:VEVENT',f'UID:{item["id"]}@mentora.local',f'DTSTAMP:{fmt(datetime.now(timezone.utc))}',f'DTSTART:{fmt(item["starts_at"])}',f'DTEND:{fmt(item["ends_at"])}','SUMMARY:Mentora peer mentoring session','END:VEVENT','END:VCALENDAR',''])
     return PlainTextResponse(content, media_type='text/calendar', headers={'Content-Disposition': 'attachment; filename="mentora-session.ics"'})
+
+
+learning = LearningService(db)
+app.include_router(learning_router(learning, current_user))

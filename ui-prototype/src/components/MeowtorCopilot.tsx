@@ -26,7 +26,7 @@ export default function MeowtorCopilot() {
     }
   };
 
-  if (pathname === "/booking") return null;
+  if (pathname === "/booking" || pathname === "/learn") return null;
 
   return (
     <aside aria-label="Meowtor AI Copilot" className="fixed bottom-6 right-6 z-50 flex flex-col items-end">

@@ -57,3 +57,12 @@ Replaced contradictory current-plan forecasts with a nine-group booking-first ba
 The vision now has unique section numbering, PA2 problem/position tables, preserved stakeholder needs and historical competitor context, three-to-five-sentence feature paragraphs and measurable NFR targets separated from verified behavior. Personal and school-issued Google accounts are eligible without a university-domain gate; use-case consumers are aligned and production Google OAuth remains unimplemented.
 
 Immediate section attribution is standardized across the 26 submitted student-authored Markdown documents. Prior attribution is retained as source history, while the actual independent Codex review and pending human peer approval are separately labeled. The signed team contract, shared agent instructions and source constitution were not amended.
+
+## Sprint 4 learning-core revision - 2026-11-15
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+- Extend PA3 confirmation with atomic, idempotent participant workspace creation; retain booking/RLS regression behavior.
+- Add stored-profile ranking, versioned notes/board snapshots, completion, two-party AI consent and source-linked revision generation/persistence with failure/retry bounds.
+- Add the connected /learn path and selected-mentor booking handoff, plus typed API contracts and additive RLS migration.
+- Replace the historical architecture's unverified cloud/free-tier claims with C4 L1-L3, actual pattern/source consumers and the local logical deployment diagram.
+- Keep real auth, other team groups, rich/live collaboration, real-provider validation and human peer approval explicit; this is no claim of full-app or submission readiness.

@@ -1,0 +1,86 @@
+{
+  "captured_on": "2026-11-15",
+  "sprint": {
+    "id": 4,
+    "self": "https://clc-team-eg19w8mh.atlassian.net/rest/agile/1.0/sprint/4",
+    "state": "active",
+    "name": "PA4 - Architecture & FGs",
+    "startDate": "2026-11-15T05:07:08.543Z",
+    "endDate": "2026-11-22T05:07:05.000Z",
+    "createdDate": "2026-10-31T03:47:54.575Z",
+    "originBoardId": 1,
+    "goal": "Deliver C4 Level 1-3 diagrams & Deployment diagram, revise use cases with Changes.md, and implement Mentor Discovery & Session Booking FGs end-to-end via Spec Kit with demo video."
+  },
+  "issues": [
+    {
+      "key": "SCRUM-43",
+      "summary": "PA4-DOC-01: Revise Use-Case Model & Specifications (2nd Submission) with Changes.md",
+      "description": "🎯 Objective:\nRevise use-case model and specifications based on PA3 TA feedback. Document all changes in Changes.md and guarantee 100% synchronization with implemented source code.\n\n📋 Instructions & Agent Guidance:\n- Update docs/requirements/use_cases.md to address all TA critique and code evolution from Sprint 3.\n- Document every delta in Changes.md with clear rationale. Discrepancies between documented use cases and source code incur heavy grading penalties.\n- Definition of Done: Updated use-case document v1.4 and Changes.md compiled to clean PDF.\n\n🧠 Design Decisions & Questions to Explore:\n1. How do we document technical adjustments (e.g. slot locking timeouts) in the specification without diverging from initial business requirements?\n2. What formal review gate ensures that developers never merge code changes without simultaneously updating the corresponding use-case alternative flows?",
+      "status": "To Do",
+      "assignee": "Đức Nguyễn Minh"
+    },
+    {
+      "key": "SCRUM-44",
+      "summary": "PA4-ARCH-01: Document Software Architecture: Tech Stack Rationale & C4 Level 1 System Context Diagram",
+      "description": "🎯 Objective:\nFormally author the C4 Level 1 System Context Diagram in Mermaid and detail the comprehensive Tech Stack rationale for the entire Mentora platform.\n\n📋 Instructions & Agent Guidance:\n- Detail technologies for frontend (Next.js 16, React, Tailwind), backend (FastAPI), database (PostgreSQL, Supabase RLS), storage (Cloudflare R2), and AI (Google Gemini Flash).\n- Author C4 Level 1 System Context Diagram in Mermaid syntax showing actors (Student, Mentor, Admin) and external dependencies (Google SSO, Gemini API, R2, Supabase).\n- Write accompanying architectural explanation defining system boundaries and responsibilities.\n- Definition of Done: Section 1 & 2 of docs/analysis-and-design/software_architecture_document.md complete and verified via Kroki.\n\n🧠 Design Decisions & Questions to Explore:\n1. How do we formally document the pedagogical constraint (Meowtor AI as a non-teaching study buffer) as an architectural boundary in the C4 Context model?\n2. How should zero-cost edge infrastructure constraints be highlighted in the technology selection rationale?",
+      "status": "To Do",
+      "assignee": "Hao Lam"
+    },
+    {
+      "key": "SCRUM-45",
+      "summary": "PA4-ARCH-02: Document Software Architecture: C4 Level 2 Container Diagram & Communication Protocols",
+      "description": "🎯 Objective:\nAuthor and explain the C4 Level 2 Container Diagram in Mermaid format showing all subsystems, container responsibilities, and communication protocols.\n\n📋 Instructions & Agent Guidance:\n- Containers: Web Application (Next.js Client/SSR), API Backend Container (FastAPI), Relational Database (PostgreSQL), Realtime Gateway (Supabase/WebSocket), Object Storage (Cloudflare R2).\n- Detail communication protocols (HTTPS/REST, WSS/WebSocket, TLS PostgreSQL connection pool).\n- Provide written narrative for each container: responsibility, technologies, and interfaces.\n- Definition of Done: C4 Level 2 diagram and container narrative committed in software_architecture_document.md.\n\n🧠 Design Decisions & Questions to Explore:\n1. Should real-time Markdown notes synchronization terminate directly on FastAPI or via Supabase Realtime Edge to prevent server memory bloat on free-tier hosting?\n2. What fallback communication protocol should be documented if WebSocket handshakes fail on restrictive university firewall networks?",
+      "status": "To Do",
+      "assignee": "Hao Lam"
+    },
+    {
+      "key": "SCRUM-46",
+      "summary": "PA4-ARCH-03: Document Software Architecture: C4 Level 3 Component Diagrams (Frontend & Backend)",
+      "description": "🎯 Objective:\nAuthor C4 Level 3 Component Diagrams in Mermaid for both Frontend and Backend containers, accurately reflecting actual repository file structures.\n\n📋 Instructions & Agent Guidance:\n- Frontend components: CalendarDispatcher, CompatibilityMatchCard, WorkspaceEditor, MeowtorCompanion, AuthGuard, StateHooks.\n- Backend components: BookingCoordinator, MatchingEngine, RLSValidator, PromptSanitizer, StorageManager.\n- Describe component responsibilities and interaction interfaces.\n- Warning: Diagrams must match actual code implementation; naming mismatches result in grade penalties.\n- Definition of Done: Level 3 Component diagrams and narrative embedded in software_architecture_document.md.\n\n🧠 Design Decisions & Questions to Explore:\n1. How do we cleanly decouple the AI prompt generation pipeline from database repository components in the backend architecture?\n2. Which frontend components represent the greatest state management complexity and require explicit sequence explanations?",
+      "status": "To Do",
+      "assignee": "Đức Nguyễn Minh"
+    },
+    {
+      "key": "SCRUM-47",
+      "summary": "PA4-ARCH-04: Author Deployment Diagram & Infrastructure Mapping in Mermaid",
+      "description": "🎯 Objective:\nAuthor a formal Deployment Diagram in Mermaid mapping all containers to physical and cloud infrastructure nodes, detailing protocols and runtime specs.\n\n📋 Instructions & Agent Guidance:\n- Nodes: Vercel Global Edge Network (Next.js), Container Cloud VM / Serverless (FastAPI), Supabase Managed Cloud (PostgreSQL), Cloudflare R2 Storage Node, Google AI Cloud Endpoint.\n- For each node: hardware/cloud provider, deployed containers, communication security (TLS 1.3, HTTPS, WSS).\n- Include both production cloud deployment topology and local Docker Compose development topology.\n- Definition of Done: Deployment diagram and node specifications committed in software_architecture_document.md.\n\n🧠 Design Decisions & Questions to Explore:\n1. How should environment secrets and API keys (Supabase Service Key, Gemini API Key) be mapped across infrastructure nodes to maintain zero-trust isolation?\n2. What are the bandwidth and latency characteristics between the Vercel Edge compute layer and the backend container node?",
+      "status": "To Do",
+      "assignee": "Juanedas"
+    },
+    {
+      "key": "SCRUM-48",
+      "summary": "PA4-CODE-01: Execute Spec Kit SDD Workflow for FG2 (Discovery) & FG3 (Booking)",
+      "description": "🎯 Objective:\nDrive specification-driven development using GitHub Spec Kit for Functional Group 2 (Mentor Discovery & Semantic Matching) and Functional Group 3 (Session Booking & Smart Schedule Coordinator).\n\n📋 Instructions & Agent Guidance:\n- Execute /speckit-specify -> /speckit-plan -> /speckit-tasks under /src for both functional groups.\n- Define testable acceptance criteria for semantic compatibility ranking and pessimistic slot lock holds.\n- Let Spec Kit generate test suites and implement backend/frontend code strictly traceable to task keys.\n- Definition of Done: Spec Kit specs, plans, tasks, and generated test files committed under /src.\n\n🧠 Design Decisions & Questions to Explore:\n1. How should Spec Kit formalize the contract between the heuristic matching engine and the fallback Gemini embedding service?\n2. What test assertions generated by Spec Kit can deterministically verify that race condition slot collisions are impossible?",
+      "status": "To Do",
+      "assignee": "Hao Lam"
+    },
+    {
+      "key": "SCRUM-49",
+      "summary": "PA4-CODE-02: Implement FG2 Full-Stack: Mentor Discovery & Meowtor Semantic Matching Engine",
+      "description": "🎯 Objective:\nImplement end-to-end Mentor Discovery and Semantic Matching covering course filtering, mentor profile cards, and compatibility scoring.\n\n📋 Instructions & Agent Guidance:\n- Frontend: Search input, course code filters (e.g. CSC13002), subject badges, compatibility percentage card, mentor drawer profile.\n- Backend: Search endpoints, course catalogue repository, semantic compatibility calculator (matching student goals with mentor syllabus).\n- Database: Courses, subjects, mentor_profiles, availability tables with PostgreSQL RLS.\n- Definition of Done: Fully functional discovery feed with sub-200ms filter response time.\n\n🧠 Design Decisions & Questions to Explore:\n1. How should the matching algorithm weigh course grade GPA vs schedule overlap vs natural-language goal similarity?\n2. What deterministic fallback should calculate compatibility when the user query is very short (e.g. single course code)?",
+      "status": "To Do",
+      "assignee": "Đức Nguyễn Minh"
+    },
+    {
+      "key": "SCRUM-50",
+      "summary": "PA4-CODE-03: Implement FG3 Full-Stack: Conflict-Free Session Booking & Temporary Slot Locking",
+      "description": "🎯 Objective:\nImplement end-to-end Session Booking with atomic slot locks, 10-minute temporary holds, and conflict-free calendar coordination.\n\n📋 Instructions & Agent Guidance:\n- Frontend: Weekly calendar dispatcher, 30/60m slot selector, hold countdown timer, booking confirmation and cancellation modals.\n- Backend: Slot hold API with pessimistic database row lock (SELECT FOR UPDATE in PostgreSQL), atomic hold release, conflict 409 response.\n- Database: slots, holds, bookings tables with strict state machine constraints (AVAILABLE -> HELD -> BOOKED).\n- Definition of Done: Zero race conditions or double bookings under concurrent multi-user testing.\n\n🧠 Design Decisions & Questions to Explore:\n1. Should expired 10-minute slot holds be purged by a periodic background worker or cleaned up lazily when slots are queried?\n2. How should cancellation policies and slot re-opening be handled when a session is canceled less than 2 hours before the start time?",
+      "status": "To Do",
+      "assignee": "Trí Lê Nguyễn Anh"
+    },
+    {
+      "key": "SCRUM-51",
+      "summary": "PA4-DEMO-01: Record & Publish Narrated YouTube Demo Video for FG2 & FG3",
+      "description": "🎯 Objective:\nRecord and publish a 3-5 minute video demonstration with clear English narration showcasing working Mentor Discovery and Session Booking functional groups.\n\n📋 Instructions & Agent Guidance:\n- Video sequence: 1) Searching and filtering mentors by course code; 2) Reviewing compatibility match rationale; 3) Interactive slot hold with real-time countdown; 4) Demonstrating a concurrent collision where a second user receives slot unavailable; 5) Confirmation and shared workspace provisioning.\n- Upload to YouTube (Unlisted or Public) and include URL in submission documentation and README.md.\n- Definition of Done: High-quality 1080p narrated video link verified.\n\n🧠 Design Decisions & Questions to Explore:\n1. What is the most effective visual setup to demonstrate concurrent collision live on screen (e.g. dual browser windows side-by-side)?\n2. How to highlight the underlying database row locking in the video narration in an accessible yet technically rigorous manner?",
+      "status": "To Do",
+      "assignee": "Trí Lê Nguyễn Anh"
+    },
+    {
+      "key": "SCRUM-52",
+      "summary": "PA4-PKG-01: Conduct Architecture-Code Consistency Audit, Weekly Reports & Package PA4-Group09.zip",
+      "description": "🎯 Objective:\nAudit source code against C4 diagrams, maintain sprint ceremony documentation, log AI usage, and package the final PA4-Group09.zip archive.\n\n📋 Instructions & Agent Guidance:\n- Verify that every component in C4 Level 3 and Container Level 2 corresponds directly to existing source code files.\n- Document Sprint 4 Planning, weekly Scrum meetings, and Sprint Review with Jira screenshots in docs/management/weekly_reports.md.\n- Maintain AI interaction history in docs/management/ai_usage_appendix.md.\n- Author scripts/package_pa4.sh and ensure archive size is strictly under 20 MB.\n- Definition of Done: Clean PA4-Group09.zip generated passing all automated checks with zero architectural drift.\n\n🧠 Design Decisions & Questions to Explore:\n1. What automated script or linter rule can we implement to fail CI if a developer introduces a new module not documented in the C4 diagrams?\n2. How to effectively present the traceability matrix in the weekly report to demonstrate that all PA4 requirements are satisfied?",
+      "status": "To Do",
+      "assignee": "Đức Văn Phú"
+    }
+  ]
+}
