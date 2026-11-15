@@ -9,6 +9,7 @@ from mentora.features.learning.models import (
     MentorProfile,
     MentorResults,
     NotesInput,
+    PublicMentorProfile,
     RevisionInput,
     SavedProfile,
     SavedRevision,
@@ -36,6 +37,14 @@ def learning_router(service: LearningService) -> APIRouter:
     @router.put("/mentors/me/profile", response_model=SavedProfile)
     def profile(body: MentorProfile, user=Depends(current_user)):
         return service.profile(user, body)
+
+    @router.get("/mentors/me/profile", response_model=SavedProfile)
+    def own_profile(user=Depends(current_user)):
+        return service.my_profile(user)
+
+    @router.get("/mentors/{mentor_id}", response_model=PublicMentorProfile)
+    def public_profile(mentor_id: str, user=Depends(current_user)):
+        return service.public_profile(mentor_id, user)
 
     @router.post("/bookings/{booking_id}/workspace", response_model=WorkspaceRecord)
     def open_workspace(booking_id: str, user=Depends(current_user)):

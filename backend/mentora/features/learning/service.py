@@ -57,7 +57,35 @@ class LearningService:
         if user["role"] != "mentor":
             fail(403, "mentor_required", "Only mentors can publish a teaching profile.")
         with self.transaction(user) as conn:
-            return LearningRepository(conn).save_profile(user["id"], body)
+            repo = LearningRepository(conn)
+            saved = repo.save_profile(user["id"], body)
+            return {**saved, "credential_status": repo.credential_status(user["id"])}
+
+    def my_profile(self, user):
+        """Owner read: unpublished fields included, because this is the editor."""
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors have a teaching profile.")
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            saved = repo.owner_profile(user["id"]) or {
+                "user_id": user["id"],
+                "bio": "",
+                "courses": [],
+                "subjects": [],
+                "school_level": "",
+                "published": False,
+                "teaching_scope": [],
+                "out_of_scope": [],
+            }
+            return {**saved, "credential_status": repo.credential_status(user["id"])}
+
+    def public_profile(self, mentor_id, user):
+        """Public-safe read: published only, and only the declared public fields."""
+        with self.transaction(user) as conn:
+            profile = LearningRepository(conn).public_profile(mentor_id)
+        if not profile:
+            fail(404, "mentor_not_found", "Mentor profile not found.")
+        return profile
 
     def open_booking(self, booking_id, user):
         with self.transaction(user) as conn:
