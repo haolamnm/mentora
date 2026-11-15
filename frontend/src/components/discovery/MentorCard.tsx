@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { levelText, type DiscoveryQuery } from "@/lib/discovery-api";
 import type { MentorView } from "@/lib/mentor-preview";
 import { explainFit } from "@/lib/fit-reasons";
@@ -35,6 +36,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorView; quer
         <Avatar id={mentor.user_id} name={mentor.name} url={mentor.avatar_url} />
         <div className={styles.identity}>
           <h2 id={`mentor-${mentor.user_id}`}>{mentor.name}</h2>
+          <Link className={styles.profileLink} href={`/mentors/${mentor.user_id}`} onPointerDown={event => event.stopPropagation()}>View full profile</Link>
           {mentor.headline && <p className={styles.headline}>{mentor.headline} {mentor.sample.profile && <Sample />}</p>}
           <p className={styles.mentorMeta}>
             <Verification status={mentor.match.credential_status} />
