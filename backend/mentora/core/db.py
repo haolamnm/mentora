@@ -14,6 +14,7 @@ from psycopg.rows import dict_row
 from mentora.core.config import settings
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
+MIGRATION_LOCK = 7_203_901  # arbitrary app-wide advisory-lock key
 
 
 def _connect_kwargs() -> dict:
@@ -52,7 +53,12 @@ def participant_db(user):
 
 
 def migrate() -> None:
-    """Apply every ``migrations/NNN_*.sql`` in order. Each file must be idempotent."""
+    """Apply every ``migrations/NNN_*.sql`` in order. Each file must be idempotent.
+
+    The advisory lock makes instances that start at the same moment (serverless
+    cold starts) take turns instead of racing on CREATE EXTENSION / CREATE POLICY.
+    """
     with db() as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
         for path in sorted(MIGRATIONS_DIR.glob("[0-9][0-9][0-9]_*.sql")):
             conn.execute(path.read_text())
