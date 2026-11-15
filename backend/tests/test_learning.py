@@ -344,6 +344,92 @@ def test_profile_ownership_discovery_filters_and_relevance(client):
     client.put("/api/mentors/me/profile", json=payload)
 
 
+def test_profile_course_identity_and_constraints(client):
+    with db() as conn:
+        columns = {
+            row["column_name"]
+            for row in conn.execute(
+                """SELECT column_name FROM information_schema.columns
+                WHERE table_name='mentor_profiles'"""
+            ).fetchall()
+        }
+        assert {"course_code", "hourly_rate", "rating_avg", "is_verified"} <= columns
+        users = {
+            row["column_name"]
+            for row in conn.execute(
+                """SELECT column_name FROM information_schema.columns
+                WHERE table_name='users'"""
+            ).fetchall()
+        }
+        assert {"email", "full_name", "created_at"} <= users
+        assert conn.execute("SELECT code FROM courses WHERE code='cs162'").fetchone()
+        assert conn.execute(
+            "SELECT course_code FROM mentor_profiles WHERE user_id='mentor-hao'"
+        ).fetchone()["course_code"] == "cs162"
+
+    import psycopg
+
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        with db() as conn:
+            conn.execute(
+                """INSERT INTO users(id,name,role,email,full_name)
+                VALUES ('dup','Duplicate','learner','learner-tri@mentora.local','Duplicate')"""
+            )
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        with db() as conn:
+            conn.execute(
+                "UPDATE mentor_profiles SET course_code='unknown' WHERE user_id='mentor-hao'"
+            )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db() as conn:
+            conn.execute(
+                "UPDATE mentor_profiles SET rating_avg=6 WHERE user_id='mentor-hao'"
+            )
+
+
+def test_mentor_search_rating_availability_and_pagination(client):
+    login(client)
+    with db() as conn:
+        old_rating = conn.execute(
+            "SELECT rating_avg FROM mentor_profiles WHERE user_id='mentor-hao'"
+        ).fetchone()["rating_avg"]
+        conn.execute(
+            "UPDATE mentor_profiles SET rating_avg=4.5 WHERE user_id='mentor-hao'"
+        )
+        conn.execute(
+            """INSERT INTO users(id,name,role,email,full_name)
+            VALUES ('mentor-temp','Temp','mentor','mentor-temp@mentora.local','Temp')"""
+        )
+        conn.execute(
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,
+            published,course_code,rating_avg) VALUES ('mentor-temp','Backup tutor',
+            ARRAY['cs162'],ARRAY['computer science'],'university',true,'cs162',3.0)"""
+        )
+    try:
+        four = client.get("/api/mentors", params={"min_rating": 4}).json()
+        assert four["total"] == 1 and four["items"][0]["user_id"] == "mentor-hao"
+        assert (
+            client.get("/api/mentors", params={"min_rating": 4.6}).json()["total"] == 0
+        )
+        available = client.get("/api/mentors?available=true").json()
+        assert available["total"] == 2
+        page = client.get("/api/mentors", params={"limit": 1, "offset": 1}).json()
+        assert page["total"] == 2
+        assert [row["user_id"] for row in page["items"]] == ["mentor-temp"]
+        course = client.get(
+            "/api/mentors", params={"course": "CS162", "limit": 1, "offset": 1}
+        ).json()
+        assert course["total"] == 2 and len(course["items"]) == 1
+    finally:
+        with db() as conn:
+            conn.execute("DELETE FROM mentor_profiles WHERE user_id='mentor-temp'")
+            conn.execute("DELETE FROM users WHERE id='mentor-temp'")
+            conn.execute(
+                "UPDATE mentor_profiles SET rating_avg=%s WHERE user_id='mentor-hao'",
+                (old_rating,),
+            )
+
+
 def test_mutations_reject_foreign_origin_and_invalid_board(client):
     _, wid = workspace(client)
     assert (

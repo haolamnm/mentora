@@ -27,11 +27,15 @@ def learning_router(service: LearningService) -> APIRouter:
         subject: str = Query("", max_length=100),
         level: str = Query("", max_length=80),
         goal: str = Query("", max_length=500),
+        min_rating: float = Query(0, ge=0, le=5),
+        available: bool = Query(False),
         limit: int = Query(20, ge=1, le=50),
         offset: int = Query(0, ge=0, le=10000),
         user=Depends(current_user),
     ):
-        return service.discover(user, course, subject, level, goal, limit, offset)
+        return service.discover(
+            user, course, subject, level, goal, limit, offset, min_rating, available
+        )
 
     @router.put("/mentors/me/profile", response_model=SavedProfile)
     def profile(body: MentorProfile, user=Depends(current_user)):

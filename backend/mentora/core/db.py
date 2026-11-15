@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 from psycopg.rows import dict_row
 
 from mentora.core.config import settings
@@ -15,18 +16,30 @@ from mentora.core.config import settings
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
 
 
+def _connect_kwargs() -> dict:
+    kwargs = {"row_factory": dict_row, "connect_timeout": 5}
+    # Supabase's transaction pooler does not support prepared statements.
+    if (
+        ":6543" in settings.database_url
+        or "pooler.supabase.com" in settings.database_url
+    ):
+        kwargs["prepare_threshold"] = None
+    return kwargs
+
+
 @contextmanager
 def db():
     """Privileged connection (table owner). Use for system work and locked checks."""
-    with psycopg.connect(
-        settings.database_url, row_factory=dict_row, connect_timeout=5
-    ) as conn:
+    with psycopg.connect(settings.database_url, **_connect_kwargs()) as conn:
         yield conn
 
 
 def act_as(conn, user_id: str) -> None:
     """Switch the current transaction to the RLS-restricted role for ``user_id``."""
-    conn.execute("SET LOCAL ROLE mentora_app")
+    if settings.db_role:
+        conn.execute(
+            sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(settings.db_role))
+        )
     conn.execute("SELECT set_config('mentora.user_id', %s, true)", (user_id,))
 
 
