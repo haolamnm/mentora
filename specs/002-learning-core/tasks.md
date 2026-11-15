@@ -3,7 +3,7 @@ Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited:
 
 | Task | Implementation / evidence |
 | --- | --- |
-| SCRUM-53 | Typed OpenAPI, learning_models.py, api-contracts.md |
+| SCRUM-53 | Typed OpenAPI, mentora/features/learning/models.py, api-contracts.md |
 | SCRUM-54 | C4 L1/L2 context, responsibilities, protocols |
 | SCRUM-63 | StoredProfileStrategy, filters/relevance tests, /learn search |
 | SCRUM-64 | Atomic workspace creation, authorized legacy backfill, unique/persistence tests |
