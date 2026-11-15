@@ -6,6 +6,8 @@ Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 r
 > **Author:** Le Nguyen Anh Tri (24127567)
 > **Tech Stack:** Next.js 16 (Turbopack) • React 19 • Tailwind CSS 4 • TypeScript • Reicon (`reicon-react`)
 
+> **Now the real frontend.** This folder was `ui-prototype/`. Connected routes are `/booking` and `/learn`; other screens are still prototypes until their functional group is wired. Conventions: call the API through `api()` in `src/lib/api.ts`, keep per-feature types in `src/lib/<feature>-api.ts`, use Bun. Setup and run: [AGENTS.md](../AGENTS.md).
+
 ---
 
 ## PA3 implemented booking group
@@ -71,7 +73,7 @@ Performed: Le Nguyen Anh Tri (24127567) (source); Codex assisting Hao Lam (PA3 r
 
 ```bash
 # Navigate to prototype directory
-cd ui-prototype
+cd frontend
 
 # Install dependencies (including official Reicon SVG icons)
 bun install --frozen-lockfile

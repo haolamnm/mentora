@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "ui-prototype",
+      "name": "mentora-frontend",
       "dependencies": {
         "next": "16.4.1",
         "react": "19.3.0",

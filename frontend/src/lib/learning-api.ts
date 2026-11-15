@@ -1,3 +1,5 @@
+import { api } from "./api";
+
 export type User = { id: string; name: string; role: "learner" | "mentor" };
 export type Booking = { id: string; topic: string; status: "confirmed" | "cancelled"; mentor_name: string; learner_name: string };
 export type Point = { x: number; y: number };
@@ -19,17 +21,5 @@ export type Mentor = { user_id: string; name: string; bio: string; courses: stri
   available_slots: number; match: { score: number; label: string; matched_terms: string[];
     signals: { course_points: number; goal_points: number; availability_points: number }; credential_status: string } };
 
-export async function learningApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    method, credentials: "same-origin", cache: "no-store",
-    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    const detail = data?.detail;
-    const message = typeof detail === "string" ? detail : detail?.message ||
-      (Array.isArray(detail) ? detail.map((item: { msg: string }) => item.msg).join(" ") : "Service unavailable. Please try again.");
-    throw new Error(message);
-  }
-  return data as T;
-}
+// Kept for existing imports; new code should import `api` from "@/lib/api".
+export const learningApi = api;
