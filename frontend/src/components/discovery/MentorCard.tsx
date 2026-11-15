@@ -1,4 +1,5 @@
-import { levelText, type MentorResult } from "@/lib/discovery-api";
+import { levelText, type DiscoveryQuery, type MentorResult } from "@/lib/discovery-api";
+import { explainFit } from "@/lib/fit-reasons";
 import Avatar from "./Avatar";
 import Highlight from "./Highlight";
 import RelevanceMeter from "./RelevanceMeter";
@@ -18,8 +19,9 @@ function Verification({ status }: { status: string }) {
  * Mentora put them here. Self-reported text is labelled; the track record comes only
  * from stored completed sessions.
  */
-export default function MentorCard({ mentor, hasNeed }: { mentor: MentorResult; hasNeed: boolean }) {
-  const { matched_terms: terms, signals, max_points: max } = mentor.match;
+export default function MentorCard({ mentor, query }: { mentor: MentorResult; query: DiscoveryQuery }) {
+  const terms = mentor.match.matched_terms;
+  const fit = explainFit(mentor, query);
   const record = mentor.track_record;
   const firstName = mentor.name.replace(/\s*\(.*\)$/, "");
   const facts = [levelText(mentor.school_level), ...mentor.subjects].join(", ");
@@ -39,6 +41,18 @@ export default function MentorCard({ mentor, hasNeed }: { mentor: MentorResult; 
         </div>
         <RelevanceMeter match={mentor.match} />
       </header>
+
+      <section className={`${styles.fit} ${styles[fit.tone]}`} aria-label={`Why ${firstName} fits you`} data-testid="fit-reasons">
+        <h3>{fit.verdict}</h3>
+        <ul>
+          {fit.reasons.map(reason => (
+            <li key={reason.text} className={reason.good ? styles.yes : styles.no}>
+              <span>{reason.text}</span>
+              {reason.points && <b>{reason.points}</b>}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className={styles.record} aria-label="Track record on Mentora" data-testid="track-record">
         {record.sessions_completed > 0 ? (
@@ -79,27 +93,7 @@ export default function MentorCard({ mentor, hasNeed }: { mentor: MentorResult; 
         )}
       </div>
 
-      <section className={styles.why} aria-label={`Why ${firstName} is suggested`}>
-        <h3>Why {firstName}</h3>
-        <ul>
-          {hasNeed && (
-            <li>
-              <span>{terms.length ? <>Talks about <strong>{terms.join(", ")}</strong>, from what you wrote</> : "Nothing in their profile matches what you wrote yet"}</span>
-              <b>{signals.goal_points}/{max.goal}</b>
-            </li>
-          )}
-          {max.course > 0 && (
-            <li><span>{signals.course_points ? "Teaches the course you added" : "Does not list the course you added"}</span><b>{signals.course_points}/{max.course}</b></li>
-          )}
-          <li>
-            <span className={mentor.available_slots ? styles.open : undefined}>
-              {mentor.available_slots ? `${plural(mentor.available_slots, "open time")} coming up` : "No open times right now"}
-            </span>
-            <b>{signals.availability_points}/{max.availability}</b>
-          </li>
-        </ul>
-        <p className={styles.note}>Points show how well the profile fits what you wrote, not how likely you are to pass. Profile text is written by the mentor.</p>
-      </section>
+      <p className={styles.note}>Points show how well the profile fits what you wrote, not how likely you are to pass. Profile text is written by the mentor; the track record comes from completed sessions on Mentora.</p>
     </article>
   );
 }

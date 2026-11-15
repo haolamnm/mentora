@@ -23,8 +23,13 @@ import { readKept, toKept, writeKept, type KeptMentor } from "@/lib/kept-mentors
 import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 
 type Status = "loading" | "ready" | "error";
-type Leaving = "left" | "right" | null;
-const SWIPE_DISTANCE = 110;
+type Direction = "left" | "right";
+type Point = { x: number; y: number };
+/** Where the thrown card flies to, and how it is tilted on the way. */
+type Flight = Point & { rot: number };
+const THROW_DISTANCE = 110; // px dragged that always counts as a throw
+const FLICK_SPEED = 0.55; // px/ms: a fast flick throws even a short drag
+const FLIGHT_MS = 320;
 
 export default function DiscoverPage() {
   const router = useRouter();
@@ -38,9 +43,12 @@ export default function DiscoverPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
-  const [leaving, setLeaving] = useState<Leaving>(null);
-  const [drag, setDrag] = useState(0);
-  const dragStart = useRef<number | null>(null);
+  // Hold-and-throw physics: the card follows the pointer, tilts around where it was
+  // grabbed, and is thrown left (skip) or right (keep) by distance or flick speed.
+  const [drag, setDrag] = useState<(Point & { fromTop: boolean }) | null>(null);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const grab = useRef<{ start: Point; fromTop: boolean; samples: { x: number; y: number; t: number }[] } | null>(null);
+  const leaving = flight !== null;
   const requestId = useRef(0);
   const deckRef = useRef<HTMLDivElement>(null);
 
@@ -121,10 +129,10 @@ export default function DiscoverPage() {
   const canBook = user?.role === "learner";
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function advance(direction: Exclude<Leaving, null>, step = 1) {
+  function advance(direction: Direction, step = 1, from: Point = { x: 0, y: 0 }, velocity: Point = { x: 0, y: 0 }, fromTop = true) {
     const next = index + step;
     const finish = () => {
-      setLeaving(null); setDrag(0); setIndex(next);
+      setFlight(null); setDrag(null); setIndex(next);
       // Fetch the next page before the learner reaches the bottom of the deck.
       if (!error && items.length < total && next >= items.length - 3) void loadMore();
       const upcoming = items[next];
@@ -132,19 +140,27 @@ export default function DiscoverPage() {
       deckRef.current?.focus({ preventScroll: true });
     };
     if (reduceMotion() || step < 0) { finish(); return; }
-    setLeaving(direction);
-    window.setTimeout(finish, 200);
+    const sign = direction === "right" ? 1 : -1;
+    const away = window.innerWidth + 200;
+    setFlight({
+      x: sign * Math.max(away, Math.abs(from.x) + Math.abs(velocity.x) * FLIGHT_MS),
+      y: from.y + velocity.y * FLIGHT_MS + 60,
+      rot: sign * (fromTop ? 28 : -28),
+    });
+    window.setTimeout(finish, FLIGHT_MS);
   }
 
-  function skip() { if (current && !leaving) advance("left"); }
+  type Throw = { from?: Point; velocity?: Point; fromTop?: boolean };
 
-  function keep() {
+  function skip(motion: Throw = {}) { if (current && !leaving) advance("left", 1, motion.from, motion.velocity, motion.fromTop); }
+
+  function keep(motion: Throw = {}) {
     if (!current || !query || leaving) return;
     if (!kept.some(item => item.user_id === current.user_id)) {
       const next = [toKept(current, bookingHref(current, query)), ...kept];
       setKept(next); writeKept(next);
     }
-    advance("right");
+    advance("right", 1, motion.from, motion.velocity, motion.fromTop);
   }
 
   function back() { if (index > 0 && !leaving) advance("left", -1); }
@@ -160,28 +176,53 @@ export default function DiscoverPage() {
     if (event.key === "ArrowRight") { event.preventDefault(); keep(); }
   }
 
-  // Touch/pen/mouse drag on the top card: left skips, right keeps.
-  function onPointerDown(event: ReactPointerEvent) {
+  // Hold the card with a finger, pen or mouse and throw it.
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || leaving) return;
-    dragStart.current = event.clientX;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    const rect = event.currentTarget.getBoundingClientRect();
+    grab.current = {
+      start: { x: event.clientX, y: event.clientY },
+      fromTop: event.clientY - rect.top < rect.height / 2,
+      samples: [{ x: event.clientX, y: event.clientY, t: event.timeStamp }],
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ x: 0, y: 0, fromTop: grab.current.fromTop });
   }
   function onPointerMove(event: ReactPointerEvent) {
-    if (dragStart.current !== null) setDrag(event.clientX - dragStart.current);
+    const held = grab.current;
+    if (!held) return;
+    held.samples = [...held.samples.slice(-5), { x: event.clientX, y: event.clientY, t: event.timeStamp }];
+    setDrag({ x: event.clientX - held.start.x, y: event.clientY - held.start.y, fromTop: held.fromTop });
   }
   function onPointerUp() {
-    if (dragStart.current === null) return;
-    dragStart.current = null;
-    if (drag <= -SWIPE_DISTANCE) skip();
-    else if (drag >= SWIPE_DISTANCE) keep();
-    else setDrag(0);
+    const held = grab.current;
+    grab.current = null;
+    if (!held || !drag) return;
+    const first = held.samples[0], last = held.samples[held.samples.length - 1];
+    const dt = Math.max(last.t - first.t, 1);
+    const velocity = { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+    const flicked = Math.abs(velocity.x) > FLICK_SPEED && Math.abs(drag.x) > 30 && Math.sign(velocity.x) === Math.sign(drag.x);
+    const motion = { from: { x: drag.x, y: drag.y }, velocity, fromTop: held.fromTop };
+    if (drag.x <= -THROW_DISTANCE || (flicked && drag.x < 0)) skip(motion);
+    else if (drag.x >= THROW_DISTANCE || (flicked && drag.x > 0)) keep(motion);
+    else setDrag(null); // springs back to the deck
   }
+  function onPointerCancel() { grab.current = null; setDrag(null); }
 
   const hasNeed = Boolean(query?.goal.trim());
   const filtered = query ? hasFilters(query) : false;
   const remaining = Math.max(total - index - 1, 0);
-  const cardStyle = drag && !leaving ? { transform: `translateX(${drag}px) rotate(${drag / 24}deg)`, transition: "none" } : undefined;
-  const cardClass = [styles.top, leaving === "left" && styles.leaveLeft, leaving === "right" && styles.leaveRight].filter(Boolean).join(" ");
+  const tilt = drag?.fromTop === false ? -1 : 1;
+  const dx = flight?.x ?? drag?.x ?? 0;
+  // 0 → 1 as the card travels; the next card rises to take its place.
+  const progress = Math.min(Math.abs(flight ? 160 : dx) / 160, 1);
+  const cardStyle = flight
+    ? { transform: `translate(${flight.x}px, ${flight.y}px) rotate(${flight.rot}deg)`, transition: `transform ${FLIGHT_MS}ms cubic-bezier(.3,.7,.4,1), opacity ${FLIGHT_MS}ms ease-in`, opacity: 0 }
+    : drag
+      ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(${(drag.x / 18) * tilt}deg)`, transition: "none" }
+      : undefined;
+  const cardClass = [styles.top, drag && styles.held].filter(Boolean).join(" ");
+  const stampOpacity = Math.min(Math.max((Math.abs(dx) - 20) / 90, 0), 1);
 
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
@@ -235,8 +276,8 @@ export default function DiscoverPage() {
                     onFocus={() => { deckFocused.current = true; }}
                     onBlur={event => { if (event.relatedTarget) deckFocused.current = false; }}
                   >
-                    {remaining > 1 && <div className={`${styles.under} ${styles.under2}`} aria-hidden="true" />}
-                    {remaining > 0 && <div className={`${styles.under} ${styles.under1}`} aria-hidden="true" />}
+                    {remaining > 1 && <div className={`${styles.under} ${styles.under2}`} style={{ transform: `translate(${14 - 7 * progress}px, ${14 - 7 * progress}px)` }} aria-hidden="true" />}
+                    {remaining > 0 && <div className={`${styles.under} ${styles.under1}`} style={{ transform: `translate(${7 - 7 * progress}px, ${7 - 7 * progress}px)` }} aria-hidden="true" />}
                     <div
                       key={current.user_id}
                       className={cardClass}
@@ -244,17 +285,17 @@ export default function DiscoverPage() {
                       onPointerDown={onPointerDown}
                       onPointerMove={onPointerMove}
                       onPointerUp={onPointerUp}
-                      onPointerCancel={() => { dragStart.current = null; setDrag(0); }}
+                      onPointerCancel={onPointerCancel}
                     >
-                      {drag <= -40 && <span className={`${styles.stamp} ${styles.stampSkip}`} aria-hidden="true">Skip</span>}
-                      {drag >= 40 && <span className={`${styles.stamp} ${styles.stampKeep}`} aria-hidden="true">Keep</span>}
-                      <MentorCard mentor={current} hasNeed={hasNeed} />
+                      {dx < 0 && <span className={`${styles.stamp} ${styles.stampSkip}`} style={{ opacity: stampOpacity }} aria-hidden="true">Skip</span>}
+                      {dx > 0 && <span className={`${styles.stamp} ${styles.stampKeep}`} style={{ opacity: stampOpacity }} aria-hidden="true">Keep</span>}
+                      <MentorCard mentor={current} query={query} />
                     </div>
                   </div>
 
                   <div className={styles.deckActions}>
-                    <button type="button" onClick={skip} disabled={Boolean(leaving)}>Skip <kbd aria-hidden="true">←</kbd></button>
-                    <button type="button" onClick={keep} disabled={Boolean(leaving)}>Keep for later <kbd aria-hidden="true">→</kbd></button>
+                    <button type="button" onClick={() => skip()} disabled={leaving}>Skip <kbd aria-hidden="true">←</kbd></button>
+                    <button type="button" onClick={() => keep()} disabled={leaving}>Keep for later <kbd aria-hidden="true">→</kbd></button>
                     {!canBook ? (
                       <p className={styles.hint}>Only learner accounts can book sessions.</p>
                     ) : current.available_slots === 0 ? (

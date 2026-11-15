@@ -127,7 +127,9 @@ def main():
         expect(page.get_by_label("Course code")).to_have_value("CS162")
         card = page.get_by_test_id("mentor-card")
         expect(card).to_contain_text("Hao Lam (demo)")
-        expect(card).to_contain_text("Why Hao Lam")
+        fit = page.get_by_test_id("fit-reasons")
+        expect(fit).to_contain_text("Their profile covers “AVL”, which you asked about")
+        expect(fit).to_contain_text("Teaches CS162, the course you added")
         expect(card.locator("mark").first).to_have_text("AVL")
         position = page.get_by_test_id("deck-position")
         expect(position).to_have_text("1 of 7")  # Hao + 6 odd-numbered CS162 mentors
@@ -155,6 +157,9 @@ def main():
         )
         expect(record.get_by_text("Learners helped").locator("..")).to_contain_text("1")
         expect(record).to_contain_text("1 learner came back for another session")
+        expect(page.get_by_test_id("fit-reasons")).to_contain_text(
+            "Has already helped 1 learner on Mentora, and 1 came back for more"
+        )
         page.screenshot(path=OUT / "s4-04-discover-track-record.png", full_page=True)
         page.goto(BASE + "/discover?course=CS162&goal=AVL+rotations")
         print("ok  mentor card shows avatar, verification and stored track record")
@@ -178,6 +183,16 @@ def main():
         page.mouse.move(box["x"] + 300, y, steps=4)
         page.mouse.move(box["x"] + 420, y, steps=4)
         page.mouse.up()
+        expect(position).to_have_text("4 of 7")
+        # A short, fast flick to the left throws the card away (skip).
+        box = page.get_by_test_id("mentor-card").bounding_box()
+        y = box["y"] + box["height"] * 0.7
+        page.mouse.move(box["x"] + 400, y)
+        page.mouse.down()
+        page.mouse.move(box["x"] + 340, y, steps=2)
+        page.mouse.up()
+        expect(position).to_have_text("5 of 7")
+        page.get_by_role("button", name="Back to the previous mentor").click()
         expect(position).to_have_text("4 of 7")
         expect(page.get_by_test_id("kept-pile").get_by_role("listitem")).to_have_count(
             2

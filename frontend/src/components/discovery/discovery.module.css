@@ -44,13 +44,12 @@
 .deckTop span{font-weight:700;color:var(--ink);white-space:nowrap}
 .deck{position:relative;padding:0 14px 14px 0;border-radius:4px}
 .under{position:absolute;inset:0 14px 14px 0;background:var(--card);border:1px solid var(--rule);border-radius:3px}
-.under1{transform:translate(7px,7px)}
-.under2{transform:translate(14px,14px)}
-.top{position:relative;z-index:1;touch-action:pan-y;user-select:none;cursor:grab;transition:transform .2s ease,opacity .2s ease}
-.top:active{cursor:grabbing}
-.leaveLeft{transform:translateX(-120%) rotate(-8deg);opacity:0}
-.leaveRight{transform:translateX(120%) rotate(8deg);opacity:0}
-.stamp{position:absolute;z-index:2;top:22px;font-size:20px;font-weight:800;padding:4px 14px;border:3px solid;border-radius:5px;background:#fff;transform:rotate(-8deg)}
+.under{transition:transform .25s ease}
+/* Spring back with a small overshoot when a held card is let go without a throw */
+.top{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .45s cubic-bezier(.18,1.4,.4,1);will-change:transform}
+.held{cursor:grabbing}
+.held .mentor{box-shadow:0 18px 40px -12px rgba(24,34,59,.35)}
+.stamp{position:absolute;z-index:2;top:22px;pointer-events:none;font-size:20px;font-weight:800;padding:4px 14px;border:3px solid;border-radius:5px;background:#fff;transform:rotate(-8deg)}
 .stampSkip{right:24px;color:var(--danger)}
 .stampKeep{left:24px;color:var(--ok);transform:rotate(8deg)}
 
@@ -80,13 +79,19 @@
 .mark{background:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 88%,transparent 88%);padding:0 2px;border-radius:2px;color:inherit}
 .courses{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .courses li{font-size:12px;font-weight:700;letter-spacing:.02em;background:#E7ECF8;border:1px solid var(--rule);border-radius:4px;padding:2px 9px}
-.why{margin-top:20px;padding-top:16px;border-top:1px dashed var(--rule)}
-.why h3{font-size:15px;font-weight:700;margin:0 0 8px}
-.why ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.why li{display:flex;justify-content:space-between;gap:16px;font-size:14px}
-.why b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fit{margin-top:18px;border:1.5px solid var(--ink);border-radius:3px;padding:14px 16px 12px;background:#FFFBE6;box-shadow:4px 4px 0 var(--mark)}
+.fit h3{font-size:17px;font-weight:800;letter-spacing:-.015em;margin:0 0 8px}
+.fit ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fit li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;font-size:14px;line-height:1.45}
+.fit li::before{font-weight:800;text-align:center}
+.fit .yes::before{content:"✓";color:var(--ok)}
+.fit .no::before{content:"–";color:var(--muted)}
+.fit .no span{color:var(--muted)}
+.fit b{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+.fit.partial,.fit.none{background:#F6F7FA;box-shadow:4px 4px 0 var(--rule)}
+.fit.strong h3::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-left:8px;vertical-align:middle}
 .open{color:var(--ok);font-weight:600}
-.note{font-size:13px;background:#FFF8D6;border-left:3px solid #E6B800;padding:9px 12px;margin:14px 0 0}
+.note{font-size:12px;color:var(--muted);margin:18px 0 0;padding-top:12px;border-top:1px dashed var(--rule)}
 
 .meter{min-width:116px;text-align:right}
 .meter strong{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1}
@@ -128,7 +133,7 @@
 @keyframes shimmer{to{background-position:-200% 0}}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-@media (prefers-reduced-motion:reduce){.skeleton{animation:none}.top{transition:none}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}.top,.under{transition:none}}
 @media(max-width:980px){.table{grid-template-columns:1fr}.pile{position:static}}
 @media(max-width:640px){
   .page{padding:24px 16px 56px}
