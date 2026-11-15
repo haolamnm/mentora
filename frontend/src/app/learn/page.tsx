@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FormEvent, PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { learningApi as api, Booking, Mentor, Point, Revision, Stroke, User, Whiteboard, Workspace } from "@/lib/learning-api";
 import styles from "./learning.module.css";
+import { grotesk } from "@/lib/fonts";
+import { announceSessionChange } from "@/lib/session";
 
 function RevisionView({ revision }: { revision: Revision }) {
   return <section aria-label="Saved revision" className={styles.revision}>
@@ -85,6 +87,7 @@ export default function LearningPage() {
       setWorkspace(null); setNotes(""); setBoard({ strokes: [] }); setBookings([]); setMentors([]); setSearched(false); setUser(null);
       history.replaceState(null, "", "/learn");
       await api("/demo/login", "POST", { user_id: id });
+      announceSessionChange();
       setUser(await api<User>("/me")); setBookings(await api<Booking[]>("/bookings"));
     });
   }
@@ -136,21 +139,21 @@ export default function LearningPage() {
     setStroke({ points: [] });
   }
 
-  return <div className={styles.page}>
-    <header className={styles.header}><div><p className={styles.eyebrow}>MENTORA / LEARNING</p><h1>Meet. Learn.<br /><em>Keep the progress.</em></h1><p>Find a mentor, open your booked session, and turn saved notes into revision.</p></div>
-      {!!accounts.length && <label className={styles.account}>Local demo account<select aria-label="Local demo account" value={user?.id || ""} disabled={pending || loading} onChange={event => void changeAccount(event.target.value)}><option value="" disabled>Select an account</option>{accounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.role}</option>)}</select><small>Synthetic identities; Google sign-in belongs to the authentication lane.</small></label>}
+  return <div className={`${styles.page} ${grotesk.className}`}>
+    <header className={styles.header}><div><h1>Your study room</h1><p>Open a booked session, write notes and sketch with your mentor, then turn the saved notes into revision.</p></div>
+      {!!accounts.length && <label className={styles.account}>Local demo account<select aria-label="Local demo account" value={user?.id || ""} disabled={pending || loading} onChange={event => void changeAccount(event.target.value)}><option value="" disabled>Select an account</option>{accounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.role}</option>)}</select><small>Demo accounts with made-up data. Not Google sign-in.</small></label>}
     </header>
     <div aria-live="polite">{error && <p role="alert" className={styles.error}>{error}</p>}{notice && <p role="status" className={styles.notice}>{notice}</p>}</div>
     {loading ? <p>Loading your sessions…</p> : !user ? <section><h2>Sign in to continue</h2><p>{accounts.length ? "Select a local demo account above to rehearse the saved learning journey." : "Sign in through your team's authentication flow, then return here."}</p></section> : <>
-      <p className={styles.identity}>Signed in as <strong>{user.name}</strong> · <Link href="/booking">Manage bookings ↗</Link></p>
-      <section aria-label="Mentor discovery"><p className={styles.eyebrow}>01 / FIND YOUR MENTOR</p><h2>A match you can understand.</h2><form onSubmit={event => void search(event)} className={styles.search}><label>Course<input value={course} maxLength={100} placeholder="e.g. CS162" onChange={event => setCourse(event.target.value)} /></label><label>Your learning goal<input value={goal} maxLength={500} placeholder="e.g. AVL tree rotations" onChange={event => setGoal(event.target.value)} /></label><button disabled={pending}>Find mentors</button></form>
+      <p className={styles.identity}>Signed in as <strong>{user.name}</strong> · <Link href="/booking">Manage bookings</Link></p>
+      <section aria-label="Mentor discovery"><h2>Find a mentor</h2><form onSubmit={event => void search(event)} className={styles.search}><label>Course<input value={course} maxLength={100} placeholder="e.g. CS162" onChange={event => setCourse(event.target.value)} /></label><label>Your learning goal<input value={goal} maxLength={500} placeholder="e.g. AVL tree rotations" onChange={event => setGoal(event.target.value)} /></label><button disabled={pending}>Find mentors</button></form>
         {searched && !mentors.length && <p>No matching published profiles. Try a different course or ask a mentor to publish their profile.</p>}
-        <div className={styles.mentors}>{mentors.map(mentor => <article key={mentor.user_id}><div className={styles.row}><h3>{mentor.name}</h3><span>{mentor.available_slots} available slots</span></div><p>{mentor.bio}</p><p className={styles.muted}>{mentor.courses.join(" · ")} · Credentials not verified by this service.</p><details><summary>{mentor.match.score} relevance points · See why</summary><p>{mentor.match.label}. Course: {mentor.match.signals.course_points}; goal terms: {mentor.match.signals.goal_points}; availability: {mentor.match.signals.availability_points}. Matching terms: {mentor.match.matched_terms.join(", ") || "none"}.</p></details><Link href={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`}>Choose a time with {mentor.name} →</Link></article>)}</div>
+        <div className={styles.mentors}>{mentors.map(mentor => <article key={mentor.user_id}><div className={styles.row}><h3>{mentor.name}</h3><span>{mentor.available_slots} available slots</span></div><p>{mentor.bio}</p><p className={styles.muted}>{mentor.courses.join(" · ")} · Credentials not verified by this service.</p><details><summary>{mentor.match.score} relevance points · See why</summary><p>{mentor.match.label}. Course: {mentor.match.signals.course_points}; goal terms: {mentor.match.signals.goal_points}; availability: {mentor.match.signals.availability_points}. Matching terms: {mentor.match.matched_terms.join(", ") || "none"}.</p></details><Link href={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`}>Choose a time with {mentor.name}</Link></article>)}</div>
       </section>
-      <section aria-label="Your sessions"><p className={styles.eyebrow}>02 / YOUR BOOKED SESSIONS</p><h2>Pick up where you left off.</h2>{!bookings.some(booking => booking.status === "confirmed") && <p>No confirmed sessions yet. <Link href="/booking">Book a session</Link> to open a private workspace.</p>}
+      <section aria-label="Your sessions"><h2>Your booked sessions</h2>{!bookings.some(booking => booking.status === "confirmed") && <p>No confirmed sessions yet. <Link href="/booking">Book a session</Link> to open a private workspace.</p>}
         <div className={styles.sessions}>{bookings.filter(booking => booking.status === "confirmed").map(booking => <button key={booking.id} disabled={pending} aria-pressed={workspace?.booking_id === booking.id} onClick={() => void open(booking)}><strong>{booking.topic}</strong><span>{user.role === "mentor" ? booking.learner_name : booking.mentor_name}</span></button>)}</div>
       </section>
-      {workspace && <section aria-label="Study workspace"><div className={styles.row}><div><p className={styles.eyebrow}>03 / PRIVATE WORKSPACE</p><h2>{workspace.topic}</h2></div><span>{workspace.completed_at ? "Session completed" : "In progress"} · Notes v{workspace.current_version}</span></div>
+      {workspace && <section aria-label="Study workspace"><div className={styles.row}><div><h2>{workspace.topic}</h2></div><span>{workspace.completed_at ? "Session completed" : "In progress"} · Notes v{workspace.current_version}</span></div>
         {workspace.study_brief && <p className={styles.brief}>Study brief: {workspace.study_brief}</p>}
         <p className={styles.muted}>Versioned notes and whiteboard snapshots. Refresh to receive your partner’s saved changes; simultaneous live editing and calls are not part of this view.</p>
         <div className={styles.workspace}><label>Shared notes<textarea aria-label="Shared notes" rows={12} value={notes} maxLength={12000} disabled={pending || !!workspace.completed_at} onChange={event => setNotes(event.target.value)} /><small>{notes.length}/12000 characters · text/code/LaTeX source is saved as text.</small></label>
@@ -162,6 +165,6 @@ export default function LearningPage() {
         {workspace.revisions.map(revision => <RevisionView key={revision.request_id} revision={revision} />)}
       </section>}
     </>}
-    <footer>Mentora / Connected learning core · <Link href="/">Other UI prototypes</Link></footer>
+    <footer>Notes and whiteboard are saved as versions. Refresh to see your partner’s latest save.</footer>
   </div>;
 }

@@ -75,3 +75,5 @@ Honest limits:
 - Google OAuth, persistence of onboarding and real accounts across refresh remain unverified until S4-05 lands.
 
 Evidence screenshots: `screenshots/s4-03-*.png`, `screenshots/s4-04-*.png`.
+
+Update 2026-11-15 (study-desk restyle of `/booking` and `/learn`, styling and copy only; no logic or API changes). Re-run after the change: `browser_booking.py` passed (hold, confirm, persisted refresh, calendar, isolation, mentor view, cancel, 390px mobile), `browser_learning.py` passed (search, booking, notes/board, stale save, consent, completion, test-provider revision, outsider denied), and `browser_discovery_auth.py` passed 12/12. The PA3 screenshots that `browser_booking.py` overwrites were restored, so the PA3 evidence stays unchanged.

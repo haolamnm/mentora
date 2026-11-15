@@ -121,6 +121,7 @@ export function googleStartHref(next: string): string {
 
 export async function demoLogin(id: string): Promise<SessionUser> {
   await api("/demo/login", "POST", { user_id: id });
+  announceSessionChange();
   return api<SessionUser>("/me");
 }
 
@@ -155,3 +156,9 @@ export const LOGIN_ERRORS: Record<string, string> = {
   oauth_unavailable: "Google sign-in is not configured on this server yet.",
   suspended: "This account is suspended. Contact the Mentora team if you think this is a mistake.",
 };
+
+/** Lets the shared navbar refresh after a screen changes the signed-in account. */
+export const SESSION_EVENT = "mentora:session";
+export function announceSessionChange() {
+  window.dispatchEvent(new Event(SESSION_EVENT));
+}

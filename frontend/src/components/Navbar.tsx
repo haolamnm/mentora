@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { getSession, signOut, type SessionUser } from "@/lib/session";
+import { SESSION_EVENT, getSession, signOut, type SessionUser } from "@/lib/session";
 import { grotesk } from "@/lib/fonts";
 import {
   Home,
@@ -32,8 +32,10 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
-    getSession().then(value => { if (alive) setUser(value); }).catch(() => undefined);
-    return () => { alive = false; };
+    const refresh = () => { getSession().then(value => { if (alive) setUser(value); }).catch(() => undefined); };
+    refresh();
+    window.addEventListener(SESSION_EVENT, refresh);
+    return () => { alive = false; window.removeEventListener(SESSION_EVENT, refresh); };
   }, [pathname]);
   const authScreen = pathname === "/login" || pathname === "/onboarding";
   async function leave() {
