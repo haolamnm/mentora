@@ -17,6 +17,18 @@ class MentorProfile(Contract):
     subjects: list[str] = Field(default_factory=list, max_length=20)
     school_level: str = Field(default="", max_length=80)
     published: bool = False
+    # Self-reported; the UI labels them so. Track record and reviews are never self-reported.
+    headline: str = Field(default="", max_length=120)
+    experience: str = Field(default="", max_length=1000)
+    languages: list[str] = Field(default_factory=list, max_length=10)
+    avatar_url: str | None = Field(default=None, max_length=500, pattern=r"^https://")
+
+    @field_validator("languages")
+    @classmethod
+    def valid_languages(cls, values):
+        if any(not value.strip() or len(value) > 40 for value in values):
+            raise ValueError("Languages must contain 1–40 characters.")
+        return list(dict.fromkeys(value.strip() for value in values))
 
     @field_validator("courses", "subjects")
     @classmethod
@@ -130,6 +142,16 @@ class Relevance(Contract):
     credential_status: str
 
 
+class TrackRecord(Contract):
+    """Aggregates of stored completed sessions; no learner identities."""
+
+    sessions_completed: int
+    learners_helped: int
+    returning_learners: int
+    hours_taught: float
+    bookings_last_30_days: int
+
+
 class MentorResult(Contract):
     user_id: str
     name: str
@@ -137,7 +159,13 @@ class MentorResult(Contract):
     courses: list[str]
     subjects: list[str]
     school_level: str
+    headline: str
+    experience: str
+    languages: list[str]
+    avatar_url: str | None
+    member_since: datetime
     available_slots: int
+    track_record: TrackRecord
     match: Relevance
 
 
@@ -151,6 +179,7 @@ class MentorResults(Contract):
 
 class SavedProfile(MentorProfile):
     user_id: str
+    created_at: datetime
 
 
 class WorkspaceRecord(Contract):

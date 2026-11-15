@@ -13,8 +13,13 @@ class LearningRepository:
         return self.conn.execute(
             """
             SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              mentor_open_slot_count(p.user_id) AS available_slots
+              p.headline, p.experience, p.languages, p.avatar_url,
+              p.created_at AS member_since,
+              mentor_open_slot_count(p.user_id) AS available_slots,
+              t.sessions_completed, t.learners_helped, t.returning_learners,
+              t.hours_taught, t.bookings_last_30_days
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            CROSS JOIN LATERAL mentor_track_record(p.user_id) t
             WHERE p.published AND u.role='mentor'
               AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
               AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
@@ -24,10 +29,13 @@ class LearningRepository:
 
     def save_profile(self, user_id, profile):
         return self.conn.execute(
-            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
-            VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,
+              headline,experience,languages,avatar_url)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
-            school_level=excluded.school_level,published=excluded.published RETURNING *""",
+            school_level=excluded.school_level,published=excluded.published,
+            headline=excluded.headline,experience=excluded.experience,
+            languages=excluded.languages,avatar_url=excluded.avatar_url RETURNING *""",
             (
                 user_id,
                 profile.bio,
@@ -35,6 +43,10 @@ class LearningRepository:
                 profile.subjects,
                 profile.school_level,
                 profile.published,
+                profile.headline,
+                profile.experience,
+                profile.languages,
+                profile.avatar_url,
             ),
         ).fetchone()
 

@@ -26,6 +26,9 @@ export default function OnboardingPage() {
   const [courses, setCourses] = useState("");
   const [subjects, setSubjects] = useState("");
   const [bio, setBio] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [experience, setExperience] = useState("");
+  const [languages, setLanguages] = useState("");
   const [publish, setPublish] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
@@ -64,7 +67,7 @@ export default function OnboardingPage() {
     try {
       const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: level as SchoolLevel, display_name: displayName.trim(), next });
       if (role === "mentor") {
-        await saveMentorProfile({ bio: bio.trim(), courses: parseTags(courses), subjects: parseTags(subjects), school_level: level, published: publish });
+        await saveMentorProfile({ bio: bio.trim(), courses: parseTags(courses), subjects: parseTags(subjects), school_level: level, published: publish, headline: headline.trim(), experience: experience.trim(), languages: parseTags(languages) });
       }
       router.replace(safeNext(result.redirect_to || next, homeFor(result.user)));
     } catch (error) {
@@ -134,6 +137,15 @@ export default function OnboardingPage() {
               </label>
               <label>Subjects <span className={styles.optional}>(optional)</span>
                 <input type="text" value={subjects} placeholder="computer science, discrete math" onChange={e => setSubjects(e.target.value)} />
+              </label>
+              <label>One line about you <span className={styles.optional}>(optional)</span>
+                <input type="text" maxLength={120} value={headline} placeholder="Third-year computer science student at HCMUS" onChange={e => setHeadline(e.target.value)} />
+              </label>
+              <label>Your experience <span className={styles.optional}>(optional)</span>
+                <textarea rows={3} maxLength={1000} value={experience} placeholder="Results, awards, tutoring or teaching-assistant work. Learners see this as written by you." onChange={e => setExperience(e.target.value)} />
+              </label>
+              <label>Languages you teach in <span className={styles.optional}>(optional)</span>
+                <input type="text" value={languages} placeholder="Vietnamese, English" onChange={e => setLanguages(e.target.value)} />
               </label>
               <label>Short biography <span className={styles.optional}>(optional)</span>
                 <textarea id="field-bio" rows={4} maxLength={2000} value={bio} onChange={e => setBio(e.target.value)} {...invalid("bio")} />

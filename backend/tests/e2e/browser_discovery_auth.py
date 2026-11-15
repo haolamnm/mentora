@@ -64,6 +64,31 @@ def seed():
             )
 
 
+def seed_track_record():
+    """Two completed past sessions of E2E Mentor 01 with one learner (a returning learner)."""
+    with psycopg.connect(DB) as conn:
+        for n, day in [(1, 3), (2, 2)]:
+            start = f"now() - interval '{day} days'"
+            conn.execute(
+                f"""INSERT INTO slots(id,mentor_id,starts_at,ends_at)
+                VALUES (%s,'e2e-mentor-01',date_trunc('hour',{start}),
+                        date_trunc('hour',{start}) + interval '1 hour')
+                ON CONFLICT DO NOTHING""",
+                (f"e2e-past-slot-{n}",),
+            )
+            conn.execute(
+                """INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic)
+                VALUES (%s,%s,'learner-minh','e2e-mentor-01','Synthetic past session')
+                ON CONFLICT DO NOTHING""",
+                (f"e2e-past-booking-{n}", f"e2e-past-slot-{n}"),
+            )
+            conn.execute(
+                """INSERT INTO workspaces(id,booking_id,completed_at)
+                VALUES (%s,%s,now()) ON CONFLICT DO NOTHING""",
+                (f"e2e-past-ws-{n}", f"e2e-past-booking-{n}"),
+            )
+
+
 def sign_in(page: Page, account: str):
     page.get_by_role("group", name="Local demo accounts").get_by_role(
         "button", name=account
@@ -72,6 +97,7 @@ def sign_in(page: Page, account: str):
 
 def main():
     seed()
+    seed_track_record()
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -112,6 +138,26 @@ def main():
         page.reload()
         expect(page.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         print("ok  refresh re-runs the same query")
+
+        # 3b. Trust details: initials avatar, self-reported text labelled, real track record.
+        expect(
+            card.get_by_role("img", name="Hao Lam (demo), no photo yet")
+        ).to_be_visible()
+        expect(card).to_contain_text("Grades not checked yet")
+        expect(page.get_by_test_id("track-record")).to_contain_text("New on Mentora")
+        page.goto(BASE + "/discover?course=CS162")
+        page.locator('[aria-roledescription="mentor deck"]').focus()
+        page.keyboard.press("ArrowLeft")
+        expect(card).to_contain_text("E2E Mentor 01")
+        record = page.get_by_test_id("track-record")
+        expect(record.get_by_text("Sessions completed").locator("..")).to_contain_text(
+            "2"
+        )
+        expect(record.get_by_text("Learners helped").locator("..")).to_contain_text("1")
+        expect(record).to_contain_text("1 learner came back for another session")
+        page.screenshot(path=OUT / "s4-04-discover-track-record.png", full_page=True)
+        page.goto(BASE + "/discover?course=CS162&goal=AVL+rotations")
+        print("ok  mentor card shows avatar, verification and stored track record")
 
         # 4. Keyboard keep/skip, mentor without slots, kept pile, back, booking handoff.
         deck = page.locator('[aria-roledescription="mentor deck"]')

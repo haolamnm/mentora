@@ -11,7 +11,21 @@ export type MentorResult = {
   courses: string[];
   subjects: string[];
   school_level: string;
+  /** Self-reported by the mentor. */
+  headline: string;
+  experience: string;
+  languages: string[];
+  avatar_url: string | null;
+  member_since: string;
   available_slots: number;
+  /** Aggregates of stored completed sessions; never self-reported. */
+  track_record: {
+    sessions_completed: number;
+    learners_helped: number;
+    returning_learners: number;
+    hours_taught: number;
+    bookings_last_30_days: number;
+  };
   match: {
     strategy: string;
     score: number;

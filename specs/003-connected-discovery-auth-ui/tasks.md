@@ -14,5 +14,6 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Ng
 | T09 | SCRUM-56 | Mobile layout without horizontal overflow; selection scrolls to profile; canned copilot hidden on connected screens | Done — browser step 12 |
 | T10 | — | Propose auth endpoint contract to S4-05 owner | Done — [contracts/auth-ui.md](contracts/auth-ui.md); needs Minh/Hao agreement |
 | T11 | SCRUM-56 | Need-first rework (2026-11-15, Tri's review of the first version): free-text need as the main input, deck UI, `need-first-v2` ranking in `backend/mentora/features/learning/matching.py` with `tests/test_matching.py` | Done — pytest + browser steps 2–8, 12 |
+| T12 | SCRUM-56 | Mentor card trust details (Tri's review): avatar/initials, headline, grade-check status, languages, experience, stored track record; migration `003_mentor_trust.sql`, onboarding fields | Done — pytest `test_mentor_card_trust_fields_and_track_record`, browser step 3b |
 
 Open: Google sign-in and onboarding against the real S4-05 backend; human peer PR approval (Nguyen Minh Duc) before Jira Done.

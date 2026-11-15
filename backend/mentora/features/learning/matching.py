@@ -58,7 +58,15 @@ class StoredProfileStrategy:
     def rank(self, profile: dict, course: str, goal: str) -> dict:
         requested = topic_words(goal)
         offered = tokens(
-            " ".join([profile["bio"], *profile["courses"], *profile["subjects"]])
+            " ".join(
+                [
+                    profile["bio"],
+                    profile.get("headline", ""),
+                    profile.get("experience", ""),
+                    *profile["courses"],
+                    *profile["subjects"],
+                ]
+            )
         )
         overlap = sorted(requested & offered)
         # Without a course, the need can earn the course share too, so a plain
