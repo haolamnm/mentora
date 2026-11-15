@@ -2,7 +2,7 @@
  * Discovery client for GET /api/mentors (S4-04 / SCRUM-56).
  * Contract: docs/pa4-implementation/api-contracts.md → "Discovery / profile".
  */
-import { learningApi as api } from "./learning-api";
+import { api } from "./api";
 
 export type MentorResult = {
   user_id: string;

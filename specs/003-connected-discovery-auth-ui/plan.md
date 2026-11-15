@@ -8,7 +8,7 @@ Client–Server boundary as in the SAD: the Next.js client calls the FastAPI ser
 
 | Layer | Files | Responsibility |
 | --- | --- | --- |
-| API clients | `ui-prototype/src/lib/learning-api.ts` (adds `ApiError` with status/code), `src/lib/session.ts`, `src/lib/discovery-api.ts`, `src/lib/onboarding.ts` | Typed calls, error mapping, safe return paths, URL ↔ filter mapping, client-side validation |
+| API clients | `frontend/src/lib/api.ts` (adds `ApiError` with status/code), `src/lib/session.ts`, `src/lib/discovery-api.ts`, `src/lib/onboarding.ts` | Typed calls, error mapping, safe return paths, URL ↔ filter mapping, client-side validation |
 | Reusable components | `src/components/discovery/{DiscoveryFilters,MentorResultCard,MentorProfilePanel}.tsx`, `discovery.module.css`; `src/components/auth/auth.module.css` | Result list, profile/explanation panel, filter form |
 | Screens | `src/app/login`, `src/app/onboarding`, `src/app/discover` | UC-01 and UC-02/06 flows and states |
 | Shell | `src/components/Navbar.tsx`, `src/components/MeowtorCopilot.tsx` | Server-reported account + sign out on connected screens; hide canned copilot there |
@@ -22,6 +22,6 @@ Key decisions:
 ## Verification
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
 
-- `bun run lint`, `bun run build` in `ui-prototype/`.
-- `backend/tests/browser_discovery_auth.py`: 12 real-browser steps against API + PostgreSQL + Next (see [tasks](tasks.md) and `docs/pa4-implementation/verification.md`).
+- `bun run lint`, `bun run build` in `frontend/`.
+- `backend/tests/e2e/browser_discovery_auth.py`: 12 real-browser steps against API + PostgreSQL + Next (see [tasks](tasks.md) and `docs/pa4-implementation/verification.md`).
 - Existing backend suite (`uv run pytest`) unchanged and passing.

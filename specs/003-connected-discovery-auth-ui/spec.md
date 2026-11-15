@@ -1,7 +1,7 @@
 # Feature specification: connected sign-in, onboarding and discovery screens
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
 
-Created 2026-11-15. Tri lane, Sprint 4 Day 1: S4-03 / SCRUM-55 (UC-01, FG1) and S4-04 / SCRUM-56 (UC-02, UC-06, FG2). Parent SCRUM-50. Builds on Hao's learning core (`src/specs/002-learning-core/`, `docs/pa4-implementation/api-contracts.md`) and does not change server identity, ranking or booking rules.
+Created 2026-11-15. Tri lane, Sprint 4 Day 1: S4-03 / SCRUM-55 (UC-01, FG1) and S4-04 / SCRUM-56 (UC-02, UC-06, FG2). Parent SCRUM-50. Builds on Hao's learning core (`specs/002-learning-core/`, `docs/pa4-implementation/api-contracts.md`) and does not change server identity, ranking or booking rules.
 
 ## User stories and acceptance
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.

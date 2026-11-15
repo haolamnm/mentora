@@ -65,9 +65,9 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Ng
 
 Checked 2026-11-15 on branch `feature/sprint4-tri-discovery-auth-ui` (based on `feature/sprint4-hao-learning-core`), using a local PostgreSQL 18 cluster on 127.0.0.1:55440 (`mentora_s4`), FastAPI on :8039 with `MENTORA_DEMO_AUTH=1`, and `next start` on :3039.
 
-- `bun run lint` and `bun run build` in `ui-prototype/`: passed (routes include `/login`, `/onboarding`, `/discover`).
+- `bun run lint` and `bun run build` in `ui-prototype/` (now `frontend/`): passed (routes include `/login`, `/onboarding`, `/discover`).
 - `uv run pytest -q` in `backend/`: 47 passed (no backend code changed).
-- `backend/tests/browser_discovery_auth.py`: 12/12 steps passed in headless Chromium. It covers the signed-out redirect with return path, demo sign-in back to the filtered search, refresh, keyboard selection, the no-slot state, the booking handoff (`/booking?mentor=mentor-hao&course=CS162`), pagination (10 → 13), no-results with clear filters, a network failure with retry, sign-out, a mentor who cannot book, the expired-session message, the denied-consent message, onboarding, and mobile overflow.
+- `backend/tests/e2e/browser_discovery_auth.py`: 12/12 steps passed in headless Chromium. It covers the signed-out redirect with return path, demo sign-in back to the filtered search, refresh, keyboard selection, the no-slot state, the booking handoff (`/booking?mentor=mentor-hao&course=CS162`), pagination (10 → 13), no-results with clear filters, a network failure with retry, sign-out, a mentor who cannot book, the expired-session message, the denied-consent message, onboarding, and mobile overflow.
 
 Honest limits:
 - Twelve synthetic `e2e-mentor-*` profiles are inserted into the rehearsal database by the test.
@@ -77,3 +77,5 @@ Honest limits:
 Evidence screenshots: `screenshots/s4-03-*.png`, `screenshots/s4-04-*.png`.
 
 Update 2026-11-15 (study-desk restyle of `/booking` and `/learn`, styling and copy only; no logic or API changes). Re-run after the change: `browser_booking.py` passed (hold, confirm, persisted refresh, calendar, isolation, mentor view, cancel, 390px mobile), `browser_learning.py` passed (search, booking, notes/board, stale save, consent, completion, test-provider revision, outsider denied), and `browser_discovery_auth.py` passed 12/12. The PA3 screenshots that `browser_booking.py` overwrites were restored, so the PA3 evidence stays unchanged.
+
+Update 2026-11-15 (rebased onto main after the feature-package restructure, PR #45). Re-run on the new layout: `frontend` lint and build passed; backend `ruff check`, `ruff format --check` and `pytest` (48 passed); `tests/e2e/browser_discovery_auth.py` 12/12, `browser_booking.py` passed, `browser_learning.py` passed against `run_learning_rehearsal.py`. PA3 screenshots overwritten by `browser_booking.py` were restored.

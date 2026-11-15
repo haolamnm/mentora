@@ -1,7 +1,7 @@
 # Proposed contract: authentication endpoints consumed by the UI (for S4-05)
 Performed: Claude Code assisting Tri Le. Reviewed: pending — Nguyen Minh Duc (S4-05 owner) and Hao Lam (contract owner). Edited: Tri Le.
 
-This is the shape `ui-prototype/src/lib/session.ts` calls today. It adapts the PA3 conventions in `backend/app.py` (roles `learner`/`mentor`, `mentora_session` HTTP-only cookie, `/api/me`, `/api/logout`) and the earlier SCRUM-40 design. Minh may change it; if so, only `session.ts` needs updating. Errors use the learning-core shape `{"detail": {"code": "...", "message": "..."}}`.
+This is the shape `frontend/src/lib/session.ts` calls today. It adapts the PA3 conventions in `backend/mentora/features/auth/` (roles `learner`/`mentor`, `mentora_session` HTTP-only cookie, `/api/me`, `/api/logout`) and the earlier SCRUM-40 design. Minh may change it; if so, only `session.ts` needs updating. Errors use the learning-core shape `{"detail": {"code": "...", "message": "..."}}`.
 
 ## Endpoints
 Performed: Claude Code assisting Tri Le. Reviewed: pending. Edited: Tri Le.
