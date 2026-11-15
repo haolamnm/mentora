@@ -43,7 +43,7 @@ def login(body: Login, response: Response):
         httponly=True,
         samesite="strict",
         max_age=28800,
-        secure=not settings.demo_auth,
+        secure=settings.allowed_origin.startswith("https://"),
         path="/",
     )
     return {"ok": True}
