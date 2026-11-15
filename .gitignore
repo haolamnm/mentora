@@ -32,3 +32,6 @@ scratch/
 .envrc
 .commandcode/
 .opencode/
+
+opencode.json
+graphfy.md
