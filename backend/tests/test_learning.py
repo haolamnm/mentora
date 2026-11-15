@@ -363,9 +363,12 @@ def test_profile_course_identity_and_constraints(client):
         }
         assert {"email", "full_name", "created_at"} <= users
         assert conn.execute("SELECT code FROM courses WHERE code='cs162'").fetchone()
-        assert conn.execute(
-            "SELECT course_code FROM mentor_profiles WHERE user_id='mentor-hao'"
-        ).fetchone()["course_code"] == "cs162"
+        assert (
+            conn.execute(
+                "SELECT course_code FROM mentor_profiles WHERE user_id='mentor-hao'"
+            ).fetchone()["course_code"]
+            == "cs162"
+        )
 
     import psycopg
 
