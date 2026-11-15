@@ -1,395 +1,172 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+/**
+ * UC-02 / UC-06 Discover mentors (S4-04, SCRUM-56).
+ * Data comes only from GET /api/mentors; there is no hard-coded mentor list.
+ * Filters live in the URL so a refresh or shared link re-runs the same stored-data query.
+ */
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import DiscoveryFilters from "@/components/discovery/DiscoveryFilters";
+import MentorProfilePanel from "@/components/discovery/MentorProfilePanel";
+import MentorResultCard from "@/components/discovery/MentorResultCard";
+import styles from "@/components/discovery/discovery.module.css";
 import {
-  Cards,
-  CloseCircle,
-  Heart,
-  Calendar,
-  Verify,
-  Filter,
-} from "reicon-react";
+  EMPTY_QUERY, PAGE_SIZE, hasFilters, queryFromSearch, queryToParams, searchMentors,
+  type DiscoveryQuery, type MentorResult,
+} from "@/lib/discovery-api";
+import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
+
+type Status = "loading" | "ready" | "error";
 
 export default function DiscoverPage() {
   const router = useRouter();
-  const [currentCard, setCurrentCard] = useState(0);
-  const [savedMentors, setSavedMentors] = useState<number[]>([]);
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [query, setQuery] = useState<DiscoveryQuery | null>(null);
+  const [items, setItems] = useState<MentorResult[]>([]);
+  const [total, setTotal] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+  const requestId = useRef(0);
 
-  const mentors = [
-    {
-      id: 1,
-      name: "Hao Lam",
-      initials: "HL",
-      university: "HCMUS (VNU-HCM)",
-      major: "Computer Science (Year 3)",
-      gpa: "3.82 / 4.0",
-      gradeProof: "CS162: Grade 9.8/10 (A+)",
-      matchScore: 94,
-      matchBreakdown: { syllabus: 98, schedule: 92, style: 95 },
-      targetCourse: "CS162: Data Structures",
-      strengths: ["AVL Trees & Rotations", "Graph Traversals (BFS/DFS)", "Complexity O(n) Proofs"],
-      schedule: "Saturday 14:00 - 18:00 (Matches your slot!)",
-      teachingStyle: "Socratic questioning & interactive C++ live-coding",
-      rate: "0 VND (Peer Exchange) or 50k VND / hr",
-      badges: ["Fast Responder (<15m)", "Top 5% Algorithm Mentor", "Verified Transcript"],
-      aiQuote: "Hao solved AVL rebalancing in his midterm and has 2 open slots this Saturday!",
-    },
-    {
-      id: 2,
-      name: "Minh Anh Le",
-      initials: "MA",
-      university: "FTU (Foreign Trade Univ)",
-      major: "International Economics (Year 4)",
-      gpa: "3.89 / 4.0",
-      gradeProof: "Calculus II: 9.5/10 (A+)",
-      matchScore: 88,
-      matchBreakdown: { syllabus: 85, schedule: 95, style: 89 },
-      targetCourse: "MTH251: Discrete Math",
-      strengths: ["Logic & Proofs", "Combinatorics", "Exam Strategy"],
-      schedule: "Sunday 09:00 - 12:00",
-      teachingStyle: "Structured step-by-step walk-throughs & past-paper drills",
-      rate: "80,000 VND / hr",
-      badges: ["Dean's List 2025", "40+ Mentored Scholars"],
-      aiQuote: "Highly rated for patient explanations of mathematical induction!",
-    },
-    {
-      id: 3,
-      name: "Duc Nguyen",
-      initials: "DN",
-      university: "HCMUT (Bach Khoa)",
-      major: "Software Engineering (Year 3)",
-      gpa: "3.75 / 4.0",
-      gradeProof: "OOP & Systems: 9.0/10",
-      matchScore: 82,
-      matchBreakdown: { syllabus: 80, schedule: 84, style: 85 },
-      targetCourse: "CS201: Object-Oriented Dev",
-      strengths: ["Design Patterns", "Memory Safety", "Modern C++ & Rust"],
-      schedule: "Weekday evenings (20:00 - 22:00)",
-      teachingStyle: "Hands-on code reviews & real-world debugging",
-      rate: "0 VND (Peer Credit)",
-      badges: ["FAANG Intern Finalist", "Linux Kernel Contributor"],
-      aiQuote: "Excellent for hands-on project architecture and clean coding practices!",
-    },
-  ];
+  const toLogin = useCallback((error: unknown) => {
+    const path = `${location.pathname}${location.search}`;
+    router.replace(loginHref(path, isExpired(error) ? "expired" : "signin"));
+  }, [router]);
 
-  // Dynamic Filtering based on selected pill
-  const filteredMentors = mentors.filter((m) => {
-    if (selectedFilter === "All") return true;
-    if (selectedFilter === "CS162") return m.targetCourse.includes("CS162");
-    if (selectedFilter === "MTH251") return m.targetCourse.includes("MTH251");
-    if (selectedFilter === "CS201") return m.targetCourse.includes("CS201");
-    if (selectedFilter === "Weekends") {
-      const s = m.schedule.toLowerCase();
-      return s.includes("saturday") || s.includes("sunday");
+  const run = useCallback(async (next: DiscoveryQuery) => {
+    const id = ++requestId.current;
+    setStatus("loading"); setError("");
+    try {
+      const result = await searchMentors(next, 0, PAGE_SIZE);
+      if (id !== requestId.current) return;
+      setItems(result.items); setTotal(result.total);
+      setSelectedId(result.items[0]?.user_id ?? null);
+      setStatus("ready");
+      setAnnouncement(result.total === 0 ? "No mentors match these filters." : `${result.total} mentor${result.total === 1 ? "" : "s"} found.`);
+    } catch (error) {
+      if (id !== requestId.current) return;
+      if (isUnauthenticated(error)) { toLogin(error); return; }
+      setError((error as Error).message); setStatus("error");
     }
-    return true;
-  });
+  }, [toLogin]);
 
-  const activeIndex = Math.min(currentCard, Math.max(0, filteredMentors.length - 1));
-  const currentMentor = filteredMentors[activeIndex] || mentors[0];
-
-  const handlePass = useCallback(() => {
-    if (filteredMentors.length <= 1) return;
-    setCurrentCard((prev) => (prev < filteredMentors.length - 1 ? prev + 1 : 0));
-  }, [filteredMentors.length]);
-
-  const handleSave = useCallback(() => {
-    if (!currentMentor) return;
-    if (!savedMentors.includes(currentMentor.id)) {
-      setSavedMentors((prev) => [...prev, currentMentor.id]);
-    }
-    handlePass();
-  }, [currentMentor, savedMentors, handlePass]);
-
-  // Keyboard navigation: ArrowLeft (Pass), ArrowRight (Save), Space (Book)
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        handlePass();
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        handleSave();
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        router.push("/booking");
+    let alive = true;
+    (async () => {
+      const initial = queryFromSearch(location.search);
+      try {
+        const session = await loadSession();
+        if (!alive) return;
+        if (!session.user) {
+          router.replace(loginHref(`${location.pathname}${location.search}`, session.expired ? "expired" : "signin"));
+          return;
+        }
+        if (needsOnboarding(session.user)) { router.replace(`/onboarding?next=${encodeURIComponent("/discover" + location.search)}`); return; }
+        setUser(session.user); setQuery(initial);
+        await run(initial);
+      } catch (error) {
+        if (!alive) return;
+        setQuery(initial); setError((error as Error).message); setStatus("error");
       }
-    };
+    })();
+    return () => { alive = false; };
+  }, [router, run]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handlePass, handleSave, router]);
+  function search(next: DiscoveryQuery) {
+    const params = queryToParams(next).toString();
+    history.replaceState(null, "", params ? `/discover?${params}` : "/discover");
+    setQuery(next);
+    void run(next);
+  }
 
-  const handleFilterChange = (filter: string) => {
-    setSelectedFilter(filter);
-    setCurrentCard(0);
-  };
+  async function loadMore() {
+    if (!query) return;
+    setLoadingMore(true); setError("");
+    try {
+      const result = await searchMentors(query, items.length, PAGE_SIZE);
+      setItems(previous => [...previous, ...result.items.filter(item => !previous.some(p => p.user_id === item.user_id))]);
+      setTotal(result.total);
+      setAnnouncement(`Showing ${Math.min(items.length + result.items.length, result.total)} of ${result.total} mentors.`);
+    } catch (error) {
+      if (isUnauthenticated(error)) { toLogin(error); return; }
+      setError((error as Error).message);
+    } finally { setLoadingMore(false); }
+  }
+
+  function select(mentor: MentorResult) {
+    setSelectedId(mentor.user_id);
+    // Stacked layout: the profile sits below the list, so bring it into view after a user selection.
+    if (window.matchMedia("(max-width: 980px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => document.querySelector('[data-testid="mentor-profile"]')?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }));
+    }
+  }
+
+  const selected = items.find(item => item.user_id === selectedId) ?? null;
+  const filtered = query ? hasFilters(query) : false;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
-        
-        {/* Top Header & Filter Chips */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <Cards size={20} className="text-amber-600" weight="Filled" />
-              <h1 className="text-xl font-black text-slate-900">Mentor Compatibility Match Cards</h1>
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300">
-                Tinder-Style
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Swipe or use keyboard arrows to evaluate peer mentors based on syllabus overlap and schedule fit.
-            </p>
-          </div>
-
-          {/* Clean Flat Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-slate-400 mr-0.5 hidden sm:inline">
-              <Filter size={14} />
-            </span>
-            {["All", "CS162", "MTH251", "CS201", "Weekends"].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => handleFilterChange(filter)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                  selectedFilter === filter
-                    ? "bg-slate-900 text-white"
-                    : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>Mentora / Discover</p>
+          <h1>Find a mentor <em>for your course.</em></h1>
+          <p>Search published mentor profiles by course, subject, level and learning goal. Rankings use stored profile data and open availability.</p>
         </div>
+      </header>
 
-        {/* Card Arena */}
-        <div className="mt-6 flex justify-center">
-          <div className="w-full max-w-xl">
-            
-            {/* Flat Social Match Card */}
-            <div className="bg-white border-2 border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              
-              {/* Meowtor Solid Amber Bar */}
-              <div className="bg-amber-400 border-b border-amber-500 px-5 py-3 text-slate-950 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg overflow-hidden bg-white border border-slate-900 flex-shrink-0">
-                    <Image
-                      src="/meowtor-avatar.svg"
-                      alt="Meowtor"
-                      width={28}
-                      height={28}
-                      className="object-cover"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase font-black tracking-wider text-slate-950">
-                      Mutual Compatibility
-                    </div>
-                    <div className="text-xs font-bold text-slate-900 line-clamp-1">
-                      {currentMentor.aiQuote}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black tracking-tight leading-none text-slate-950">
-                    {currentMentor.matchScore}%
-                  </div>
-                  <div className="text-[9px] font-bold uppercase tracking-wide text-slate-900">
-                    Fit Score
-                  </div>
-                </div>
-              </div>
+      {query && <DiscoveryFilters key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} onClear={() => search(EMPTY_QUERY)} />}
 
-              {/* Card Body */}
-              <div className="p-6">
-                
-                {/* Mentor Identity */}
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-14 h-14 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg font-black border border-slate-300">
-                      {currentMentor.initials}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="text-lg font-black text-slate-900">{currentMentor.name}</h2>
-                        <Verify size={15} className="text-emerald-700" weight="Filled" />
-                      </div>
-                      <p className="text-xs text-slate-600 font-medium">{currentMentor.major}</p>
-                      <p className="text-xs text-slate-900 font-bold">{currentMentor.university}</p>
-                    </div>
-                  </div>
+      <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
 
-                  <div className="text-right">
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                      GPA {currentMentor.gpa}
-                    </span>
-                    <div className="text-[11px] text-slate-500 font-medium mt-1">{currentMentor.gradeProof}</div>
-                  </div>
-                </div>
-
-                {/* Compatibility Breakdown Bars */}
-                <div className="mt-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Meowtor Match Breakdown
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.syllabus}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Syllabus Match</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.syllabus}%` }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.schedule}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Schedule Overlap</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.schedule}%` }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.style}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Learning Style</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-indigo-700 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.style}%` }}></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Details Section */}
-                <div className="mt-4 space-y-2.5 text-xs">
-                  <div>
-                    <span className="text-slate-500 font-medium">Teaching Focus: </span>
-                    <span className="text-slate-900 font-bold">{currentMentor.targetCourse}</span>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Core Strengths: </span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {currentMentor.strengths.map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 font-mono text-[11px]">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Free Slot: </span>
-                    <span className="text-emerald-700 font-bold">{currentMentor.schedule}</span>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Pedagogy Style: </span>
-                    <span className="text-slate-700 italic">{currentMentor.teachingStyle}</span>
-                  </div>
-
-                  <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                    <div>
-                      <span className="text-slate-500">Rate: </span>
-                      <span className="text-slate-900 font-extrabold">{currentMentor.rate}</span>
-                    </div>
-                    <div className="flex gap-1">
-                      {currentMentor.badges.map((b, i) => (
-                        <span key={i} className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                          {b}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Flat Action Buttons */}
-                <div className="mt-6 grid grid-cols-3 gap-3">
-                  <button
-                    onClick={handlePass}
-                    className="py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 font-bold text-xs border border-slate-300 hover:border-rose-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <CloseCircle size={15} />
-                    <span>Pass</span>
-                  </button>
-
-                  <button
-                    onClick={handleSave}
-                    className="py-2.5 rounded-xl bg-white hover:bg-pink-50 text-pink-700 font-bold text-xs border border-slate-300 hover:border-pink-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Heart size={15} weight={savedMentors.includes(currentMentor.id) ? "Filled" : "Outline"} />
-                    <span>{savedMentors.includes(currentMentor.id) ? "Saved" : "Shortlist"}</span>
-                  </button>
-
-                  <Link
-                    href="/booking"
-                    className="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs border border-slate-900 transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <Calendar size={15} />
-                    <span>Schedule</span>
-                  </Link>
-                </div>
-
-                {/* View Full Profile Link */}
-                <div className="mt-4 text-center">
-                  <Link
-                    href="/profile"
-                    className="text-xs text-indigo-700 hover:underline font-semibold"
-                  >
-                    View {currentMentor.name}&apos;s Full LinkedIn-Style Scope &amp; Transcript Proofs →
-                  </Link>
-                </div>
-
-              </div>
-
-              {/* Card Counter Footer */}
-              <div className="bg-slate-50 px-6 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                <span>Card {activeIndex + 1} of {filteredMentors.length}</span>
-                <span>Keyboard: ← (Pass) | → (Save) | Space (Book)</span>
-              </div>
-
-            </div>
-
-            {/* Saved Shortlist Drawer */}
-            {savedMentors.length > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                <div className="text-xs font-bold text-pink-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Heart size={14} weight="Filled" />
-                  <span>Shortlisted Mentors ({savedMentors.length})</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {savedMentors.map((id) => {
-                    const m = mentors.find((x) => x.id === id);
-                    if (!m) return null;
-                    return (
-                      <Link
-                        key={id}
-                        href="/booking"
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-900 border border-slate-200"
-                      >
-                        <span className="w-5 h-5 rounded bg-slate-900 text-white flex items-center justify-center text-[10px] font-bold">
-                          {m.initials}
-                        </span>
-                        <span>{m.name}</span>
-                        <span className="text-amber-800 text-[10px] font-bold">({m.matchScore}%)</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-          </div>
+      {status === "error" && (
+        <div role="alert" className={styles.error} style={{ marginTop: 20 }}>
+          <span>{error || "Mentor search is unavailable."}</span>
+          <button onClick={() => query ? void run(query) : location.reload()}>Try again</button>
         </div>
+      )}
 
-      </div>
+      {status === "loading" && (
+        <div className={styles.layout} style={{ marginTop: 20 }} aria-busy="true" aria-label="Loading mentors">
+          <div className={styles.results}>{[0, 1, 2].map(i => <div key={i} className={styles.skeleton} />)}</div>
+          <div className={styles.skeleton} style={{ height: 320 }} />
+        </div>
+      )}
+
+      {status === "ready" && query && (items.length === 0 ? (
+        <div className={styles.state} style={{ marginTop: 24 }} data-testid="no-results">
+          <h2>No mentors match yet</h2>
+          <p>{filtered
+            ? "No published profile matches these filters. Try a broader course code, remove the level, or clear the filters."
+            : "No mentor has published a profile yet. Check back soon."}</p>
+          {filtered && <button onClick={() => search(EMPTY_QUERY)}>Clear filters</button>}
+        </div>
+      ) : (
+        <>
+          <div className={styles.summary}>
+            <span>{total} mentor{total === 1 ? "" : "s"} · ranked by profile relevance, not a success probability</span>
+            <span>Showing {items.length} of {total}</span>
+          </div>
+          <div className={styles.layout}>
+            <div>
+              <ul className={styles.results} aria-label="Mentor results">
+                {items.map(mentor => <MentorResultCard key={mentor.user_id} mentor={mentor} selected={mentor.user_id === selectedId} onSelect={select} />)}
+              </ul>
+              {error && <div role="alert" className={styles.error} style={{ marginTop: 14 }}><span>{error}</span><button onClick={() => void loadMore()}>Try again</button></div>}
+              {items.length < total && !error && (
+                <div className={styles.more}>
+                  <button onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : "Show more mentors"}</button>
+                </div>
+              )}
+            </div>
+            <MentorProfilePanel mentor={selected} query={query} canBook={user?.role === "learner"} />
+          </div>
+        </>
+      ))}
     </div>
   );
 }
