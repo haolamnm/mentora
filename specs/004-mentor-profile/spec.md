@@ -20,6 +20,6 @@ Acceptance, covered by `backend/tests/test_profiles.py` and the existing profile
 ## Constraints and remaining scope
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-Public reads go through the restricted `mentora_app` role, so PostgreSQL row-level security hides unpublished profiles even if a service check were missed. Credential rows are readable only by their owner and administrators; a derived `mentor_credential_status` view exposes the status alone. An administrator decision endpoint (SCRUM-68) and its screen (SCRUM-83/86 lane) are not part of this task, so the only way to create a decision here is a migration-level fixture in tests.
+Public reads go through the restricted `mentora_app` role, so PostgreSQL row-level security hides unpublished profiles even if a service check were missed. Credential rows are readable only by their owner and administrators; a derived `mentor_credential_status` view exposes the status alone. The administrator decision endpoint and its screen were out of scope here; the endpoint now exists in `specs/005-credential-review` (SCRUM-68), and these tests still create decisions as a migration-level fixture.
 
 `003`/`004` split: `003_auth_identity.sql` (SCRUM-57) owns identity tables, `004_profiles_credentials.sql` owns scope columns, the course catalogue, credentials and the `admin` role value that SCRUM-59 also planned. That file is written so the two migrations can be applied in either order; SCRUM-59 should rebase onto it rather than duplicate the columns.

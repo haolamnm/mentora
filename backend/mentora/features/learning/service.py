@@ -79,6 +79,29 @@ class LearningService:
             }
             return {**saved, "credential_status": repo.credential_status(user["id"])}
 
+    def submit_credential(self, user, body):
+        """A mentor submits evidence; the decision stays with an administrator."""
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors can submit credentials.")
+        with self.transaction(user) as conn:
+            saved = LearningRepository(conn).submit_credential(user["id"], body)
+        if not saved:
+            fail(
+                409,
+                "credential_pending",
+                "That credential type is already awaiting review.",
+            )
+        return saved
+
+    def my_credentials(self, user):
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors have submitted credentials.")
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            items = repo.credentials(user["id"])
+            status = repo.credential_status(user["id"])
+        return {"items": items, "credential_status": status}
+
     def public_profile(self, mentor_id, user):
         """Public-safe read: published only, and only the declared public fields."""
         with self.transaction(user) as conn:

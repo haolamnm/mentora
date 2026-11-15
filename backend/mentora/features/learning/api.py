@@ -6,6 +6,9 @@ from mentora.core.security import current_user
 from mentora.features.learning.models import (
     ConsentInput,
     ConsentResult,
+    CredentialInput,
+    CredentialList,
+    CredentialRecord,
     MentorProfile,
     MentorResults,
     NotesInput,
@@ -41,6 +44,16 @@ def learning_router(service: LearningService) -> APIRouter:
     @router.get("/mentors/me/profile", response_model=SavedProfile)
     def own_profile(user=Depends(current_user)):
         return service.my_profile(user)
+
+    @router.post(
+        "/mentors/me/credentials", response_model=CredentialRecord, status_code=201
+    )
+    def submit_credential(body: CredentialInput, user=Depends(current_user)):
+        return service.submit_credential(user, body)
+
+    @router.get("/mentors/me/credentials", response_model=CredentialList)
+    def own_credentials(user=Depends(current_user)):
+        return service.my_credentials(user)
 
     @router.get("/mentors/{mentor_id}", response_model=PublicMentorProfile)
     def public_profile(mentor_id: str, user=Depends(current_user)):

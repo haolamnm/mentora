@@ -7,6 +7,8 @@ ACCOUNTS = [
     ("learner-tri", "Anh Tri (demo)", "learner"),
     ("learner-minh", "Minh Tran (demo)", "learner"),
     ("mentor-hao", "Hao Lam (demo)", "mentor"),
+    # Credential review needs an administrator; roles are never self-selected.
+    ("admin-demo", "Admin (demo)", "admin"),
 ]
 
 

@@ -51,6 +51,23 @@ class LearningRepository:
         ).fetchone()
         return row["credential_status"] if row else "unverified"
 
+    def submit_credential(self, user_id, credential):
+        """A pending duplicate is a no-op, so a double submit cannot open two reviews."""
+        return self.conn.execute(
+            """INSERT INTO credentials(mentor_id,kind,evidence) VALUES (%s,%s,%s)
+            ON CONFLICT DO NOTHING
+            RETURNING id,mentor_id,kind,evidence,status,submitted_at,decision_reason""",
+            (user_id, credential.kind, credential.evidence),
+        ).fetchone()
+
+    def credentials(self, user_id):
+        """Owner read through RLS: only this mentor's submissions are visible."""
+        return self.conn.execute(
+            """SELECT id,mentor_id,kind,evidence,status,submitted_at,decision_reason
+            FROM credentials WHERE mentor_id=%s ORDER BY submitted_at DESC, id""",
+            (user_id,),
+        ).fetchall()
+
     def save_profile(self, user_id, profile):
         return self.conn.execute(
             """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope)
