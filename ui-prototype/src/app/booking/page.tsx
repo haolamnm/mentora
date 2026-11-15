@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import styles from "./booking.module.css";
 
 type User = { id: string; name: string; role: "learner" | "mentor" };
-type Slot = { id: string; mentor_name: string; starts_at: string; ends_at: string; state: "available" | "held" | "held_by_you" | "booked"; held_until: string | null };
+type Slot = { id: string; mentor_id: string; mentor_name: string; starts_at: string; ends_at: string; state: "available" | "held" | "held_by_you" | "booked"; held_until: string | null };
 type Booking = { id: string; mentor_name: string; learner_name: string; starts_at: string; ends_at: string; topic: string; notes: string; status: "confirmed" | "cancelled" };
 
 async function api<T>(path: string, body?: unknown): Promise<T> {
@@ -20,6 +21,7 @@ const date = (value: string) => new Intl.DateTimeFormat("en-GB", { weekday: "sho
 const time = (value: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 
 export default function BookingPage() {
+  const [mentorFilter, setMentorFilter] = useState("");
   const [accounts, setAccounts] = useState<User[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -43,6 +45,7 @@ export default function BookingPage() {
   useEffect(() => {
     let alive = true;
     async function load() {
+      setMentorFilter(new URLSearchParams(location.search).get("mentor") || "");
       try {
         const choices = await api<User[]>("/demo/accounts");
         if (!alive) return;
@@ -103,6 +106,7 @@ export default function BookingPage() {
       setStartsAt(""); await refresh(); setNotice("Availability published. Learners can now book this session.");
     });
   }
+  const visibleSlots = slots.filter(s => !mentorFilter || s.mentor_id === mentorFilter);
   const active = bookings.filter((b) => b.status === "confirmed");
 
   return <div className={styles.page}>
@@ -120,8 +124,8 @@ export default function BookingPage() {
     <div className={styles.columns}>
       <section className={styles.availability} aria-labelledby="availability-title">
         <div className={styles.sectionhead}><div><p className={styles.eyebrow}>01 / FIND YOUR TIME</p><h2 id="availability-title">Mentor availability</h2></div><span className={styles.badge}>60-minute sessions</span></div>
-        <p className={styles.description}>Hao Lam · Computer Science · Peer mentoring demo</p>
-        {slots.length === 0 ? <p className={styles.empty}>No upcoming slots. Ask the mentor to publish availability.</p> : <div className={styles.slots}>{slots.map((s) => <button key={s.id} data-testid="slot" data-state={s.state} aria-pressed={selected === s.id} aria-label={`${date(s.starts_at)}, ${time(s.starts_at)}, ${s.state.replaceAll("_", " ")}`} disabled={pending || user.role !== "learner" || s.state === "booked" || s.state === "held"} onClick={() => void choose(s)} className={`${styles.slot} ${selected === s.id ? styles.selected : ""}`}><span>{date(s.starts_at)}</span><strong>{time(s.starts_at)} – {time(s.ends_at)}</strong><small>{s.state === "available" ? "Available →" : s.state === "held_by_you" ? "Held for you" : s.state === "held" ? "Held by another learner" : "Booked"}</small></button>)}</div>}
+        <p className={styles.description}>{mentorFilter ? (visibleSlots[0]?.mentor_name || "Selected mentor") : "Published mentor availability"} · Peer mentoring</p>
+        {visibleSlots.length === 0 ? <p className={styles.empty}>No upcoming slots. Ask the mentor to publish availability.</p> : <div className={styles.slots}>{visibleSlots.map((s) => <button key={s.id} data-testid="slot" data-state={s.state} aria-pressed={selected === s.id} aria-label={`${date(s.starts_at)}, ${time(s.starts_at)}, ${s.state.replaceAll("_", " ")}`} disabled={pending || user.role !== "learner" || s.state === "booked" || s.state === "held"} onClick={() => void choose(s)} className={`${styles.slot} ${selected === s.id ? styles.selected : ""}`}><span>{date(s.starts_at)}</span><strong>{time(s.starts_at)} – {time(s.ends_at)}</strong><small>{s.state === "available" ? "Available →" : s.state === "held_by_you" ? "Held for you" : s.state === "held" ? "Held by another learner" : "Booked"}</small></button>)}</div>}
         <p className={styles.footnote}>Slot holds expire after 10 minutes. Availability refreshes every 10 seconds. Final availability is checked again when you confirm.</p>
         {user.role === "mentor" && <form onSubmit={(e) => void publish(e)} className={styles.mentorform}><h3>Publish availability</h3><label htmlFor="starts-at">Session start (Vietnam time)</label><input id="starts-at" type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /><button className={styles.primary} disabled={pending || !startsAt}>Publish 60-minute slot</button><small>Future times only. Overlapping slots are rejected.</small></form>}
       </section>
@@ -130,9 +134,9 @@ export default function BookingPage() {
       </section>
     </div>
     <section className={styles.bookings} aria-labelledby="bookings-title"><div className={styles.sectionhead}><div><p className={styles.eyebrow}>03 / KEEP THE MOMENTUM</p><h2 id="bookings-title">{user.role === "mentor" ? "Your learner sessions" : "Your bookings"}</h2></div><span className={styles.badge}>{active.length} confirmed</span></div>
-      {!bookings.length ? <p className={styles.empty}>No bookings yet. Your confirmed sessions will appear here and stay saved after refresh.</p> : <div className={styles.bookinglist}>{bookings.map((b) => <article key={b.id} data-testid="booking" className={styles.booking}><div className={styles.bookingdate}><strong>{date(b.starts_at)}</strong><span>{time(b.starts_at)} – {time(b.ends_at)}</span></div><div className={styles.bookinginfo}><h3>{b.topic}</h3><p>{user.role === "mentor" ? b.learner_name : b.mentor_name}</p>{b.notes && <p>{b.notes}</p>}<small>Booking {b.id.slice(0, 8)}</small></div><div className={styles.bookingactions}><span className={b.status === "confirmed" ? styles.confirmed : styles.cancelled}>{b.status}</span>{b.status === "confirmed" && <><a href={`/api/bookings/${b.id}/calendar`}>Download calendar</a>{user.role === "learner" && (cancelId === b.id ? <div className={styles.cancelprompt}><span>Cancel this session?</span><button disabled={pending} onClick={() => void action(async () => { await api(`/bookings/${b.id}/cancel`, {}); setCancelId(""); await refresh(); setNotice("Booking cancelled. The slot is available again."); })}>Yes, cancel</button><button onClick={() => setCancelId("")}>Keep session</button></div> : <button disabled={pending} onClick={() => setCancelId(b.id)}>Cancel booking</button>)}</>}</div></article>)}</div>}
+      {!bookings.length ? <p className={styles.empty}>No bookings yet. Your confirmed sessions will appear here and stay saved after refresh.</p> : <div className={styles.bookinglist}>{bookings.map((b) => <article key={b.id} data-testid="booking" className={styles.booking}><div className={styles.bookingdate}><strong>{date(b.starts_at)}</strong><span>{time(b.starts_at)} – {time(b.ends_at)}</span></div><div className={styles.bookinginfo}><h3>{b.topic}</h3><p>{user.role === "mentor" ? b.learner_name : b.mentor_name}</p>{b.notes && <p>{b.notes}</p>}<small>Booking {b.id.slice(0, 8)}</small></div><div className={styles.bookingactions}><span className={b.status === "confirmed" ? styles.confirmed : styles.cancelled}>{b.status}</span>{b.status === "confirmed" && <><a href={`/api/bookings/${b.id}/calendar`}>Download calendar</a><Link href="/learn">Open learning workspace →</Link>{user.role === "learner" && (cancelId === b.id ? <div className={styles.cancelprompt}><span>Cancel this session?</span><button disabled={pending} onClick={() => void action(async () => { await api(`/bookings/${b.id}/cancel`, {}); setCancelId(""); await refresh(); setNotice("Booking cancelled. The slot is available again."); })}>Yes, cancel</button><button onClick={() => setCancelId("")}>Keep session</button></div> : <button disabled={pending} onClick={() => setCancelId(b.id)}>Cancel booking</button>)}</>}</div></article>)}</div>}
     </section>
     </>}
-    <footer className={styles.footer}><span>Mentora · Match minds. Make progress.</span><span>Booking is functional. Other navigation pages remain UI prototypes.</span></footer>
+    <footer className={styles.footer}><span>Mentora · Match minds. Make progress.</span><span>Booking and the learning workspace use saved data. Other screens remain prototypes.</span></footer>
   </div>;
 }

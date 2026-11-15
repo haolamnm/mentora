@@ -343,7 +343,7 @@ export default function DiscoverPage() {
                     href="/profile"
                     className="text-xs text-indigo-700 hover:underline font-semibold"
                   >
-                    View {currentMentor.name}'s Full LinkedIn-Style Scope &amp; Transcript Proofs →
+                    View {currentMentor.name}&apos;s Full LinkedIn-Style Scope &amp; Transcript Proofs →
                   </Link>
                 </div>
 

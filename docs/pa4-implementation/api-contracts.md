@@ -1,0 +1,49 @@
+# Sprint 4 API and teammate handoffs
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+## Shared contract
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+Canonical input and typed success models: GET /openapi.json on FastAPI :8039. Browser calls use Next's same-origin /api rewrite. Identity derives from the HTTP-only session cookie, never request user IDs. Learning failure detail is `{ "code": "stale_notes", "message": "..." }`; legacy PA3 endpoints retain string detail. The shared learningApi client handles both. Private responses are no-store; mutating requests reject explicit foreign origins.
+
+All endpoints require authentication. Missing/foreign IDs: 404; cancelled/completed/stale transitions: 409; role/consent denial: 403; malformed input: 422; unavailable provider: 503; invalid provider output: 502; rate limit: 429. Raw provider errors and credentials are never returned.
+
+## Discovery / profile
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, available slots and explicit score signals. Points are not probabilities or verified qualifications. AI failure cannot break this query.
+
+PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level and published; only the current mentor can write. This minimal table contract gives Minh/Dat a compatible extension point; it does not implement credential review. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
+
+## Booking / workspace
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+POST /api/bookings keeps PA3 input and id/status output, adding workspace_id. Workspace insert is in the same transaction. POST /api/bookings/{id}/workspace authorizes and idempotently opens/backfills legacy confirmed bookings. GET /api/workspaces/{id} returns participants/context, current version, notes/board, consents and revisions.
+
+PUT /api/workspaces/{id}/notes input:
+
+```json
+{"expected_version":0,"notes":"Saved notes","whiteboard":{"strokes":[{"points":[{"x":0.2,"y":0.3},{"x":0.7,"y":0.6}]}]}}
+```
+
+Notes preserve whitespace, maximum 12,000 characters. Board coordinates are finite 0-1; maximum 100 strokes / 500 points each. Success returns the full current snapshot. A stale version returns 409 and never overwrites another save: keep the draft and ask before discarding it. Snapshot synchronization is not live CRDT state.
+
+POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
+
+## Consent / revision generation
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+PUT /api/workspaces/{id}/ai-consent accepts `{ "allowed": true }` for the current participant only. Both parties must opt in; each may revoke. Consent is workspace-scoped; source version is independently pinned. Do not infer consent from UI state.
+
+POST /api/workspaces/{id}/revisions accepts request_id (UUID) and current source_version. Only selected saved notes leave the API, not participant identity/profile, study brief or whiteboard. Repeating a successful UUID for the same requester/workspace/version returns the saved result without another call. A failed/abandoned request needs a fresh UUID. Only one job runs per workspace; three attempts/minute limit usage. Do not add automatic retries.
+
+Assets include request_id, source_version, source_sha256, provider, model, prompt_version, content and created_at. Content: summary; exactly three distinct numbered plan days; 3-5 MCQs with four distinct choices, correct_index and matching answer; 3-10 difficulty-rated flashcards. Render as text, never injected HTML. Consent withdrawal/source change during a call discards its output. Previously saved assets remain visible to participants, as disclosed.
+
+AI defaults to unavailable. Explicit server variables: MENTORA_AI_PROVIDER=gemini, chosen MENTORA_AI_MODEL, project-authorized MENTORA_GEMINI_API_KEY. A generic inherited key does not enable it. No default model, quota/cost promise or production fixture switch exists. Only test code imports the deterministic provider.
+
+## Ownership and remaining integration
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+Hao owns these contracts, matching/AI services, booking handoff and integration evidence. Dat reviews/extends additive schema and queries without losing PA3 data. Minh should consume participant IDs, completion and profile contracts for auth/review/resource/admin work. Tri can replace prototype screens against these endpoints without changing server identity/version rules. Van can reuse access/negative and browser cases.
+
+Full-app acceptance (SCRUM-93) awaits real auth, reviews, progress, resources/admin, WYSIWYG and live collaboration from teammate lanes. Prototypes do not count. Human peer PR approval is still required before Jira Done.

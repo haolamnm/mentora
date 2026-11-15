@@ -7,6 +7,13 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
+## Sprint 4 learning core
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+
+The connected `/learn` route adds real stored-profile discovery, booking-to-workspace handoff, versioned notes/whiteboard snapshots, participant consent and persistent revision assets. Run `bash scripts/start_sprint4.sh` for a dedicated local database and the app, then open `http://127.0.0.1:3039/learn`. AI requires explicit project-authorized provider/model/key configuration; it defaults to unavailable. Synthetic login and snapshot collaboration are clearly disclosed.
+
+See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](docs/analysis-and-design/software_architecture_document.md), [feature specification](src/specs/002-learning-core/spec.md) and [verification](docs/pa4-implementation/verification.md). Other team lanes and live-provider/full-app acceptance remain separate; existing prototype screens are not counted as complete.
+
 ## PA3 working implementation
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
