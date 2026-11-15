@@ -59,3 +59,19 @@ uv run --project backend python backend/tests/live/live_learning.py --run --outp
 ```
 
 Use --database-url only for another 127.0.0.1 port with the exact mentora_s4_live_test database. Do not run this against application/demo data. No fake adapter is selected by this script.
+
+## Tri lane — Day 1 connected sign-in, onboarding and discovery (S4-03 SCRUM-55, S4-04 SCRUM-56)
+Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
+
+Checked 2026-11-15 on branch `feature/sprint4-tri-discovery-auth-ui` (based on `feature/sprint4-hao-learning-core`), using a local PostgreSQL 18 cluster on 127.0.0.1:55440 (`mentora_s4`), FastAPI on :8039 with `MENTORA_DEMO_AUTH=1`, and `next start` on :3039.
+
+- `bun run lint` and `bun run build` in `ui-prototype/`: passed (routes include `/login`, `/onboarding`, `/discover`).
+- `uv run pytest -q` in `backend/`: 47 passed (no backend code changed).
+- `backend/tests/browser_discovery_auth.py`: 12/12 steps passed in headless Chromium. It covers the signed-out redirect with return path, demo sign-in back to the filtered search, refresh, keyboard selection, the no-slot state, the booking handoff (`/booking?mentor=mentor-hao&course=CS162`), pagination (10 → 13), no-results with clear filters, a network failure with retry, sign-out, a mentor who cannot book, the expired-session message, the denied-consent message, onboarding, and mobile overflow.
+
+Honest limits:
+- Twelve synthetic `e2e-mentor-*` profiles are inserted into the rehearsal database by the test.
+- Two steps inject responses with Playwright routing: one aborted `/api/mentors` request (retry), and the onboarding endpoints (`/api/me` pending user, `/api/auth/onboarding`, `/api/mentors/me/profile`), because S4-05 is not merged. The application has no fixture fallback.
+- Google OAuth, persistence of onboarding and real accounts across refresh remain unverified until S4-05 lands.
+
+Evidence screenshots: `screenshots/s4-03-*.png`, `screenshots/s4-04-*.png`.
