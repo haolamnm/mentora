@@ -204,7 +204,7 @@ class LearningService:
                     ex.code,
                     "Revision is unavailable. Saved notes and completion are unchanged.",
                 )
-            # Recover an abandoned request after a worker exit. Normal provider timeout is 20s.
+            # Recover an abandoned request after a worker exit. Configured provider socket timeout is at most 45s.
             conn.execute(
                 "UPDATE revision_requests SET status='failed',error_code='abandoned',updated_at=now() WHERE workspace_id=%s AND status='pending' AND created_at<now()-interval '60 seconds'",
                 (workspace_id,),

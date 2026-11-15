@@ -35,6 +35,25 @@ The final browser rerun used the isolated PostgreSQL port 55441 while Docker was
 ## Remaining gates and integration audit
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
-- Real Gemini provider/model choice and permission to use the inherited key were requested; no answer had arrived when this record was prepared. No inherited cross-project key was used and no live inference/cost/privacy claim is made. Application AI defaults to unavailable until project-scoped configuration is supplied.
+- Updated after Hao authorized the Obsidian key: Mentora is locally configured for Gemini 3.8 Flash using the Obsidian MCP environment reference. The credential is in ignored backend/.env (0600), not Git. Model metadata returned HTTP 200. Actual generation timed out; the live success gate remains open. See the dated follow-up below.
 - SCRUM-93 whole-app acceptance still depends on teammate real auth, reviews, progress, resource/admin, rich editing and live collaboration. Their prototype screens were not relabeled as finished. This PR supplies learning contracts and a working connected path, not all remaining groups.
 - Human teammate PR approval, actual course feedback, final full-app tests, genuine process records and submission readiness remain separate gates. No task is marked Done merely because these automated checks pass.
+
+## Authorized live-provider follow-up - 2026-11-15
+Performed: Codex assisting Hao Lam. Reviewed: direct provider/API/DB checks; human peer review pending. Edited: Codex.
+
+Hao explicitly authorized reuse of the key referenced by Obsidian's MCP configuration. The model catalogue endpoint confirmed gemini-3.8-flash and generateContent access to metadata. The startup script now loads an optional project-only backend/.env; application code still never silently consumes a generic inherited key. No secret values were logged or committed.
+
+The live smoke used actual FastAPI routes, a disposable local mentora_s4_live_test PostgreSQL database, both participant consents, completion and synthetic AVL notes. Revision generation timed out at the initial 20-second limit, again at 20.08 seconds, and at 45.13 seconds with explicit low thinking. A separate 16-token plain-text probe with no structured schema also timed out at 10.13 seconds. This isolates an inference-path availability issue from JSON validation; it does not establish its external cause. No further live retries were made.
+
+The failed job was recorded, exact saved notes and completion were preserved, and no fabricated revision assets were inserted. See live-gemini-check.json. Live generation success, token usage, cost and provider data policy remain unverified. Existing deterministic browser evidence remains separately labeled.
+
+Final regression: 47 tests passed (17 PA3 + 30 learning), including bounded timeout/thinking configuration. Ruff and shell syntax passed. The optional Uvicorn env-file consumer and exported-value precedence were checked without making additional provider calls.
+
+Opt-in reproduction (one call per execution; not run by pytest):
+
+```bash
+backend/.venv/bin/python backend/tests/live_learning.py --run --output /tmp/mentora-live-result.json
+```
+
+Use --database-url only for another 127.0.0.1 port with the exact mentora_s4_live_test database. Do not run this against application/demo data. No fake adapter is selected by this script.

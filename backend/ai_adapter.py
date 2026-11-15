@@ -62,9 +62,19 @@ def check_source(notes: str):
 class GeminiProvider:
     name = "gemini"
 
-    def __init__(self, key: str, model: str, timeout: float = 20):
+    def __init__(
+        self, key: str, model: str, timeout: float = 20, thinking_level: str = ""
+    ):
         if not key or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", model):
             raise ProviderError("provider_not_configured")
+        if not 1 <= timeout <= 45 or thinking_level not in (
+            "",
+            "low",
+            "medium",
+            "high",
+        ):
+            raise ProviderError("provider_not_configured")
+        self.thinking_level = thinking_level
         self._key = key
         self.model = model
         self.timeout = timeout
@@ -84,6 +94,10 @@ class GeminiProvider:
                 "maxOutputTokens": 4096,
             },
         }
+        if self.thinking_level:
+            payload["generationConfig"]["thinkingConfig"] = {
+                "thinkingLevel": self.thinking_level.upper()
+            }
         request = Request(
             f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
             data=json.dumps(payload).encode(),
@@ -117,6 +131,13 @@ def configured_provider() -> RevisionProvider:
     # A project-scoped opt-in is required even if a generic key is inherited.
     if os.getenv("MENTORA_AI_PROVIDER") != "gemini":
         raise ProviderError("provider_not_configured")
+    try:
+        timeout = float(os.getenv("MENTORA_AI_TIMEOUT_SECONDS", "20"))
+    except ValueError:
+        raise ProviderError("provider_not_configured") from None
     return GeminiProvider(
-        os.getenv("MENTORA_GEMINI_API_KEY", ""), os.getenv("MENTORA_AI_MODEL", "")
+        os.getenv("MENTORA_GEMINI_API_KEY", ""),
+        os.getenv("MENTORA_AI_MODEL", ""),
+        timeout=timeout,
+        thinking_level=os.getenv("MENTORA_AI_THINKING_LEVEL", ""),
     )

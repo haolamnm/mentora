@@ -494,3 +494,40 @@ def test_workspace_failure_rolls_back_booking_and_preserves_hold(client, monkeyp
     assert client.get("/api/bookings").json() == []
     row = next(row for row in client.get("/api/slots").json() if row["id"] == slot)
     assert row["state"] == "held_by_you"
+
+
+def test_gemini_explicit_thinking_and_bounded_timeout(monkeypatch):
+    from io import BytesIO
+
+    captured = []
+
+    def respond(request, timeout):
+        captured.append((json.loads(request.data), timeout))
+        return BytesIO(
+            json.dumps(
+                {
+                    "candidates": [
+                        {
+                            "finishReason": "STOP",
+                            "content": {
+                                "parts": [{"text": content().model_dump_json()}]
+                            },
+                        }
+                    ]
+                }
+            ).encode()
+        )
+
+    monkeypatch.setattr("ai_adapter.urlopen", respond)
+    GeminiProvider(
+        "private-key", "configured-test-model", timeout=45, thinking_level="low"
+    ).generate(NOTES)
+    assert captured[0][0]["generationConfig"]["thinkingConfig"] == {
+        "thinkingLevel": "LOW"
+    }
+    assert captured[0][1] == 45
+    for timeout in (0, 46, float("nan"), float("inf")):
+        with pytest.raises(ProviderError):
+            GeminiProvider("private-key", "model", timeout=timeout)
+    with pytest.raises(ProviderError):
+        GeminiProvider("private-key", "model", thinking_level="minimal")

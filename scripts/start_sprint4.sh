@@ -17,9 +17,11 @@ uv sync --project backend --frozen
 (cd ui-prototype && bun install --frozen-lockfile && bun run build)
 export DATABASE_URL="postgresql://postgres@127.0.0.1:55440/mentora_s4"
 export MENTORA_DEMO_AUTH=1
-# AI settings must be explicitly supplied in this process's environment. A generic
-# inherited GEMINI_API_KEY never enables the application provider.
-uv run --project backend uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8039 &
+# Optional project-only configuration; exported values take precedence.
+# A generic inherited GEMINI_API_KEY never enables the application provider.
+AI_ENV_ARGS=()
+if [ -f backend/.env ]; then AI_ENV_ARGS=(--env-file backend/.env); fi
+uv run --project backend uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8039 "${AI_ENV_ARGS[@]}" &
 API_PID=$!
 cleanup() { kill "$API_PID" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
