@@ -234,6 +234,32 @@ class WorkspaceSnapshot(WorkspaceRecord):
     synchronization: str
 
 
+class WorkspaceVersion(Contract):
+    """One saved snapshot in the history. Note text stays out of the list."""
+
+    version: int
+    author_id: str
+    created_at: datetime
+    notes_length: int
+    whiteboard_strokes: int
+    is_current: bool
+
+
+class WorkspaceHistory(Contract):
+    items: list[WorkspaceVersion]
+    current_version: int
+    total: int
+
+
+class WorkspaceSync(Contract):
+    """Cheap polling reply. Fetch the snapshot only when ``changed`` is true."""
+
+    since_version: int
+    current_version: int
+    changed: bool
+    completed_at: datetime | None
+
+
 class ConsentResult(Contract):
     consents: dict[str, bool]
     all_consented: bool

@@ -16,8 +16,10 @@ from mentora.features.learning.models import (
     RevisionInput,
     SavedProfile,
     SavedRevision,
+    WorkspaceHistory,
     WorkspaceRecord,
     WorkspaceSnapshot,
+    WorkspaceSync,
 )
 from mentora.features.learning.service import LearningService
 
@@ -66,6 +68,18 @@ def learning_router(service: LearningService) -> APIRouter:
     @router.get("/workspaces/{workspace_id}", response_model=WorkspaceSnapshot)
     def read_workspace(workspace_id: str, user=Depends(current_user)):
         return service.read(workspace_id, user)
+
+    @router.get("/workspaces/{workspace_id}/versions", response_model=WorkspaceHistory)
+    def workspace_history(workspace_id: str, user=Depends(current_user)):
+        return service.history(workspace_id, user)
+
+    @router.get("/workspaces/{workspace_id}/sync", response_model=WorkspaceSync)
+    def workspace_sync(
+        workspace_id: str,
+        since_version: int = Query(0, ge=0, le=100000),
+        user=Depends(current_user),
+    ):
+        return service.sync(workspace_id, user, since_version)
 
     @router.put("/workspaces/{workspace_id}/notes", response_model=WorkspaceSnapshot)
     def save_notes(workspace_id: str, body: NotesInput, user=Depends(current_user)):

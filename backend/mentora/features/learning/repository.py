@@ -126,6 +126,16 @@ class LearningRepository:
             (version, workspace_id),
         )
 
+    def versions(self, workspace_id):
+        """History without note bodies: the editor fetches the snapshot it needs."""
+        return self.conn.execute(
+            """SELECT version,author_id,created_at,length(notes) AS notes_length,
+              coalesce(case when jsonb_typeof(whiteboard->'strokes')='array'
+                then jsonb_array_length(whiteboard->'strokes') else 0 end,0) AS whiteboard_strokes
+            FROM workspace_versions WHERE workspace_id=%s ORDER BY version DESC""",
+            (workspace_id,),
+        ).fetchall()
+
     def consent(self, workspace_id, user_id, allowed):
         self.conn.execute(
             """INSERT INTO workspace_consents(workspace_id,user_id,allowed) VALUES (%s,%s,%s)

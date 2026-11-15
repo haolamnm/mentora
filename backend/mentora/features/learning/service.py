@@ -146,6 +146,31 @@ class LearningService:
             workspace = self.authorized(repo, workspace_id, user["id"], lock=True)
             return self.snapshot(repo, workspace)
 
+    def history(self, workspace_id, user):
+        """Saved versions from newest to oldest, without note bodies."""
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            workspace = self.authorized(repo, workspace_id, user["id"])
+            current = workspace["current_version"]
+            rows = repo.versions(workspace_id)
+        items = [{**row, "is_current": row["version"] == current} for row in rows]
+        return {"items": items, "current_version": current, "total": len(items)}
+
+    def sync(self, workspace_id, user, since_version):
+        """Answer 'did anything change?' without shipping notes or whiteboard."""
+        with self.transaction(user) as conn:
+            workspace = self.authorized(
+                LearningRepository(conn), workspace_id, user["id"]
+            )
+        current = workspace["current_version"]
+        return {
+            "since_version": since_version,
+            "current_version": current,
+            "changed": current != since_version,
+            # Completion does not create a version, so it is reported separately.
+            "completed_at": workspace["completed_at"],
+        }
+
     def save(self, workspace_id, user, body):
         with self.transaction(user) as conn:
             repo = LearningRepository(conn)

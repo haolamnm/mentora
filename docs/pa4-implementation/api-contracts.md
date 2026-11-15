@@ -50,6 +50,12 @@ PUT /api/workspaces/{id}/notes input:
 
 Notes preserve whitespace, maximum 12,000 characters. Board coordinates are finite 0-1; maximum 100 strokes / 500 points each. Success returns the full current snapshot. A stale version returns 409 and never overwrites another save: keep the draft and ask before discarding it. Snapshot synchronization is not live CRDT state.
 
+`GET /api/workspaces/{id}/versions` lists saved snapshots newest first: `{items,total,current_version}`, each item carrying `version`, `author_id`, `created_at`, `notes_length`, `whiteboard_strokes` and `is_current`. Note bodies and board content are deliberately not repeated — the history is a timeline, and the snapshot remains the place to read content.
+
+`GET /api/workspaces/{id}/sync?since_version=N` is the polling contract for collaborators: `{since_version,current_version,changed,completed_at}`. `changed` is a plain version comparison, so a waiting participant can poll cheaply and refetch the snapshot only when it is true. Completion does not create a version, so `completed_at` must be read from the same reply: a session can be completed with `changed: false`. Both endpoints answer only the two participants (outsider or unknown workspace → 404, cancelled booking → 409) and never send notes, board or consent data on the polling path.
+
+S4-15 review note: the existing save path was reviewed against these acceptance cases. Version allocation happens while the booking and workspace rows are locked, and `workspace_versions` has a `(workspace_id, version)` primary key, so two concurrent saves cannot both win; the loser receives 409 `stale_notes` (covered by `test_concurrent_saves_have_one_winner`). Lock order is always booking → workspace, so completion, cancellation and note saves cannot deadlock. Two hardening observations are recorded instead of changed here: reads take the same row locks as writes for a coherent snapshot, which is correct but coarser than necessary at scale, and cancellation is detected by the participant query rather than a stored flag.
+
 POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
 
 ## Consent / revision generation
