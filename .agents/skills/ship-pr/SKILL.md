@@ -1,44 +1,37 @@
 ---
 name: ship-pr
-description: Prepare, push, and open a GitHub Pull Request using the GitHub CLI (gh). Use whenever the user asks to ship code, open a pull request, create a PR, or push their branch to GitHub.
+description: Verify, push, and open a GitHub Pull Request with gh using the Mentora PR template — SCRUM ticket, spec link, real command evidence, blast radius, reviewer from the rotation. Use whenever the user asks to ship code, open a pull request, create a PR, or push their branch to GitHub.
 ---
 
-# Professional Ship-PR Workflow
+# Ship a PR
 
-Use this skill to automate branch preparation, remote pushing, and Pull Request creation via the GitHub CLI (`gh`) following Software Engineering best practices.
+PR body shape adapted from mattpocock/skills `pr` (MIT — see `THIRD_PARTY_NOTICES.md`).
 
-## Core Rules
+## 1. Pre-flight (paste real output; never claim an unrun check)
+```bash
+cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
+cd frontend && bun run lint && bun run build
+git status            # clean; nothing secret staged (.env, keys)
+```
+UI change → run `mentora-verify` and keep a screenshot. Risky change → run `blast-radius`.
 
-1. **Pre-flight Quality Verification**:
-   - Run existing build scripts (e.g., `./scripts/build_docs.sh`), linters, or test suites to ensure everything builds without errors before pushing.
-   - Verify that the local git working tree is committed and clean (`git status`).
-2. **Branch Management**:
-   - Do not push experimental or feature changes directly to `main` when a PR review flow is expected.
-   - If on `main` and creating a PR, switch to a descriptive feature branch:
-     ```bash
-     git checkout -b <type>/<short-description>
-     ```
-3. **Push to Remote**:
-   - Push the branch with upstream tracking set:
-     ```bash
-     git push -u origin <branch-name>
-     ```
-4. **Create PR via GitHub CLI (`gh pr create`)**:
-   - Use Conventional Commit format for the PR title: `<type>(<scope>): <summary>`.
-   - Provide a clean markdown body covering Summary, Context, and Verification:
-     ```markdown
-     ## Summary
-     - <Bullet point of primary changes>
+## 2. Branch
+Never push to `main`. Branch name: `feat|fix|docs|chore|test/<scrum-xx>-<short-desc>` (e.g. `feat/scrum-57-real-auth`).
+Commits follow the `commit` skill (Conventional Commits).
 
-     ## Context
-     - <Rationale or linked issue/feature>
+## 3. Push and open
+```bash
+git push -u origin HEAD
+gh pr create --title "<type>(<scope>): <summary> [SCRUM-xx]" --body-file <tmpfile>
+```
+Fill every section of `.github/pull_request_template.md`:
+- **Ticket**: SCRUM-xx, UC, FG, spec path.
+- **What changed and why**: smallest view that makes the point — a short call tree or before/after sketch beats prose.
+- **Evidence**: exact commands + real output tails; before/after for bug fixes.
+- **Blast radius**: one-way or two-way door (migrations and renamed API fields are one-way) and what else could break.
+- **Reviewer**: request the rotation reviewer (`gh pr edit --add-reviewer <login>`) from `docs/management/sprint4/README.md`.
 
-     ## Verification
-     - <How changes were verified, e.g., build passing, manual testing>
-     ```
-   - Execute:
-     ```bash
-     gh pr create --title "<Title>" --body "<Body>"
-     ```
-5. **Report Result**:
-   - Present the returned PR URL clearly to the user.
+## 4. Rules
+- A different human teammate approves before merge. Never self-merge, never `--admin`.
+- Wait for CI green. If CI fails, fix and push; don't merge "to fix later".
+- Report the PR URL and CI status to the user.

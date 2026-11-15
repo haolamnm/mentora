@@ -58,50 +58,61 @@ flowchart LR
 No cloud deployment, free quota, production TLS setup or managed Supabase/Cloudflare service is verified. Lockfiles define dependencies; historical architecture versions and zero-cost claims are not current evidence.
 
 ## 4. C4 Level 3: actual components
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 feature-package restructure).
 
 Frontend components:
 
 ```mermaid
 flowchart LR
     booking["booking/page.tsx"] --> rewrite["Next /api rewrite"]
-    learn["learn/page.tsx"] --> client["learning-api.ts: typed client"]
-    client --> rewrite
+    learn["learn/page.tsx"] --> client["lib/learning-api.ts: typed contract"]
+    client --> http["lib/api.ts: shared HTTP client"]
+    http --> rewrite
 ```
 
-Backend components:
+Backend components (one package per functional group under `backend/mentora/features/`):
 
 ```mermaid
 flowchart LR
-    routes["app.py / learning_api.py: routes"] --> identity["current_user: identity"]
-    routes --> service["LearningService: use cases"]
-    service --> rank["StoredProfileStrategy"]
-    service --> repo["LearningRepository"]
-    service --> adapter["GeminiProvider"]
-    repo --> db[("PostgreSQL / RLS")]
+    main["main.py: composition root"] --> routers["features/*/api.py: routes"]
+    routers --> identity["core/security.current_user"]
+    routers --> bsvc["BookingService"]
+    routers --> lsvc["LearningService"]
+    bsvc --> brepo["BookingRepository"]
+    bsvc --> lrepo["LearningRepository"]
+    lsvc --> lrepo
+    lsvc --> rank["StoredProfileStrategy"]
+    lsvc --> adapter["ai/adapter.GeminiProvider"]
+    brepo --> db[("PostgreSQL / RLS")]
+    lrepo --> db
     adapter --> external["Configured Gemini endpoint"]
 ```
 
 | Source | Actual responsibility / consumer |
 | --- | --- |
-| ui-prototype/src/app/learn/page.tsx | Connected learning view; preserved conflict drafts, consent and revision recovery |
-| ui-prototype/src/lib/learning-api.ts | Shared TypeScript contract and structured error client |
-| backend/learning_api.py | Thin routes with typed OpenAPI success models |
-| backend/learning_models.py | Bounded schemas, three distinct plan days and MCQ answer consistency |
-| backend/learning_service.py | Authorization, transactions, state/version/consent rules and provider orchestration |
-| backend/learning_repository.py | Feature SQL using the caller's transaction; never commits independently |
-| backend/matching.py | Reproducible ranking Strategy, injected into the service |
-| backend/ai_adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
-| backend/migrations/002_learning.sql | Additive constraints, participant policies and safe availability aggregate |
+| frontend/src/app/learn/page.tsx | Connected learning view; preserved conflict drafts, consent and revision recovery |
+| frontend/src/lib/api.ts | Shared same-origin HTTP client and structured error messages |
+| frontend/src/lib/learning-api.ts | Learning TypeScript contract consumed by the learn view |
+| backend/mentora/main.py | Composition root: app, origin middleware, health, service construction, router wiring, startup migrations/seed |
+| backend/mentora/core/ | config, connections and RLS identity (`act_as`), migrations runner, session identity, uniform errors |
+| backend/mentora/features/auth/ | Explicit demo sign-in/out, current user, synthetic seed data |
+| backend/mentora/features/booking/ | PA3 booking: thin routes, BookingService use-case steps with slot→booking lock order, BookingRepository SQL |
+| backend/mentora/features/learning/api.py | Thin routes with typed OpenAPI success models |
+| backend/mentora/features/learning/models.py | Bounded schemas, three distinct plan days and MCQ answer consistency |
+| backend/mentora/features/learning/service.py | Authorization, transactions, state/version/consent rules and provider orchestration |
+| backend/mentora/features/learning/repository.py | Feature SQL using the caller's transaction; never commits independently |
+| backend/mentora/features/learning/matching.py | Reproducible ranking Strategy, injected into the service |
+| backend/mentora/ai/adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
+| backend/migrations/001_baseline.sql, 002_learning.sql | Idempotent schema applied in order at startup: PA3 baseline; additive learning constraints, participant policies and safe availability aggregate |
 
 ## 5. Design patterns and trade-offs
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 | Pattern | Concrete problem / source evidence | Trade-off |
 | --- | --- | --- |
-| Client-Server | UI cannot choose trusted identity/ownership; app.current_user and learning service enforce them | UI still needs immediate validation and recovery |
-| Repository | LearningRepository centralizes safe feature queries shared by use cases | Concrete methods avoid a generic CRUD hierarchy |
-| Service Layer + transaction | Booking/workspace creation is atomic; saves coordinate lifecycle, version and consent | Existing PA3 booking SQL remains in app.py to preserve its baseline |
+| Client-Server | UI cannot choose trusted identity/ownership; core/security.current_user and the feature services enforce them | UI still needs immediate validation and recovery |
+| Repository | BookingRepository and LearningRepository centralize safe feature queries shared by use cases | Concrete methods avoid a generic CRUD hierarchy |
+| Service Layer + transaction | One method per use-case step; booking confirmation and workspace creation share one transaction; saves coordinate lifecycle, version and consent | Services own transactions directly rather than through a unit-of-work abstraction |
 | Strategy | LearningService accepts matching Strategy; stored-profile ranking never depends on AI availability | Token overlap is relevance, not semantic understanding or success probability |
 | Adapter | RevisionProvider isolates Gemini REST from workflows; only tests inject deterministic fixtures | Live inference and educational quality need separate evidence |
 
@@ -134,6 +145,6 @@ flowchart LR
     api -->|"Optional HTTPS :443"| provider["Configured Gemini service"]
 ```
 
-compose.sprint4.yaml owns only Mentora's local database at loopback 55440. scripts/start_sprint4.sh refuses occupied app ports, starts this DB and the app, and stops only its own API on exit; the volume persists. No other project's Docker services are touched. This is local rehearsal, not CI/CD or production deployment.
+compose.yaml owns only Mentora's local database at loopback 55440 (image pinned by digest; project name keeps the existing sprint4-data volume). scripts/dev.py (Windows, macOS, Linux; Docker or Podman) refuses occupied app ports, starts this DB, the API and the web server, and stops only the processes it started on exit; the volume persists. CI (.github/workflows/ci.yml) runs the same checks against a disposable PostgreSQL service. No other project's Docker services are touched. This is local rehearsal, not CI/CD or production deployment.
 
 The explicit browser test server uses mentora_s4_browser_test on the existing 55439 database and imports a test-only provider. Its evidence cannot establish real Gemini access. See docs/pa4-implementation/verification.md for results and unimplemented teammate dependencies.

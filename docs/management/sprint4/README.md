@@ -34,7 +34,7 @@ The [PA4 brief](../../pa4/pa4-2026.md) requires C4 Levels 1–3 and a logical de
 
 PA3 delivered Booking, so PA4's two *further* functional groups are **Authentication and Discovery**. The team's larger objective includes all remaining groups during these same five days. Do not count Booking again as a new group or confuse the course minimum with complete-app acceptance.
 
-Current source baseline: `backend/app.py`, `backend/schema.sql`, `backend/tests/`, `ui-prototype/src/app/booking/` and `src/specs/001-session-booking/` implement the PA3 slice. Other screens contain prototypes. Reuse the working booking flow and preserve its tests; migrate existing data without loss.
+Current source baseline: `backend/mentora/features/booking/`, `backend/migrations/001_baseline.sql`, `backend/tests/`, `frontend/src/app/booking/` and `specs/001-session-booking/` implement the PA3 slice. Hao's learning core is in `backend/mentora/features/learning/`; see [AGENTS.md](../../../AGENTS.md) for layout and workflow. Other screens contain prototypes. Reuse the working booking flow and preserve its tests; migrate existing data without loss.
 
 OAuth, persistent resource storage and real AI provider access are dependencies to verify on Day 1. Plan creation authorizes no provider spending. A deterministic test adapter proves failure handling, not real inference. Notes polling and whiteboard snapshots must be labeled accurately; they do not establish simultaneous co-editing. Required behavior that is still missing remains an open acceptance gap rather than being silently removed from the use cases.
 
