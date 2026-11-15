@@ -1,81 +1,67 @@
-# Deployment runbook (Vercel + Supabase + container host)
+# Deployment runbook (Vercel + Supabase)
 
 Status: **procedure, not evidence.** Nothing here counts as deployed until someone
-runs it and records the URLs and the check results at the bottom.
+runs it and records the URL and results in the log at the bottom.
 
 ```
-Browser ──HTTPS──▶ Vercel (Next.js, frontend/)
-                     │  rewrite /api/*  (API_ORIGIN, same-origin cookies)
-                     ▼
-                   Render or Cloud Run (FastAPI container, backend/Dockerfile)
-                     │  psycopg, sslmode=require
-                     ▼
-                   Supabase (PostgreSQL, used as a plain database)
+Browser ──HTTPS──▶ one Vercel project (one domain, "Services", beta)
+                     ├─ /api/*  → backend  (FastAPI, Python 3.14)
+                     └─ /*      → frontend (Next.js)
+                                   backend ──psycopg, sslmode=require──▶ Supabase (PostgreSQL)
 ```
 
-Rules that keep the architecture intact: the browser never talks to Supabase
-(the backend owns identity, RLS and transactions), and secrets live only in each
-host's dashboard, never in git.
-
-Do the steps in this order. Vercel and the API each need the other's URL, so pick
-names first: the Vercel project name fixes its URL (`https://<name>.vercel.app`).
+`vercel.json` at the repo root defines the two services and the two rewrites. The
+backend receives the original path (`/api/health`), which is what our routes expect.
+The browser only ever calls same-origin `/api/...`, so there is no CORS and no
+service-to-service binding. The browser never talks to Supabase: the backend owns
+identity, row-level security and transactions. Secrets live only in the Vercel and
+Supabase dashboards, never in git.
 
 ## 1. Supabase (database)
 
-1. supabase.com → New project. Name `mentora`, region closest to the API host, save the database password.
-2. **Project Settings → Data API**: turn the Data API **off**. Our tables live in `public`, and Supabase would otherwise expose them over REST to the `anon` key. All access must go through FastAPI.
-3. **Connect** button → copy the **Session pooler** string (port 5432, user `postgres.<project-ref>`). It works over IPv4, which free container hosts need. Do not use the Transaction pooler (port 6543): psycopg's prepared statements break there.
-4. Build the value for the API's `DATABASE_URL`:
+1. supabase.com → New project. Name `mentora`, pick the region closest to your Vercel region, and save the database password.
+2. **Project Settings → Data API**: turn it **off**. Our tables are in `public`, and Supabase would otherwise expose them over REST. All access must go through FastAPI.
+3. **Connect** → copy the **Session pooler** string (port 5432, user `postgres.<project-ref>`). It works over IPv4. Avoid the Transaction pooler (6543): psycopg's prepared statements break there.
+4. Build the API's `DATABASE_URL`:
    `postgresql://postgres.<ref>:<URL-ENCODED-PASSWORD>@<pooler-host>:5432/postgres?sslmode=require`
-5. After the API's first successful start (step 2), open **SQL Editor** and run once:
-   `GRANT mentora_app TO postgres;`
-   This lets the app run `SET LOCAL ROLE mentora_app` for row-level security. Re-run the health check afterwards. (Not yet verified on Supabase; if requests fail with "permission denied to set role", this is the step to look at.)
-6. Free projects pause after about a week without activity. Wake it before a demo.
+5. After the first deploy has started once (step 2.5), open **SQL Editor** and run: `GRANT mentora_app TO postgres;`. This lets the app run `SET LOCAL ROLE mentora_app` for row-level security. Not yet verified on Supabase: if requests fail with "permission denied to set role", look here first.
+6. Free projects pause after about a week of inactivity. Wake yours before a demo.
 
-## 2. API container (pick one host)
+## 2. Vercel (one project, two services)
 
-The image is `backend/Dockerfile`: pinned base, non-root, migrations run at startup, listens on `$PORT`.
+1. vercel.com → Add New → Project → import `haolamnm/mentora` (create it under the repo owner's Hobby account).
+2. Because `vercel.json` defines services, Vercel imports it as a multi-service project. Name it `mentorus`. Do not pick "Import single project".
+3. Environment variables (Production):
 
-**Render** (no card needed at the time of writing; free instances sleep, so the first request after idle is slow):
-1. render.com → New → Web Service → connect `haolamnm/mentora`.
-2. Language **Docker**, **Root Directory `backend`**, Dockerfile path `Dockerfile`, health check path `/api/health`.
-3. Environment variables below. Deploy.
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the Supabase string from step 1.4 |
+   | `MENTORA_ORIGIN` | `https://<project>.vercel.app`, exact, no trailing slash. Read the real URL from the dashboard. |
+   | `MENTORA_DEMO_AUTH` | `1` only while real sign-in (SCRUM-57) does not exist. Anyone can then sign in as a synthetic account, so use **no real student data**. |
+   | `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL` | optional. Unset means AI is "unavailable", which is the safe default. |
 
-**Google Cloud Run** (needs a billing account; scales to zero, faster wake-up):
-`gcloud run deploy mentora-api --source backend --region <region> --allow-unauthenticated --set-env-vars ...`
+4. Deploy.
+5. Do Supabase step 1.5 now, then redeploy once.
+6. Preview deployments use other hostnames, and the API rejects their writes (403 "Origin not allowed"). That is expected; test on the production URL.
 
-Environment variables:
+How startup works: each cold start runs the FastAPI lifespan, which applies `backend/migrations/` under a database advisory lock, so several instances starting together take turns (covered by `tests/test_migrate.py`).
 
-| Name | Value |
-|---|---|
-| `DATABASE_URL` | the Supabase string from step 1.4 |
-| `MENTORA_ORIGIN` | `https://<vercel-name>.vercel.app` (exact, no trailing slash) |
-| `MENTORA_DEMO_AUTH` | `1` only while real sign-in (SCRUM-57) is not built. Anyone can then sign in as a synthetic account, so use **no real student data**. Set `0` once real auth ships. |
-| `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL` | optional; leave unset and AI stays "unavailable" (safe default) |
+## 3. Verify (record results below)
 
-Check: `curl https://<api-host>/api/health` returns `{"status":"ok",...}`. Then do step 1.5.
-
-## 3. Vercel (frontend)
-
-1. vercel.com → Add New → Project → import `haolamnm/mentora`. Create it under the repo owner's account.
-2. **Root Directory `frontend`**. Framework Next.js (bun is picked up from `bun.lock`). Set the project name chosen above.
-3. Environment variable `API_ORIGIN` = `https://<api-host>` (no trailing slash, no `/api`). It is read at **build** time, so change it only with a redeploy.
-4. Deploy, then confirm `MENTORA_ORIGIN` on the API equals the final Vercel URL (redeploy the API if you changed it).
-5. Preview deployments use other hostnames, and the API rejects their writes (403 "Origin not allowed"). That is expected; test on the production URL.
-
-## 4. Verify (record the results below)
-
-1. `https://<vercel>/api/health` through the rewrite returns `status: ok`.
-2. Open `https://<vercel>/learn`, sign in as `learner-tri`, search mentors, book a slot, open the workspace, save a note.
+1. `https://<project>.vercel.app/api/health` returns `{"status":"ok",...}`.
+2. Open `/learn`, sign in as `learner-tri`, search mentors, book a slot, open the workspace, save a note.
 3. DevTools → Application → Cookies: `mentora_session` is `HttpOnly`, `Secure`, `SameSite=Strict`.
 4. Supabase → Table Editor shows the new booking row.
 
-## Cost and limits (re-check before relying on them)
+## Known risks
 
-Free tiers change. Confirm current limits for Vercel Hobby (non-commercial use only), Supabase Free (pausing, database size) and the API host (sleep, hours) on each pricing page.
+- **Services is beta** on Vercel. If the build rejects the config, check the build log first; the fallback is a container host (see PR #50's Dockerfile in git history).
+- **Connections:** the API opens one short-lived connection per request. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load.
+- **Cold starts** add a second or two, mostly the migration check on first request.
+- Re-check free-tier limits (Vercel Hobby is non-commercial; Supabase Free pauses) before relying on them.
 
 ## Evidence log
 
-| Date | Who | Frontend URL | API URL | Steps 1–4 passed | Notes |
-|---|---|---|---|---|---|
-| | | | | | |
+| Date | Who | URL | Steps 1–4 passed | Notes |
+|---|---|---|---|---|
+| | | | | |
