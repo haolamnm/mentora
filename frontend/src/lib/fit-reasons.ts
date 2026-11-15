@@ -1,11 +1,13 @@
 /**
  * Turns the server's explainable ranking into plain sentences for one learner:
  * why this mentor fits what *they* wrote. Every reason comes from returned data
- * (matched words, course, level, open times, stored track record); nothing is guessed.
+ * (matched words, course, level, open times, track record). The track record may be
+ * sample data until S4-28/S4-35 land; the card labels it.
  */
-import { levelText, type DiscoveryQuery, type MentorResult } from "./discovery-api";
+import { levelText, type DiscoveryQuery } from "./discovery-api";
+import type { MentorView } from "./mentor-preview";
 
-/** Same folding as the server's need-first ranking: lower case, no accents, light plural folding. */
+/** Lenient word folding for display: lower case, no accents, light plural folding. */
 export function fold(word: string): string {
   const plain = word.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/\p{Mn}/gu, "");
   return plain.length > 3 && plain.endsWith("s") && !plain.endsWith("ss") ? plain.slice(0, -1) : plain;
@@ -18,7 +20,7 @@ export function wordsFromNeed(terms: string[], need: string): string[] {
     const key = fold(word);
     if (!own.has(key)) own.set(key, word);
   }
-  return terms.map(term => own.get(term) ?? term);
+  return terms.map(term => own.get(fold(term)) ?? term);
 }
 
 export type FitReason = { text: string; points?: string; good: boolean };
@@ -27,7 +29,7 @@ export type Fit = { verdict: string; tone: "strong" | "good" | "partial" | "none
 const list = (items: string[]) =>
   items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
-export function explainFit(mentor: MentorResult, query: DiscoveryQuery): Fit {
+export function explainFit(mentor: MentorView, query: DiscoveryQuery): Fit {
   const { signals, max_points: max, matched_terms: terms, score } = mentor.match;
   const need = query.goal.trim();
   const record = mentor.track_record;
@@ -39,8 +41,8 @@ export function explainFit(mentor: MentorResult, query: DiscoveryQuery): Fit {
       ? { text: `Their profile covers ${list(words)}, which you asked about`, points: `${signals.goal_points}/${max.goal}`, good: true }
       : { text: "Nothing in their profile mentions what you wrote yet", points: `0/${max.goal}`, good: false });
   }
-  if (max.course > 0) {
-    const course = query.course.trim().toUpperCase();
+  const course = query.course.trim().toUpperCase();
+  if (course) {
     reasons.push(signals.course_points
       ? { text: `Teaches ${course}, the course you added`, points: `${signals.course_points}/${max.course}`, good: true }
       : { text: `Does not list ${course}`, points: `0/${max.course}`, good: false });
@@ -57,7 +59,7 @@ export function explainFit(mentor: MentorResult, query: DiscoveryQuery): Fit {
   }
 
   const firstName = mentor.name.replace(/\s*\(.*\)$/, "").split(" ").slice(-1)[0] || mentor.name;
-  if (!need && max.course === 0) return { verdict: `Tell us what you need to see how ${firstName} fits you`, tone: "none", reasons };
+  if (!need && !course) return { verdict: `Tell us what you need to see how ${firstName} fits you`, tone: "none", reasons };
   if (score >= 70) return { verdict: `Strong fit for what you need`, tone: "strong", reasons };
   if (score >= 40) return { verdict: `Good fit for what you need`, tone: "good", reasons };
   if (score > 10) return { verdict: `Partly fits what you need`, tone: "partial", reasons };

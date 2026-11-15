@@ -19,6 +19,7 @@ import {
   EMPTY_QUERY, PAGE_SIZE, bookingHref, hasFilters, queryFromSearch, queryToParams, searchMentors,
   type DiscoveryQuery, type MentorResult,
 } from "@/lib/discovery-api";
+import { toMentorView } from "@/lib/mentor-preview";
 import { readKept, toKept, writeKept, type KeptMentor } from "@/lib/kept-mentors";
 import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 
@@ -289,7 +290,7 @@ export default function DiscoverPage() {
                     >
                       {dx < 0 && <span className={`${styles.stamp} ${styles.stampSkip}`} style={{ opacity: stampOpacity }} aria-hidden="true">Skip</span>}
                       {dx > 0 && <span className={`${styles.stamp} ${styles.stampKeep}`} style={{ opacity: stampOpacity }} aria-hidden="true">Keep</span>}
-                      <MentorCard mentor={current} query={query} />
+                      <MentorCard mentor={toMentorView(current)} query={query} />
                     </div>
                   </div>
 

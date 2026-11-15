@@ -1,4 +1,5 @@
-import { levelText, type DiscoveryQuery, type MentorResult } from "@/lib/discovery-api";
+import { levelText, type DiscoveryQuery } from "@/lib/discovery-api";
+import type { MentorView } from "@/lib/mentor-preview";
 import { explainFit } from "@/lib/fit-reasons";
 import Avatar from "./Avatar";
 import Highlight from "./Highlight";
@@ -19,7 +20,9 @@ function Verification({ status }: { status: string }) {
  * Mentora put them here. Self-reported text is labelled; the track record comes only
  * from stored completed sessions.
  */
-export default function MentorCard({ mentor, query }: { mentor: MentorResult; query: DiscoveryQuery }) {
+const Sample = () => <span className={styles.sample} title="Sample data: the profile service does not return this yet">Sample</span>;
+
+export default function MentorCard({ mentor, query }: { mentor: MentorView; query: DiscoveryQuery }) {
   const terms = mentor.match.matched_terms;
   const fit = explainFit(mentor, query);
   const record = mentor.track_record;
@@ -32,7 +35,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorResult; qu
         <Avatar id={mentor.user_id} name={mentor.name} url={mentor.avatar_url} />
         <div className={styles.identity}>
           <h2 id={`mentor-${mentor.user_id}`}>{mentor.name}</h2>
-          {mentor.headline && <p className={styles.headline}>{mentor.headline}</p>}
+          {mentor.headline && <p className={styles.headline}>{mentor.headline} {mentor.sample.profile && <Sample />}</p>}
           <p className={styles.mentorMeta}>
             <Verification status={mentor.match.credential_status} />
             <span>{facts}</span>
@@ -55,6 +58,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorResult; qu
       </section>
 
       <section className={styles.record} aria-label="Track record on Mentora" data-testid="track-record">
+        {mentor.sample.record && <p className={styles.sampleNote}><Sample /> Numbers below are placeholders until reputation and progress data (S4-28, S4-35) are available.</p>}
         {record.sessions_completed > 0 ? (
           <dl className={styles.stats}>
             <div><dt>Sessions completed</dt><dd>{record.sessions_completed}</dd></div>
@@ -70,7 +74,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorResult; qu
         )}
         <p className={styles.recordFoot}>
           {record.returning_learners > 0 && <span>{plural(record.returning_learners, "learner")} came back for another session</span>}
-          <span>Mentor since {monthYear(mentor.member_since)}</span>
+          {mentor.member_since && <span>Mentor since {monthYear(mentor.member_since)}</span>}
           <span>No reviews yet. Learners rate clarity, patience and punctuality after a completed session.</span>
         </p>
       </section>
@@ -82,7 +86,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorResult; qu
         </section>
         {mentor.experience && (
           <section>
-            <h3>Experience <span className={styles.byline}>in {firstName}&rsquo;s words</span></h3>
+            <h3>Experience <span className={styles.byline}>in {firstName}&rsquo;s words</span> {mentor.sample.profile && <Sample />}</h3>
             <p><Highlight text={mentor.experience} terms={terms} /></p>
           </section>
         )}

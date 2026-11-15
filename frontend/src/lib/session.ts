@@ -46,10 +46,6 @@ export type MentorProfileInput = {
   subjects: string[];
   school_level: string;
   published: boolean;
-  /** Self-reported card details; the profile photo comes from the Google account (S4-05). */
-  headline: string;
-  experience: string;
-  languages: string[];
 };
 
 const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/" };

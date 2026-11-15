@@ -12,22 +12,6 @@ from mentora.features.learning.matching import StoredProfileStrategy
 from mentora.features.learning.models import RevisionContent
 from mentora.features.learning.repository import LearningRepository
 
-TRACK_RECORD = (
-    "sessions_completed",
-    "learners_helped",
-    "returning_learners",
-    "hours_taught",
-    "bookings_last_30_days",
-)
-
-
-def with_track_record(row: dict) -> dict:
-    """Group the aggregate columns; values come only from stored completed sessions."""
-    profile = {k: v for k, v in row.items() if k not in TRACK_RECORD}
-    profile["track_record"] = {k: row[k] for k in TRACK_RECORD}
-    profile["track_record"]["hours_taught"] = float(row["hours_taught"])
-    return profile
-
 
 class LearningService:
     def __init__(self, db, provider_factory=None, strategy=None):
@@ -59,9 +43,7 @@ class LearningService:
             rows = LearningRepository(conn).mentors(
                 course.casefold(), subject.casefold(), level
             )
-        ranked = [
-            self.strategy.rank(with_track_record(row), course, goal) for row in rows
-        ]
+        ranked = [self.strategy.rank(row, course, goal) for row in rows]
         ranked.sort(key=lambda row: (-row["match"]["score"], row["user_id"]))
         return {
             "items": ranked[offset : offset + limit],

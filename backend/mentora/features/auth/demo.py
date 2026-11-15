@@ -20,17 +20,6 @@ def seed(conn) -> None:
         VALUES ('mentor-hao','Synthetic mentor for data structures and AVL tree revision.',
         ARRAY['cs162'],ARRAY['computer science'],'university',true) ON CONFLICT DO NOTHING"""
     )
-    # Synthetic, self-reported card details for the demo mentor (filled once, never overwritten).
-    conn.execute(
-        """UPDATE mentor_profiles SET headline=%s, experience=%s, languages=%s
-        WHERE user_id='mentor-hao' AND headline=''""",
-        (
-            "Third-year computer science student (synthetic demo profile)",
-            "Demo text: passed CS162 with an A, then helped classmates review trees and "
-            "graphs for two semesters in study groups.",
-            ["Vietnamese", "English"],
-        ),
-    )
     # Seed one stable future demo week only when the database is empty.
     if conn.execute("SELECT 1 FROM slots LIMIT 1").fetchone():
         return
