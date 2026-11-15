@@ -1,5 +1,7 @@
 # Team execution and assignment map
 
+**Superseded allocation — 15 November 2026:** The team has locked the [five-day complete-app Sprint 4 plan](../sprint4/README.md). Its 50 assigned atomic Jira tasks and daily acceptance targets replace the proposed A/B allocation below. Preserve this earlier plan as decision history. Dat owns database/integrity work; Van Phu Duc owns executable acceptance; Docker support is Hao alone.
+
 Parent: [Master plan](../MASTER_PLAN.md). This is a proposed delivery allocation, grounded in the [team contract](../team_contract.md#1-team-roles-and-responsibilities) and [project plan](../project_plan.md). It is not a claim that the people have accepted, that Jira has been updated, or that their current availability is known. The contract identifies five full-stack contributors: Hao Lam (architecture and AI), Tri Le (product, frontend and coordination), Nguyen Minh Duc (use cases and workflows), Dat Nguyen (data, Jira and testing), and Duc Van (planning, risk and quality). All contribute implementation and tests; primary ownership gives each task one accountable owner, not an exclusive silo. Confirm the shorthand names against the team before creating issues.
 
 ## Ownership and handoffs
