@@ -56,7 +56,7 @@
       "use_cases": "UC-01–11",
       "functional_groups": "Cross-cutting",
       "title": "Draw C4 context and subsystem views",
-      "scope": "Update C4 Level 1 and Level 2 Mermaid diagrams and technology rationale using current backend/app.py and ui-prototype/src; separate implemented systems from planned integrations.",
+      "scope": "Update C4 Level 1 and Level 2 Mermaid diagrams and technology rationale using current backend/mentora and frontend/src; separate implemented systems from planned integrations.",
       "acceptance": "Actors, trust boundaries, responsibilities and protocols explained; diagrams render and do not claim imaginary cloud deployment.",
       "depends_on": [
         "S4-01"
@@ -90,7 +90,7 @@
       "use_cases": "UC-02,06",
       "functional_groups": "FG2",
       "title": "Build discovery UI against agreed API shapes",
-      "scope": "Replace hard-coded mentor cards/filter logic in ui-prototype/src/app/discover/page.tsx with API client and reusable result/profile components.",
+      "scope": "Replace hard-coded mentor cards/filter logic in frontend/src/app/discover/page.tsx with API client and reusable result/profile components.",
       "acceptance": "Search, filter, no-results, error and retry render; tests use fixtures until real API lands and fixtures never masquerade as live data.",
       "depends_on": [
         "S4-01"
@@ -143,7 +143,7 @@
       "use_cases": "UC-01,02,06",
       "functional_groups": "FG1,FG2",
       "title": "Migrate profiles, courses and mentor scope",
-      "scope": "Add versioned schema changes extending backend/schema.sql without destroying PA3 bookings; add foreign keys, uniqueness, query indexes and synthetic fixtures.",
+      "scope": "Add versioned schema changes as a new idempotent backend/migrations/NNN_*.sql without destroying PA3 bookings; add foreign keys, uniqueness, query indexes and synthetic fixtures.",
       "acceptance": "Migration applies to existing PA3 data and empty DB; constraints reject duplicates; schema/ERD and rollback limitations recorded.",
       "depends_on": [
         "S4-01"

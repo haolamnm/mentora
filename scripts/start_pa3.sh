@@ -15,8 +15,8 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 uv sync --project backend --frozen
-(cd ui-prototype && bun install --frozen-lockfile && bun run build)
-MENTORA_DEMO_AUTH=1 uv run --project backend uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8039 &
+(cd frontend && bun install --frozen-lockfile && bun run build)
+DATABASE_URL=postgresql://postgres@127.0.0.1:55439/mentora MENTORA_DEMO_AUTH=1 uv run --project backend uvicorn mentora.main:app --app-dir backend --host 127.0.0.1 --port 8039 &
 API_PID=$!
 cleanup() { kill "$API_PID" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
@@ -26,4 +26,4 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 echo "Open http://127.0.0.1:3039/booking"
-(cd ui-prototype && bun run start)
+(cd frontend && bun run start)

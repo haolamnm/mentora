@@ -1,0 +1,64 @@
+"""Composition root: build the FastAPI app, wire services to routers, run migrations.
+
+Client-Server boundary: the Next.js client calls ``/api/*``; this process owns
+identity, authorization, validation, transactions and provider access.
+"""
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+
+from mentora.core.config import settings
+from mentora.core.db import db, migrate
+from mentora.features.auth import demo
+from mentora.features.auth.api import router as auth_router
+from mentora.features.booking.api import booking_router
+from mentora.features.booking.service import BookingService
+from mentora.features.learning.api import learning_router
+from mentora.features.learning.service import LearningService
+
+
+def initialize() -> None:
+    """Apply migrations, then seed synthetic demo data when demo auth is on."""
+    migrate()
+    if settings.demo_auth:
+        with db() as conn:
+            demo.seed(conn)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    initialize()
+    yield
+
+
+app = FastAPI(title="Mentora API", version="0.3.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def private_responses(request: Request, call_next):
+    # JSON POST requests are not cross-origin simple requests; reject explicit foreign origins.
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        origin = request.headers.get("origin")
+        if origin and origin not in (settings.allowed_origin, "http://localhost:3039"):
+            return Response("Origin not allowed", status_code=403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/api/health", tags=["System"])
+def health():
+    with db() as conn:
+        conn.execute("SELECT 1")
+    return {"status": "ok", "database": "PostgreSQL", "demo_auth": settings.demo_auth}
+
+
+# Services are module-level singletons so tests and scripts can swap collaborators,
+# e.g. ``main.learning.provider_factory = FakeProvider``.
+booking = BookingService(db)
+learning = LearningService(db)
+
+app.include_router(auth_router)
+app.include_router(booking_router(booking))
+app.include_router(learning_router(learning))

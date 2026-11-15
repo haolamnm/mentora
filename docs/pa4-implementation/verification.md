@@ -1,4 +1,6 @@
 # Hao learning-core verification - 2026-11-15
+
+> Paths were reorganized later on 2026-11-15 (`ui-prototype/` → `frontend/`, flat `backend/*.py` → `backend/mentora/`, `start_sprint4.sh` → `scripts/dev.py`). The results below are the original record; reproduction commands use the new paths. Current commands: [AGENTS.md](../../AGENTS.md).
 Performed: Codex assisting Hao Lam. Reviewed: automated checks and visual inspection; human peer approval pending. Edited: Codex.
 
 ## Executed checks
@@ -19,7 +21,7 @@ Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited:
 Start the explicit test server (never against real demo data):
 
 ```bash
-backend/.venv/bin/python backend/tests/run_learning_rehearsal.py
+uv run --project backend python backend/tests/e2e/run_learning_rehearsal.py
 ```
 
 Its fixed local database is mentora_s4_browser_test on port 55439. If using another local PostgreSQL port, set MENTORA_BROWSER_DATABASE_URL with host 127.0.0.1 and that exact database name; other names/hosts are refused. This script imports a deterministic test provider explicitly; the application has no environment flag that enables it.
@@ -27,7 +29,7 @@ Its fixed local database is mentora_s4_browser_test on port 55439. If using anot
 Start Next on port 3039 with its normal API rewrite to 8039, then run:
 
 ```bash
-backend/.venv/bin/python backend/tests/browser_learning.py
+uv run --project backend python backend/tests/e2e/browser_learning.py
 ```
 
 The final browser rerun used the isolated PostgreSQL port 55441 while Docker was unavailable. Screenshots are stored under `screenshots/` and clearly identify the test-only provider. These are synthetic test records, not actual student work or real Gemini inference.
@@ -53,7 +55,7 @@ Final regression: 47 tests passed (17 PA3 + 30 learning), including bounded time
 Opt-in reproduction (one call per execution; not run by pytest):
 
 ```bash
-backend/.venv/bin/python backend/tests/live_learning.py --run --output /tmp/mentora-live-result.json
+uv run --project backend python backend/tests/live/live_learning.py --run --output /tmp/mentora-live-result.json
 ```
 
 Use --database-url only for another 127.0.0.1 port with the exact mentora_s4_live_test database. Do not run this against application/demo data. No fake adapter is selected by this script.

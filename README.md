@@ -10,9 +10,9 @@ Course project for Introduction to Software Engineering (`CSC13002`, class `24C0
 ## Sprint 4 learning core
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
-The connected `/learn` route adds real stored-profile discovery, booking-to-workspace handoff, versioned notes/whiteboard snapshots, participant consent and persistent revision assets. Run `bash scripts/start_sprint4.sh` for a dedicated local database and the app, then open `http://127.0.0.1:3039/learn`. AI requires explicit project-authorized provider/model/key configuration; it defaults to unavailable. Synthetic login and snapshot collaboration are clearly disclosed.
+The connected `/learn` route adds real stored-profile discovery, booking-to-workspace handoff, versioned notes/whiteboard snapshots, participant consent and persistent revision assets. Run `uv run --project backend python scripts/setup.py` once, then `uv run --project backend python scripts/dev.py` (Windows, macOS or Linux), and open `http://127.0.0.1:3039/learn`. AI requires explicit project-authorized provider/model/key configuration; it defaults to unavailable. Synthetic login and snapshot collaboration are clearly disclosed.
 
-See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](docs/analysis-and-design/software_architecture_document.md), [feature specification](src/specs/002-learning-core/spec.md) and [verification](docs/pa4-implementation/verification.md). Other team lanes and live-provider/full-app acceptance remain separate; existing prototype screens are not counted as complete.
+See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](docs/analysis-and-design/software_architecture_document.md), [feature specification](specs/002-learning-core/spec.md) and [verification](docs/pa4-implementation/verification.md). Other team lanes and live-provider/full-app acceptance remain separate; existing prototype screens are not counted as complete.
 
 ## PA3 working implementation
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
@@ -66,9 +66,16 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 | `test_cases.md` | `docs/test/` | Dat Nguyen, Duc Van | Hao Lam | Test cases for auth, course search, slot booking, AI prompt guards |
 | `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
 
-## Structure
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+## Developing
 
-- `src/`: Application source code.
+Contributors (people and AI agents) start with **[AGENTS.md](AGENTS.md)**. It covers setup on Windows, macOS and Fedora, the verify commands CI runs, the backend patterns (Client–Server, Service Layer, Repository, Strategy, Adapter), the ticket → spec → PR workflow and the project skills. Backend internals are in [backend/README.md](backend/README.md).
+
+## Structure
+Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 restructure)
+
+- `backend/`: FastAPI application (`mentora/` package: `core/`, `features/<group>/`, `ai/`), SQL `migrations/` and `tests/`.
+- `frontend/`: Next.js client (formerly `ui-prototype/`).
+- `specs/`: Spec Kit constitution and feature specifications (`NNN-feature/spec.md`, `plan.md`, `tasks.md`); tooling in `.specify/`.
 - `docs/`: Requirements, management, architecture, and test specifications.
-- `scripts/`: Markdown to PDF build utilities (`build_docs.sh`, `build_docs.ps1`, `md2pdf.py`).
+- `scripts/`: Cross-platform `setup.py`/`dev.py`, plus Markdown-to-PDF and packaging utilities (`build_docs.sh`, `build_docs.ps1`, `md2pdf.py`).
+- `.agents/skills/`: Shared AI-agent skills; `.github/`: CI, PR template, Dependabot.
