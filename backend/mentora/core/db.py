@@ -1,27 +1,44 @@
 """PostgreSQL connections, row-level-security identity and migrations.
 
-Every request opens one connection; leaving the ``with`` block commits (or rolls
-back on error). Repositories receive this connection and never commit themselves.
+A small per-process pool reuses connections: the Supabase session pooler charges
+a TLS/auth handshake for every new connection, which made a request-per-connection
+test suite both slow and timeout-prone. Leaving the ``with`` block commits (or
+rolls back on error) and returns the connection to the pool. Repositories receive
+this connection and never commit themselves.
 """
 
 from contextlib import contextmanager
 from pathlib import Path
 
-import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from mentora.core.config import settings
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
 MIGRATION_LOCK = 7_203_901  # arbitrary app-wide advisory-lock key
 
+# min_size=0 means importing the app opens no sockets; max_size keeps one process
+# inside the Supabase session-pooler budget. prepare_threshold=None avoids cached
+# plans surviving a schema rebuild (the migration test drops public).
+pool = ConnectionPool(
+    settings.database_url,
+    min_size=0,
+    max_size=4,
+    timeout=30,
+    open=True,
+    kwargs={
+        "row_factory": dict_row,
+        "connect_timeout": 5,
+        "prepare_threshold": None,
+    },
+)
+
 
 @contextmanager
 def db():
     """Privileged connection (table owner). Use for system work and locked checks."""
-    with psycopg.connect(
-        settings.database_url, row_factory=dict_row, connect_timeout=5
-    ) as conn:
+    with pool.connection() as conn:
         yield conn
 
 

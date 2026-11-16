@@ -52,7 +52,7 @@ flowchart LR
 | --- | --- | --- |
 | Browser/web | Next.js 16.4.1, React 19.3.0 and TypeScript from actual lockfile; /booking and /learn use stored data | Same-origin fetch with HTTP-only cookie; no AI key in client code |
 | API | FastAPI/Pydantic/psycopg, Python >=3.11 per pyproject; identity, use cases, validation and transactions | Local HTTP, PostgreSQL protocol, optional HTTPS provider call |
-| Database | PostgreSQL 17 Docker image; booking and additive learning constraints/RLS | Feature transactions set mentora_app and transaction-local authenticated ID |
+| Database | PostgreSQL 17 on Supabase (session pooler, TLS); booking and additive learning constraints/RLS | Feature transactions set mentora_app and transaction-local authenticated ID |
 | External AI | Gemini generateContent JSON Schema adapter; explicitly configured model | Server-only key header; 20-second timeout; bounded response; no implicit retry |
 
 No cloud deployment, free quota, production TLS setup or managed Supabase/Cloudflare service is verified. Lockfiles define dependencies; historical architecture versions and zero-cost claims are not current evidence.
@@ -150,20 +150,24 @@ erDiagram
 
 The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
 
-## 7. Logical deployment and Hao's Docker support
+## 7. Logical deployment
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 ```mermaid
 flowchart LR
-    subgraph local["Developer machine: separate logical nodes"]
+    subgraph dev["Developer machine: separate logical nodes"]
         browser["Browser"] -->|"HTTP loopback :3039"| web["Next.js process"]
         web -->|"HTTP loopback :8039"| api["Uvicorn / FastAPI"]
-        api -->|"TCP loopback :55440"| db["Docker PostgreSQL 17: port 5432"]
-        db --> volume["Dedicated sprint4-data volume"]
     end
-    api -->|"Optional HTTPS :443"| provider["Configured Gemini service"]
+    subgraph hosted["Vercel: one project, two services"]
+        vweb["Next.js service"] -->|"same-origin /api/*"| vapi["FastAPI service"]
+    end
+    api -->|"TLS 5432, session pooler"| db["Supabase PostgreSQL 17"]
+    vapi -->|"TLS 5432, session pooler"| db
+    api -.->|"Optional HTTPS :443"| provider["Configured Gemini service"]
+    vapi -.->|"Optional HTTPS :443"| provider
 ```
 
-compose.yaml owns only Mentora's local database at loopback 55440 (image pinned by digest; project name keeps the existing sprint4-data volume). scripts/dev.py (Windows, macOS, Linux; Docker or Podman) refuses occupied app ports, starts this DB, the API and the web server, and stops only the processes it started on exit; the volume persists. CI (.github/workflows/ci.yml) runs the same checks against a disposable PostgreSQL service. No other project's Docker services are touched. This is local rehearsal, not CI/CD or production deployment.
+Supabase is the only database. `scripts/dev.py` refuses occupied app ports, requires `DATABASE_URL` from `backend/.env` (session pooler, TLS, port 5432), starts the API and the web server, and stops only the processes it started. The direct `db.<ref>.supabase.co` host is IPv6-only; the session pooler is the IPv4 path, and the 6543 transaction pooler is avoided because psycopg's prepared statements break there. The API keeps a small per-process connection pool (max 4) and disables prepared statements so pooled connections survive a schema rebuild. CI (`.github/workflows/ci.yml`) runs the same checks against a disposable Supabase database whose name ends in `_test`, supplied by the `MENTORA_TEST_DATABASE_URL` repository secret and serialized so concurrent runs never reset each other. No local PostgreSQL container, volume or compose file exists. This is local rehearsal plus the course deployment, not CI/CD or a production SLA.
 
-The explicit browser test server uses mentora_s4_browser_test on the existing 55439 database and imports a test-only provider. Its evidence cannot establish real Gemini access. See docs/pa4-implementation/verification.md for results and unimplemented teammate dependencies.
+The explicit browser test server uses a disposable Supabase database whose name ends in `_browser_test` and imports a test-only provider. Its evidence cannot establish real Gemini access. See docs/pa4-implementation/verification.md for results and unimplemented teammate dependencies.

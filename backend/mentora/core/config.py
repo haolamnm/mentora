@@ -25,10 +25,14 @@ class Settings:
 
 
 def load() -> Settings:
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Copy backend/.env.example to backend/.env and "
+            "paste the Supabase session-pooler connection string."
+        )
     return Settings(
-        database_url=os.getenv(
-            "DATABASE_URL", "postgresql://postgres@127.0.0.1:55440/mentora_s4"
-        ),
+        database_url=database_url,
         demo_auth=os.getenv("MENTORA_DEMO_AUTH", "0") == "1",
         allowed_origin=os.getenv("MENTORA_ORIGIN", "http://127.0.0.1:3039"),
         app_url=os.getenv("MENTORA_APP_URL", "http://127.0.0.1:3039"),

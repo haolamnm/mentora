@@ -1,27 +1,34 @@
 """Explicit test server, isolated DB and test-only provider; never a production mode.
 
-Run from repository root: backend/.venv/bin/python backend/tests/run_learning_rehearsal.py
+Run from repository root: backend/.venv/bin/python backend/tests/e2e/run_learning_rehearsal.py
+
+Set ``MENTORA_BROWSER_DATABASE_URL`` to a disposable Supabase database whose name
+ends in ``_browser_test`` (never the app database).
 """
 
 import os
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
 import uvicorn
 
 BACKEND = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(BACKEND), str(BACKEND / "tests")]
-TEST_URL = os.getenv(
-    "MENTORA_BROWSER_DATABASE_URL",
-    "postgresql://postgres@127.0.0.1:55439/mentora_s4_browser_test",
-)
-if (
-    urlsplit(TEST_URL).path != "/mentora_s4_browser_test"
-    or urlsplit(TEST_URL).hostname != "127.0.0.1"
-):
-    raise RuntimeError("Browser rehearsal requires its exact local disposable database")
+TEST_URL = os.getenv("MENTORA_BROWSER_DATABASE_URL", "").strip()
+if not TEST_URL:
+    raise RuntimeError(
+        "MENTORA_BROWSER_DATABASE_URL is not set; point it at a disposable "
+        "Supabase database whose name ends in _browser_test"
+    )
+TEST_PARTS = urlsplit(TEST_URL)
+TEST_DB = TEST_PARTS.path.lstrip("/")
+if not TEST_DB.endswith("_browser_test") or TEST_DB == "postgres":
+    raise RuntimeError(
+        "Browser rehearsal requires a disposable *_browser_test database"
+    )
+ADMIN_URL = urlunsplit(TEST_PARTS._replace(path="/postgres"))
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["MENTORA_DEMO_AUTH"] = "1"
 from fakes import TestProvider  # noqa: E402
@@ -30,16 +37,14 @@ from mentora import main  # noqa: E402
 from mentora.core.db import db  # noqa: E402
 
 if __name__ == "__main__":
-    with psycopg.connect(
-        TEST_URL.rsplit("/", 1)[0] + "/postgres", autocommit=True
-    ) as conn:
+    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
         if not conn.execute(
-            "SELECT 1 FROM pg_database WHERE datname='mentora_s4_browser_test'"
+            "SELECT 1 FROM pg_database WHERE datname=%s", (TEST_DB,)
         ).fetchone():
-            conn.execute("CREATE DATABASE mentora_s4_browser_test")
+            conn.execute(f'CREATE DATABASE "{TEST_DB}"')
     main.initialize()
     with db() as conn:
-        # Exact fixed disposable database name above, never the demo or dev DB.
+        # Exact disposable suffix above, never the demo or app database.
         conn.execute("TRUNCATE bookings,slots,sessions CASCADE")
     main.initialize()
     if os.getenv("MENTORA_REHEARSAL_FAIL_FIRST") == "1":

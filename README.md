@@ -17,13 +17,14 @@ See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](doc
 ## PA3 working implementation
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-**Session Booking and Availability** is implemented locally with React/Next.js, Bun, Python FastAPI and PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
+**Session Booking and Availability** is implemented with React/Next.js, Bun, Python FastAPI and Supabase PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
 
 ```bash
-bash scripts/start_pa3.sh
+uv run --project backend python scripts/setup.py
+uv run --project backend python scripts/dev.py
 ```
 
-Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Docker and Python 3.11 or later. Team review and external course evidence are tracked separately.
+Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Python 3.11 or later, and a Supabase session-pooler connection string in `backend/.env` (see [AGENTS.md](AGENTS.md)). Team review and external course evidence are tracked separately.
 
 ## Context
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex

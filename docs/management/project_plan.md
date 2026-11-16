@@ -160,7 +160,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 | PA4 | Architecture/deployment views, revised cases/Changes, two further functional groups, required reviewed tests and demo/process evidence | Exact PA4 brief and verified deadline |
 | PA5 | Completed scope, executed test/bug records, deployment, final demo/reflection and full package | Exact PA5 brief and verified deadline |
 
-The local setup needs Bun, uv/Python, Docker and unused loopback ports 3039, 8039 and 55439. Versions are pinned in the frontend package/Bun lock and backend pyproject/uv lock. Product hosting, Google OAuth, storage and inference depend on actual credentials, service access and reviewed quotas. No historical free-tier capacity or price is a current guarantee. ElevenLabs is a demo-production tool and is not the product's study-assistant implementation.
+The local setup needs Bun, uv/Python, a Supabase session-pooler connection string in `backend/.env`, and unused loopback ports 3039 and 8039. Versions are pinned in the frontend package/Bun lock and backend pyproject/uv lock. Product hosting, Google OAuth, storage and inference depend on actual credentials, service access and reviewed quotas. No historical free-tier capacity or price is a current guarantee. ElevenLabs is a demo-production tool and is not the product's study-assistant implementation.
 
 ## 7. Assumptions and risk management
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex

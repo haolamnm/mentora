@@ -1,18 +1,18 @@
 """One-time developer setup for Windows, macOS and Linux (Fedora).
 
     uv run --project backend python scripts/setup.py              # everything
-    uv run --project backend python scripts/setup.py --skip-docker
     uv run --project backend python scripts/setup.py --browsers   # + Playwright Chromium
 
-Safe to re-run. Installs dependencies from the lockfiles, links agent skills for
-Claude Code, and starts the local PostgreSQL container.
+Safe to re-run. Installs dependencies from the lockfiles and links agent skills
+for Claude Code. The database is Supabase; copy ``backend/.env.example`` to
+``backend/.env`` and paste the session-pooler connection string.
 """
 
 import argparse
 import os
 import subprocess
 
-from _common import ROOT, WINDOWS, require, run, say, start_database
+from _common import ROOT, WINDOWS, require, run, say
 
 
 def link_claude_skills() -> None:
@@ -37,9 +37,6 @@ def link_claude_skills() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--skip-docker", action="store_true", help="don't start PostgreSQL"
-    )
-    parser.add_argument(
         "--browsers",
         action="store_true",
         help="install Playwright Chromium for e2e scripts",
@@ -56,8 +53,11 @@ def main() -> None:
         say("Installing Playwright Chromium")
         run(["uv", "run", "--project", "backend", "playwright", "install", "chromium"])
     link_claude_skills()
-    if not args.skip_docker:
-        start_database()
+    if not (ROOT / "backend" / ".env").is_file():
+        say(
+            "backend/.env is missing: copy backend/.env.example to backend/.env "
+            "and paste the Supabase session-pooler URL"
+        )
     say("Done. Next: uv run --project backend python scripts/dev.py --reload")
 
 

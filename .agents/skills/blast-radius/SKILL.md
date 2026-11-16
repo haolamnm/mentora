@@ -15,7 +15,7 @@ Listing callers is not the job (grep does that). Find the breakage grep won't sh
 3. **Look where grep stops** in this repo:
    - DB: existing rows vs new constraints; migration re-run idempotency; RLS `USING`/`WITH CHECK` and `GRANT`s for `mentora_app`; lock order (slot → booking).
    - Contract: Pydantic response models ↔ `frontend/src/lib/*-api.ts` types ↔ page usage; error `detail.code` values the UI branches on.
-   - Shared: `mentora/core/*`, `main.py`, `compose.yaml`, `scripts/dev.sh`, test fixtures other modules import.
+   - Shared: `mentora/core/*`, `main.py`, `scripts/dev.py`, test fixtures other modules import.
    - Docs graded for consistency: `docs/analysis-and-design/software_architecture_document.md`.
 4. **Rate each risk** honestly (likelihood × cost, `file:line`). Keep confirmed risks and cleared ones separate. Never invent a caller.
 5. **Prove the fact** with a script or test against the real code/DB (e.g. run migrations twice on a copy, `uv run pytest -q`, a psql check). Paste the output. If you couldn't, write "unproven".

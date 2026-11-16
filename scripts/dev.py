@@ -3,8 +3,8 @@
     uv run --project backend python scripts/dev.py            # production build (demo/rehearsal)
     uv run --project backend python scripts/dev.py --reload   # hot reload for development
 
-PostgreSQL (container, :55440) -> FastAPI (:8039) -> Next.js (:3039).
-Ctrl-C stops the API and web server this script started; the database keeps running.
+Supabase (``DATABASE_URL`` in ``backend/.env``) -> FastAPI (:8039) -> Next.js (:3039).
+Ctrl-C stops the API and web server this script started.
 """
 
 import argparse
@@ -14,7 +14,7 @@ import socket
 import time
 import urllib.request
 
-from _common import DB_URL, ROOT, die, require, run, say, spawn, start_database, stop
+from _common import ROOT, die, require, run, say, spawn, stop
 
 API_PORT, WEB_PORT = 8039, 3039
 
@@ -65,7 +65,12 @@ def main() -> None:
         if port_busy(port):
             die(f"Port {port} is already in use. Stop the other Mentora run first.")
 
-    start_database()
+    env_file = ROOT / "backend" / ".env"
+    if not os.getenv("DATABASE_URL") and not env_file.is_file():
+        die(
+            "DATABASE_URL is not set. Copy backend/.env.example to backend/.env "
+            "and paste the Supabase session-pooler connection string."
+        )
     if not args.skip_install:
         run(["uv", "sync", "--project", "backend", "--frozen"])
         run(["bun", "install", "--frozen-lockfile"], cwd=ROOT / "frontend")
@@ -74,7 +79,6 @@ def main() -> None:
         run(["bun", "run", "build"], cwd=ROOT / "frontend")
 
     env = {**os.environ, "MENTORA_DEMO_AUTH": "1"}
-    env.setdefault("DATABASE_URL", DB_URL)
     api_cmd = [
         "uv",
         "run",
@@ -92,7 +96,7 @@ def main() -> None:
     if args.reload:
         api_cmd += ["--reload", "--reload-dir", "backend/mentora"]
     # Optional project-only AI configuration; a generic inherited key never enables AI.
-    if (ROOT / "backend" / ".env").is_file():
+    if env_file.is_file():
         api_cmd += ["--env-file", "backend/.env"]
 
     api = spawn(api_cmd, env=env)

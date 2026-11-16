@@ -1,5 +1,7 @@
 # Hao learning-core verification - 2026-11-15
 
+> 2026-11-16: the local Docker/PostgreSQL setup described below was removed. Development, tests and CI now use Supabase (session pooler; disposable `*_test` databases). The results below remain the original record; current commands are in [AGENTS.md](../../AGENTS.md) and [deployment.md](../deployment.md).
+
 > Paths were reorganized later on 2026-11-15 (`ui-prototype/` → `frontend/`, flat `backend/*.py` → `backend/mentora/`, `start_sprint4.sh` → `scripts/dev.py`). The results below are the original record; reproduction commands use the new paths. Current commands: [AGENTS.md](../../AGENTS.md).
 Performed: Codex assisting Hao Lam. Reviewed: automated checks and visual inspection; human peer approval pending. Edited: Codex.
 

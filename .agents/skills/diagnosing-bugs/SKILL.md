@@ -13,7 +13,7 @@ No hypotheses until you have **one command you already ran** that goes red on *t
 - a pytest test at the right seam (`uv run pytest -q tests/test_x.py -k case`);
 - a curl script against the API (`mentora-verify` skill);
 - a Playwright script under `backend/tests/e2e/`;
-- a `psql` query proving bad state (`docker compose exec db psql -U postgres -d mentora_s4`);
+- a read-only SQL query in the Supabase SQL editor (or `psql "$DATABASE_URL" -c "…"`), never a write to the app database;
 - `git bisect run <command>` if it used to work.
 Flaky (concurrency, holds, expiry)? Loop it and raise the reproduction rate (`ThreadPoolExecutor`, `pytest --count` style loops) until it is debuggable. If you truly can't build a loop, stop and say what you tried.
 

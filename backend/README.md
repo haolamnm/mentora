@@ -41,7 +41,7 @@ HTTP request
 |---|---|
 | `mentora/main.py` | App, origin middleware, `/api/health`, service singletons (`main.booking`, `main.learning`), router wiring, `initialize()` = migrate + demo seed |
 | `mentora/core/config.py` | `settings` (env: `DATABASE_URL`, `MENTORA_DEMO_AUTH`, `MENTORA_ORIGIN`) |
-| `mentora/core/db.py` | `db()`, `act_as()`, `participant_db()`, `migrate()` |
+| `mentora/core/db.py` | `db()` on a small per-process pool, `act_as()`, `participant_db()`, `migrate()` |
 | `mentora/core/security.py` | `current_user` dependency, `require_role`, session token hashing |
 | `mentora/features/auth/` | Demo sign-in (explicit opt-in). Real auth (SCRUM-57) replaces these routes; keep `current_user` as the single identity dependency |
 | `mentora/features/booking/` | FG3 / UC-03 availability, holds, confirmation, cancellation, ICS |
@@ -57,7 +57,7 @@ Follow the `mentora-feature` skill (`.agents/skills/mentora-feature/SKILL.md`). 
 
 | Folder | What | Runs |
 |---|---|---|
-| `tests/test_*.py` | HTTP and service tests on a real disposable PostgreSQL DB (`mentora_pa3_test`) | `uv run pytest -q` (default, CI) |
+| `tests/test_*.py` | HTTP and service tests on a disposable Supabase `*_test` database | `uv run pytest -q` (default, CI) |
 | `tests/conftest.py` · `helpers.py` · `fakes.py` | `client` fixture (fresh migrated DB) · `login`/`book` helpers · deterministic AI provider | imported by tests |
 | `tests/e2e/` | Playwright browser journeys + an isolated rehearsal server | manually (see `mentora-verify` skill) |
 | `tests/live/` | One real Gemini call | manually, **with human approval only** |
@@ -68,8 +68,8 @@ Swap collaborators in tests through the composition root, e.g. `main.learning.pr
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://postgres@127.0.0.1:55440/mentora_s4` | App database (compose) |
+| `DATABASE_URL` | none (required) | Supabase session-pooler URL (`sslmode=require`); direct connections are IPv6-only |
 | `MENTORA_DEMO_AUTH` | `0` | `1` enables demo accounts and seed data (`dev.py` sets it) |
 | `MENTORA_ORIGIN` | `http://127.0.0.1:3039` | Allowed browser origin for writes |
-| `MENTORA_TEST_DATABASE_URL` | `…:55440/mentora_pa3_test` | Test DB (name is enforced) |
+| `MENTORA_TEST_DATABASE_URL` | none (required for pytest) | Disposable Supabase database whose name ends in `_test`; never the app database |
 | `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL`, … | unset → AI unavailable | See `.env.example`; put real values in ignored `backend/.env` |

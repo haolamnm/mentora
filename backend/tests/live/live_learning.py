@@ -1,7 +1,8 @@
 """Opt-in live provider/API/DB smoke. Never collected by pytest or run automatically.
 
 Requires explicit project-scoped AI configuration in environment or backend/.env.
-Uses one provider call with synthetic notes; only its exact disposable local DB.
+Uses one provider call with synthetic notes and only a disposable Supabase
+database whose name ends in ``_live_test`` (never the app database).
 """
 
 import argparse
@@ -11,7 +12,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
 
 import psycopg
@@ -38,18 +39,24 @@ def main():
     )
     parser.add_argument(
         "--database-url",
-        default="postgresql://postgres@127.0.0.1:55440/mentora_s4_live_test",
+        default=os.getenv("MENTORA_LIVE_DATABASE_URL", ""),
+        help="disposable Supabase URL whose database name ends in _live_test",
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if not args.database_url:
+        parser.error(
+            "pass --database-url or set MENTORA_LIVE_DATABASE_URL; the database "
+            "name must end in _live_test"
+        )
     uri = urlsplit(args.database_url)
+    database = uri.path.lstrip("/")
     if (
-        uri.hostname != "127.0.0.1"
-        or uri.path != "/mentora_s4_live_test"
-        or uri.query
-        or uri.fragment
+        not database.endswith("_live_test")
+        or database == "postgres"
+        or uri.query.find("sslmode=disable") >= 0
     ):
-        parser.error("Use the exact local disposable mentora_s4_live_test database")
+        parser.error("Use a disposable Supabase database whose name ends in _live_test")
     load_dotenv(ROOT / "backend/.env", override=False)
     os.environ["DATABASE_URL"] = args.database_url
     os.environ["MENTORA_DEMO_AUTH"] = "1"
@@ -69,13 +76,12 @@ def main():
             return provider.generate(notes)
 
     main.learning.provider_factory = CountedProvider
-    with psycopg.connect(
-        args.database_url.rsplit("/", 1)[0] + "/postgres", autocommit=True
-    ) as conn:
+    admin_url = urlunsplit(uri._replace(path="/postgres"))
+    with psycopg.connect(admin_url, autocommit=True) as conn:
         if not conn.execute(
-            "SELECT 1 FROM pg_database WHERE datname='mentora_s4_live_test'"
+            "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
         ).fetchone():
-            conn.execute("CREATE DATABASE mentora_s4_live_test")
+            conn.execute(f'CREATE DATABASE "{database}"')
     main.initialize()
     with db() as conn:
         conn.execute("TRUNCATE bookings,slots,sessions CASCADE")

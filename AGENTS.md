@@ -21,9 +21,12 @@ specs/                   Spec Kit: constitution.md + NNN-feature/{spec,plan,task
 .agents/skills/          Agent skills (shared). setup.py links .claude/skills → here
 docs/                    Course deliverables (requirements, design, management, tests)
 scripts/                 setup.py, dev.py (cross-platform) · doc/packaging tools
-compose.yaml             local PostgreSQL 17 on 127.0.0.1:55440 (hosting: docs/deployment.md)
 .github/                 CI, PR template, Dependabot
 ```
+
+Database: **Supabase only** (PostgreSQL over the session pooler). There is no local
+Postgres, Docker compose file or test database on a developer machine. Hosting
+details: [`docs/deployment.md`](docs/deployment.md).
 
 Deeper backend guide: [`backend/README.md`](backend/README.md). Architecture (graded, must match code): [`docs/analysis-and-design/software_architecture_document.md`](docs/analysis-and-design/software_architecture_document.md).
 
@@ -34,16 +37,18 @@ Deeper backend guide: [`backend/README.md`](backend/README.md). Architecture (gr
 | git | `winget install Git.Git` | `xcode-select --install` | `sudo dnf install git` |
 | uv (Python) | `winget install astral-sh.uv` | `brew install uv` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 | bun | `winget install Oven-sh.Bun` | `brew install oven-sh/bun/bun` | `curl -fsSL https://bun.sh/install \| bash` |
-| containers | Docker Desktop (WSL 2) | OrbStack or Docker Desktop | `sudo dnf install podman podman-compose` or Docker Engine |
 
-You don't need to install Python yourself, because uv installs the pinned version (`backend/.python-version`). Then, from the repo root, in any shell (PowerShell, zsh or bash):
+You don't need to install Python yourself, because uv installs the pinned version (`backend/.python-version`). The database is a Supabase project, reached through its **session pooler**; direct connections are IPv6-only.
+
+1. Copy `backend/.env.example` to `backend/.env` and paste the Supabase session-pooler `DATABASE_URL`.
+2. From the repo root, in any shell (PowerShell, zsh or bash):
 
 ```bash
-uv run --project backend python scripts/setup.py            # deps, skills link, start DB
+uv run --project backend python scripts/setup.py            # deps + skills link
 uv run --project backend python scripts/dev.py --reload     # API :8039 + web :3039, hot reload
 ```
 
-Open http://127.0.0.1:3039/learn and pick a demo account (`learner-tri`, `learner-minh`, `mentor-hao`). The API docs are at http://127.0.0.1:8039/docs. Run `dev.py` without `--reload` for a production build, which is what you want for demos and screenshots. Ctrl-C stops the servers, and the DB keeps running.
+Open http://127.0.0.1:3039/learn and pick a demo account (`learner-tri`, `learner-minh`, `mentor-hao`). The API docs are at http://127.0.0.1:8039/docs. Run `dev.py` without `--reload` for a production build, which is what you want for demos and screenshots. Ctrl-C stops the servers.
 
 ## Verify (the same checks CI runs)
 
@@ -52,7 +57,7 @@ cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pyt
 cd frontend && bun run lint && bun run build
 ```
 
-Tests need the DB from `compose.yaml`. They create and reset **only** `mentora_pa3_test`. Override the URL with `MENTORA_TEST_DATABASE_URL`. Never run `backend/tests/live/` without explicit human approval, because it calls the paid Gemini API.
+Tests need `MENTORA_TEST_DATABASE_URL`, pointing at a **separate disposable** Supabase database whose name ends in `_test` (for example `mentora_pa3_test`); they create and reset only that database. Never point it at the Supabase app database. CI reads the same value from the `MENTORA_TEST_DATABASE_URL` repository secret and serializes backend jobs so runs do not truncate each other. Never run `backend/tests/live/` without explicit human approval, because it calls the paid Gemini API.
 
 ## How we build (patterns)
 
@@ -73,8 +78,7 @@ The step-by-step recipe is the `mentora-feature` skill.
 3. Implement test-first (`tdd`), in small verifiable steps. Commit with Conventional Commits (`commit` skill).
 4. Prove it works in the real app (`mentora-verify`). For risky changes, run `blast-radius`.
 5. Open a PR with `ship-pr`. Fill in the template with real command output. CI must be green.
-6. **A different human teammate approves before merge.** Use the reviewer rotation in `docs/management/sprint4/README.md`. Reviewers can use `two-axis-review`. Nobody self-merges.
-7. Disclose AI assistance in the PR, as the team contract requires.
+6. **Self-merge is allowed by the team decision (2026-11-16).** Run `two-axis-review` with an AI agent, post the findings on the PR, and merge your own PR when `backend` and `frontend` are green. Human review is still welcome for risky changes, and the reviewer rotation in `docs/management/sprint4/README.md` remains advisory. Disclose AI assistance in the PR.
 
 ## Skills (`.agents/skills/`)
 
@@ -103,7 +107,7 @@ These are adapted from pstack (MIT, see `.agents/skills/THIRD_PARTY_NOTICES.md`)
 ## Don'ts
 
 - Don't commit secrets. `backend/.env` is ignored, so copy from `backend/.env.example`.
-- Don't point anything at the demo DB `mentora_s4` from tests or scripts.
-- Don't run `docker compose down -v`, because it deletes the shared data volume.
+- Don't point tests or scripts at the Supabase app database; use a disposable `*_test` database.
+- Don't add a local Postgres/Docker compose file back; the database is Supabase only.
 - Don't rewrite historical course records (`docs/pa1`–`pa3-submission`, weekly reports, git logs), because they are dated evidence.
 - Don't push to `main`, force-push shared branches, or merge without approval.
