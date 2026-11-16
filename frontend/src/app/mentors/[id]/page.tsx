@@ -12,27 +12,12 @@ import { useEffect, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
 import PostCard from "@/components/feed/PostCard";
 import styles from "@/components/feed/feed.module.css";
-import { ApiError, api } from "@/lib/api";
-import { EMPTY_QUERY, credentialText, levelText, searchMentors, type MentorResult } from "@/lib/discovery-api";
+import { credentialText, levelText } from "@/lib/discovery-api";
 import { getFeed, type Author, type Post } from "@/lib/feed-api";
 import { grotesk } from "@/lib/fonts";
+import { findMentor } from "@/lib/mentor-lookup";
 import { toMentorView, type MentorView } from "@/lib/mentor-preview";
 import { loadSession, loginHref, type SessionUser } from "@/lib/session";
-
-async function findMentor(id: string): Promise<MentorResult | null> {
-  try {
-    return await api<MentorResult>(`/mentors/${encodeURIComponent(id)}`);
-  } catch (error) {
-    if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 405)) throw error;
-  }
-  // S4-06 public profile endpoint not on main yet: look the published profile up in search.
-  for (let offset = 0; offset < 500; offset += 50) {
-    const page = await searchMentors(EMPTY_QUERY, offset, 50);
-    const found = page.items.find(item => item.user_id === id);
-    if (found || offset + 50 >= page.total) return found ?? null;
-  }
-  return null;
-}
 
 const Sample = () => <span className={styles.sample} title="Sample data: the profile service does not return this yet">Sample</span>;
 
