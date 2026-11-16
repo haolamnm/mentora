@@ -1,321 +1,252 @@
 "use client";
 
+/**
+ * Study room (UC-04, S4-23 SCRUM-75): one private room per booked session, opened from
+ * "Your sessions" or the booking confirmation. Shared notes (Markdown, code, LaTeX
+ * source) and a whiteboard are saved together as versions through the learning API.
+ * It checks for the partner's saves every few seconds; it is not live co-editing and
+ * has no audio or video.
+ */
 import Link from "next/link";
-import { useState } from "react";
-import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import NotesPreview from "@/components/study/NotesPreview";
+import Whiteboard from "@/components/study/Whiteboard";
+import styles from "@/components/study/study.module.css";
+import { grotesk } from "@/lib/fonts";
+import { partnerOf, sessionWhen, useStudySession } from "@/lib/use-study-session";
 import {
-  ArrowLeft,
-  ShieldCheck,
-  Clock,
-  CloseSquare,
-  Mic,
-  MicOff,
-  Camera,
-  CameraOff,
-  ScreenShare,
-  Document,
-  Bookmark,
-} from "reicon-react";
+  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, saveWorkspace, wrapUpHref,
+  type Whiteboard as Board, type Workspace,
+} from "@/lib/workspace-api";
+
+type Conflict = { latest: Workspace; notes: string; board: Board };
+const same = (a: Board, b: Board) => JSON.stringify(a) === JSON.stringify(b);
 
 export default function StudyRoomPage() {
-  const [activeTab, setActiveTab] = useState<"notes" | "code">("notes");
-  const [micOn, setMicOn] = useState(true);
-  const [camOn, setCamOn] = useState(true);
-  const [bookmarks, setBookmarks] = useState<string[]>([
-    "Balance Factor = Height(Left) - Height(Right)",
-    "Left-Right double rotation algorithm",
-  ]);
+  const router = useRouter();
+  const { user, workspace: loaded, booking, status, error: loadError, setWorkspace } = useStudySession("/study-room");
+  const [ws, setWs] = useState<Workspace | null>(null);
+  const [notes, setNotes] = useState("");
+  const [board, setBoard] = useState<Board>({ strokes: [] });
+  const [tab, setTab] = useState<"write" | "preview">("write");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [remote, setRemote] = useState<number | null>(null);
+  const [conflict, setConflict] = useState<Conflict | null>(null);
+  const [leftover, setLeftover] = useState("");
+  const [askComplete, setAskComplete] = useState(false);
 
-  const [notes, setNotes] = useState(`# Session: AVL Tree Balancing & Midterm Walkthrough
-Mentor: Hao Lam | Mentee: Anh Tri | Course: CS162
+  const apply = useCallback((next: Workspace) => {
+    setWs(next); setWorkspace(next); setNotes(next.notes); setBoard(next.whiteboard); setRemote(null);
+  }, [setWorkspace]);
 
-## 1. Problem Identification
-- When an insertion unbalances the tree (Balance Factor > 1 or < -1):
-- Left-Right (LR) Case occurs when a node is added to the RIGHT subtree of a LEFT child.
+  // First load from the shared hook.
+  const started = useRef(false);
+  useEffect(() => {
+    if (loaded && !started.current) { started.current = true; Promise.resolve().then(() => apply(loaded)); }
+  }, [loaded, apply]);
 
-## 2. Solution Strategy: Double Rotation
-1. First: Left rotation on the left child node.
-2. Second: Right rotation on the unbalanced parent node.
+  const dirty = !!ws && (notes !== ws.notes || !same(board, ws.whiteboard));
+  const readOnly = !!ws?.completed_at || busy;
+  const partner = partnerOf(user, booking);
+  const partnerFirst = partner.name.replace(/\s*\(.*\)$/, "").split(" ")[0];
 
-## 3. Key Formula to Memorize
-Valid Balance Factor: {-1, 0, 1}`);
+  // Warn before leaving with unsaved work.
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
 
-  const [code, setCode] = useState(`// AVL Tree Right Rotation Implementation
-// Time Complexity: O(1)
-// Memory Safety: No memory leaks, pointer rewire only
+  // Polling: load the partner's save when you have nothing unsaved, otherwise offer it.
+  useEffect(() => {
+    if (!ws || ws.completed_at) return;
+    let alive = true;
+    const timer = setInterval(async () => {
+      try {
+        const state = await checkForChanges(ws.id, ws.current_version);
+        if (!alive || (!state.changed && !state.completed_at)) return;
+        if (!dirty) {
+          const latest = state.snapshot ?? await getWorkspace(ws.id);
+          if (!alive) return;
+          apply(latest);
+          setNotice(latest.completed_at ? "The session was completed. Notes are now read-only." : `Loaded the newest saved version (v${latest.current_version}).`);
+        } else if (state.current_version !== ws.current_version) setRemote(state.current_version);
+      } catch { /* the next tick retries; a save shows real errors */ }
+    }, POLL_MS);
+    return () => { alive = false; clearInterval(timer); };
+  }, [ws, dirty, apply]);
 
-Node* rotateRight(Node* y) {
-    Node* x = y->left;
-    Node* T2 = x->right;
+  async function run(work: () => Promise<void>) {
+    setBusy(true); setError(""); setNotice("");
+    try { await work(); }
+    catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
 
-    // Perform rotation
-    x->right = y;
-    y->left = T2;
+  const save = useCallback((base?: Workspace) => run(async () => {
+    if (!ws) return;
+    try {
+      const saved = await saveWorkspace(base ?? ws, notes, board);
+      apply(saved); setConflict(null);
+      setNotice(`Saved as version ${saved.current_version}.`);
+    } catch (e) {
+      if (!isStale(e)) throw e;
+      // Someone saved first: keep this draft and show both choices.
+      setConflict({ latest: await getWorkspace(ws.id), notes, board });
+    }
+  }), [ws, notes, board, apply]);
 
-    // Update heights
-    y->height = max(height(y->left), height(y->right)) + 1;
-    x->height = max(height(x->left), height(x->right)) + 1;
+  // Ctrl/Cmd + S saves.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (dirty && !readOnly && !conflict) void save();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dirty, readOnly, conflict, save]);
 
-    return x; // New root
-}`);
+  function loadTheirs() {
+    if (!conflict) return;
+    setLeftover(conflict.notes);
+    apply(conflict.latest); setConflict(null);
+    setNotice(`Loaded version ${conflict.latest.current_version}. Your draft is kept below so you can copy what you need.`);
+  }
 
-  const addBookmark = () => {
-    setBookmarks([...bookmarks, `Key Insight added at 38:15`]);
-  };
+  async function refreshLatest() {
+    if (!ws) return;
+    if (dirty && !window.confirm("Load the newest saved version? Your unsaved changes will be copied below the notes.")) return;
+    await run(async () => {
+      const latest = await getWorkspace(ws.id);
+      if (dirty) setLeftover(notes);
+      apply(latest); setNotice(`Loaded version ${latest.current_version}.`);
+    });
+  }
+
+  function complete() {
+    if (!ws) return;
+    return run(async () => {
+      await completeWorkspace(ws.id);
+      router.push(wrapUpHref(ws.id));
+    });
+  }
+
+  if (status === "loading" || (status === "ready" && !ws)) {
+    return <div className={`${styles.room} ${grotesk.className}`}><p className={styles.loading} aria-busy="true">Opening your study room…</p></div>;
+  }
+  if (status === "error" || !ws || !user) {
+    return (
+      <div className={`${styles.room} ${grotesk.className}`}>
+        <div className={styles.missing} role="alert" data-testid="room-error">
+          <h1>This study room can&rsquo;t be opened</h1>
+          <p>{loadError || "Workspace not found."}</p>
+          <p className={styles.muted}>Only the learner and mentor of a confirmed session can open its room.</p>
+          <Link className={styles.primary} href="/learn">Back to your sessions</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const state = ws.completed_at ? "Completed" : dirty ? "Unsaved changes" : ws.current_version ? `Saved · version ${ws.current_version}` : "Nothing saved yet";
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      
-      {/* Top Header Bar */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          
-          <div className="flex items-center gap-3">
-            <Link
-              href="/booking"
-              className="text-slate-500 hover:text-slate-900 transition-colors text-xs font-bold flex items-center gap-1.5"
-            >
-              <ArrowLeft size={14} />
-              <span>Leave Room</span>
-            </Link>
-            <div className="h-4 w-px bg-slate-200"></div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xs font-black text-slate-900">Study Room #CS162-8821</h1>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">Live</span>
-              </div>
-              <p className="text-[11px] text-slate-500">AVL Tree Rebalance • Hao Lam (Mentor) &amp; Anh Tri (Learner)</p>
-            </div>
-          </div>
-
-          {/* Privacy Shield Banner */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">
-            <ShieldCheck size={14} weight="Filled" />
-            <span>100% Client-Side Privacy: Zero Server Audio/Video Recording</span>
-          </div>
-
-          {/* Timer & End Session */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-800">
-              <Clock size={13} className="text-slate-600" />
-              <span>38:15 Left</span>
-            </div>
-            <Link
-              href="/post-session"
-              className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5"
-            >
-              <CloseSquare size={14} weight="Filled" />
-              <span>End Session &amp; Wrap Up</span>
-            </Link>
-          </div>
-
+    <div className={`${styles.room} ${grotesk.className}`}>
+      <header className={styles.bar}>
+        <Link href="/learn" className={styles.back}>← Your sessions</Link>
+        <div className={styles.title}>
+          <h1>{ws.topic}</h1>
+          <p>with <strong>{partner.name}</strong> ({partner.role}){booking && <> · {sessionWhen(booking)}</>}</p>
+        </div>
+        <div className={styles.barActions}>
+          <span className={`${styles.saveState} ${dirty ? styles.unsaved : ""}`} data-testid="save-state">{state}</span>
+          {!ws.completed_at && (
+            <button type="button" className={styles.primary} disabled={busy || !dirty || !!conflict} onClick={() => void save()}>
+              {busy ? "Saving…" : "Save"}
+            </button>
+          )}
+          {ws.completed_at
+            ? <Link className={styles.primary} href={wrapUpHref(ws.id)}>Open wrap-up</Link>
+            : <button type="button" className={styles.secondary} disabled={busy} onClick={() => setAskComplete(true)}>End session</button>}
         </div>
       </header>
 
-      {/* Main Split-Pane Workspace */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden">
-        
-        {/* Left Pane (5 Cols): Video Feeds & Controls */}
-        <div className="lg:col-span-5 bg-slate-100/60 p-4 border-r border-slate-200 flex flex-col justify-between space-y-4">
-          
-          <div className="space-y-3">
-            
-            {/* Mentor Video Feed */}
-            <div className="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-700 aspect-video flex flex-col justify-between p-3">
-              <div className="flex items-center justify-between z-10">
-                <span className="px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-white flex items-center gap-1.5 border border-slate-700">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>Hao Lam (Mentor)</span>
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-bold">
-                  Speaking
-                </span>
-              </div>
-
-              {/* Video Graphic Placeholder */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-16 h-16 rounded-xl bg-slate-800 text-white flex items-center justify-center text-xl font-black border border-slate-600">
-                  HL
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between z-10 text-[10px] text-slate-400 font-medium">
-                <span>HD 1080p • 60 FPS</span>
-                <span>P2P Encrypted</span>
-              </div>
-            </div>
-
-            {/* Mentee Video Feed */}
-            <div className="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-700 aspect-video flex flex-col justify-between p-3">
-              <div className="flex items-center justify-between z-10">
-                <span className="px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-white flex items-center gap-1.5 border border-slate-700">
-                  <span>Anh Tri (Learner)</span>
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px]">
-                  Listening
-                </span>
-              </div>
-
-              {/* Video Graphic Placeholder */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-16 h-16 rounded-xl bg-slate-800 text-white flex items-center justify-center text-xl font-black border border-slate-600">
-                  AT
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between z-10 text-[10px] text-slate-400 font-medium">
-                <span>Audio: Clear</span>
-                <span>Camera: ON</span>
-              </div>
-            </div>
-
+      <div className={styles.messages} aria-live="polite">
+        {error && <div role="alert" className={styles.error}><span>{error}</span><button type="button" onClick={() => void refreshLatest()}>Load latest</button></div>}
+        {notice && <div role="status" className={styles.success}>{notice}</div>}
+        {remote && !conflict && (
+          <div className={styles.banner} data-testid="newer-version">
+            <span><strong>A newer version (v{remote}) was saved</strong>, probably by {partnerFirst}. You have unsaved changes, so it was not loaded.</span>
+            <button type="button" onClick={() => void refreshLatest()}>Load it</button>
           </div>
-
-          {/* Call Bar Controls */}
-          <div className="bg-white border border-slate-200 p-2 rounded-xl flex items-center justify-center gap-2">
-            <button
-              onClick={() => setMicOn(!micOn)}
-              className={`p-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                micOn ? "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200" : "bg-rose-600 text-white"
-              }`}
-            >
-              {micOn ? <Mic size={14} /> : <MicOff size={14} />}
-              <span>{micOn ? "Mic ON" : "Muted"}</span>
-            </button>
-
-            <button
-              onClick={() => setCamOn(!camOn)}
-              className={`p-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                camOn ? "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200" : "bg-rose-600 text-white"
-              }`}
-            >
-              {camOn ? <Camera size={14} /> : <CameraOff size={14} />}
-              <span>{camOn ? "Video ON" : "Video OFF"}</span>
-            </button>
-
-            <button
-              className="p-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <ScreenShare size={14} />
-              <span>Share</span>
-            </button>
-          </div>
-
-        </div>
-
-        {/* Right Pane (7 Cols): Collaborative Notepad & Code Scratchpad */}
-        <div className="lg:col-span-7 bg-white flex flex-col justify-between">
-          
-          <div>
-            {/* Editor Tab Navigation */}
-            <div className="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setActiveTab("notes")}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "notes"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                  }`}
-                >
-                  <Document size={13} />
-                  <span>Shared Notes (Markdown)</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab("code")}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "code"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                  }`}
-                >
-                  <span>Live Scratchpad (C++)</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-mono font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                <span>Auto-Synced</span>
-              </div>
+        )}
+        {conflict && (
+          <div className={styles.conflict} role="alert" data-testid="save-conflict">
+            <div>
+              <strong>Version {conflict.latest.current_version} was saved while you were editing.</strong>
+              <span>Your draft is safe. Load their version (your draft stays below to copy from), or save yours as the next version. Every version is kept.</span>
             </div>
-
-            {/* Editor Textarea Area */}
-            <div className="p-5">
-              {activeTab === "notes" ? (
-                <div className="space-y-2">
-                  <div className="text-[11px] text-slate-500 font-medium">
-                    Markdown Workspace • Instant 2-way sync with Hao Lam
-                  </div>
-                  <textarea
-                    rows={15}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-300 font-mono text-xs text-slate-900 leading-relaxed focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 resize-none"
-                  />
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="text-[11px] text-slate-500 font-medium">
-                    C++ Scratchpad • Syntax checked
-                  </div>
-                  <textarea
-                    rows={15}
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    className="w-full p-3.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-emerald-300 leading-relaxed focus:outline-none focus:ring-1 focus:ring-emerald-400 resize-none"
-                  />
-                </div>
-              )}
+            <div className={styles.conflictActions}>
+              <button type="button" onClick={loadTheirs}>Load their version</button>
+              <button type="button" className={styles.primary} disabled={busy} onClick={() => void save(conflict.latest)}>Save mine as v{conflict.latest.current_version + 1}</button>
             </div>
           </div>
-
-          {/* Bottom Dock: Meowtor Assistant */}
-          <div className="p-3.5 bg-[#FFFDF5] border-t border-amber-300">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg overflow-hidden bg-white border border-amber-400 flex-shrink-0">
-                  <Image
-                    src="/meowtor-avatar.svg"
-                    alt="Meowtor"
-                    width={28}
-                    height={28}
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900">Meowtor Scribe Active</div>
-                  <div className="text-[10px] text-slate-600 font-medium">
-                    Tagging highlights for your post-session flashcards.
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={addBookmark}
-                  className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Bookmark size={13} weight="Filled" className="text-amber-600" />
-                  <span>Bookmark ({bookmarks.length})</span>
-                </button>
-                <Link
-                  href="/post-session"
-                  className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1"
-                >
-                  <span>End &amp; Generate Flashcards</span>
-                  <span>→</span>
-                </Link>
-              </div>
-
-            </div>
+        )}
+        {askComplete && (
+          <div className={styles.banner} role="alertdialog" aria-labelledby="end-title" data-testid="confirm-complete">
+            <span id="end-title">{dirty ? <><strong>Save your changes first.</strong> Ending the session makes the notes read-only.</> : ws.current_version === 0 ? <><strong>Save some notes first.</strong> The wrap-up is built from the saved notes.</> : <><strong>End this session for both of you?</strong> Notes and the board become read-only, and you go to the wrap-up.</>}</span>
+            <span className={styles.conflictActions}>
+              <button type="button" onClick={() => setAskComplete(false)}>Keep working</button>
+              {!dirty && ws.current_version > 0 && <button type="button" className={styles.danger} disabled={busy} onClick={() => void complete()}>End session</button>}
+            </span>
           </div>
-
-        </div>
-
+        )}
+        {ws.completed_at && <div className={styles.banner}><span><strong>This session is completed.</strong> Notes and the board are read-only.</span><Link href={wrapUpHref(ws.id)}>Open wrap-up</Link></div>}
       </div>
 
+      {ws.study_brief && <p className={styles.brief}><strong>Brief:</strong> {ws.study_brief}</p>}
+
+      <main className={styles.panes}>
+        <section className={styles.pane}>
+          <div className={styles.paneHead}>
+            <h2 id="notes-title">Shared notes</h2>
+            <div className={styles.tabs} role="tablist" aria-label="Notes view">
+              <button role="tab" aria-selected={tab === "write"} onClick={() => setTab("write")} disabled={!!ws.completed_at}>Write</button>
+              <button role="tab" aria-selected={tab === "preview" || !!ws.completed_at} onClick={() => setTab("preview")}>Preview</button>
+            </div>
+          </div>
+          {tab === "write" && !ws.completed_at ? (
+            <>
+              <textarea aria-label="Shared notes" className={styles.notes} value={notes} maxLength={NOTES_LIMIT} disabled={readOnly}
+                placeholder={"# What we covered\n- Balance factor = height(left) − height(right)\n\n```cpp\nNode* rotateRight(Node* y) { … }\n```\n\nInline maths: $O(\\log n)$"}
+                onChange={e => setNotes(e.target.value)} />
+              <p className={styles.hint}><span>Markdown, code blocks and $LaTeX$ show formatted in Preview.</span><span>{notes.length.toLocaleString()}/{NOTES_LIMIT.toLocaleString()}</span></p>
+            </>
+          ) : <div className={styles.previewBox} data-testid="notes-preview"><NotesPreview text={notes} /></div>}
+          {leftover && (
+            <details className={styles.leftover} open>
+              <summary>Your earlier draft (not saved)</summary>
+              <textarea aria-label="Your earlier draft" readOnly value={leftover} rows={6} />
+              <button type="button" onClick={() => setLeftover("")}>Dismiss</button>
+            </details>
+          )}
+        </section>
+
+        <section className={styles.pane} aria-labelledby="board-title">
+          <div className={styles.paneHead}><h2 id="board-title">Whiteboard</h2></div>
+          <Whiteboard board={board} readOnly={readOnly} onChange={setBoard} />
+          <p className={styles.hint}>Saved together with the notes. Sketch with a mouse, pen or finger; use the notes if you work with a keyboard.</p>
+        </section>
+      </main>
+
+      <footer className={styles.syncNote}>
+        Saved versions, not live co-editing: Mentora checks for {partnerFirst}&rsquo;s saves every {POLL_MS / 1000} seconds. This room has no audio or video and records nothing; use the call app you agreed on.
+      </footer>
     </div>
   );
 }

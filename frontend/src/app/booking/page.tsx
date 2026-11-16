@@ -247,7 +247,7 @@ export default function BookingPage() {
           <h2 id="done-title">You&rsquo;re booked{done.mentor ? ` with ${done.mentor}` : ""}</h2>
           {done.when && <p>{done.when}</p>}
           <div className={styles.doneActions}>
-            <Link className={styles.primaryLink} href={`/learn?workspace=${encodeURIComponent(done.workspace_id)}`}>Open your study workspace</Link>
+            <Link className={styles.primaryLink} href={`/study-room?workspace=${encodeURIComponent(done.workspace_id)}`}>Open the study room</Link>
             <a href={calendarHref(done.id)}>Add to calendar (.ics)</a>
           </div>
         </section>
@@ -381,7 +381,7 @@ function BookingRow({ booking: b, isLearner, pending, past, confirming, onAsk, o
         <span className={status === "confirmed" ? styles.confirmed : styles.cancelled}>{status}</span>
         {status === "confirmed" && <>
           <a href={calendarHref(b.id)}>Download calendar</a>
-          <Link href="/learn">Open learning workspace</Link>
+          <Link href={`/study-room?booking=${encodeURIComponent(b.id)}`}>Open study room</Link>
           {isLearner && (confirming ? (
             <div className={styles.cancelprompt}><span>Cancel this session?</span>
               <button disabled={pending} onClick={onCancel}>Yes, cancel</button>
