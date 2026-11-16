@@ -365,6 +365,28 @@ def test_mutations_reject_foreign_origin_and_invalid_board(client):
         ).status_code
         == 422
     )
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/notes",
+            json={
+                "expected_version": 0,
+                "notes": "x",
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}]}] * 101},
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/notes",
+            json={
+                "expected_version": 0,
+                "notes": "x",
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}] * 501}]},
+            },
+        ).status_code
+        == 422
+    )
 
 
 def test_additive_migration_rehearsal_preserves_booking_and_workspace(client):

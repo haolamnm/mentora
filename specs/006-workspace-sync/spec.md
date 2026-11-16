@@ -22,3 +22,10 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 Polling is deliberately a contract, not a transport: no websocket, SSE or long-polling exists in this sprint, so "synchronization" means versioned snapshots plus refresh. The board is saved together with notes, which is why a board edit and a note edit can conflict; separate whiteboard-only saves are S4-25 (SCRUM-77), not this ticket.
 
 The review of the existing implementation found no correctness defect: version allocation is serialized by row locks plus the `(workspace_id, version)` primary key, and the lock order is always booking → workspace, so completion, cancellation and saves cannot deadlock. Two observations are documented rather than changed: reads take the same row locks as writes for a coherent snapshot, which is correct but coarser than necessary at scale, and cancellation is detected through the participant query instead of a stored flag. Changing either is out of focus for a 3-hour review ticket.
+
+## S4-25 whiteboard decision
+Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+The board is saved in the same versioned snapshot as notes. This sprint does **not** add a separate whiteboard-only save stream: a board edit and a note edit share `expected_version`, and a stale board write gets the same 409 `stale_notes` conflict as a stale note write. The decision is deliberate; it avoids a second version stream and keeps the revision-asset source unambiguous. If a later sprint needs independent board saves, it should add a separate versioned resource rather than silently changing this contract.
+
+The input limits are enforced by Pydantic and covered by 422 tests in `backend/tests/test_learning.py`: at most 100 strokes, at most 500 points per stroke, and every coordinate in [0, 1]. There is no audio or video capture path in the client or server; a workspace stores notes and vector strokes only. This is not a simultaneous co-editing claim: collaborators use versioned snapshots, conflict detection and refresh/polling.
