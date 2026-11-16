@@ -46,6 +46,11 @@ class AuthRepository:
             (email,),
         ).fetchone()
 
+    def user(self, user_id: str):
+        return self.conn.execute(
+            "SELECT * FROM users WHERE id=%s", (user_id,)
+        ).fetchone()
+
     def identities_for_user(self, provider: str, user_id: str):
         return self.conn.execute(
             "SELECT subject FROM identities WHERE provider=%s AND user_id=%s",
@@ -88,6 +93,14 @@ class AuthRepository:
             """INSERT INTO users(id,name,role,email,onboarded_at) VALUES (%s,%s,%s,%s,now())
             RETURNING id,name,role,email,onboarded_at""",
             (f"u-{uuid4().hex[:12]}", name, role, email),
+        ).fetchone()
+
+    def create_user_with_id(self, user_id: str, name: str, role: str, email: str):
+        """Insert an onboarded user whose id is the Supabase Auth subject."""
+        return self.conn.execute(
+            """INSERT INTO users(id,name,role,email,onboarded_at) VALUES (%s,%s,%s,%s,now())
+            RETURNING id,name,role,email,onboarded_at""",
+            (user_id, name, role, email),
         ).fetchone()
 
     def open_session(self, token_hash: str, user_id: str, hours: int) -> None:

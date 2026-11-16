@@ -164,6 +164,27 @@ class AuthService:
                 "user": self.public_user(user),
             }
 
+    def onboard_supabase(self, identity: dict, role: str, display_name: str | None):
+        """Create the app user for a Supabase-verified identity."""
+        if role not in ALLOWED_ROLES:
+            fail(403, "role_not_allowed", "Choose learner or mentor to continue.")
+        name = (display_name or identity["name"]).strip()[:80] or "New user"
+        with self.db() as conn:
+            repo = AuthRepository(conn)
+            if repo.user(identity["id"]):
+                fail(409, "already_onboarded", "This account is already set up.")
+            try:
+                user = repo.create_user_with_id(
+                    identity["id"], name, role, identity["email"] or None
+                )
+            except UniqueViolation:
+                fail(
+                    409,
+                    "account_exists",
+                    "This email already has an account. Sign in again.",
+                )
+        return {"user": self.public_user(user)}
+
     # -- session -----------------------------------------------------------
     def demo_login(self, user_id: str) -> str:
         """Issue a session for one server-owned synthetic account."""

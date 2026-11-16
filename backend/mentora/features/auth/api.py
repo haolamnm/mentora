@@ -7,15 +7,15 @@ accounts kept behind ``MENTORA_DEMO_AUTH=1`` for local rehearsal only.
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from fastapi.responses import RedirectResponse
 
+from mentora.core import supabase_auth
 from mentora.core.config import settings
-from mentora.core.security import SESSION_COOKIE, current_user
+from mentora.core.security import SESSION_COOKIE, current_user, supabase_identity
 from mentora.features.auth.demo import ACCOUNTS
 from mentora.features.auth.models import (
     AuthConfig,
     Login,
     OnboardingInput,
     Providers,
-    PublicUser,
 )
 from mentora.features.auth.service import AuthService
 
@@ -44,11 +44,12 @@ def auth_router(service: AuthService) -> APIRouter:
     @router.get("/auth/config", response_model=AuthConfig)
     def auth_config():
         """UI contract: which sign-in methods exist, with no provider secrets."""
-        current = service.providers()
         return {
-            "google_enabled": current["google"],
-            "demo_enabled": current["demo"],
+            "google_enabled": supabase_auth.google_enabled()
+            or bool(settings.google_client_id and settings.google_client_secret),
+            "demo_enabled": settings.demo_auth,
             "dispute_url": None,
+            "supabase_google_enabled": supabase_auth.google_enabled(),
         }
 
     @router.get("/auth/google/start")
@@ -74,8 +75,20 @@ def auth_router(service: AuthService) -> APIRouter:
         set_session_cookie(response, result["token"])
         return response
 
-    @router.post("/auth/onboarding", response_model=PublicUser, status_code=201)
-    def onboarding(body: OnboardingInput, response: Response):
+    @router.post("/auth/onboarding")
+    def onboarding(
+        body: OnboardingInput,
+        response: Response,
+        identity=Depends(supabase_identity),
+    ):
+        if identity:
+            result = service.onboard_supabase(identity, body.role, body.display_name)
+            return {
+                "user": result["user"],
+                "redirect_to": body.next or "/discover",
+            }
+        if not body.ticket:
+            raise HTTPException(422, "Missing onboarding ticket or Supabase session.")
         result = service.onboard(body.ticket, body.role)
         set_session_cookie(response, result["token"])
         return result["user"]

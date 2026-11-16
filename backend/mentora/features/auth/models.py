@@ -16,15 +16,14 @@ class Login(Contract):
 
 
 class OnboardingInput(Contract):
-    """First-time Google account chooses one of the two self-service roles.
+    """First-time account chooses one of the two self-service roles.
 
-    ``admin`` is deliberately not a valid literal: administrator rights cannot be
-    self-selected during onboarding (vision document, UC-10). The UI also sends
-    its profile basics; the server keeps the provider-owned display name and the
-    mentor profile endpoint stores teaching scope.
+    Supabase Auth sends a Bearer token and no ticket; the legacy ticket flow keeps
+    the optional ticket. ``admin`` is deliberately not a valid literal: administrator
+    rights cannot be self-selected (vision document, UC-10).
     """
 
-    ticket: str = Field(min_length=20, max_length=200)
+    ticket: str | None = Field(default=None, min_length=20, max_length=200)
     role: Literal["learner", "mentor"]
     school_level: Literal["high_school", "university"] | None = None
     display_name: str | None = Field(default=None, min_length=1, max_length=80)
@@ -49,6 +48,7 @@ class AuthConfig(Contract):
     google_enabled: bool
     demo_enabled: bool
     dispute_url: str | None = None
+    supabase_google_enabled: bool = False
 
 
 class SignInResult(Contract):
