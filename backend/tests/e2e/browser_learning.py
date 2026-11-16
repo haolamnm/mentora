@@ -83,11 +83,31 @@ def main():
         expect(page.get_by_role("status")).to_contain_text("Session completed")
         page.get_by_role("button", name="Generate revision", exact=True).click()
         expect(page.get_by_role("heading", name="Revision suggestions")).to_be_visible()
+        for heading in (
+            "Concept summary",
+            "Three-day plan",
+            "Check your understanding",
+            "Flashcards",
+        ):
+            expect(page.get_by_role("heading", name=heading)).to_be_visible()
+        expect(page.get_by_text("not a verified measure of mastery")).to_be_visible()
+        expect(page.get_by_text("source SHA-256", exact=False)).to_be_visible()
+        expect(page.locator("details")).to_have_count(6)
         expect(
             page.get_by_text("Notes v2 · test-only / deterministic-fixture")
         ).to_be_visible()
+
+        page.get_by_role("button", name="Generate another revision").click()
+        expect(page.get_by_role("heading", name="Revision suggestions")).to_have_count(
+            2
+        )
         page.reload()
-        expect(page.get_by_role("heading", name="Revision suggestions")).to_be_visible()
+        expect(page.get_by_role("heading", name="Revision suggestions")).to_have_count(
+            2
+        )
+        expect(
+            page.get_by_text("Notes v2 · test-only / deterministic-fixture")
+        ).to_have_count(2)
         expect(
             page.get_by_role("img", name="Whiteboard drawing area").locator("polyline")
         ).to_have_count(2)
@@ -110,7 +130,7 @@ def main():
         assert not errors, errors
         browser.close()
     print(
-        "PASS: real search → hold/confirm → shared notes/board → stale-save recovery → two-party consent → completion → test-provider revision → refresh persistence; outsider denied; desktop/mobile no JS errors."
+        "PASS: real search → hold/confirm → shared notes/board → stale-save recovery → two-party consent → completion → two test-provider revisions with all components/source labels → refresh persistence; outsider denied; desktop/mobile no JS errors."
     )
 
 

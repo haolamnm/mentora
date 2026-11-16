@@ -33,6 +33,8 @@ POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent an
 ## Consent / revision generation
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
+Feature contract: `specs/007-revision-assets/contracts/revision-assets.md`. Assets are append-only and source-labelled; the first version has no asset editing or deletion.
+
 PUT /api/workspaces/{id}/ai-consent accepts `{ "allowed": true }` for the current participant only. Both parties must opt in; each may revoke. Consent is workspace-scoped; source version is independently pinned. Do not infer consent from UI state.
 
 POST /api/workspaces/{id}/revisions accepts request_id (UUID) and current source_version. Only selected saved notes leave the API, not participant identity/profile, study brief or whiteboard. Repeating a successful UUID for the same requester/workspace/version returns the saved result without another call. A failed/abandoned request needs a fresh UUID. Only one job runs per workspace; three attempts/minute limit usage. Do not add automatic retries.

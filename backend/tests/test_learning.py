@@ -1,5 +1,6 @@
 """Learning tests use the guarded disposable PA3 test DB, never the demo DB."""
 
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
@@ -199,7 +200,7 @@ def test_revision_persists_source_and_retry_is_idempotent(client):
         result.json()["source_version"] == 1
         and result.json()["prompt_version"] == PROMPT_VERSION
     )
-    assert len(result.json()["source_sha256"]) == 64
+    assert result.json()["source_sha256"] == hashlib.sha256(NOTES.encode()).hexdigest()
     assert generate(client, wid, key).json() == result.json()
     assert provider.calls == [NOTES]
     with TestClient(main.app) as restarted:
@@ -208,6 +209,60 @@ def test_revision_persists_source_and_retry_is_idempotent(client):
             restarted.get(f"/api/workspaces/{wid}").json()["revisions"][0]
             == result.json()
         )
+
+
+def test_second_generation_appends_an_immutable_source_labelled_asset(client):
+    _, wid = ready(client)
+    provider = TestProvider()
+    main.learning.provider_factory = lambda: provider
+    first = generate(client, wid)
+    second = generate(client, wid)
+    assert first.status_code == 200, first.text
+    assert second.status_code == 200, second.text
+
+    revisions = client.get(f"/api/workspaces/{wid}").json()["revisions"]
+    assert len(revisions) == 2
+    assert {row["request_id"] for row in revisions} == {
+        first.json()["request_id"],
+        second.json()["request_id"],
+    }
+    assert all(row["source_version"] == 1 for row in revisions)
+    assert provider.calls == [NOTES, NOTES]
+
+
+def test_outsider_cannot_read_or_generate_revision_assets(client):
+    _, wid = ready(client)
+    login(client, "learner-minh")
+    assert client.get(f"/api/workspaces/{wid}").status_code == 404
+    assert generate(client, wid).status_code == 404
+
+
+def test_consent_revocation_after_completion_blocks_and_recovers(client):
+    _, wid = ready(client)
+    main.learning.provider_factory = lambda: TestProvider()
+    assert generate(client, wid).status_code == 200
+
+    login(client, "mentor-hao")
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/ai-consent", json={"allowed": False}
+        ).status_code
+        == 200
+    )
+    login(client)
+    assert generate(client, wid).status_code == 403
+    assert len(client.get(f"/api/workspaces/{wid}").json()["revisions"]) == 1
+
+    login(client, "mentor-hao")
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/ai-consent", json={"allowed": True}
+        ).status_code
+        == 200
+    )
+    login(client)
+    assert generate(client, wid).status_code == 200
+    assert len(client.get(f"/api/workspaces/{wid}").json()["revisions"]) == 2
 
 
 @pytest.mark.parametrize("failure", ["timeout", "malformed", "unexpected"])
