@@ -1,0 +1,2 @@
+Command: uv run --project backend python backend/tests/e2e/browser_discovery_booking.py
+Result: PASS: learner discovery -> published mentor -> hold -> confirmation -> reload persistence; second learner denied on held and booked slot.
