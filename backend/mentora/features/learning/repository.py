@@ -88,6 +88,28 @@ class LearningRepository:
             ),
         ).fetchone()
 
+    def booking(self, booking_id, user_id, lock=False):
+        return self.conn.execute(
+            """SELECT * FROM bookings WHERE id=%s AND (learner_id=%s OR mentor_id=%s)"""
+            + (" FOR UPDATE" if lock else ""),
+            (booking_id, user_id, user_id),
+        ).fetchone()
+
+    def brief(self, booking_id):
+        return self.conn.execute(
+            "SELECT * FROM session_briefs WHERE booking_id=%s", (booking_id,)
+        ).fetchone()
+
+    def save_brief(self, booking_id, user_id, brief):
+        return self.conn.execute(
+            """INSERT INTO session_briefs(booking_id,goal,background,stuck_points,updated_by)
+            VALUES (%s,%s,%s,%s,%s) ON CONFLICT(booking_id) DO UPDATE SET
+            goal=excluded.goal,background=excluded.background,
+            stuck_points=excluded.stuck_points,updated_by=excluded.updated_by,updated_at=now()
+            RETURNING *""",
+            (booking_id, brief.goal, brief.background, brief.stuck_points, user_id),
+        ).fetchone()
+
     def ensure_workspace(self, booking_id):
         return self.conn.execute(
             """INSERT INTO workspaces(id,booking_id) VALUES (%s,%s)

@@ -71,6 +71,18 @@ class RevisionInput(Contract):
     source_version: int = Field(gt=0)
 
 
+class BriefInput(Contract):
+    goal: str = Field(min_length=1, max_length=500)
+    background: str = Field(default="", max_length=1000)
+    stuck_points: str = Field(default="", max_length=1000)
+
+
+class BriefRecord(BriefInput):
+    booking_id: str
+    updated_by: str
+    updated_at: datetime
+
+
 class PlanDay(Contract):
     day: int = Field(ge=1, le=3)
     task: str = Field(min_length=1, max_length=1000)
