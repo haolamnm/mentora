@@ -95,7 +95,7 @@ class GoogleProvider:
         email = str(info.get("email") or "")
         if not subject or not email:
             raise ProviderError("invalid_provider_response", 502)
-        if info.get("email_verified") is False:
+        if not info.get("email_verified"):
             raise ProviderError("email_not_verified", 403)
         name = str(info.get("name") or info.get("given_name") or email.split("@")[0])
         return GoogleIdentity(

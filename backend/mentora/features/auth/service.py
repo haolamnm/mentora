@@ -13,6 +13,7 @@ from mentora.core.db import db
 from mentora.core.errors import fail
 from mentora.core.security import hash_token
 from mentora.features.auth import provider as identity_provider
+from mentora.features.auth.demo import ACCOUNTS
 from mentora.features.auth.repository import AuthRepository
 
 ALLOWED_ROLES = ("learner", "mentor")
@@ -34,6 +35,7 @@ class AuthService:
             "role": user["role"],
             "email": user["email"],
             "onboarded": bool(user["onboarded_at"]),
+            "status": "active" if user["onboarded_at"] else "pending",
         }
 
     def _issue_session(self, repo, user) -> str:
@@ -162,7 +164,58 @@ class AuthService:
                 "user": self.public_user(user),
             }
 
+    def onboard_supabase(self, identity: dict, role: str, display_name: str | None):
+        """Create the app user for a Supabase-verified identity."""
+        if role not in ALLOWED_ROLES:
+            fail(403, "role_not_allowed", "Choose learner or mentor to continue.")
+        name = (display_name or identity["name"]).strip()[:80] or "New user"
+        with self.db() as conn:
+            repo = AuthRepository(conn)
+            if repo.user_by_auth_id(identity["id"]):
+                fail(409, "already_onboarded", "This account is already set up.")
+            if identity["email"]:
+                existing = repo.user_by_email(identity["email"])
+                if existing:
+                    if (
+                        existing["auth_user_id"]
+                        and existing["auth_user_id"] != identity["id"]
+                    ):
+                        fail(
+                            409,
+                            "account_exists",
+                            "This email is already linked to another sign-in.",
+                        )
+                    repo.link_auth_user(existing["id"], identity["id"])
+                    linked = repo.user_by_auth_id(identity["id"])
+                    return {"user": self.public_user(linked)}
+            try:
+                user = repo.create_user_with_id(
+                    identity["id"], name, role, identity["email"] or None
+                )
+            except UniqueViolation:
+                fail(
+                    409,
+                    "account_exists",
+                    "This email already has an account. Sign in again.",
+                )
+        return {"user": self.public_user(user)}
+
     # -- session -----------------------------------------------------------
+    def demo_login(self, user_id: str) -> str:
+        """Issue a session for one server-owned synthetic account."""
+        if not settings.demo_auth or user_id not in {a[0] for a in ACCOUNTS}:
+            fail(
+                403,
+                "demo_disabled",
+                "Demo authentication is disabled or account is invalid.",
+            )
+        with self.db() as conn:
+            repo = AuthRepository(conn)
+            repo.prune()
+            token = secrets.token_urlsafe(32)
+            repo.open_session(hash_token(token), user_id, settings.session_hours)
+        return token
+
     def logout(self, token: str | None) -> None:
         if not token:
             return

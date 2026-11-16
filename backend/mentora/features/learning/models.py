@@ -178,6 +178,28 @@ class PublicMentorProfile(Contract):
     credential_status: str
 
 
+class CredentialInput(Contract):
+    """A mentor's claim. Submitting never sets the review outcome."""
+
+    kind: Literal["degree", "certificate", "license", "experience"]
+    evidence: str = Field(min_length=3, max_length=2000)
+
+
+class CredentialRecord(Contract):
+    id: UUID
+    mentor_id: str
+    kind: str
+    evidence: str
+    status: str
+    submitted_at: datetime
+    decision_reason: str | None
+
+
+class CredentialList(Contract):
+    items: list[CredentialRecord]
+    credential_status: str
+
+
 class WorkspaceRecord(Contract):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
 
@@ -210,6 +232,32 @@ class WorkspaceSnapshot(WorkspaceRecord):
     consents: dict[str, bool]
     revisions: list[SavedRevision]
     synchronization: str
+
+
+class WorkspaceVersion(Contract):
+    """One saved snapshot in the history. Note text stays out of the list."""
+
+    version: int
+    author_id: str
+    created_at: datetime
+    notes_length: int
+    whiteboard_strokes: int
+    is_current: bool
+
+
+class WorkspaceHistory(Contract):
+    items: list[WorkspaceVersion]
+    current_version: int
+    total: int
+
+
+class WorkspaceSync(Contract):
+    """Cheap polling reply. Fetch the snapshot only when ``changed`` is true."""
+
+    since_version: int
+    current_version: int
+    changed: bool
+    completed_at: datetime | None
 
 
 class ConsentResult(Contract):

@@ -2,19 +2,92 @@
 
 import hashlib
 
-from fastapi import Cookie, HTTPException
+from fastapi import Cookie, Header, HTTPException, Request
 
 from mentora.core.db import db
+from mentora.core.supabase_auth import supabase_user
 
 SESSION_COOKIE = "mentora_session"
+# A Supabase user without an app row may only see onboarding endpoints.
+ONBOARDING_PATHS = {
+    "/api/me",
+    "/api/auth/onboarding",
+    "/api/auth/config",
+    "/api/auth/logout",
+}
 
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def current_user(mentora_session: str | None = Cookie(default=None)):
-    """FastAPI dependency: resolve the session cookie to a user row or 401."""
+def _bearer(authorization: str | None) -> str:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return ""
+    return authorization.split(" ", 1)[1].strip()
+
+
+def _pending_user(claims: dict) -> dict:
+    metadata = claims.get("user_metadata") or {}
+    name = (
+        metadata.get("full_name")
+        or metadata.get("name")
+        or claims.get("email")
+        or "New user"
+    )
+    return {
+        "id": claims["id"],
+        "name": str(name)[:80],
+        "role": "learner",
+        "email": claims.get("email"),
+        "onboarded_at": None,
+        "status": "pending",
+    }
+
+
+def current_user(
+    request: Request,
+    mentora_session: str | None = Cookie(default=None),
+    authorization: str | None = Header(default=None),
+):
+    """Resolve a Supabase access token, or the legacy demo session cookie, to a user."""
+    token = _bearer(authorization)
+    if token:
+        claims = supabase_user(token)
+        with db() as conn:
+            user = conn.execute(
+                "SELECT u.* FROM users u WHERE u.auth_user_id=%s OR u.id=%s",
+                (claims["id"], claims["id"]),
+            ).fetchone()
+            if not user and claims.get("email"):
+                # One-time migration link: a Supabase-verified Google email may
+                # already own a PA3/S4 app row created before Supabase Auth.
+                user = conn.execute(
+                    """SELECT * FROM users
+                    WHERE email IS NOT NULL AND lower(email)=lower(%s)""",
+                    (claims["email"],),
+                ).fetchone()
+                if user:
+                    if user["auth_user_id"] and user["auth_user_id"] != claims["id"]:
+                        raise HTTPException(
+                            409,
+                            "This email is already linked to another sign-in.",
+                        )
+                    conn.execute(
+                        "UPDATE users SET auth_user_id=%s WHERE id=%s",
+                        (claims["id"], user["id"]),
+                    )
+                    user = conn.execute(
+                        "SELECT * FROM users WHERE id=%s", (user["id"],)
+                    ).fetchone()
+        if user:
+            return user
+        if request.url.path in ONBOARDING_PATHS:
+            return _pending_user(claims)
+        raise HTTPException(
+            403,
+            "Finish onboarding before using Mentora.",
+        )
     if not mentora_session:
         raise HTTPException(401, "Select a demo account to continue.")
     with db() as conn:
@@ -26,6 +99,28 @@ def current_user(mentora_session: str | None = Cookie(default=None)):
     if not user:
         raise HTTPException(401, "Your session expired. Select your account again.")
     return user
+
+
+def supabase_identity(
+    authorization: str | None = Header(default=None),
+) -> dict | None:
+    """Optional Supabase identity for the onboarding endpoint."""
+    token = _bearer(authorization)
+    if not token:
+        return None
+    claims = supabase_user(token)
+    metadata = claims.get("user_metadata") or {}
+    name = (
+        metadata.get("full_name")
+        or metadata.get("name")
+        or claims.get("email")
+        or "New user"
+    )
+    return {
+        "id": claims["id"],
+        "email": claims.get("email") or "",
+        "name": str(name)[:80],
+    }
 
 
 def require_role(user, role: str) -> None:

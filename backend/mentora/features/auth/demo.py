@@ -7,13 +7,18 @@ ACCOUNTS = [
     ("learner-tri", "Anh Tri (demo)", "learner"),
     ("learner-minh", "Minh Tran (demo)", "learner"),
     ("mentor-hao", "Hao Lam (demo)", "mentor"),
+    # Credential review needs an administrator; roles are never self-selected.
+    ("admin-demo", "Admin (demo)", "admin"),
 ]
 
 
 def seed(conn) -> None:
     for account in ACCOUNTS:
         conn.execute(
-            "INSERT INTO users VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", account
+            "INSERT INTO users(id,name,role,onboarded_at) VALUES (%s,%s,%s,now()) "
+            "ON CONFLICT (id) DO UPDATE "
+            "SET onboarded_at = coalesce(users.onboarded_at, now())",
+            account,
         )
     conn.execute(
         """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)

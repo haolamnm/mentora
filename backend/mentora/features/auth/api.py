@@ -4,16 +4,19 @@ Two identity sources exist: Google OAuth (target product) and the synthetic demo
 accounts kept behind ``MENTORA_DEMO_AUTH=1`` for local rehearsal only.
 """
 
-import secrets
-
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from fastapi.responses import RedirectResponse
 
+from mentora.core import supabase_auth
 from mentora.core.config import settings
-from mentora.core.db import db
-from mentora.core.security import SESSION_COOKIE, current_user, hash_token
+from mentora.core.security import SESSION_COOKIE, current_user, supabase_identity
 from mentora.features.auth.demo import ACCOUNTS
-from mentora.features.auth.models import Login, OnboardingInput, Providers, PublicUser
+from mentora.features.auth.models import (
+    AuthConfig,
+    Login,
+    OnboardingInput,
+    Providers,
+)
 from mentora.features.auth.service import AuthService
 
 
@@ -38,6 +41,17 @@ def auth_router(service: AuthService) -> APIRouter:
     def providers():
         return service.providers()
 
+    @router.get("/auth/config", response_model=AuthConfig)
+    def auth_config():
+        """UI contract: which sign-in methods exist, with no provider secrets."""
+        return {
+            "google_enabled": supabase_auth.google_enabled()
+            or bool(settings.google_client_id and settings.google_client_secret),
+            "demo_enabled": settings.demo_auth,
+            "dispute_url": None,
+            "supabase_google_enabled": supabase_auth.google_enabled(),
+        }
+
     @router.get("/auth/google/start")
     def google_start():
         return RedirectResponse(service.start(), status_code=302)
@@ -50,18 +64,31 @@ def auth_router(service: AuthService) -> APIRouter:
         except HTTPException as ex:
             code_name = (ex.detail or {}).get("code", "sign_in_failed")
             return RedirectResponse(
-                f"{settings.app_url}/signin?error={code_name}", status_code=302
+                f"{settings.app_url}/login?error={code_name}", status_code=302
             )
         if result["kind"] == "onboarding":
             return RedirectResponse(
-                f"{settings.app_url}/signin?ticket={result['ticket']}", status_code=302
+                f"{settings.app_url}/onboarding?ticket={result['ticket']}",
+                status_code=302,
             )
         response = RedirectResponse(f"{settings.app_url}/learn", status_code=302)
         set_session_cookie(response, result["token"])
         return response
 
-    @router.post("/auth/onboarding", response_model=PublicUser, status_code=201)
-    def onboarding(body: OnboardingInput, response: Response):
+    @router.post("/auth/onboarding", status_code=201)
+    def onboarding(
+        body: OnboardingInput,
+        response: Response,
+        identity=Depends(supabase_identity),
+    ):
+        if identity:
+            result = service.onboard_supabase(identity, body.role, body.display_name)
+            return {
+                "user": result["user"],
+                "redirect_to": body.next or "/discover",
+            }
+        if not body.ticket:
+            raise HTTPException(422, "Missing onboarding ticket or Supabase session.")
         result = service.onboard(body.ticket, body.role)
         set_session_cookie(response, result["token"])
         return result["user"]
@@ -84,17 +111,7 @@ def auth_router(service: AuthService) -> APIRouter:
 
     @router.post("/demo/login")
     def login(body: Login, response: Response):
-        if not settings.demo_auth or body.user_id not in [a[0] for a in ACCOUNTS]:
-            raise HTTPException(
-                403, "Demo authentication is disabled or account is invalid."
-            )
-        token = secrets.token_urlsafe(32)
-        with db() as conn:
-            conn.execute("DELETE FROM sessions WHERE expires_at <= now()")
-            conn.execute(
-                "INSERT INTO sessions VALUES (%s,%s,now()+make_interval(hours=>%s))",
-                (hash_token(token), body.user_id, settings.session_hours),
-            )
+        token = service.demo_login(body.user_id)
         set_session_cookie(response, token)
         return {"ok": True}
 
@@ -106,6 +123,6 @@ def auth_router(service: AuthService) -> APIRouter:
 
     @router.get("/me")
     def me(user=Depends(current_user)):
-        return user
+        return service.public_user(user)
 
     return router

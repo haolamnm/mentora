@@ -32,3 +32,12 @@ Remaining, explicitly outside this task:
 - A styled sign-in/onboarding screen is the connected-UI lane (Tri Le); this task ships the backend contract and a thin handoff page.
 - Administrator rights are assigned separately (`users.role='admin'` arrives with SCRUM-59) and can never be self-selected here. Credential review is SCRUM-68.
 - Email/password authentication is not implemented because the requirement documents specify Google SSO.
+
+## Update 2026-11-16: Supabase Auth bridge
+Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+The browser now owns a Supabase Auth session for real Google sign-in. It sends the access token as `Authorization: Bearer …`; the backend verifies it through Supabase's `/auth/v1/user` endpoint and maps the Supabase subject (`id`) to the app `users.id`. A first-time user is returned as `status: "pending"` by `/api/me`; `POST /api/auth/onboarding` creates the app row with the Supabase subject as its id and the chosen learner/mentor role. The Supabase `auth.users` row is the Google identity; the app keeps ownership of roles, onboarding and RLS (`mentora.user_id`).
+
+The legacy demo session cookie and the backend-owned Google OAuth flow remain available as fallbacks during the migration. `/api/auth/config` exposes `supabase_google_enabled` separately; the UI uses Supabase Auth only when the Supabase project has the Google provider enabled, otherwise it keeps the backend flow. Enabling the provider and the exact callback URLs are documented in `docs/deployment.md`.
+
+Covered by `backend/tests/test_supabase_auth.py`: pending `/me`, onboarding creating an active app user with the subject id, a 403 for protected routes before onboarding, invalid-token rejection, idempotent onboarding and the legacy demo path. The real Google provider is still a dashboard prerequisite; the tests use a verified Supabase token/identity, not a fake app identity.

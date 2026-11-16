@@ -79,6 +79,29 @@ class LearningService:
             }
             return {**saved, "credential_status": repo.credential_status(user["id"])}
 
+    def submit_credential(self, user, body):
+        """A mentor submits evidence; the decision stays with an administrator."""
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors can submit credentials.")
+        with self.transaction(user) as conn:
+            saved = LearningRepository(conn).submit_credential(user["id"], body)
+        if not saved:
+            fail(
+                409,
+                "credential_pending",
+                "That credential type is already awaiting review.",
+            )
+        return saved
+
+    def my_credentials(self, user):
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors have submitted credentials.")
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            items = repo.credentials(user["id"])
+            status = repo.credential_status(user["id"])
+        return {"items": items, "credential_status": status}
+
     def public_profile(self, mentor_id, user):
         """Public-safe read: published only, and only the declared public fields."""
         with self.transaction(user) as conn:
@@ -122,6 +145,31 @@ class LearningService:
             # A coherent snapshot also serializes against note saves and cancellation.
             workspace = self.authorized(repo, workspace_id, user["id"], lock=True)
             return self.snapshot(repo, workspace)
+
+    def history(self, workspace_id, user):
+        """Saved versions from newest to oldest, without note bodies."""
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            workspace = self.authorized(repo, workspace_id, user["id"])
+            current = workspace["current_version"]
+            rows = repo.versions(workspace_id)
+        items = [{**row, "is_current": row["version"] == current} for row in rows]
+        return {"items": items, "current_version": current, "total": len(items)}
+
+    def sync(self, workspace_id, user, since_version):
+        """Answer 'did anything change?' without shipping notes or whiteboard."""
+        with self.transaction(user) as conn:
+            workspace = self.authorized(
+                LearningRepository(conn), workspace_id, user["id"]
+            )
+        current = workspace["current_version"]
+        return {
+            "since_version": since_version,
+            "current_version": current,
+            "changed": current != since_version,
+            # Completion does not create a version, so it is reported separately.
+            "completed_at": workspace["completed_at"],
+        }
 
     def save(self, workspace_id, user, body):
         with self.transaction(user) as conn:

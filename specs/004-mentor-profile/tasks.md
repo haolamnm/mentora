@@ -12,4 +12,4 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 | Tests | `backend/tests/test_profiles.py` (9 cases) + updated discovery assertion; public-field exclusion asserted against the response body |
 | Docs | `specs/004-mentor-profile/{spec,plan,tasks}.md`, `docs/pa4-implementation/api-contracts.md` |
 
-Next owner: SCRUM-59 (Dat) should rebase on `004_profiles_credentials.sql` instead of adding the same columns; SCRUM-68 (Minh) adds the administrator decision endpoint on top of `credentials`.
+Next owner: SCRUM-59 (Dat) should rebase on `004_profiles_credentials.sql` instead of adding the same columns; SCRUM-68 (Minh) added the administrator decision endpoint on top of `credentials` in `specs/005-credential-review`.

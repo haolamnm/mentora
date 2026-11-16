@@ -140,7 +140,7 @@ def test_public_read_rejects_unknown_and_non_mentor_accounts(client):
 
 
 def test_credential_status_reflects_stored_review_records(client):
-    create_user("admin-demo", "admin")
+    # admin-demo is seeded by features.auth.demo; it only acts as the reviewer FK here.
     login(client, "mentor-hao")
     save(client)
 
@@ -179,7 +179,7 @@ def test_credential_status_reflects_stored_review_records(client):
 
 
 def test_credential_decisions_require_an_administrator(client):
-    create_user("admin-demo", "admin")
+    # admin-demo is seeded by features.auth.demo; a mentor never decides.
     login(client, "mentor-hao")
     with db() as conn:
         conn.execute(
