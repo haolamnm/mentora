@@ -94,7 +94,7 @@ def test_new_google_account_completes_server_owned_onboarding(client, monkeypatc
     response = callback(client, start(client))
     assert response.status_code == 302
     assert response.headers["location"].startswith(
-        "http://127.0.0.1:3039/signin?ticket="
+        "http://127.0.0.1:3039/onboarding?ticket="
     )
     ticket = location_query(response)["ticket"][0]
 
@@ -312,10 +312,20 @@ def test_session_cookie_is_http_only(client):
 
 def test_providers_endpoint_reflects_demo_flag(client):
     assert client.get("/api/auth/providers").status_code == 200
+    config = client.get("/api/auth/config")
+    assert config.status_code == 200
+    assert config.json() == {
+        "google_enabled": False,
+        "demo_enabled": True,
+        "dispute_url": None,
+    }
+    login(client)
+    assert client.get("/api/me").json()["status"] == "active"
     settings.demo_auth = False
     try:
         assert client.get("/api/auth/providers").json()["demo"] is False
         assert client.get("/api/demo/accounts").status_code == 404
+        assert client.get("/api/auth/config").json()["demo_enabled"] is False
     finally:
         settings.demo_auth = True
 
@@ -326,6 +336,23 @@ def test_google_provider_rejects_missing_configuration():
     with pytest.raises(identity_provider.ProviderError) as error:
         unconfigured.exchange("code")
     assert error.value.status == 503
+
+
+def test_google_provider_rejects_a_missing_email_verified_claim(monkeypatch):
+    provider = GoogleProvider("client", "secret", "https://example.test/callback")
+    responses = iter(
+        [
+            {"access_token": "token"},
+            {"sub": "google-1", "email": "student@example.test"},
+        ]
+    )
+    monkeypatch.setattr(provider, "_request", lambda *args, **kwargs: next(responses))
+
+    with pytest.raises(identity_provider.ProviderError) as raised:
+        provider.exchange("code")
+
+    assert raised.value.status == 403
+    assert raised.value.code == "email_not_verified"
 
 
 def test_google_authorize_url_carries_state_and_scope():
