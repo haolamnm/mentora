@@ -16,9 +16,9 @@ def seed(conn) -> None:
             "INSERT INTO users VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", account
         )
     conn.execute(
-        """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
+        """INSERT INTO mentor_profiles(user_id,bio,courses,published)
         VALUES ('mentor-hao','Synthetic mentor for data structures and AVL tree revision.',
-        ARRAY['cs162'],ARRAY['computer science'],'university',true) ON CONFLICT DO NOTHING"""
+        ARRAY['cs162'],true) ON CONFLICT DO NOTHING"""
     )
     # Seed one stable future demo week only when the database is empty.
     if conn.execute("SELECT 1 FROM slots LIMIT 1").fetchone():

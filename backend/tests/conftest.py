@@ -43,3 +43,9 @@ def client(database):
     main.initialize()
     with TestClient(main.app) as c:
         yield c
+
+
+def as_app(conn, user_id: str) -> None:
+    """Switch a privileged test connection to the RLS-restricted runtime role."""
+    conn.execute("SET LOCAL ROLE mentora_app")
+    conn.execute("SELECT set_config('mentora.user_id', %s, true)", (user_id,))

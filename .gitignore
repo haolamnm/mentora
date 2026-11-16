@@ -38,3 +38,14 @@ scratch/
 *.tsbuildinfo
 backend/.env
 .claude/skills
+
+# Scraped source data and database backups (never commit)
+Data/
+*.dump
+*.backup
+backup_*.dump
+
+# Tool caches and generated maps
+.ruff_cache/
+graphify-out/
+mentora-backups/

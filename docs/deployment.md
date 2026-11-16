@@ -26,6 +26,7 @@ Supabase dashboards, never in git.
    `postgresql://postgres.<ref>:<URL-ENCODED-PASSWORD>@<pooler-host>:5432/postgres?sslmode=require`
 5. After the API has started once (step 2.5), run `GRANT mentora_app TO postgres;` in the **SQL Editor** (or `supabase db query --remote --yes "GRANT mentora_app TO postgres"`). This lets the app run `SET LOCAL ROLE mentora_app` for row-level security. Verified on Supabase: before the grant `pg_has_role('postgres','mentora_app','SET')` was false, after it true.
 6. Free projects pause after about a week of inactivity. Wake yours before a demo.
+7. Schema resets, backups and CSV imports follow `specs/004-supabase-schema-reset/quickstart.md`. They use the session pooler (5432) with `sslmode=require`, never the transaction pooler (6543), and never Docker.
 
 ## 2. Vercel (one project, two services)
 

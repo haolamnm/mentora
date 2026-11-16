@@ -2,6 +2,8 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+from helpers import catalog_snapshot
+
 from mentora.core.db import db, migrate
 
 
@@ -23,3 +25,13 @@ def test_concurrent_migrations_from_a_blank_schema(database):
             )
         }
     assert {"users", "slots", "bookings"} <= tables
+
+
+def test_migrations_are_idempotent(client):
+    """A second startup leaves the catalogue exactly as it was."""
+    with db() as conn:
+        before = catalog_snapshot(conn)
+    migrate()
+    with db() as conn:
+        after = catalog_snapshot(conn)
+    assert before == after

@@ -63,4 +63,12 @@ def logout(response: Response, mentora_session: str | None = Cookie(default=None
 
 @router.get("/me")
 def me(user=Depends(current_user)):
-    return user
+    with db() as conn:
+        roles = [
+            row["role"]
+            for row in conn.execute(
+                "SELECT role FROM user_roles WHERE user_id=%s ORDER BY role",
+                (user["id"],),
+            ).fetchall()
+        ]
+    return {**user, "roles": roles}
