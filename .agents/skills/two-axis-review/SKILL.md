@@ -19,4 +19,4 @@ In order: `SCRUM-xx` in branch/PR/commits → its scope/acceptance in `docs/mana
 **Spec** — give it the diff command and the ticket + spec text. Brief: "Report (a) acceptance criteria missing or partial, (b) behavior not asked for (scope creep), (c) criteria that look implemented but wrong. Quote the criterion each time. Under 400 words."
 
 ## 4. Report
-`## Standards` and `## Spec` verbatim, not merged or reranked. End with counts per axis and the worst issue in each. Then run CI-equivalent checks yourself if they haven't run, and say so. Approval is a human decision — post findings, don't approve on the author's behalf.
+`## Standards` and `## Spec` verbatim, not merged or reranked. End with counts per axis and the worst issue in each. Then run CI-equivalent checks yourself if they haven't run, and say so. Approval is the author's decision: post findings and don't approve on their behalf. Under the team's 2026-11-16 self-merge decision, the author may merge after reading the findings; the agent still must not click approve or merge unless the author asks.

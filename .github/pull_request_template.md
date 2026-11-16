@@ -14,11 +14,11 @@ Spec: `specs/<!-- NNN-feature -->/spec.md`
 
 ## Blast radius
 <!-- What else could this break? Migrations, API response shapes the frontend
-     uses, shared files (main.py, core/, compose.yaml). "None" is a claim — justify it. -->
+     uses, shared files (main.py, core/, migrations/). "None" is a claim — justify it. -->
 
 ## Checklist
 - [ ] Layering respected: routes → service → repository (see backend/README.md)
 - [ ] New/changed SQL is in a new idempotent `backend/migrations/NNN_*.sql`
 - [ ] Spec Kit `tasks.md` checkboxes updated
+- [ ] AI two-axis review posted; `backend` and `frontend` checks green (team decision 2026-11-16: self-merge allowed)
 - [ ] AI-assisted work disclosed (tool + what it did) per the team contract
-- [ ] Reviewer assigned from the rotation in `docs/management/sprint4/README.md` — **a different human must approve before merge**

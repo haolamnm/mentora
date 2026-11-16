@@ -44,7 +44,7 @@ Design patterns must have a purpose and source evidence: Client–Server boundar
 
 Prepared: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
-Each Jira subtask includes the goal, output, FG/UC mapping, acceptance, dependencies, due date, estimate, reviewer and agent handoff. Read current repository instructions/source, coordinate shared files, and preserve others' edits. Add/update the relevant Spec Kit specification, plan and tasks, alongside assigned code and meaningful tests. Report exact commands, revision and actual results. Use a feature/fix/docs branch and obtain a different human teammate's PR approval before Done, as required by the team contract.
+Each Jira subtask includes the goal, output, FG/UC mapping, acceptance, dependencies, due date, estimate, reviewer and agent handoff. Read current repository instructions/source, coordinate shared files, and preserve others' edits. Add/update the relevant Spec Kit specification, plan and tasks, alongside assigned code and meaningful tests. Report exact commands, revision and actual results. Use a feature/fix/docs branch. **Team decision 2026-11-16: self-merge is allowed after an AI two-axis review; `backend` and `frontend` must be green.** The reviewer rotation below remains advisory, and human review is still welcome for risky changes.
 
 Dependencies are explicit Jira **blocks** links as well as stable `S4-XX` references. API/interface examples allow frontend and backend work to proceed in parallel; live integration acceptance waits for the dependencies. Jira tasks remain To Do until their owners perform the work. Failed or unrun checks remain visible.
 
