@@ -1,7 +1,9 @@
 // Shared HTTP client for the Mentora API (Client–Server boundary).
 // Next.js rewrites /api/* to the FastAPI server (see next.config.ts), so calls
 // are same-origin and the HTTP-only session cookie is sent automatically.
-// Feature modules (src/lib/<feature>-api.ts) hold types and call `api()`.
+// A Supabase Auth access token is attached when one exists; the backend verifies
+// it and falls back to the legacy demo cookie otherwise.
+import { getSupabase } from "./supabase";
 
 /** Error carrying the HTTP status and optional machine-readable code, so screens can choose a recovery path. */
 export class ApiError extends Error {
@@ -12,11 +14,24 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const supabase = getSupabase();
+  let token: string | undefined;
+  if (supabase) {
+    try {
+      token = (await supabase.auth.getSession()).data.session?.access_token;
+    } catch {
+      token = undefined;
+    }
+  }
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
-      method, credentials: "same-origin", cache: "no-store",
-      ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      method, credentials: "same-origin", cache: "no-store", headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError("Cannot reach Mentora. Check your connection and try again.", 0, "network");

@@ -8,6 +8,7 @@
  * Missing S4-05 endpoints (404) are reported as "not available yet", never faked.
  */
 import { ApiError, api } from "./api";
+import { getSupabase } from "./supabase";
 
 export type Role = "learner" | "mentor" | "admin";
 export type SelfServiceRole = Exclude<Role, "admin">;
@@ -27,6 +28,8 @@ export type AuthConfig = {
   google_enabled: boolean;
   demo_enabled: boolean;
   dispute_url: string | null;
+  /** True only when the Supabase project has the Google provider enabled. */
+  supabase_google_enabled?: boolean;
   /** False when the backend has no /api/auth/config yet (S4-05 not merged). */
   auth_service: boolean;
 };
@@ -104,7 +107,7 @@ export async function getAuthConfig(): Promise<AuthConfig> {
     if (!(error instanceof ApiError) || error.status !== 404) throw error;
     // S4-05 not deployed: fall back to the PA3 demo switch only.
     const demo = await getDemoAccounts();
-    return { google_enabled: false, demo_enabled: demo.length > 0, dispute_url: null, auth_service: false };
+    return { google_enabled: false, demo_enabled: demo.length > 0, dispute_url: null, supabase_google_enabled: false, auth_service: false };
   }
 }
 
@@ -128,6 +131,8 @@ export async function demoLogin(id: string): Promise<SessionUser> {
 }
 
 export async function signOut(): Promise<void> {
+  const supabase = getSupabase();
+  if (supabase) await supabase.auth.signOut();
   await api("/logout", "POST", {});
 }
 

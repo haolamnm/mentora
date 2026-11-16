@@ -10,9 +10,10 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
 import { grotesk } from "@/lib/fonts";
 import {
-  LOGIN_ERRORS, demoLogin, getAuthConfig, getDemoAccounts, googleStartHref, homeFor, loadSession,
+  LOGIN_ERRORS, demoLogin, getAuthConfig, getDemoAccounts, homeFor, loadSession,
   needsOnboarding, safeNext, type AuthConfig, type DemoAccount, type SessionUser,
 } from "@/lib/session";
+import { getSupabase } from "@/lib/supabase";
 
 const DESTINATIONS: Record<string, string> = { "/discover": "mentor search", "/booking": "your sessions", "/learn": "the study room" };
 
@@ -76,6 +77,36 @@ export default function LoginPage() {
     }
   }
 
+  async function chooseGoogle() {
+    const supabase = getSupabase();
+    const fallback = () => {
+      // API redirect (not a Next.js page): a full navigation is required.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/api/auth/google/start?next=${encodeURIComponent(next)}`);
+    };
+    if (!supabase || config?.supabase_google_enabled !== true) {
+      fallback();
+      return;
+    }
+    setPending("google"); setActionError("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    if (error) {
+      // Until the Supabase project enables the Google provider, keep the
+      // backend-owned OAuth flow available as a migration fallback.
+      if (/provider.*not enabled|not enabled/i.test(error.message)) {
+        fallback();
+        return;
+      }
+      setActionError(error.message);
+      setPending(null);
+    }
+  }
+
   const noMethod = config && !config.google_enabled && accounts.length === 0;
 
   return (
@@ -119,9 +150,14 @@ export default function LoginPage() {
           ) : (
             <div className={styles.stackList}>
               {config.google_enabled ? (
-                <a className={`${styles.button} ${styles.primary}`} href={googleStartHref(next)} aria-disabled={!!pending}>
-                  Continue with Google
-                </a>
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.primary}`}
+                  onClick={() => void chooseGoogle()}
+                  disabled={!!pending}
+                >
+                  {pending === "google" ? "Opening Google…" : "Continue with Google"}
+                </button>
               ) : (
                 <p className={styles.info} data-testid="google-unavailable">
                   Google sign-in is not set up on this server yet.{config.auth_service ? "" : " It arrives with the authentication service (S4-05)."}
