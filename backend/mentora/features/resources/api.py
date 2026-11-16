@@ -14,6 +14,7 @@ from mentora.features.resources.models import (
     ModerationResult,
     ReportInput,
     ReportQueue,
+    ReportRecord,
     ResourceList,
     ResourceMetadata,
     ResourceRecord,
