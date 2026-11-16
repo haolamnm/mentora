@@ -1,48 +1,69 @@
-# S4-39 evidence: resources, review, progress and admin journeys (blocked)
+# S4-39 evidence: review and progress journeys (partial), resources/admin blocked
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Date: 2026-11-16 Asia/Ho_Chi_Minh. Revision before commit: `81aa8e0` (branch `chore/s4-39-full-app-journeys`). Environment: local PostgreSQL 17 Docker, FastAPI on `127.0.0.1:8039`, Next.js dev server on `127.0.0.1:3039`, Chromium via Playwright.
+Date: 2026-11-16 Asia/Ho_Chi_Minh. Branch: `chore/s4-39-full-app-journeys`. Environment: local PostgreSQL 17 Docker, FastAPI on `127.0.0.1:8039` using the disposable `mentora_s4_browser_test`, Next.js production build on `127.0.0.1:3039`, Chromium via Playwright.
 
-## Status: BLOCKED
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+## Status
 
-No real resources, reviews, progress or administration journey exists in the current source. The dependency chain is S4-30 (resource API), S4-33/S4-34 (review/progress/resource/admin screens), S4-35/S4-36 (review/moderation/catalogue services) and S4-38 (analytics verification). S4-39 also depends on S4-05/S4-16 for an administrator fixture.
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Review after completed session | PASS (API, browser context) | `review-progress.png`, `probe.json` |
+| Reputation aggregate | PASS | clarity 5, patience 4, punctuality 3, overall 4, count 1 |
+| Progress aggregation | PASS | 1 completed session, 1.0 study hour, private to learner |
+| Duplicate/outsider review denial | PASS | duplicate 409, outsider 404 |
+| Persistence after reload | PASS | progress/reputation re-fetched after reload |
+| Resource sharing | BLOCKED | no `/api/resources`; `/resources` 404 |
+| Administrator credential review | BLOCKED | no `/api/admin`; `/admin` 404 |
+| UI pages for reviews/progress | BLOCKED | `/reviews` and `/progress` 404 |
+| Moderation/catalogue | BLOCKED | no implementation |
 
-A prototype screen is not accepted as integration evidence.
+This is **not** a complete S4-39 pass. It is the review/progress half of the journey plus explicit blockers for the rest.
 
-## Probe result
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+## Local-only dependency code
 
-Command:
+The user asked to use S4-35/S4-28/S4-38 locally without pushing separate task branches. The code therefore lives only on this S4-39 branch:
+
+- `backend/migrations/006_reviews_progress.sql` — reviews, RLS, reputation aggregate function. It is local-only and must be renumbered/merged if auth migrations 003–005 land first.
+- `backend/mentora/features/reviews/` — eligible-review service, reputation endpoint, models.
+- `backend/mentora/features/progress/` — progress summary endpoint.
+- `backend/mentora/main.py` — composition wiring.
+- `backend/tests/test_reviews_progress.py` — six API tests for S4-35/S4-28/S4-38 behaviour.
+
+These are unblock scaffolding for acceptance, not a claim that SCRUM-87/80/90 are Done.
+
+## Executed checks
 
 ```bash
+cd backend && uv run pytest -q
+cd backend && uv run ruff check . && uv run ruff format --check .
 uv run --project backend python backend/tests/e2e/browser_full_app.py
 ```
 
-Actual output:
+Actual results:
 
 ```text
-BLOCKED: missing real journeys for resources, reviews, progress, admin
-API present: {"resources": false, "reviews": false, "progress": false, "admin": false}
+54 passed, 1 warning in 27.20s
+All checks passed!
+47 files already formatted
+```
+
+Browser output:
+
+```text
+BLOCKED: missing browser journeys
+Missing backend: resources, admin
+Missing UI pages: resources, reviews, progress, admin
+REVIEW/PROGRESS API PASS: {"booking_id": "6c13ced7-4e62-4379-8c5a-7b680b77e4fc", "review_created": 201, "duplicate_review": 409, "reputation": {"mentor_id": "mentor-hao", "review_count": 1, "clarity": 5, "patience": 4, "punctuality": 3, "overall": 4}, "progress": {"role": "learner", "completed_sessions": 1, "study_hours": 1, "topics": ["S4-39 review and progress"], "revision_assets": 0, "scope": "own stored sessions only; confidence is not a mastery proof"}, "outsider_review": 404, "persisted_after_reload": true}
+API present: {"resources": false, "reviews": true, "progress": true, "admin": false}
 Page status: {"resources": 404, "reviews": 404, "progress": 404, "admin": 404}
 exit=2
 ```
 
-The browser loaded `/resources`, `/reviews`, `/progress` and `/admin`; all returned 404. `/openapi.json` contains none of the required resource, review, progress or admin paths. The screenshot is `blocked-app-routes.png`; raw status is `probe.json`.
+## Decisions and limitations
 
-## Blocked scenario contract
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
-
-The script is deliberately a dependency probe, not a fake journey. Before the real scenarios can be written, the dependency owners must agree:
-
-- Resource share/search/download/remove routes and selectors.
-- Review eligibility after completion, duplicate/ineligible response and aggregate refresh.
-- Progress metrics, empty state and privacy response.
-- Credential approval/rejection route, admin fixture and visibility change.
-- Report/moderation route, audit shape and catalogue-removal behavior.
-- Expected refresh persistence for each mutation.
-
-## Next action
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
-
-Escalate SCRUM-91 to Tri (S4-33/S4-34), Minh (S4-35/S4-36), Dat (S4-38) and Hao (integration). Replace the probe with real user journeys only after the routes exist, then run with learner A, learner B, mentor and admin accounts against the isolated database. SCRUM-91 remains Blocked; human PR approval is required.
+- One review per completed session; a second review is 409. There is no edit policy yet; the task requires an agreed decision before adding edits.
+- Reputation averages are derived from stored reviews; badge/Koban rules are not invented.
+- Progress counts only confirmed bookings with a completed workspace; cancelled sessions are excluded.
+- Review/progress are exercised through the real browser cookie/HTTP boundary, not through the missing UI screens.
+- Resources and administration remain blocked by S4-26/S4-27/S4-16/S4-36; no prototype is counted as evidence.
+- Human PR approval remains required. SCRUM-91 stays partial/blocked, not Done.
