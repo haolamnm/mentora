@@ -85,17 +85,16 @@ def test_supabase_links_an_existing_email_account(client, monkeypatch):
     monkeypatch.setattr(security, "supabase_user", lambda token: identity)
     headers = {"Authorization": "Bearer test-token"}
 
-    onboarded = client.post(
-        "/api/auth/onboarding",
-        headers=headers,
-        json={"role": "learner", "display_name": "Legacy Email"},
-    )
-    assert onboarded.status_code == 201
-    assert onboarded.json()["user"]["id"] == "legacy-email-user"
-
     active = client.get("/api/me", headers=headers)
     assert active.status_code == 200
     assert active.json()["id"] == "legacy-email-user"
+    assert active.json()["status"] == "active"
+
+    with db() as conn:
+        linked = conn.execute(
+            "SELECT auth_user_id FROM users WHERE id='legacy-email-user'"
+        ).fetchone()
+    assert linked["auth_user_id"] == "supabase-legacy-sub"
 
 
 def test_legacy_demo_session_still_works(client):

@@ -59,6 +59,27 @@ def current_user(
                 "SELECT u.* FROM users u WHERE u.auth_user_id=%s OR u.id=%s",
                 (claims["id"], claims["id"]),
             ).fetchone()
+            if not user and claims.get("email"):
+                # One-time migration link: a Supabase-verified Google email may
+                # already own a PA3/S4 app row created before Supabase Auth.
+                user = conn.execute(
+                    """SELECT * FROM users
+                    WHERE email IS NOT NULL AND lower(email)=lower(%s)""",
+                    (claims["email"],),
+                ).fetchone()
+                if user:
+                    if user["auth_user_id"] and user["auth_user_id"] != claims["id"]:
+                        raise HTTPException(
+                            409,
+                            "This email is already linked to another sign-in.",
+                        )
+                    conn.execute(
+                        "UPDATE users SET auth_user_id=%s WHERE id=%s",
+                        (claims["id"], user["id"]),
+                    )
+                    user = conn.execute(
+                        "SELECT * FROM users WHERE id=%s", (user["id"],)
+                    ).fetchone()
         if user:
             return user
         if request.url.path in ONBOARDING_PATHS:
