@@ -11,9 +11,12 @@ import pytest
 from psycopg import errors
 from psycopg.rows import dict_row
 
+ROOT = Path(__file__).resolve().parents[1]
 DSN = os.environ.get("MENTORA_TEST_DSN")
-MIG = Path(os.environ.get("MIGRATIONS_DIR", "backend/migrations"))
-REPO = Path(os.environ.get("REPOSITORY_PY", "backend/repository.py"))
+MIG = Path(os.environ.get("MIGRATIONS_DIR", ROOT / "migrations"))
+REPO = Path(
+    os.environ.get("REPOSITORY_PY", ROOT / "mentora/features/learning/repository.py")
+)
 FILES = [
     "001_baseline.sql",
     "002_learning.sql",
