@@ -1,7 +1,7 @@
 # Feature specification: course-resource upload and download (SCRUM-78)
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-Created 2026-11-16. Sprint 4 lane: SCRUM-78 (S4-26), FG9, UC-07. The task has two halves: a storage/validation half that needs no schema, and a catalogue/API half that waits for SCRUM-79 (S4-27, Dat). This document records both so the blocked work is explicit.
+Created 2026-11-16. Sprint 4 lane: SCRUM-78 (S4-26), FG9, UC-07. The task has two halves: a storage/validation half and a catalogue/API half. This document records both implementation halves and their boundary.
 
 ## Stories and acceptance
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
@@ -15,7 +15,7 @@ Acceptance for the storage half, covered by `backend/tests/test_resource_storage
 - Traversal names (`../`, `..\`, absolute paths, `C:` drive/ADS names, NUL) are rejected before any write; traversal-shaped read/delete keys return not-found rather than touching the filesystem.
 - Deleting an object makes it unreadable; deleting an already-missing valid key is a no-op.
 
-Acceptance that remains blocked on S4-27 (SCRUM-79), to be covered by HTTP tests once the table exists:
+The catalogue/API acceptance covered by the implementation and HTTP tests:
 
 - A mentor-owned upload persists metadata plus the storage key; a learner or an outsider cannot upload or list private rows.
 - A learner can list/download only active resources; a removed/hidden resource is not downloadable and its storage object is gone.
@@ -28,10 +28,10 @@ The adapter is a local-filesystem implementation behind a small interface; objec
 
 The browser UI (S4-34, Tri) and moderation decisions (S4-36) are separate lanes. This ticket must not invent moderation states beyond `active`, `hidden` and `removed`.
 
-## Proposed schema for S4-27 (SCRUM-79, Dat)
+## Implemented schema for S4-27 (SCRUM-79)
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-This is a proposal for the database owner; Dat may adjust names/types. The API code will follow the merged migration.
+The API follows the merged `009_resources.sql` migration.
 
 | Column | Type / rule |
 |---|---|

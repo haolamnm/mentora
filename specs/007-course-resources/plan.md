@@ -7,7 +7,7 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 | Half | Status | Depends on |
 |---|---|---|
 | Storage adapter, upload validation, unit tests, spec/plan/tasks | Implemented in this branch | None |
-| `resources` table, repository, service authorization, upload/list/download routes, HTTP tests | Blocked | SCRUM-79 (S4-27, Dat) |
+| `resources` table, repository, service authorization, upload/list/download/remove routes, HTTP tests | Implemented | SCRUM-79 schema alignment completed |
 
 ## Design
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
@@ -36,16 +36,21 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 
 `backend/tests/test_resource_storage.py` covers valid round-trip, opaque keys, distinct keys, PDF header with leading bytes, unsafe names, extension case, declared type, missing header, empty file, size limit, unknown/traversal read keys, delete idempotence and traversal delete keys. No database is touched, so these tests run in the existing pytest job (Supabase test DB) without a migration.
 
-The blocked HTTP tests will be added to `backend/tests/test_resources.py` after S4-27: upload/list/download, outsider upload, private download denied, oversize/type rejected, traversal filename, removed file unavailable, and one-row-per-upload persistence.
+HTTP tests in `backend/tests/test_resources.py` cover upload/list/download,
+outsider upload, invalid files, removed-file access and one-row-per-upload
+persistence.
 
 ## Rollout
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-No migration or configuration key is added in this branch. When S4-27 lands, add `MENTORA_RESOURCE_DIR` (default `backend/var/resources`, ignored by git) and wire the adapter in `main.py` with the repository/service. The local directory must be writable in the deployment environment; object storage is the documented next step, not a current claim.
+`009_resources.sql` adds the idempotent metadata table, indexes, constraints and
+RLS. `MENTORA_RESOURCE_DIR` defaults to `backend/var/resources` and the adapter
+is wired through `ResourceService`; object storage is the documented next step,
+not a current claim.
 
 ## Remaining risks
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-- The proposed schema may change when Dat owns S4-27; the adapter is independent, but the repository/API work must follow the merged migration.
+- The repository/API follows the merged `009_resources.sql` schema; the adapter remains independent so it can later be replaced by object storage.
 - A local directory does not survive a Vercel function filesystem; the course deployment must use a persistent volume or R2 before claiming upload works in production.
 - PDF header validation is not malware scanning; the UI must not claim files are virus-checked.

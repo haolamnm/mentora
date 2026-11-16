@@ -58,6 +58,20 @@ S4-15 review note: the existing save path was reviewed against these acceptance 
 
 POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
 
+## Course resources (FG9 / UC-07)
+
+`POST /api/resources` is a mentor-only multipart upload with `course_code`,
+`title`, `topic`, optional `week` (1–52), and `file`. Only PDF files with a
+valid header and size up to 50 MB are accepted. The mentor must have a
+published profile and the course must exist. The response returns metadata and
+never exposes the generated storage key or filesystem path.
+
+`GET /api/resources?course_code=cs162` lists active resources for signed-in
+learners; mentors also see their own hidden/removed rows. `GET
+/api/resources/{id}/download` streams only active resources. `DELETE
+/api/resources/{id}` is mentor-owner-only, marks the row removed for audit and
+deletes its storage object. Unknown, private or removed resources return 404.
+
 ## Consent / revision generation
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
