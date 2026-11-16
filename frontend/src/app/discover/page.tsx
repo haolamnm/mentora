@@ -7,10 +7,10 @@
  * There is no hard-coded mentor list. The query lives in the URL so a refresh or a
  * shared link re-runs the same stored-data search.
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import KeptPile from "@/components/discovery/KeptPile";
+import ConnectAction from "@/components/connections/ConnectAction";
+import RequestsPile from "@/components/discovery/RequestsPile";
 import MentorCard from "@/components/discovery/MentorCard";
 import NeedCard from "@/components/discovery/NeedCard";
 import styles from "@/components/discovery/discovery.module.css";
@@ -20,7 +20,8 @@ import {
   type DiscoveryQuery, type MentorResult,
 } from "@/lib/discovery-api";
 import { toMentorView } from "@/lib/mentor-preview";
-import { readKept, toKept, writeKept, type KeptMentor } from "@/lib/kept-mentors";
+import { connectionWith, requestConnection, type Connection } from "@/lib/connection-api";
+import { useConnections } from "@/lib/use-connections";
 import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 
 type Status = "loading" | "ready" | "error";
@@ -39,7 +40,6 @@ export default function DiscoverPage() {
   const [items, setItems] = useState<MentorResult[]>([]);
   const [total, setTotal] = useState(0);
   const [index, setIndex] = useState(0);
-  const [kept, setKept] = useState<KeptMentor[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
@@ -80,7 +80,6 @@ export default function DiscoverPage() {
     let alive = true;
     (async () => {
       const initial = queryFromSearch(location.search);
-      setKept(readKept());
       try {
         const session = await loadSession();
         if (!alive) return;
@@ -121,6 +120,9 @@ export default function DiscoverPage() {
   }
 
   const current = items[index] ?? null;
+  const connections = useConnections(user?.id);
+  const me = user ? { id: user.id, name: user.name, avatar_url: null } : null;
+  const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
 
   // If the deck was briefly replaced by a loading card, give keyboard focus back to it.
   const deckFocused = useRef(false);
@@ -155,26 +157,26 @@ export default function DiscoverPage() {
 
   function skip(motion: Throw = {}) { if (current && !leaving) advance("left", 1, motion.from, motion.velocity, motion.fromTop); }
 
-  function keep(motion: Throw = {}) {
+  /** Right swipe: ask this mentor to connect. Booking opens once they accept. */
+  function connect(motion: Throw = {}) {
     if (!current || !query || leaving) return;
-    if (!kept.some(item => item.user_id === current.user_id)) {
-      const next = [toKept(current, bookingHref(current, query)), ...kept];
-      setKept(next); writeKept(next);
+    const existing = connectionWith(connections.items, current.user_id);
+    if (canBook && me && (!existing || existing.status === "declined")) {
+      const mentor = { id: current.user_id, name: current.name, avatar_url: current.avatar_url ?? null };
+      requestConnection(me, mentor, query.goal, query.course, connections.sample)
+        .then(next => { upsert(next); setAnnouncement(`Request sent to ${current.name}. You can book once they accept.`); })
+        .catch(e => setError((e as Error).message));
     }
     advance("right", 1, motion.from, motion.velocity, motion.fromTop);
   }
 
   function back() { if (index > 0 && !leaving) advance("left", -1); }
 
-  function removeKept(id: string) {
-    const next = kept.filter(item => item.user_id !== id);
-    setKept(next); writeKept(next);
-  }
 
   function onDeckKey(event: React.KeyboardEvent) {
     if (event.target !== deckRef.current) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); skip(); }
-    if (event.key === "ArrowRight") { event.preventDefault(); keep(); }
+    if (event.key === "ArrowRight") { event.preventDefault(); connect(); }
   }
 
   // Hold the card with a finger, pen or mouse and throw it.
@@ -205,7 +207,7 @@ export default function DiscoverPage() {
     const flicked = Math.abs(velocity.x) > FLICK_SPEED && Math.abs(drag.x) > 30 && Math.sign(velocity.x) === Math.sign(drag.x);
     const motion = { from: { x: drag.x, y: drag.y }, velocity, fromTop: held.fromTop };
     if (drag.x <= -THROW_DISTANCE || (flicked && drag.x < 0)) skip(motion);
-    else if (drag.x >= THROW_DISTANCE || (flicked && drag.x > 0)) keep(motion);
+    else if (drag.x >= THROW_DISTANCE || (flicked && drag.x > 0)) connect(motion);
     else setDrag(null); // springs back to the deck
   }
   function onPointerCancel() { grab.current = null; setDrag(null); }
@@ -272,7 +274,7 @@ export default function DiscoverPage() {
                     className={styles.deck}
                     tabIndex={0}
                     aria-roledescription="mentor deck"
-                    aria-label={`${current.name}, mentor ${index + 1} of ${total}. Left arrow skips, right arrow keeps for later.`}
+                    aria-label={`${current.name}, mentor ${index + 1} of ${total}. Left arrow skips, right arrow asks to connect.`}
                     onKeyDown={onDeckKey}
                     onFocus={() => { deckFocused.current = true; }}
                     onBlur={event => { if (event.relatedTarget) deckFocused.current = false; }}
@@ -289,22 +291,34 @@ export default function DiscoverPage() {
                       onPointerCancel={onPointerCancel}
                     >
                       {dx < 0 && <span className={`${styles.stamp} ${styles.stampSkip}`} style={{ opacity: stampOpacity }} aria-hidden="true">Skip</span>}
-                      {dx > 0 && <span className={`${styles.stamp} ${styles.stampKeep}`} style={{ opacity: stampOpacity }} aria-hidden="true">Keep</span>}
+                      {dx > 0 && <span className={`${styles.stamp} ${styles.stampKeep}`} style={{ opacity: stampOpacity }} aria-hidden="true">{canBook ? "Connect" : "Next"}</span>}
                       <MentorCard mentor={toMentorView(current)} query={query} />
                     </div>
                   </div>
 
                   <div className={styles.deckActions}>
                     <button type="button" onClick={() => skip()} disabled={leaving}>Skip <kbd aria-hidden="true">←</kbd></button>
-                    <button type="button" onClick={() => keep()} disabled={leaving}>Keep for later <kbd aria-hidden="true">→</kbd></button>
-                    {!canBook ? (
-                      <p className={styles.hint}>Only learner accounts can book sessions.</p>
-                    ) : current.available_slots === 0 ? (
-                      <button type="button" className={styles.primary} disabled>No open times right now</button>
+                    {!canBook || !me ? (
+                      <>
+                        <button type="button" onClick={() => connect()} disabled={leaving}>Next <kbd aria-hidden="true">→</kbd></button>
+                        <p className={styles.hint}>Only learner accounts can ask mentors to connect.</p>
+                      </>
                     ) : (
-                      <Link className={`${styles.button} ${styles.primary}`} href={bookingHref(current, query)}>
-                        Book a time with {current.name}
-                      </Link>
+                      <>
+                        <button type="button" onClick={() => connect()} disabled={leaving}>{connectionWith(connections.items, current.user_id)?.status === "pending" || connectionWith(connections.items, current.user_id)?.status === "accepted" ? "Next" : "Connect"} <kbd aria-hidden="true">→</kbd></button>
+                        <ConnectAction
+                          key={current.user_id}
+                          me={me}
+                          mentor={{ id: current.user_id, name: current.name, avatar_url: current.avatar_url ?? null }}
+                          connection={connectionWith(connections.items, current.user_id)}
+                          sample={connections.sample}
+                          message={query.goal}
+                          course={query.course}
+                          onChange={next => { upsert(next); setAnnouncement(`Request sent to ${current.name}. You can book once they accept.`); }}
+                          className={`${styles.button} ${styles.primary}`}
+                          bookHref={bookingHref(current, query)}
+                        />
+                      </>
                     )}
                   </div>
                   {index > 0 && <button type="button" className={styles.backLink} onClick={back}>Back to the previous mentor</button>}
@@ -315,13 +329,13 @@ export default function DiscoverPage() {
               ) : (
                 <div className={styles.state} data-testid="deck-end">
                   <h2>You have seen everyone for this</h2>
-                  <p>{kept.length ? "Your kept mentors are waiting on the right. Book one, or go through the deck again." : "Go through the deck again, or describe what you need in other words."}</p>
+                  <p>{connections.items.length ? "Your requests are on the right. You can book a mentor once they accept." : "Go through the deck again, or describe what you need in other words."}</p>
                   <button onClick={() => { setIndex(0); setAnnouncement(`Mentor 1 of ${total}: ${items[0]?.name}.`); }}>Go through again</button>
                 </div>
               )}
             </section>
 
-            <KeptPile kept={kept} canBook={canBook} onRemove={removeKept} />
+            {canBook && <RequestsPile items={connections.items} sample={connections.sample} onRemoved={gone => connections.setItems(list => list.filter(c => c.id !== gone.id))} />}
           </div>
         ))}
       </div>

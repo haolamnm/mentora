@@ -118,3 +118,14 @@
 .history summary{cursor:pointer;font-weight:700;font-size:14px}
 @media(max-width:600px){.publishRow{grid-template-columns:1fr}.mentorContext{padding:16px}}
 .bookings>.empty{margin-top:16px}
+
+/* Connect-first gate (spec 005) */
+.gate{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#FFFBEA;border:1.5px solid var(--ink,#18223B);border-radius:3px;padding:20px 22px;margin:0 0 24px}
+.gate h2{font-size:19px;margin:0 0 6px;letter-spacing:-.015em}
+.gate p{margin:0;max-width:62ch;color:var(--muted,#5B6680)}
+.gate > div:first-child{flex:1 1 360px}
+.gateNote{margin-top:8px!important;font-size:13px}
+.gateActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gateActions .primary{width:auto;margin:0;padding:11px 18px;text-decoration:none}
+.gateActions .primary:disabled{opacity:.8;cursor:default;background:#5B6680;border-color:#5B6680}
+.gateActions .secondary{margin:0}

@@ -154,3 +154,9 @@
   .deckActions .primary{flex-basis:100%;margin-left:0}
   .page kbd{display:none}
 }
+
+/* Connection requests (spec 005) */
+.req_pending{color:var(--muted)}
+.req_accepted{color:var(--ok)!important;font-weight:700}
+.req_declined{color:var(--danger)!important}
+.pileNote a{color:var(--pen);font-weight:700}

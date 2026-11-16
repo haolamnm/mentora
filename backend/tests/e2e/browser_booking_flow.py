@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import psycopg
+from connections_seed import accept_connections
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 BASE = os.getenv("MENTORA_E2E_BASE", "http://127.0.0.1:3039")
@@ -64,7 +65,12 @@ def seed():
 
 
 def signed_in(browser: Browser, account: str, path: str, errors: list) -> Page:
-    page = browser.new_context(viewport={"width": 1440, "height": 1000}).new_page()
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    # Spec 005: both demo learners are connected with Hao; the quiet mentor is not.
+    accept_connections(
+        context, [("learner-tri", "mentor-hao"), ("learner-minh", "mentor-hao")]
+    )
+    page = context.new_page()
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(BASE + "/login?next=" + quote(path, safe=""))
     page.get_by_role("group", name="Local demo accounts").get_by_role(
@@ -116,7 +122,7 @@ def run():
         assert "Hao" not in (slots.first.text_content() or ""), (
             "focused view should not repeat the mentor"
         )
-        tri.get_by_role("button", name="Show all mentors").click()
+        tri.get_by_role("button", name="Show all my mentors").click()
         tri.get_by_role("button", name="Only Hao Lam").click()
         print("ok  mentor context, course and topic carried from discovery")
 
@@ -193,19 +199,19 @@ def run():
         expect(taken).to_have_attribute("data-state", "available")
         print("ok  cancel frees the time for others and stays in history")
 
-        # 7. Recovery: mentor without open times, and a removed profile.
+        # 7. Not connected: times and the booking form stay hidden; removed profile.
         tri.goto(BASE + f"/booking?mentor={QUIET}")
-        empty = tri.get_by_test_id("no-open-times")
-        expect(empty).to_contain_text("Quiet Mentor has no open times right now.")
-        empty.get_by_role("button", name="Show all mentors’ times").click()
-        expect(tri.get_by_test_id("slot").first).to_be_visible()
+        gate = tri.get_by_test_id("connect-gate")
+        expect(gate).to_contain_text("Connect with Quiet Mentor first")
+        expect(tri.get_by_test_id("slot")).to_have_count(0)
+        expect(tri.get_by_role("button", name="Confirm booking")).to_have_count(0)
         tri.goto(BASE + "/booking?mentor=no-such-mentor")
         expect(tri.get_by_test_id("mentor-missing")).to_contain_text(
             "no longer available"
         )
         expect(tri.get_by_test_id("slot").first).to_be_visible()
         tri.screenshot(path=str(OUT / "booking-mentor-missing.png"), full_page=True)
-        print("ok  no open times and removed profile recover visibly")
+        print("ok  unconnected mentor is gated; removed profile recovers visibly")
 
         # 8. Mentor publishes a 90-minute slot with the duration control.
         hao = signed_in(browser, "Hao Lam (demo)", "/booking", errors)
