@@ -31,7 +31,7 @@ export default function Home() {
     { num: "1", title: "Discover & Match Cards", route: "/discover", desc: "Tinder-style mutual compatibility matching (94% fit)" },
     { num: "2", title: "Mentor Scope Portfolio", route: "/profile", desc: "LinkedIn-style showcase with explicit Can-Teach boundaries" },
     { num: "3", title: "Smart Booking Matrix", route: "/booking", desc: "10-minute conflict-free lock hold & Study Brief" },
-    { num: "4", title: "Private Study Room", route: "/study-room", desc: "Split-pane video + Markdown & C++ with 0% recording" },
+    { num: "4", title: "Private Study Room", route: "/study-room", desc: "Split-pane notes, whiteboard and Markdown revision" },
     { num: "5", title: "Post-Session Synthesis", route: "/post-session", desc: "Meowtor 3-day action plan & 3D active-recall flashcards" },
   ];
 
@@ -185,7 +185,7 @@ export default function Home() {
               <div className="mt-3.5 p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-bold text-slate-900">Saturday, Oct 24 • 14:00 - 15:00 (60 mins)</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Location: Google Meet (Private, 0% Audio Recording) • 0 VND</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Location: Mentora study room (no audio/video capture) • 0 VND</div>
                 </div>
                 <Link
                   href="/booking"
