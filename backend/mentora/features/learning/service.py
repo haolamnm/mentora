@@ -38,34 +38,16 @@ class LearningService:
             )
         return workspace
 
-    def discover(
-        self,
-        user,
-        course,
-        subject,
-        level,
-        goal,
-        limit,
-        offset,
-        min_rating=0,
-        available=False,
-    ):
+    def discover(self, user, course, subject, level, goal, limit, offset):
         with self.transaction(user) as conn:
             rows = LearningRepository(conn).mentors(
-                course.casefold(),
-                subject.casefold(),
-                level,
-                min_rating,
-                available,
-                limit,
-                offset,
+                course.casefold(), subject.casefold(), level
             )
-        total = rows[0]["total"] if rows else 0
         ranked = [self.strategy.rank(row, course, goal) for row in rows]
         ranked.sort(key=lambda row: (-row["match"]["score"], row["user_id"]))
         return {
-            "items": ranked,
-            "total": total,
+            "items": ranked[offset : offset + limit],
+            "total": len(ranked),
             "limit": limit,
             "offset": offset,
             "strategy": self.strategy.name,

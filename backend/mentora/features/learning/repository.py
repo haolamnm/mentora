@@ -9,42 +9,18 @@ class LearningRepository:
     def __init__(self, conn):
         self.conn = conn
 
-    def mentors(
-        self,
-        course="",
-        subject="",
-        level="",
-        min_rating=0,
-        available_only=False,
-        limit=20,
-        offset=0,
-    ):
-        where = ["p.published", "u.role='mentor'"]
-        params = []
-        for column, value in (("courses", course), ("subjects", subject)):
-            if value:
-                where.append(f"%s=ANY(p.{column})")
-                params.append(value)
-        if level:
-            where.append("lower(p.school_level)=lower(%s)")
-            params.append(level)
-        if min_rating:
-            where.append("p.rating_avg >= %s")
-            params.append(min_rating)
-        if available_only:
-            where.append("mentor_open_slot_count(p.user_id) > 0")
-        query = f"""
+    def mentors(self, course="", subject="", level=""):
+        return self.conn.execute(
+            """
             SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              p.course_code, p.hourly_rate, p.rating_avg, p.is_verified,
-              mentor_open_slot_count(p.user_id) AS available_slots,
-              count(*) OVER()::int AS total
+              mentor_open_slot_count(p.user_id) AS available_slots
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
-            WHERE {" AND ".join(where)}
-            ORDER BY p.rating_avg DESC, p.user_id
-            LIMIT %s OFFSET %s
-        """
-        params.extend((limit, offset))
-        return self.conn.execute(query, params).fetchall()
+            WHERE p.published AND u.role='mentor'
+              AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
+              AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
+            """,
+            (course, course, subject, subject, level, level),
+        ).fetchall()
 
     def save_profile(self, user_id, profile):
         return self.conn.execute(
