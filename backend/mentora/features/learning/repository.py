@@ -28,7 +28,9 @@ class LearningRepository:
     def owner_profile(self, user_id):
         """The mentor's own row, published or not (RLS: own row only)."""
         return self.conn.execute(
-            "SELECT * FROM mentor_profiles WHERE user_id=%s", (user_id,)
+            """SELECT user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope
+            FROM mentor_profiles WHERE user_id=%s""",
+            (user_id,),
         ).fetchone()
 
     def public_profile(self, mentor_id):
@@ -75,7 +77,7 @@ class LearningRepository:
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
             school_level=excluded.school_level,published=excluded.published,
             teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope
-            RETURNING *""",
+            RETURNING user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope""",
             (
                 user_id,
                 profile.bio,
