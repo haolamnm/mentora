@@ -75,7 +75,7 @@ def auth_router(service: AuthService) -> APIRouter:
         set_session_cookie(response, result["token"])
         return response
 
-    @router.post("/auth/onboarding")
+    @router.post("/auth/onboarding", status_code=201)
     def onboarding(
         body: OnboardingInput,
         response: Response,

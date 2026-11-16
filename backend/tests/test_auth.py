@@ -318,6 +318,7 @@ def test_providers_endpoint_reflects_demo_flag(client):
         "google_enabled": False,
         "demo_enabled": True,
         "dispute_url": None,
+        "supabase_google_enabled": False,
     }
     login(client)
     assert client.get("/api/me").json()["status"] == "active"

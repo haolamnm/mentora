@@ -30,7 +30,7 @@ def test_supabase_user_is_pending_until_onboarding(client, monkeypatch):
         headers=headers,
         json={"role": "learner", "display_name": "Supabase Student"},
     )
-    assert onboarded.status_code == 200
+    assert onboarded.status_code == 201
     body = onboarded.json()
     assert body["user"]["id"] == SUPABASE_USER["id"]
     assert body["user"]["status"] == "active"
@@ -61,7 +61,7 @@ def test_supabase_onboarding_is_idempotent(client, monkeypatch):
         headers=headers,
         json={"role": "learner", "display_name": "Supabase Student"},
     )
-    assert first.status_code == 200
+    assert first.status_code == 201
     second = client.post(
         "/api/auth/onboarding",
         headers=headers,
@@ -90,7 +90,7 @@ def test_supabase_links_an_existing_email_account(client, monkeypatch):
         headers=headers,
         json={"role": "learner", "display_name": "Legacy Email"},
     )
-    assert onboarded.status_code == 200
+    assert onboarded.status_code == 201
     assert onboarded.json()["user"]["id"] == "legacy-email-user"
 
     active = client.get("/api/me", headers=headers)
