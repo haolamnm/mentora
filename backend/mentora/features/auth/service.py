@@ -171,8 +171,23 @@ class AuthService:
         name = (display_name or identity["name"]).strip()[:80] or "New user"
         with self.db() as conn:
             repo = AuthRepository(conn)
-            if repo.user(identity["id"]):
+            if repo.user_by_auth_id(identity["id"]):
                 fail(409, "already_onboarded", "This account is already set up.")
+            if identity["email"]:
+                existing = repo.user_by_email(identity["email"])
+                if existing:
+                    if (
+                        existing["auth_user_id"]
+                        and existing["auth_user_id"] != identity["id"]
+                    ):
+                        fail(
+                            409,
+                            "account_exists",
+                            "This email is already linked to another sign-in.",
+                        )
+                    repo.link_auth_user(existing["id"], identity["id"])
+                    linked = repo.user_by_auth_id(identity["id"])
+                    return {"user": self.public_user(linked)}
             try:
                 user = repo.create_user_with_id(
                     identity["id"], name, role, identity["email"] or None

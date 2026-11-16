@@ -56,7 +56,8 @@ def current_user(
         claims = supabase_user(token)
         with db() as conn:
             user = conn.execute(
-                "SELECT u.* FROM users u WHERE u.id=%s", (claims["id"],)
+                "SELECT u.* FROM users u WHERE u.auth_user_id=%s OR u.id=%s",
+                (claims["id"], claims["id"]),
             ).fetchone()
         if user:
             return user
