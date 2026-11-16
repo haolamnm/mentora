@@ -127,6 +127,31 @@ class LearningService:
                 )
             return LearningRepository(conn).ensure_workspace(booking_id)
 
+    def save_brief(self, booking_id, user, body):
+        """Learner-owned pre-session brief; stored without any AI call so it never blocks booking."""
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            booking = repo.booking(booking_id, user["id"], lock=True)
+            if not booking:
+                fail(404, "booking_not_found", "Booking not found.")
+            if booking["learner_id"] != user["id"]:
+                fail(403, "learner_required", "Only the learner can edit the brief.")
+            if booking["status"] != "confirmed":
+                fail(
+                    409, "booking_cancelled", "A cancelled booking cannot take a brief."
+                )
+            return repo.save_brief(booking_id, user["id"], body)
+
+    def read_brief(self, booking_id, user):
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            if not repo.booking(booking_id, user["id"]):
+                fail(404, "booking_not_found", "Booking not found.")
+            brief = repo.brief(booking_id)
+            if not brief:
+                fail(404, "brief_not_found", "No pre-session brief yet.")
+            return brief
+
     @staticmethod
     def snapshot(repo, workspace):
         saved = repo.latest(workspace["id"], workspace["current_version"])

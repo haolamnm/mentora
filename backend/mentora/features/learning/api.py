@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, Query
 
 from mentora.core.security import current_user
 from mentora.features.learning.models import (
+    BriefInput,
+    BriefRecord,
     ConsentInput,
     ConsentResult,
     CredentialInput,
@@ -64,6 +66,14 @@ def learning_router(service: LearningService) -> APIRouter:
     @router.post("/bookings/{booking_id}/workspace", response_model=WorkspaceRecord)
     def open_workspace(booking_id: str, user=Depends(current_user)):
         return service.open_booking(booking_id, user)
+
+    @router.put("/bookings/{booking_id}/brief", response_model=BriefRecord)
+    def save_brief(booking_id: str, body: BriefInput, user=Depends(current_user)):
+        return service.save_brief(booking_id, user, body)
+
+    @router.get("/bookings/{booking_id}/brief", response_model=BriefRecord)
+    def read_brief(booking_id: str, user=Depends(current_user)):
+        return service.read_brief(booking_id, user)
 
     @router.get("/workspaces/{workspace_id}", response_model=WorkspaceSnapshot)
     def read_workspace(workspace_id: str, user=Depends(current_user)):
