@@ -13,7 +13,12 @@ from psycopg import errors
 
 DSN = os.environ.get("MENTORA_TEST_DSN")
 MIG = Path(os.environ.get("MIGRATIONS_DIR", "backend/migrations"))
-FILES = ["001_baseline.sql", "002_learning.sql", "003_profiles_catalogue.sql", "004_workspace_integrity.sql"]
+FILES = [
+    "001_baseline.sql",
+    "002_learning.sql",
+    "003_profiles_catalogue.sql",
+    "004_workspace_integrity.sql",
+]
 SHA = "a" * 64
 
 pytestmark = pytest.mark.skipif(not DSN, reason="MENTORA_TEST_DSN not set")
@@ -25,12 +30,25 @@ def _apply(conn, names):
 
 
 def _seed(conn):
-    for u in [("l1", "L1", "learner"), ("l2", "L2", "learner"), ("m1", "M1", "mentor"), ("o1", "Outsider", "learner")]:
+    for u in [
+        ("l1", "L1", "learner"),
+        ("l2", "L2", "learner"),
+        ("m1", "M1", "mentor"),
+        ("o1", "Outsider", "learner"),
+    ]:
         conn.execute("INSERT INTO users VALUES (%s,%s,%s)", u)
-    conn.execute("INSERT INTO slots(id,mentor_id,starts_at,ends_at) VALUES ('s1','m1',now()+interval '1 day',now()+interval '1 day 1 hour')")
-    conn.execute("INSERT INTO slots(id,mentor_id,starts_at,ends_at) VALUES ('s2','m1',now()+interval '2 day',now()+interval '2 day 1 hour')")
-    conn.execute("INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic) VALUES ('b1','s1','l1','m1','AVL trees')")
-    conn.execute("INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic) VALUES ('b2','s2','l2','m1','Calculus')")
+    conn.execute(
+        "INSERT INTO slots(id,mentor_id,starts_at,ends_at) VALUES ('s1','m1',now()+interval '1 day',now()+interval '1 day 1 hour')"
+    )
+    conn.execute(
+        "INSERT INTO slots(id,mentor_id,starts_at,ends_at) VALUES ('s2','m1',now()+interval '2 day',now()+interval '2 day 1 hour')"
+    )
+    conn.execute(
+        "INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic) VALUES ('b1','s1','l1','m1','AVL trees')"
+    )
+    conn.execute(
+        "INSERT INTO bookings(id,slot_id,learner_id,mentor_id,topic) VALUES ('b2','s2','l2','m1','Calculus')"
+    )
 
 
 @pytest.fixture()
@@ -50,9 +68,13 @@ def seeded(db):
     _apply(db, FILES)
     _seed(db)
     db.execute("INSERT INTO workspaces(id,booking_id) VALUES ('w1','b1'),('w2','b2')")
-    db.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',1,'n','l1')")
+    db.execute(
+        "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',1,'n','l1')"
+    )
     db.execute("UPDATE workspaces SET current_version=1 WHERE id='w1'")
-    db.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w2',1,'n','l2')")
+    db.execute(
+        "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w2',1,'n','l2')"
+    )
     db.execute("UPDATE workspaces SET current_version=1 WHERE id='w2'")
     return db
 
@@ -73,8 +95,13 @@ def test_migration_preserves_pa3_and_002_data(db):
     _apply(db, FILES[:3])
     _seed(db)
     db.execute("INSERT INTO workspaces(id,booking_id) VALUES ('w1','b1')")
-    db.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',1,'keep','l1')")
-    before = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ["users", "slots", "bookings", "workspaces", "workspace_versions"]}
+    db.execute(
+        "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',1,'keep','l1')"
+    )
+    before = {
+        t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+        for t in ["users", "slots", "bookings", "workspaces", "workspace_versions"]
+    }
     _apply(db, FILES[3:])
     after = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in before}
     assert before == after
@@ -88,7 +115,9 @@ def test_one_workspace_per_booking(seeded):
 
 def test_version_must_be_next(seeded):
     with pytest.raises(errors.CheckViolation):
-        seeded.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',3,'skip','l1')")
+        seeded.execute(
+            "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',3,'skip','l1')"
+        )
 
 
 def test_current_version_must_match_stored_version(seeded):
@@ -156,22 +185,34 @@ def test_outsider_reads_denied(seeded):
 
 def test_participant_sees_only_own_workspace(seeded):
     as_user(seeded, "l1")
-    assert [r[0] for r in seeded.execute("SELECT id FROM workspaces").fetchall()] == ["w1"]
+    assert [r[0] for r in seeded.execute("SELECT id FROM workspaces").fetchall()] == [
+        "w1"
+    ]
     as_user(seeded, "m1")
-    assert sorted(r[0] for r in seeded.execute("SELECT id FROM workspaces").fetchall()) == ["w1", "w2"]
+    assert sorted(
+        r[0] for r in seeded.execute("SELECT id FROM workspaces").fetchall()
+    ) == ["w1", "w2"]
 
 
 def test_outsider_writes_denied_by_rls(seeded):
     # Trigger disabled so the RLS WITH CHECK policy is what rejects the write.
-    seeded.execute("ALTER TABLE workspace_versions DISABLE TRIGGER workspace_versions_next")
+    seeded.execute(
+        "ALTER TABLE workspace_versions DISABLE TRIGGER workspace_versions_next"
+    )
     as_user(seeded, "o1")
     with pytest.raises(errors.InsufficientPrivilege):
-        seeded.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',2,'x','o1')")
+        seeded.execute(
+            "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',2,'x','o1')"
+        )
     with pytest.raises(errors.InsufficientPrivilege):
-        seeded.execute("INSERT INTO workspace_consents(workspace_id,user_id,allowed) VALUES ('w1','o1',true)")
+        seeded.execute(
+            "INSERT INTO workspace_consents(workspace_id,user_id,allowed) VALUES ('w1','o1',true)"
+        )
 
 
 def test_outsider_writes_denied_with_trigger_enabled(seeded):
     as_user(seeded, "o1")
     with pytest.raises((errors.InsufficientPrivilege, errors.CheckViolation)):
-        seeded.execute("INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',2,'x','o1')")
+        seeded.execute(
+            "INSERT INTO workspace_versions(workspace_id,version,notes,author_id) VALUES ('w1',2,'x','o1')"
+        )

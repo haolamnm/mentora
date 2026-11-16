@@ -38,7 +38,18 @@ class LearningService:
             )
         return workspace
 
-    def discover(self, user, course, subject, level, goal, limit, offset, available_after=None, available_before=None):
+    def discover(
+        self,
+        user,
+        course,
+        subject,
+        level,
+        goal,
+        limit,
+        offset,
+        available_after=None,
+        available_before=None,
+    ):
         with self.transaction(user) as conn:
             rows, total = LearningRepository(conn).mentors(
                 course=course,

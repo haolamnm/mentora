@@ -19,8 +19,17 @@ class LearningRepository:
     def __init__(self, conn):
         self.conn = conn
 
-    def mentors(self, course="", subject="", level="", available_after=None,
-                available_before=None, min_rating=None, limit=20, offset=0):
+    def mentors(
+        self,
+        course="",
+        subject="",
+        level="",
+        available_after=None,
+        available_before=None,
+        min_rating=None,
+        limit=20,
+        offset=0,
+    ):
         """Visible mentors with at least one open slot in the optional window.
 
         Order: most open slots in the window first, then user_id (deterministic).
@@ -28,20 +37,30 @@ class LearningRepository:
         """
         if min_rating is not None:
             # Ratings come from the reviews table (S4-27, not yet migrated); never invent one.
-            raise NotImplementedError("rating filter is blocked on S4-27 (reviews table)")
+            raise NotImplementedError(
+                "rating filter is blocked on S4-27 (reviews table)"
+            )
         params = {
-            "course": course.strip().casefold(), "subject": subject.strip().casefold(),
-            "level": level.strip().casefold(), "after": available_after,
+            "course": course.strip().casefold(),
+            "subject": subject.strip().casefold(),
+            "level": level.strip().casefold(),
+            "after": available_after,
             "before": available_before,
         }
-        total = self.conn.execute(f"SELECT count(*) AS n {self.MENTOR_FILTER}", params).fetchone()["n"]
+        total = self.conn.execute(
+            f"SELECT count(*) AS n {self.MENTOR_FILTER}", params
+        ).fetchone()["n"]
         rows = self.conn.execute(
             f"""SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
             p.teaching_scope, p.out_of_scope,
             mentor_open_slot_count(p.user_id, %(after)s::timestamptz, %(before)s::timestamptz) AS available_slots
             {self.MENTOR_FILTER} ORDER BY available_slots DESC, p.user_id
             LIMIT %(limit)s OFFSET %(offset)s""",
-            {**params, "limit": max(1, min(int(limit), self.MAX_PAGE)), "offset": max(0, int(offset))},
+            {
+                **params,
+                "limit": max(1, min(int(limit), self.MAX_PAGE)),
+                "offset": max(0, int(offset)),
+            },
         ).fetchall()
         return rows, total
 
