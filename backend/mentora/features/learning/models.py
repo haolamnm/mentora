@@ -17,6 +17,8 @@ class MentorProfile(Contract):
     subjects: list[str] = Field(default_factory=list, max_length=20)
     school_level: str = Field(default="", max_length=80)
     published: bool = False
+    teaching_scope: list[str] = Field(default_factory=list, max_length=20)
+    out_of_scope: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator("courses", "subjects")
     @classmethod
@@ -24,6 +26,13 @@ class MentorProfile(Contract):
         if any(not value.strip() or len(value) > 100 for value in values):
             raise ValueError("Tags must contain 1–100 characters.")
         return sorted({value.strip().casefold() for value in values})
+
+    @field_validator("teaching_scope", "out_of_scope")
+    @classmethod
+    def valid_scope(cls, values):
+        if any(not value.strip() or len(value) > 200 for value in values):
+            raise ValueError("Scope entries must contain 1–200 characters.")
+        return [value.strip() for value in values]
 
 
 class Point(Contract):
@@ -128,6 +137,8 @@ class MentorResult(Contract):
     courses: list[str]
     subjects: list[str]
     school_level: str
+    teaching_scope: list[str]
+    out_of_scope: list[str]
     available_slots: int
     match: Relevance
 

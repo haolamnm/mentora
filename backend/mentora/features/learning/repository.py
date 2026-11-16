@@ -6,28 +6,52 @@ from psycopg.types.json import Jsonb
 
 
 class LearningRepository:
+    MENTOR_FILTER = """
+        FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+        WHERE p.published AND u.role='mentor'
+          AND (%(course)s='' OR %(course)s=ANY(p.courses))
+          AND (%(subject)s='' OR %(subject)s=ANY(p.subjects))
+          AND (%(level)s='' OR lower(p.school_level)=%(level)s)
+          AND mentor_open_slot_count(p.user_id, %(after)s::timestamptz, %(before)s::timestamptz) > 0
+    """
+    MAX_PAGE = 50
+
     def __init__(self, conn):
         self.conn = conn
 
-    def mentors(self, course="", subject="", level=""):
-        return self.conn.execute(
-            """
-            SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              mentor_open_slot_count(p.user_id) AS available_slots
-            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
-            WHERE p.published AND u.role='mentor'
-              AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
-              AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
-            """,
-            (course, course, subject, subject, level, level),
+    def mentors(self, course="", subject="", level="", available_after=None,
+                available_before=None, min_rating=None, limit=20, offset=0):
+        """Visible mentors with at least one open slot in the optional window.
+
+        Order: most open slots in the window first, then user_id (deterministic).
+        Pagination: limit clamped to 1..MAX_PAGE, offset >= 0. SQL is fully parameterized.
+        """
+        if min_rating is not None:
+            # Ratings come from the reviews table (S4-27, not yet migrated); never invent one.
+            raise NotImplementedError("rating filter is blocked on S4-27 (reviews table)")
+        params = {
+            "course": course.strip().casefold(), "subject": subject.strip().casefold(),
+            "level": level.strip().casefold(), "after": available_after,
+            "before": available_before,
+        }
+        total = self.conn.execute(f"SELECT count(*) AS n {self.MENTOR_FILTER}", params).fetchone()["n"]
+        rows = self.conn.execute(
+            f"""SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
+            p.teaching_scope, p.out_of_scope,
+            mentor_open_slot_count(p.user_id, %(after)s::timestamptz, %(before)s::timestamptz) AS available_slots
+            {self.MENTOR_FILTER} ORDER BY available_slots DESC, p.user_id
+            LIMIT %(limit)s OFFSET %(offset)s""",
+            {**params, "limit": max(1, min(int(limit), self.MAX_PAGE)), "offset": max(0, int(offset))},
         ).fetchall()
+        return rows, total
 
     def save_profile(self, user_id, profile):
         return self.conn.execute(
-            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
-            VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
-            school_level=excluded.school_level,published=excluded.published RETURNING *""",
+            school_level=excluded.school_level,published=excluded.published,
+            teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope RETURNING *""",
             (
                 user_id,
                 profile.bio,
@@ -35,6 +59,8 @@ class LearningRepository:
                 profile.subjects,
                 profile.school_level,
                 profile.published,
+                profile.teaching_scope,
+                profile.out_of_scope,
             ),
         ).fetchone()
 

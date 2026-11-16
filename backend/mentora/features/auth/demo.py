@@ -7,6 +7,7 @@ ACCOUNTS = [
     ("learner-tri", "Anh Tri (demo)", "learner"),
     ("learner-minh", "Minh Tran (demo)", "learner"),
     ("mentor-hao", "Hao Lam (demo)", "mentor"),
+    ("admin-demo", "Admin (demo)", "admin"),
 ]
 
 

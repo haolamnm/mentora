@@ -2,7 +2,9 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from helpers import book, first_slot, login
@@ -255,3 +257,118 @@ def test_demo_login_disabled(client):
         )
     finally:
         settings.demo_auth = True
+
+
+# --- S4 / UC-03 Booking Database Invariants & Edge Cases ---
+
+
+def test_timezone_normalization_and_calendar(client):
+    """Slots published with non-UTC offsets (+07:00) normalize cleanly to UTC."""
+    login(client, "mentor-hao")
+    tz_hcm = timezone(timedelta(hours=7))
+    local_start = (datetime.now(tz_hcm) + timedelta(days=25)).replace(
+        hour=14, minute=0, second=0, microsecond=0
+    )
+    expected_utc = local_start.astimezone(timezone.utc)
+
+    created = client.post(
+        "/api/slots",
+        json={"starts_at": local_start.isoformat(), "duration_minutes": 60},
+    )
+    assert created.status_code == 201, created.text
+    slot_id = created.json()["id"]
+
+    # Attempting to publish the exact same instant in UTC must conflict (409).
+    dup_utc = client.post(
+        "/api/slots",
+        json={"starts_at": expected_utc.isoformat(), "duration_minutes": 60},
+    )
+    assert dup_utc.status_code == 409
+
+    # Stored timestamptz in DB equals the exact UTC instant.
+    with db() as conn:
+        row = conn.execute(
+            "SELECT starts_at, ends_at FROM slots WHERE id=%s", (slot_id,)
+        ).fetchone()
+        assert row["starts_at"] == expected_utc
+        assert row["ends_at"] == expected_utc + timedelta(minutes=60)
+
+    # Learner books the slot and verifies UTC DTSTART in iCalendar output.
+    login(client, "learner-tri")
+    assert client.post(f"/api/slots/{slot_id}/hold").status_code == 200
+    booking = client.post(
+        "/api/bookings", json={"slot_id": slot_id, "topic": "Timezone check"}
+    )
+    assert booking.status_code == 201
+    cal = client.get(f"/api/bookings/{booking.json()['id']}/calendar")
+    assert cal.status_code == 200
+    assert f"DTSTART:{expected_utc.strftime('%Y%m%dT%H%M%SZ')}" in cal.text
+
+
+def test_concurrent_db_connections_enforce_slot_and_booking_invariants(client):
+    """Direct concurrent PostgreSQL connections verify GIST overlap & partial unique index."""
+    base_start = (datetime.now(timezone.utc) + timedelta(days=30)).replace(
+        minute=0, second=0, microsecond=0
+    )
+
+    def insert_overlapping_slot(offset_minutes: int):
+        s = base_start + timedelta(minutes=offset_minutes)
+        e = s + timedelta(minutes=60)
+        try:
+            with db() as conn:
+                conn.execute(
+                    "INSERT INTO slots(id, mentor_id, starts_at, ends_at) VALUES (%s, 'mentor-hao', %s, %s)",
+                    (str(uuid4()), s, e),
+                )
+            return "ok"
+        except (psycopg.errors.ExclusionViolation, psycopg.errors.DeadlockDetected):
+            return "rejected"
+
+    # Two overlapping intervals (0..60m and 30..90m) on separate DB connections: one wins.
+    with ThreadPoolExecutor(2) as pool:
+        slot_results = list(pool.map(insert_overlapping_slot, [0, 30]))
+    assert sorted(slot_results) == ["ok", "rejected"]
+
+    # Retrieve the winning slot and race two direct booking inserts for different learners.
+    with db() as conn:
+        slot_id = conn.execute(
+            "SELECT id FROM slots WHERE mentor_id='mentor-hao' AND starts_at >= %s",
+            (base_start,),
+        ).fetchone()["id"]
+
+    def insert_confirmed_booking(learner_id: str):
+        try:
+            with db() as conn:
+                conn.execute(
+                    """INSERT INTO bookings(id, slot_id, learner_id, mentor_id, topic, status)
+                    VALUES (%s, %s, %s, 'mentor-hao', 'Direct DB race', 'confirmed')""",
+                    (str(uuid4()), slot_id, learner_id),
+                )
+            return "ok"
+        except psycopg.errors.UniqueViolation:
+            return "unique_violation"
+
+    with ThreadPoolExecutor(2) as pool:
+        booking_results = list(
+            pool.map(insert_confirmed_booking, ["learner-tri", "learner-minh"])
+        )
+    assert sorted(booking_results) == ["ok", "unique_violation"]
+
+
+def test_reschedule_is_explicitly_unsupported(client):
+    """Direct booking reschedule is not supported in UC-03 scope (use cancel + rebook)."""
+    login(client)
+    _, booking_id = book(client)
+    future = (datetime.now(timezone.utc) + timedelta(days=10)).isoformat()
+
+    for method in ("put", "patch", "post"):
+        res = getattr(client, method)(
+            f"/api/bookings/{booking_id}/reschedule", json={"starts_at": future}
+        )
+        assert res.status_code in (404, 405)
+
+    for method in ("put", "patch"):
+        res = getattr(client, method)(
+            f"/api/bookings/{booking_id}", json={"starts_at": future}
+        )
+        assert res.status_code in (404, 405)
