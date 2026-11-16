@@ -38,6 +38,8 @@ export type OnboardingInput = {
   school_level: SchoolLevel;
   display_name: string;
   next?: string;
+  /** Google sign-up ticket from the callback; absent for a pending session. */
+  ticket?: string;
 };
 
 export type MentorProfileInput = {
@@ -131,7 +133,11 @@ export async function signOut(): Promise<void> {
 
 export async function completeOnboarding(input: OnboardingInput): Promise<{ user: SessionUser; redirect_to: string }> {
   try {
-    return await api("/auth/onboarding", "POST", input);
+    const result = await api<SessionUser | { user: SessionUser; redirect_to?: string }>("/auth/onboarding", "POST", input);
+    if ("user" in result) {
+      return { user: result.user, redirect_to: result.redirect_to ?? input.next ?? homeFor(result.user) };
+    }
+    return { user: result, redirect_to: input.next ?? homeFor(result) };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       throw new ApiError("Account onboarding is not available on this server yet (pending the authentication service, S4-05).", 404, "onboarding_unavailable");

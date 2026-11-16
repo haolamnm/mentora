@@ -36,6 +36,11 @@ export default function LoginPage() {
     const params = new URLSearchParams(location.search);
     const target = safeNext(params.get("next"));
     const code = params.get("error");
+    const ticket = params.get("ticket");
+    if (ticket) {
+      router.replace(`/onboarding?${new URLSearchParams({ ticket, next: target })}`);
+      return;
+    }
     try {
       const session = await loadSession();
       setNext(target);
@@ -49,7 +54,7 @@ export default function LoginPage() {
       setNext(target);
       setLoadError((error as Error).message);
     }
-  }, [proceed]);
+  }, [proceed, router]);
 
   useEffect(() => {
     // Defer to a microtask so state updates happen after the session request, not during the effect.
