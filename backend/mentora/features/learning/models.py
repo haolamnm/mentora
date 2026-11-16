@@ -17,6 +17,8 @@ class MentorProfile(Contract):
     subjects: list[str] = Field(default_factory=list, max_length=20)
     school_level: str = Field(default="", max_length=80)
     published: bool = False
+    teaching_scope: list[str] = Field(default_factory=list, max_length=20)
+    out_of_scope: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator("courses", "subjects")
     @classmethod
@@ -24,6 +26,19 @@ class MentorProfile(Contract):
         if any(not value.strip() or len(value) > 100 for value in values):
             raise ValueError("Tags must contain 1–100 characters.")
         return sorted({value.strip().casefold() for value in values})
+
+    @field_validator("teaching_scope", "out_of_scope")
+    @classmethod
+    def valid_scope(cls, values):
+        """Free-text scope statements keep their case; duplicates are dropped."""
+        cleaned = []
+        for value in values:
+            text = value.strip()
+            if not text or len(text) > 200:
+                raise ValueError("Scope items must contain 1–200 characters.")
+            if text not in cleaned:
+                cleaned.append(text)
+        return cleaned
 
 
 class Point(Contract):
@@ -128,7 +143,10 @@ class MentorResult(Contract):
     courses: list[str]
     subjects: list[str]
     school_level: str
+    teaching_scope: list[str]
+    out_of_scope: list[str]
     available_slots: int
+    credential_status: str
     match: Relevance
 
 
@@ -142,6 +160,22 @@ class MentorResults(Contract):
 
 class SavedProfile(MentorProfile):
     user_id: str
+    credential_status: str
+
+
+class PublicMentorProfile(Contract):
+    """What any signed-in user may see. Private fields are not declared here."""
+
+    user_id: str
+    name: str
+    bio: str
+    courses: list[str]
+    subjects: list[str]
+    school_level: str
+    teaching_scope: list[str]
+    out_of_scope: list[str]
+    available_slots: int
+    credential_status: str
 
 
 class WorkspaceRecord(Contract):

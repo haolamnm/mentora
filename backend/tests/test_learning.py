@@ -331,7 +331,7 @@ def test_profile_ownership_discovery_filters_and_relevance(client):
         "avl",
         "rotations",
     ]
-    assert row["match"]["credential_status"] == "not_verified_by_this_service"
+    assert row["match"]["credential_status"] == "unverified"
     assert client.get("/api/mentors?course=unknown").json()["items"] == []
     assert client.get("/api/mentors?subject=unknown").json()["items"] == []
     assert client.get("/api/mentors?level=school").json()["items"] == []

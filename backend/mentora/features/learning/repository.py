@@ -13,8 +13,11 @@ class LearningRepository:
         return self.conn.execute(
             """
             SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              mentor_open_slot_count(p.user_id) AS available_slots
+              p.teaching_scope, p.out_of_scope,
+              mentor_open_slot_count(p.user_id) AS available_slots,
+              coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
             WHERE p.published AND u.role='mentor'
               AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
               AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
@@ -22,12 +25,40 @@ class LearningRepository:
             (course, course, subject, subject, level, level),
         ).fetchall()
 
+    def owner_profile(self, user_id):
+        """The mentor's own row, published or not (RLS: own row only)."""
+        return self.conn.execute(
+            "SELECT * FROM mentor_profiles WHERE user_id=%s", (user_id,)
+        ).fetchone()
+
+    def public_profile(self, mentor_id):
+        """Published mentor only; unpublished rows are invisible to everyone else."""
+        return self.conn.execute(
+            """SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
+              p.teaching_scope, p.out_of_scope,
+              mentor_open_slot_count(p.user_id) AS available_slots,
+              coalesce(s.credential_status,'unverified') AS credential_status
+            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
+            WHERE p.user_id=%s AND p.published AND u.role='mentor'""",
+            (mentor_id,),
+        ).fetchone()
+
+    def credential_status(self, user_id):
+        row = self.conn.execute(
+            "SELECT credential_status FROM mentor_credential_status WHERE mentor_id=%s",
+            (user_id,),
+        ).fetchone()
+        return row["credential_status"] if row else "unverified"
+
     def save_profile(self, user_id, profile):
         return self.conn.execute(
-            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
-            VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
-            school_level=excluded.school_level,published=excluded.published RETURNING *""",
+            school_level=excluded.school_level,published=excluded.published,
+            teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope
+            RETURNING *""",
             (
                 user_id,
                 profile.bio,
@@ -35,6 +66,8 @@ class LearningRepository:
                 profile.subjects,
                 profile.school_level,
                 profile.published,
+                profile.teaching_scope,
+                profile.out_of_scope,
             ),
         ).fetchone()
 

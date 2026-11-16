@@ -8,12 +8,23 @@ Canonical input and typed success models: GET /openapi.json on FastAPI :8039. Br
 
 All endpoints require authentication. Missing/foreign IDs: 404; cancelled/completed/stale transitions: 409; role/consent denial: 403; malformed input: 422; unavailable provider: 503; invalid provider output: 502; rate limit: 429. Raw provider errors and credentials are never returned.
 
+## Authentication / onboarding
+Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+Two identity sources, both server-owned. Google OAuth (target product) and, only when `MENTORA_DEMO_AUTH=1`, the synthetic PA3 account selector. `/api/auth/providers` reports `{google, demo}` so a client never invents a sign-in button that cannot work. Start at `GET /api/auth/google/start` (302 to Google, single-use 10-minute state). Google returns to `GET /api/auth/google/callback`; that endpoint always redirects to the web app, never returns JSON: `{app}/learn` on success, `{app}/signin?ticket=…` for a first-time identity, `{app}/signin?error=<code>` on failure. Only fixed configured paths are used, so there is no open redirect.
+
+`POST /api/auth/onboarding` accepts `{ "ticket": "...", "role": "learner" | "mentor" }` and returns 201 with the created user plus the session cookie. `admin` is not a valid literal and extra fields are rejected with 422: administrator rights are assigned separately, never self-selected. A ticket is single use (15 minutes); replay gives 409 `ticket_invalid`, a duplicate identity or reused email gives 409 `account_exists`. Google `sub` is the account key; a verified email links an account that has no identity yet, but an account that already has an identity is never taken over by a different `sub`.
+
+Sessions stay HTTP-only, `SameSite=Strict`, stored as SHA256 hashes with a configurable lifetime (`MENTORA_SESSION_HOURS`, default 8). Missing/expired sessions are 401; logout revokes only the presented session. Provider unavailability is 503 `provider_unavailable`; an unconfigured server is 503 `provider_not_configured` and must not fall back to a fake identity. Google must be configured with `MENTORA_GOOGLE_CLIENT_ID`, `MENTORA_GOOGLE_CLIENT_SECRET` and a redirect URI registered in the Google Cloud console; real provider behaviour is only claimed after a recorded browser sign-in.
+
 ## Discovery / profile
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, available slots and explicit score signals. Points are not probabilities or verified qualifications. AI failure cannot break this query.
 
-PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level and published; only the current mentor can write. This minimal table contract gives Minh/Dat a compatible extension point; it does not implement credential review. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
+PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level, teaching_scope, out_of_scope and published; only the current mentor can write. Courses/subjects are normalized codes; scope lists are bounded prose (1–200 characters, at most 20 unique items). `GET /api/mentors/me/profile` is the owner read: unpublished values included, defaults returned for a mentor who has never saved. `GET /api/mentors/{mentor_id}` is the public-safe read: published and mentor-role only (otherwise 404) and limited to user_id, name, bio, courses, subjects, school_level, teaching_scope, out_of_scope, available_slots and credential_status. `published`, email and every credential evidence/decision field stay private; the response model, not a hand-written filter, enforces that.
+
+`credential_status` is derived from stored credential records, never asserted by the profile: `verified` when an approved credential exists, else `pending`, else `rejected`, else `unverified`. Discovery returns the same value both at item level and in `match.credential_status`; points remain relevance points, not verified qualifications. An administrator decision endpoint (SCRUM-68) and its screen remain separate work. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
 
 ## Booking / workspace
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
