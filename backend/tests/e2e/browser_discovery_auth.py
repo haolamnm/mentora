@@ -1,28 +1,35 @@
 """Real-browser check for Tri's Sprint 4 Day 1 screens (S4-03 SCRUM-55, S4-04 SCRUM-56).
 
-Run against a local rehearsal stack (scripts/start_sprint4.sh, or API :8039 + web :3039
-with MENTORA_DEMO_AUTH=1) and its own disposable database:
+Run against the API (:8039) and web (:3039) stack and a disposable Supabase
+database whose name ends in ``_test``:
 
-    MENTORA_E2E_DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_s4 \
-        uv run --project backend python backend/tests/browser_discovery_auth.py
+    MENTORA_E2E_DATABASE_URL=postgresql://postgres.<ref>:<password>@<pooler>:5432/mentora_browser_test?sslmode=require \
+        uv run --project backend python backend/tests/e2e/browser_discovery_auth.py
 
-Discovery and sign-in use the real API and database. Discovery is need-first: the\nlearner writes what they need and mentors are dealt one at a time (keep / skip / book). Two cases inject responses with
-Playwright routing and say so: a one-off network failure (to prove retry), and the
-onboarding form, whose server endpoint belongs to S4-05 and is not merged yet. Those
-injected responses are test fixtures only; the app never falls back to them.
+Discovery and sign-in use the real API and database. Discovery is need-first: the
+learner writes what they need and mentors are dealt one at a time (keep / skip / book).
+Two cases inject responses with Playwright routing and say so: a one-off network
+failure (to prove retry), and the onboarding form, whose server endpoint belongs to
+S4-05. Those injected responses are test fixtures only; the app never falls back to
+them.
 """
 
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import psycopg
 from playwright.sync_api import Page, expect, sync_playwright
 
 BASE = os.getenv("MENTORA_E2E_BASE", "http://127.0.0.1:3039")
-DB = os.getenv(
-    "MENTORA_E2E_DATABASE_URL", "postgresql://postgres@127.0.0.1:55440/mentora_s4"
-)
+DB = os.getenv("MENTORA_E2E_DATABASE_URL", "").strip()
+if not DB:
+    raise RuntimeError(
+        "MENTORA_E2E_DATABASE_URL is not set; point it at a disposable *_test database"
+    )
+if not urlsplit(DB).path.lstrip("/").endswith("_test"):
+    raise RuntimeError("Refusing to seed a database whose name does not end in _test")
 OUT = Path(
     os.getenv(
         "MENTORA_E2E_OUT",
