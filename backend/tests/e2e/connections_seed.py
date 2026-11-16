@@ -1,4 +1,4 @@
-"""Browser-side seed for spec 005 sample connections.
+"""Browser-side seed for spec 007 sample connections.
 
 Until /api/connections exists, accepted learner–mentor connections live in the
 browser's localStorage (frontend/src/lib/connection-api.ts). Booking checks that are

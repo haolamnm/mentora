@@ -28,7 +28,7 @@ def main():
         context = browser.new_context(
             viewport={"width": 1440, "height": 1050}, accept_downloads=True
         )
-        # Spec 005: learners book only mentors who accepted them.
+        # Spec 007: learners book only mentors who accepted them.
         accept_connections(
             context, [("learner-tri", "mentor-hao"), ("learner-minh", "mentor-hao")]
         )

@@ -1,4 +1,4 @@
-"""Real-browser check for spec 005: ask to connect → mentor accepts → book.
+"""Real-browser check for spec 007: ask to connect → mentor accepts → book.
 
 Needs API :8039 (MENTORA_DEMO_AUTH=1) and the production web server :3039 on a
 disposable database. Connections are sample data in the browser until

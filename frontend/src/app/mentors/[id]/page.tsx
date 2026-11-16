@@ -71,7 +71,7 @@ export default function MentorProfilePage() {
   const record = mentor.track_record;
   const isLearner = user.role === "learner";
   const connection = connectionWith(connections.items, mentor.user_id);
-  // Booking (and open times) only after the mentor accepted this learner (spec 005).
+  // Booking (and open times) only after the mentor accepted this learner (spec 007).
   const canBook = isLearner && acceptedMentorIds(connections.items).has(mentor.user_id);
   const me: Author = { id: user.id, name: user.name, role: user.role === "mentor" ? "mentor" : "learner", headline: "", avatar_url: null };
 

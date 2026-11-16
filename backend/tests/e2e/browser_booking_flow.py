@@ -66,7 +66,7 @@ def seed():
 
 def signed_in(browser: Browser, account: str, path: str, errors: list) -> Page:
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
-    # Spec 005: both demo learners are connected with Hao; the quiet mentor is not.
+    # Spec 007: both demo learners are connected with Hao; the quiet mentor is not.
     accept_connections(
         context, [("learner-tri", "mentor-hao"), ("learner-minh", "mentor-hao")]
     )
