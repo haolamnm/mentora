@@ -8,6 +8,7 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 |---|---|---|
 | Storage adapter, upload validation, unit tests, spec/plan/tasks | Implemented in this branch | None |
 | `resources` table, repository, service authorization, upload/list/download/remove routes, HTTP tests | Implemented | SCRUM-79 schema alignment completed |
+| Reports, moderation queue/audit and administrator course catalogue (S4-36) | Implemented | Same `009_resources.sql` schema |
 
 ## Design
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.

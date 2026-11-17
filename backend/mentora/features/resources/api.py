@@ -1,5 +1,6 @@
 """Thin HTTP boundary for course resources."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
@@ -53,13 +54,23 @@ def resources_router(service: ResourceService) -> APIRouter:
         return service.list(user, course_code)
 
     @router.get("/{resource_id}/download")
-    def download(resource_id: UUID, user=Depends(current_user)):
+    def download(
+        resource_id: UUID,
+        disposition: Literal["attachment", "inline"] = Query("attachment"),
+        user=Depends(current_user),
+    ):
         resource, content = service.download(user, resource_id)
+        # The stored name is client-supplied metadata: strip characters that
+        # could break or inject into the Content-Disposition header.
+        filename = (
+            resource["filename"].replace('"', "").replace("\r", "").replace("\n", "")
+        )
         return Response(
             content,
             media_type=resource["content_type"],
             headers={
-                "Content-Disposition": f'attachment; filename="{resource["filename"]}"'
+                "Content-Disposition": f'{disposition}; filename="{filename}"',
+                "X-Content-Type-Options": "nosniff",
             },
         )
 

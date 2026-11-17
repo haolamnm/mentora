@@ -65,7 +65,10 @@ class ResourceService:
     def list(self, user, course_code: str):
         with self.transaction(user) as conn:
             rows = ResourceRepository(conn).list(
-                user["id"], course_code.casefold(), user["role"] == "mentor"
+                user["id"],
+                course_code.casefold(),
+                user["role"] == "mentor",
+                user["role"] == "admin",
             )
         return {"items": rows, "total": len(rows)}
 
@@ -100,9 +103,8 @@ class ResourceService:
                 fail(404, "resource_not_found", "Resource not found.")
             try:
                 return repo.report(resource_id, user["id"], reason)
-            except psycopg.errors.UniqueViolation as exc:
+            except psycopg.errors.UniqueViolation:
                 fail(409, "report_exists", "You have already reported this resource.")
-                raise exc
 
     @staticmethod
     def require_admin(user) -> None:
@@ -118,9 +120,10 @@ class ResourceService:
     def moderate(self, user, resource_id: UUID, report_id, action: str, reason: str):
         self.require_admin(user)
         with self.transaction(user) as conn:
-            result = ResourceRepository(conn).moderate(
-                resource_id, report_id, user["id"], action, reason
-            )
+            repo = ResourceRepository(conn)
+            if report_id and not repo.report_belongs(resource_id, report_id):
+                fail(404, "report_not_found", "Report not found for this resource.")
+            result = repo.moderate(resource_id, report_id, user["id"], action, reason)
             if not result:
                 fail(404, "resource_not_found", "Resource not found.")
             return result
@@ -144,7 +147,12 @@ class ResourceService:
         if course.code != code.casefold():
             fail(422, "course_code_immutable", "Course code cannot be changed.")
         with self.transaction(user) as conn:
-            updated = ResourceRepository(conn).update_course(code.casefold(), course)
+            try:
+                updated = ResourceRepository(conn).update_course(
+                    code.casefold(), course
+                )
+            except psycopg.errors.UniqueViolation:
+                fail(409, "course_exists", "That course name already exists.")
         if not updated:
             fail(404, "course_not_found", "Course not found.")
         return updated

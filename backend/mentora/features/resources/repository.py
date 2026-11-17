@@ -42,15 +42,21 @@ class ResourceRepository:
             ),
         ).fetchone()
 
-    def list(self, user_id: str, course_code: str = "", include_own: bool = False):
+    def list(
+        self,
+        user_id: str,
+        course_code: str = "",
+        include_own: bool = False,
+        include_all: bool = False,
+    ):
         return self.conn.execute(
             """SELECT id,mentor_id,course_code,title,topic,week,filename,content_type,
               size_bytes,status,created_at
             FROM resources
             WHERE (%s='' OR course_code=%s)
-              AND (status='active' OR (%s AND mentor_id=%s))
+              AND (%s OR status='active' OR (%s AND mentor_id=%s))
             ORDER BY created_at DESC,id""",
-            (course_code, course_code, include_own, user_id),
+            (course_code, course_code, include_all, include_own, user_id),
         ).fetchall()
 
     def active(self, resource_id):
@@ -89,6 +95,14 @@ class ResourceRepository:
             (resource_id, reporter_id, reason),
         ).fetchone()
 
+    def report_belongs(self, resource_id: UUID, report_id) -> bool:
+        return bool(
+            self.conn.execute(
+                "SELECT 1 FROM resource_reports WHERE id=%s AND resource_id=%s",
+                (report_id, resource_id),
+            ).fetchone()
+        )
+
     def reports(self, status: str = "open"):
         return self.conn.execute(
             """SELECT id,resource_id,reporter_id,reason,status,created_at,resolved_at
@@ -98,34 +112,31 @@ class ResourceRepository:
             (status, status),
         ).fetchall()
 
-    def moderate(self, resource_id: UUID, report_id, admin_id: str, action: str, reason: str):
+    def moderate(
+        self, resource_id: UUID, report_id, admin_id: str, action: str, reason: str
+    ):
         status = {"hide": "hidden", "restore": "active", "remove": "removed"}[action]
         row = self.conn.execute(
             """UPDATE resources SET status=%s,removed_at=
               CASE WHEN %s='removed' THEN coalesce(removed_at,now()) ELSE NULL END
             WHERE id=%s
-            RETURNING id,status""",
+            RETURNING id AS resource_id,status""",
             (status, status, resource_id),
         ).fetchone()
         if not row:
             return None
-        self.conn.execute(
+        audit = self.conn.execute(
             """INSERT INTO moderation_actions(resource_id,report_id,decided_by,action,reason)
-            VALUES (%s,%s,%s,%s,%s)""",
+            VALUES (%s,%s,%s,%s,%s)
+            RETURNING action,reason,decided_by,decided_at""",
             (resource_id, report_id, admin_id, action, reason),
-        )
+        ).fetchone()
         if report_id:
             self.conn.execute(
                 "UPDATE resource_reports SET status='actioned',resolved_at=now() WHERE id=%s",
                 (report_id,),
             )
-        return self.conn.execute(
-            """SELECT resource_id,action,reason,decided_by,decided_at
-            FROM moderation_actions
-            WHERE resource_id=%s AND decided_by=%s
-            ORDER BY decided_at DESC LIMIT 1""",
-            (resource_id, admin_id),
-        ).fetchone()
+        return {**row, **audit}
 
     def courses(self):
         return self.conn.execute(

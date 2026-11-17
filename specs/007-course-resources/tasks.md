@@ -13,6 +13,9 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 | `ResourceService` authorization (mentor published, learner access, removal) | Done | `backend/mentora/features/resources/service.py` |
 | `POST /api/resources`, `GET /api/resources`, `GET /api/resources/{id}/download`, `DELETE /api/resources/{id}` | Done | `backend/mentora/features/resources/api.py` |
 | HTTP tests (outsider, private, oversize, removed) | Done | `backend/tests/test_resources.py` |
+| S4-36 learner reports + administrator moderation queue | Done | `POST /api/resources/{id}/reports`, `GET /api/resources/admin/reports`, `POST /api/resources/{id}/moderation` |
+| S4-36 administrator course catalogue | Done | `GET/POST /api/resources/catalogue`, `PUT /api/resources/catalogue/{code}` |
+| Moderation/catalogue HTTP tests | Done | `backend/tests/test_resources.py` (report dedupe, hide/restore, wrong-report target, immutable code) |
 | Configure `MENTORA_RESOURCE_DIR` and wire the adapter | Done | `backend/mentora/main.py` and `core/config.py` |
 | API contract docs (`docs/pa4-implementation/api-contracts.md`) | Done | Course resources section |
 | Peer review + PR | Pending | Human reviewer from the rotation |

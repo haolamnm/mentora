@@ -1,7 +1,7 @@
 # Feature specification: course-resource upload and download (SCRUM-78)
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-Created 2026-11-16. Sprint 4 lane: SCRUM-78 (S4-26), FG9, UC-07. The task has two halves: a storage/validation half and a catalogue/API half. This document records both implementation halves and their boundary.
+Created 2026-11-16. Sprint 4 lane: SCRUM-78 (S4-26), FG9, UC-07, UC-11. The task has two halves: a storage/validation half and a catalogue/API half. This document records both implementation halves and their boundary.
 
 ## Stories and acceptance
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
@@ -26,12 +26,19 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 
 The adapter is a local-filesystem implementation behind a small interface; object storage (Cloudflare R2 in the use-case target) is a later replacement, not a requirement for this sprint. Authorization, audit history and metadata validation stay in the service/repository layers, not in the adapter. The API will stream downloads; there is no static file server and no public directory listing.
 
-The browser UI (S4-34, Tri) and moderation decisions (S4-36) are separate lanes. This ticket must not invent moderation states beyond `active`, `hidden` and `removed`.
+The browser UI (S4-34, Tri) is a separate lane. Moderation decisions (S4-36)
+are implemented against the same `009_resources.sql` schema: report, queue,
+hide/restore/remove with an audit row, and administrator-only course-catalogue
+writes. Moderation states stay `active`, `hidden` and `removed`; no additional
+state is invented.
 
-## Implemented schema for S4-27 (SCRUM-79)
+## Implemented schema for S4-27 (SCRUM-79) and S4-36
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
-The API follows the merged `009_resources.sql` migration.
+The API follows the merged `009_resources.sql` migration, which also carries the
+moderation tables `resource_reports` and `moderation_actions`, the
+case-insensitive `courses_name_unique` index, and the administrator RLS policies
+for `courses`, reports and audit rows.
 
 | Column | Type / rule |
 |---|---|

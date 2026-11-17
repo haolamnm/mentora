@@ -1,4 +1,13 @@
--- Course resources (FG9 / UC-07). Additive and idempotent.
+-- Course resources and moderation (FG9 / UC-07, UC-11). Additive and idempotent.
+
+-- Course lookups run as mentora_app. This migration enables RLS on courses, so
+-- without a SELECT policy every catalogue/upload existence check would silently
+-- see no rows. The catalogue is readable by any signed-in user; only
+-- administrators may write (policies below).
+DROP POLICY IF EXISTS courses_read ON courses;
+CREATE POLICY courses_read ON courses FOR SELECT TO mentora_app USING (true);
+GRANT SELECT ON courses TO mentora_app;
+
 CREATE TABLE IF NOT EXISTS resources (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  mentor_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -59,3 +68,103 @@ CREATE POLICY resource_owner_update ON resources FOR UPDATE TO mentora_app
  );
 
 GRANT SELECT, INSERT, UPDATE ON resources TO mentora_app;
+
+-- Moderation: learner reports and administrator audit trail (UC-11).
+CREATE TABLE IF NOT EXISTS resource_reports (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ resource_id uuid NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+ reporter_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ reason text NOT NULL CHECK (length(trim(reason)) BETWEEN 3 AND 1000),
+ status text NOT NULL DEFAULT 'open'
+   CHECK (status IN ('open', 'dismissed', 'actioned')),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ resolved_at timestamptz,
+ UNIQUE (resource_id, reporter_id)
+);
+
+CREATE INDEX IF NOT EXISTS resource_reports_queue
+ ON resource_reports (status, created_at);
+
+CREATE TABLE IF NOT EXISTS moderation_actions (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ resource_id uuid NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+ report_id uuid REFERENCES resource_reports(id) ON DELETE SET NULL,
+ decided_by text NOT NULL REFERENCES users(id),
+ action text NOT NULL CHECK (action IN ('hide', 'restore', 'remove')),
+ reason text NOT NULL CHECK (length(trim(reason)) BETWEEN 3 AND 1000),
+ decided_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS moderation_actions_resource
+ ON moderation_actions (resource_id, decided_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS courses_name_unique
+ ON courses (lower(name));
+
+ALTER TABLE courses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS courses_admin_insert ON courses;
+CREATE POLICY courses_admin_insert ON courses FOR INSERT TO mentora_app
+ WITH CHECK (
+   EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ );
+DROP POLICY IF EXISTS courses_admin_update ON courses;
+CREATE POLICY courses_admin_update ON courses FOR UPDATE TO mentora_app
+ USING (
+   EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ )
+ WITH CHECK (
+   EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ );
+GRANT SELECT, INSERT, UPDATE ON courses TO mentora_app;
+
+ALTER TABLE resource_reports ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS resource_report_read ON resource_reports;
+CREATE POLICY resource_report_read ON resource_reports FOR SELECT TO mentora_app
+ USING (
+   reporter_id = current_setting('mentora.user_id', true)
+   OR EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ );
+DROP POLICY IF EXISTS resource_report_insert ON resource_reports;
+CREATE POLICY resource_report_insert ON resource_reports FOR INSERT TO mentora_app
+ WITH CHECK (reporter_id = current_setting('mentora.user_id', true));
+DROP POLICY IF EXISTS resource_report_admin_update ON resource_reports;
+CREATE POLICY resource_report_admin_update ON resource_reports FOR UPDATE TO mentora_app
+ USING (
+   EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ );
+GRANT SELECT, INSERT, UPDATE ON resource_reports TO mentora_app;
+
+ALTER TABLE moderation_actions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS moderation_action_read ON moderation_actions;
+CREATE POLICY moderation_action_read ON moderation_actions FOR SELECT TO mentora_app
+ USING (
+   EXISTS (
+     SELECT 1 FROM users
+     WHERE id = current_setting('mentora.user_id', true) AND role = 'admin'
+   )
+ );
+DROP POLICY IF EXISTS moderation_action_insert ON moderation_actions;
+CREATE POLICY moderation_action_insert ON moderation_actions FOR INSERT TO mentora_app
+ WITH CHECK (
+   decided_by = current_setting('mentora.user_id', true)
+   AND EXISTS (
+     SELECT 1 FROM users
+     WHERE id = decided_by AND role = 'admin'
+   )
+ );
+GRANT SELECT, INSERT ON moderation_actions TO mentora_app;

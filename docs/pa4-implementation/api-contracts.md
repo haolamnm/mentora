@@ -67,10 +67,27 @@ published profile and the course must exist. The response returns metadata and
 never exposes the generated storage key or filesystem path.
 
 `GET /api/resources?course_code=cs162` lists active resources for signed-in
-learners; mentors also see their own hidden/removed rows. `GET
-/api/resources/{id}/download` streams only active resources. `DELETE
-/api/resources/{id}` is mentor-owner-only, marks the row removed for audit and
-deletes its storage object. Unknown, private or removed resources return 404.
+learners; mentors also see their own hidden/removed rows, and administrators see
+every status. `GET /api/resources/{id}/download` streams only active resources;
+`?disposition=inline` is allowed for preview, and the filename is stripped of
+header-breaking characters. `DELETE /api/resources/{id}` is mentor-owner-only,
+marks the row removed for audit and deletes its storage object. Unknown, private
+or removed resources return 404.
+
+`POST /api/resources/{id}/reports` accepts `{ "reason": "..." }` from a
+signed-in learner or mentor who can see the active resource; a second report for
+the same resource returns 409. `GET /api/resources/admin/reports?status=open`
+is administrator-only and returns the moderation queue. `POST
+/api/resources/{id}/moderation?report_id=...` accepts `{ "action":
+"hide" | "restore" | "remove", "reason": "..." }` from an administrator only:
+the action is applied to the resource, written to `moderation_actions`, and an
+attached report is marked actioned. A report id belonging to another resource
+returns 404.
+
+`GET /api/resources/catalogue` lists courses for signed-in users. `POST
+/api/resources/catalogue` and `PUT /api/resources/catalogue/{code}` are
+administrator-only; codes are immutable and duplicate codes or names return
+409.
 
 ## Consent / revision generation
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
