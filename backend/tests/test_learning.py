@@ -172,6 +172,20 @@ def test_completion_idempotent_and_does_not_require_ai(client):
     )
 
 
+def test_a_cancelled_workspace_cannot_be_completed(client):
+    bid, wid = workspace(client)
+    saved(client, wid)
+    assert client.post(f"/api/bookings/{bid}/cancel").status_code == 200
+
+    response = client.post(f"/api/workspaces/{wid}/complete")
+    assert response.status_code == 409
+    with db() as conn:
+        row = conn.execute(
+            "SELECT completed_at FROM workspaces WHERE id=%s", (wid,)
+        ).fetchone()
+    assert row["completed_at"] is None
+
+
 def test_revision_requires_both_participants_and_latest_source(client):
     _, wid = workspace(client)
     saved(client, wid)
