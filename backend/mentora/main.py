@@ -10,8 +10,11 @@ from fastapi import FastAPI, Request, Response
 
 from mentora.core.config import settings
 from mentora.core.db import db, migrate
+from mentora.features.admin.api import admin_router
+from mentora.features.admin.service import AdminService
 from mentora.features.auth import demo
-from mentora.features.auth.api import router as auth_router
+from mentora.features.auth.api import auth_router
+from mentora.features.auth.service import AuthService
 from mentora.features.booking.api import booking_router
 from mentora.features.booking.service import BookingService
 from mentora.features.learning.api import learning_router
@@ -58,7 +61,10 @@ def health():
 # e.g. ``main.learning.provider_factory = FakeProvider``.
 booking = BookingService(db)
 learning = LearningService(db)
+auth = AuthService(db)
+admin = AdminService(db)
 
-app.include_router(auth_router)
+app.include_router(auth_router(auth))
 app.include_router(booking_router(booking))
 app.include_router(learning_router(learning))
+app.include_router(admin_router(admin))

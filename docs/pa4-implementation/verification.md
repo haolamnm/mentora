@@ -59,3 +59,25 @@ uv run --project backend python backend/tests/live/live_learning.py --run --outp
 ```
 
 Use --database-url only for another 127.0.0.1 port with the exact mentora_s4_live_test database. Do not run this against application/demo data. No fake adapter is selected by this script.
+
+## Tri lane — Day 1 connected sign-in, onboarding and discovery (S4-03 SCRUM-55, S4-04 SCRUM-56)
+Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
+
+Checked 2026-11-15 on branch `feature/sprint4-tri-discovery-auth-ui` (based on `feature/sprint4-hao-learning-core`), using a local PostgreSQL 18 cluster on 127.0.0.1:55440 (`mentora_s4`), FastAPI on :8039 with `MENTORA_DEMO_AUTH=1`, and `next start` on :3039.
+
+- `bun run lint` and `bun run build` in `ui-prototype/` (now `frontend/`): passed (routes include `/login`, `/onboarding`, `/discover`).
+- `uv run pytest -q` in `backend/`: 47 passed (no backend code changed).
+- `backend/tests/e2e/browser_discovery_auth.py`: 12/12 steps passed in headless Chromium. It covers the signed-out redirect with return path, demo sign-in back to the filtered search, refresh, keyboard selection, the no-slot state, the booking handoff (`/booking?mentor=mentor-hao&course=CS162`), pagination (10 → 13), no-results with clear filters, a network failure with retry, sign-out, a mentor who cannot book, the expired-session message, the denied-consent message, onboarding, and mobile overflow.
+
+Honest limits:
+- Twelve synthetic `e2e-mentor-*` profiles are inserted into the rehearsal database by the test.
+- Two steps inject responses with Playwright routing: one aborted `/api/mentors` request (retry), and the onboarding endpoints (`/api/me` pending user, `/api/auth/onboarding`, `/api/mentors/me/profile`), because S4-05 is not merged. The application has no fixture fallback.
+- Google OAuth, persistence of onboarding and real accounts across refresh remain unverified until S4-05 lands.
+
+Evidence screenshots: `screenshots/s4-03-*.png`, `screenshots/s4-04-*.png`.
+
+Update 2026-11-15 (study-desk restyle of `/booking` and `/learn`, styling and copy only; no logic or API changes). Re-run after the change: `browser_booking.py` passed (hold, confirm, persisted refresh, calendar, isolation, mentor view, cancel, 390px mobile), `browser_learning.py` passed (search, booking, notes/board, stale save, consent, completion, test-provider revision, outsider denied), and `browser_discovery_auth.py` passed 12/12. The PA3 screenshots that `browser_booking.py` overwrites were restored, so the PA3 evidence stays unchanged.
+
+Update 2026-11-15 (rebased onto main after the feature-package restructure, PR #45). Re-run on the new layout: `frontend` lint and build passed; backend `ruff check`, `ruff format --check` and `pytest` (48 passed); `tests/e2e/browser_discovery_auth.py` 12/12, `browser_booking.py` passed, `browser_learning.py` passed against `run_learning_rehearsal.py`. PA3 screenshots overwritten by `browser_booking.py` were restored.
+
+Update 2026-11-15 (UI-only discovery rework after Tri's review: need-first deck, fit explanation, hold-and-throw cards, mentor trust details). Tri's lane writes no backend: the branch uses `main`'s API unchanged, and missing card fields are UI mocks labelled "Sample" (`frontend/src/lib/mentor-preview.ts`, contract request `specs/003-connected-discovery-auth-ui/contracts/mentor-card.md`). Re-run on the branch: backend `pytest` 48 passed and ruff clean (backend identical to `main`); frontend lint and build passed; `browser_discovery_auth.py` 13 steps passed (deck keep/skip by keyboard, slow drag and fast flick, kept pile, back, paging 10 → 13, deck end, fit reasons, Sample labels, no results, retry, mobile). Throw animation is skipped in that run because the test uses reduced motion.

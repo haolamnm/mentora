@@ -11,14 +11,12 @@ export default function MeowtorCopilot() {
 
   const getContextualTip = () => {
     switch (pathname) {
-      case "/discover":
-        return "Nya~ Looking for AVL trees? Hao Lam has a 94% syllabus overlap and 2 open slots this Saturday. Swipe right to shortlist him!";
       case "/profile":
         return "Notice Hao Lam's explicit 'Mentor Scope' box? He clearly outlines what he can teach vs. out-of-scope boundaries to maintain academic integrity.";
       case "/booking":
         return "Slot lock active! Once you click Saturday 14:00, your slot is held for 10 minutes so nobody else can double-book it.";
       case "/study-room":
-        return "Privacy Shield Active: 0% server recording. Your voice and video stay 100% private. I only process your written notes when you hit End Session!";
+        return "Mentora does not capture voice or video. I only process your written notes when you hit End Session!";
       case "/post-session":
         return "Nya~ I synthesized your AVL rotation notes into 4 active-recall flashcards! Test yourself using the flip card below.";
       default:
@@ -26,7 +24,9 @@ export default function MeowtorCopilot() {
     }
   };
 
-  if (pathname === "/booking" || pathname === "/learn") return null;
+  // Canned prototype copilot: never shown on screens backed by real data (it would misstate facts
+  // and its floating panel covers controls on small screens).
+  if (["/booking", "/learn", "/discover", "/login", "/onboarding"].includes(pathname)) return null;
 
   return (
     <aside aria-label="Meowtor AI Copilot" className="fixed bottom-6 right-6 z-50 flex flex-col items-end">

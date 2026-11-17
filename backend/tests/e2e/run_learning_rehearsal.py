@@ -42,5 +42,26 @@ if __name__ == "__main__":
         # Exact fixed disposable database name above, never the demo or dev DB.
         conn.execute("TRUNCATE bookings,slots,sessions CASCADE")
     main.initialize()
-    main.learning.provider_factory = lambda: TestProvider()
+    if os.getenv("MENTORA_REHEARSAL_FAIL_FIRST") == "1":
+        # FG5-2 rehearsal: the first provider call fails like an outage, later calls succeed.
+        from mentora.ai.adapter import ProviderError
+
+        state = {"failed": False}
+
+        def flaky():
+            provider = TestProvider()
+            real = provider.generate
+
+            def generate(notes):
+                if not state["failed"]:
+                    state["failed"] = True
+                    raise ProviderError("provider_unavailable")
+                return real(notes)
+
+            provider.generate = generate
+            return provider
+
+        main.learning.provider_factory = flaky
+    else:
+        main.learning.provider_factory = lambda: TestProvider()
     uvicorn.run(main.app, host="127.0.0.1", port=8039)
