@@ -188,3 +188,22 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 | Test owner | Duc Van | Pending | TBD |
 | Test owner | Dat Nguyen | Pending | TBD |
 | Team lead | Hao Lam | Pending | TBD |
+
+## Sprint 4 (PA4) - Executable acceptance rehearsal
+Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+
+Date: 2026-11-16. Build: local integration revision `707ef6a`, composed of the S4-09/S4-10/S4-19/S4-20/S4-29/S4-30/S4-39 task branches; no PR merged. Environment: PostgreSQL 17 Docker, FastAPI test server, Next.js production build, Chromium.
+
+| Check | Actual result |
+| --- | --- |
+| Backend pytest | 70 passed, 8 skipped |
+| Ruff | passed |
+| Frontend lint/build | passed |
+| PA3 booking browser | passed |
+| Discovery/booking browser | passed |
+| Learning browser | passed |
+| Resources/review/progress/admin browser | blocked, exit 2 (all routes 404) |
+
+Complete-app acceptance is **No-Go**: FG7 reviews, FG8 progress, FG9 resources/administration and administrator access are missing. Implemented slices are a **Conditional Go** with those limitations explicit. The 8 skips are 7 resource cases (S4-26/S4-27) and 1 administrator guard (S4-05/S4-16).
+
+Full scenario table, blocker owners and exit-criteria review: [`acceptance-report.md`](acceptance-report.md). Evidence: [`evidence/S4-49/`](evidence/S4-49/). Human peer approval remains required.

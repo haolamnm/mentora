@@ -19,13 +19,14 @@ import {
 } from "reicon-react";
 
 /** Screens backed by the real API use a simple header with the server-reported account. */
-const CONNECTED = ["/feed", "/discover", "/booking", "/learn", "/login", "/onboarding"];
-const isConnected = (path: string) => CONNECTED.includes(path) || path.startsWith("/mentors/");
+const CONNECTED = ["/feed", "/discover", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
+const isConnected = (path: string) => CONNECTED.includes(path) || path.startsWith("/mentors/") || path.startsWith("/admin/");
 const CONNECTED_LINKS = [
   { label: "Feed", href: "/feed" },
   { label: "Find a mentor", href: "/discover" },
   { label: "My sessions", href: "/booking" },
   { label: "Study room", href: "/learn" },
+  { label: "Resources", href: "/resources" },
 ];
 
 function ConnectedNavbar({ pathname }: { pathname: string }) {
@@ -63,6 +64,10 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
                   className={`whitespace-nowrap px-3 py-2 rounded-[5px] ${current ? "bg-[#FFE45C] text-[#18223B]" : "text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>{link.label}</Link>
               );
             })}
+            {user?.role === "admin" && (
+              <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}
+                className={`whitespace-nowrap px-3 py-2 rounded-[5px] ${pathname === "/admin" ? "bg-[#FFE45C] text-[#18223B]" : "text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>Admin</Link>
+            )}
           </div>
         )}
         <div className="flex items-center gap-3 text-sm">

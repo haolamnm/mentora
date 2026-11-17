@@ -19,6 +19,7 @@ import { validateOnboarding, type OnboardingErrors as Errors } from "@/lib/onboa
 export default function OnboardingPage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [ticket, setTicket] = useState("");
   const [next, setNext] = useState("/discover");
   const [role, setRole] = useState<SelfServiceRole | "">("");
   const [displayName, setDisplayName] = useState("");
@@ -35,8 +36,17 @@ export default function OnboardingPage() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const target = safeNext(new URLSearchParams(location.search).get("next"));
+      const params = new URLSearchParams(location.search);
+      const target = safeNext(params.get("next"));
+      const suppliedTicket = params.get("ticket") ?? "";
       setNext(target);
+      setTicket(suppliedTicket);
+      if (suppliedTicket) {
+        if (!alive) return;
+        // A Google callback has no session yet: the one-time ticket is the proof.
+        setUser({ id: "", name: "", role: "learner", status: "pending", email: null });
+        return;
+      }
       try {
         const session = await loadSession();
         if (!alive) return;
@@ -62,7 +72,7 @@ export default function OnboardingPage() {
     }
     setPending(true);
     try {
-      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: level as SchoolLevel, display_name: displayName.trim(), next });
+      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: level as SchoolLevel, display_name: displayName.trim(), next, ticket: ticket || undefined });
       if (role === "mentor") {
         await saveMentorProfile({ bio: bio.trim(), courses: parseTags(courses), subjects: parseTags(subjects), school_level: level, published: publish });
       }
@@ -89,7 +99,9 @@ export default function OnboardingPage() {
         <section>
           <h1>One more step before you start</h1>
           <p className={styles.lead}>Tell us how you will use Mentora. You can start as a learner and apply to mentor later.</p>
-          <p className={styles.muted}>Signed in as {user.email || user.name}. Administrator access is only granted by the Mentora team.</p>
+          <p className={styles.muted}>
+            {ticket ? "Google verified this account. Choose how you will use Mentora." : `Signed in as ${user.email || user.name}.`} Administrator access is only granted by the Mentora team.
+          </p>
         </section>
 
         <form className={`${styles.card} ${styles.form}`} onSubmit={e => void submit(e)} noValidate aria-labelledby="onboarding-title">
