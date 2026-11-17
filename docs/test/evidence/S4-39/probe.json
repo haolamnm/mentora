@@ -1,0 +1,48 @@
+{
+  "api": {
+    "resources": false,
+    "reviews": true,
+    "progress": true,
+    "admin": true
+  },
+  "pages": {
+    "resources": 404,
+    "reviews": 404,
+    "progress": 404,
+    "admin": 404
+  },
+  "missing_backend": [
+    "resources"
+  ],
+  "missing_pages": [
+    "resources",
+    "reviews",
+    "progress",
+    "admin"
+  ],
+  "review_progress": {
+    "booking_id": "5e63dc35-740d-41e7-9675-7e0fdcdc8261",
+    "review_created": 201,
+    "duplicate_review": 409,
+    "reputation": {
+      "mentor_id": "mentor-hao",
+      "review_count": 1,
+      "clarity": 5,
+      "patience": 4,
+      "punctuality": 3,
+      "overall": 4
+    },
+    "progress": {
+      "role": "learner",
+      "completed_sessions": 1,
+      "study_hours": 1,
+      "topics": [
+        "S4-39 review and progress"
+      ],
+      "revision_assets": 0,
+      "scope": "own stored sessions only; confidence is not a mastery proof"
+    },
+    "outsider_review": 404,
+    "persisted_after_reload": true
+  }
+}

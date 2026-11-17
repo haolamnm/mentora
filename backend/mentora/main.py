@@ -19,6 +19,10 @@ from mentora.features.booking.api import booking_router
 from mentora.features.booking.service import BookingService
 from mentora.features.learning.api import learning_router
 from mentora.features.learning.service import LearningService
+from mentora.features.progress.api import progress_router
+from mentora.features.progress.service import ProgressService
+from mentora.features.reviews.api import reviews_router
+from mentora.features.reviews.service import ReviewService
 
 
 def initialize() -> None:
@@ -63,8 +67,12 @@ booking = BookingService(db)
 learning = LearningService(db)
 auth = AuthService(db)
 admin = AdminService(db)
+reviews = ReviewService(db)
+progress = ProgressService(db)
 
 app.include_router(auth_router(auth))
 app.include_router(booking_router(booking))
 app.include_router(learning_router(learning))
 app.include_router(admin_router(admin))
+app.include_router(reviews_router(reviews))
+app.include_router(progress_router(progress))
