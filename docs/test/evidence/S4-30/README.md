@@ -1,12 +1,12 @@
 # S4-30 evidence: resource ownership and file validation (blocked)
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Date: 2026-11-16 Asia/Ho_Chi_Minh. Revision before commit: `81aa8e0` (branch `chore/s4-30-resource-validation`).
+Date: 2026-11-17 Asia/Ho_Chi_Minh. Revision before commit: `ea19dc3` (branch `chore/s4-30-resource-validation`, `origin/main` merged in).
 
 ## Status: BLOCKED
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-The current source has no resource feature: `backend/mentora/features/` contains no `resources` package, `backend/migrations/` has no resource table or storage migration, and `/openapi.json` exposes no resource route. S4-30 depends on S4-26 (Minh: upload/download API) and S4-27 (Dat: resources/reviews/moderation migration).
+The current source still exposes no resource API or resource schema: `backend/mentora/features/resources/` contains only the course-resource storage adapter (`storage.py`), `backend/migrations/` has no resource table, and `/openapi.json` exposes no upload/download/delete route. S4-30 depends on S4-26 (Minh: upload/download API) and S4-27 (Dat: resources/reviews/moderation migration). The adapter is covered separately by `backend/tests/test_resource_storage.py`; it does not satisfy ownership or download cases.
 
 This is an implementation dependency, not an environment failure. No prototype, local-state screen or invented endpoint is accepted as evidence.
 
@@ -51,8 +51,8 @@ cd backend && uv run ruff check . && uv run ruff format --check .
 ```
 
 - Targeted run: `7 skipped, 1 warning in 0.02s`.
-- Full backend suite: `48 passed, 7 skipped, 1 warning in 21.91s`.
-- Ruff check: `All checks passed!`; format check: `36 files already formatted`.
+- Full backend suite: `129 passed, 7 skipped, 1 warning in 54.10s`.
+- Ruff check: `All checks passed!`; format check: `58 files already formatted`.
 
 ## Next action
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
