@@ -38,7 +38,8 @@ export type DemoAccount = { id: string; name: string; role: Role };
 
 export type OnboardingInput = {
   role: SelfServiceRole;
-  school_level: SchoolLevel;
+  /** Optional: the server accepts null for people who are not in school. */
+  school_level: SchoolLevel | null;
   display_name: string;
   next?: string;
   /** Google sign-up ticket from the callback; absent for a pending session. */
