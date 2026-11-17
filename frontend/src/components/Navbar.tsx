@@ -27,6 +27,7 @@ const CONNECTED_LINKS = [
   { label: "Connections", href: "/connections" },
   { label: "My sessions", href: "/booking" },
   { label: "Study room", href: "/learn" },
+  { label: "Progress", href: "/progress" },
   { label: "Resources", href: "/resources" },
 ];
 

@@ -216,6 +216,13 @@ export default function WrapUpPage() {
           </section>
         )}
 
+        {ws.completed_at && user.role === "learner" && (
+          <div className={styles.banner} data-testid="rate-session">
+            <span><strong>How did it go?</strong> Rate clarity, patience and punctuality. It takes a minute and helps the next learner.</span>
+            <Link href={`/reviews?booking=${encodeURIComponent(ws.booking_id)}`}>Rate this session</Link>
+          </div>
+        )}
+
         {latest ? <RevisionView revision={latest} /> : ws.completed_at && (
           <p className={styles.noRevision} data-testid="no-revision">No suggestions yet. When both of you agree, generate them above.</p>
         )}
