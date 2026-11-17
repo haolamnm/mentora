@@ -28,6 +28,15 @@ export type Workspace = {
   synchronization: string;
 };
 export type SyncState = { current_version: number; changed: boolean; completed_at: string | null };
+export type VersionSummary = {
+  version: number;
+  author_id: string;
+  created_at: string;
+  notes_length: number;
+  whiteboard_strokes: number;
+  is_current: boolean;
+};
+export type WorkspaceHistory = { items: VersionSummary[]; current_version: number; total: number };
 
 export const NOTES_LIMIT = 12000;
 export const STROKE_LIMIT = 100;
@@ -42,6 +51,10 @@ export async function openWorkspace(bookingId: string): Promise<string> {
 }
 
 export const getWorkspace = (id: string) => api<Workspace>(`/workspaces/${encodeURIComponent(id)}`);
+
+/** Saved versions, newest first, without note bodies (participants only). */
+export const listVersions = (id: string) =>
+  api<WorkspaceHistory>(`/workspaces/${encodeURIComponent(id)}/versions`);
 
 export const saveWorkspace = (ws: Workspace, notes: string, whiteboard: Whiteboard) =>
   api<Workspace>(`/workspaces/${encodeURIComponent(ws.id)}/notes`, "PUT", { expected_version: ws.current_version, notes, whiteboard });
