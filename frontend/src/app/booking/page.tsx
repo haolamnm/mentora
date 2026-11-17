@@ -157,7 +157,7 @@ export default function BookingPage() {
     });
   }
 
-  // Learners only see open times of mentors who accepted them (spec 007). A time they
+  // Learners only see open times of mentors who accepted them (spec 008). A time they
   // already hold stays visible. Mentors see their own times as before.
   const allowed = useMemo(() => acceptedMentorIds(connections.items), [connections.items]);
   const gated = user?.role === "learner";

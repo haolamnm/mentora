@@ -155,7 +155,7 @@
   .page kbd{display:none}
 }
 
-/* Connection requests (spec 007) */
+/* Connection requests (spec 008) */
 .req_pending{color:var(--muted)}
 .req_accepted{color:var(--ok)!important;font-weight:700}
 .req_declined{color:var(--danger)!important}
