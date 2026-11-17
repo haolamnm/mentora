@@ -3,6 +3,7 @@
 from pathlib import Path
 from uuid import uuid4
 
+from fastapi.testclient import TestClient
 from helpers import login
 
 from mentora import main
@@ -50,6 +51,16 @@ def test_mentor_uploads_and_learner_downloads_resource(client, tmp_path: Path):
     assert downloaded.status_code == 200
     assert downloaded.content == PDF
     assert "notes.pdf" in downloaded.headers["content-disposition"]
+
+    with TestClient(main.app) as restarted:
+        restarted.cookies.update(client.cookies)
+        assert (
+            restarted.get("/api/resources", params={"course_code": "cs162"}).json()[
+                "total"
+            ]
+            == 1
+        )
+        assert restarted.get(f"/api/resources/{resource['id']}/download").content == PDF
 
 
 def test_only_mentors_can_upload_and_invalid_files_are_not_persisted(

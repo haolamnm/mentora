@@ -358,6 +358,34 @@ def test_profile_ownership_discovery_filters_and_relevance(client):
     client.put("/api/mentors/me/profile", json=payload)
 
 
+def test_discovery_filters_and_paginates_in_database(client):
+    login(client)
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO users(id,name,role) VALUES ('mentor-no-slots','No slots','mentor')"
+        )
+        conn.execute(
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
+            VALUES ('mentor-no-slots','Discrete math tutor',ARRAY['cs162'],ARRAY['math'],
+                    'university',true)"""
+        )
+
+    first = client.get("/api/mentors", params={"limit": 1}).json()
+    second = client.get("/api/mentors", params={"limit": 1, "offset": 1}).json()
+    assert first["total"] == second["total"] == 2
+    assert len(first["items"]) == 1 and len(second["items"]) == 1
+    assert first["items"][0]["user_id"] == "mentor-hao"
+    assert second["items"][0]["user_id"] == "mentor-no-slots"
+    assert second["items"][0]["rating"] is None
+    assert second["items"][0]["review_count"] == 0
+
+    available = client.get("/api/mentors", params={"available_only": "true"}).json()
+    assert available["total"] == 1
+    assert [row["user_id"] for row in available["items"]] == ["mentor-hao"]
+    assert client.get("/api/mentors?min_rating=4").json()["items"] == []
+    assert client.get("/api/mentors?sort_by=unknown").status_code == 422
+
+
 def test_mutations_reject_foreign_origin_and_invalid_board(client):
     _, wid = workspace(client)
     assert (

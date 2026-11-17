@@ -56,6 +56,32 @@ def test_migrations_and_profile_save_on_the_data_lane_shape(client):
             assert state == "published"  # visible through users_read
 
             act_as(conn, "learner-tri")
-            assert [m["user_id"] for m in repo.mentors("cs162")] == ["mentor-hao"]
+            mentors, total = repo.mentors("cs162")
+            assert total == 1
+            assert [m["user_id"] for m in mentors] == ["mentor-hao"]
+        finally:
+            conn.rollback()
+
+
+def test_credential_decision_migration_upgrades_legacy_credentials_without_id(client):
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        try:
+            conn.execute("DROP TABLE credentials CASCADE")
+            conn.execute("CREATE TABLE credentials(mentor_id text NOT NULL)")
+            conn.execute("INSERT INTO credentials(mentor_id) VALUES ('mentor-hao')")
+            migration = (MIGRATIONS_DIR / "005_credential_decisions.sql").read_text()
+            conn.execute(migration)
+
+            credential = conn.execute(
+                "SELECT id FROM credentials WHERE mentor_id='mentor-hao'"
+            ).fetchone()
+            assert credential["id"] is not None
+            decision = conn.execute(
+                """INSERT INTO credential_decisions(credential_id,mentor_id,decided_by,
+                outcome,reason) VALUES (%s,'mentor-hao','admin-demo','approved','Verified')
+                RETURNING credential_id""",
+                (credential["id"],),
+            ).fetchone()
+            assert decision["credential_id"] == credential["id"]
         finally:
             conn.rollback()

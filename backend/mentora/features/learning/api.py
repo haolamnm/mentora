@@ -1,5 +1,7 @@
 """Thin HTTP boundary. Teammates can consume the generated /openapi.json contract."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 
 from mentora.core.security import current_user
@@ -37,9 +39,23 @@ def learning_router(service: LearningService) -> APIRouter:
         goal: str = Query("", max_length=500),
         limit: int = Query(20, ge=1, le=50),
         offset: int = Query(0, ge=0, le=10000),
+        available_only: bool = False,
+        min_rating: float | None = Query(None, ge=1, le=5),
+        sort_by: Literal["match", "rating"] = "match",
         user=Depends(current_user),
     ):
-        return service.discover(user, course, subject, level, goal, limit, offset)
+        return service.discover(
+            user,
+            course,
+            subject,
+            level,
+            goal,
+            limit,
+            offset,
+            available_only,
+            min_rating,
+            sort_by,
+        )
 
     @router.put("/mentors/me/profile", response_model=SavedProfile)
     def profile(body: MentorProfile, user=Depends(current_user)):

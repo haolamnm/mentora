@@ -8,7 +8,7 @@ from psycopg.types.json import Jsonb
 from mentora.ai import adapter as ai_adapter
 from mentora.core.db import act_as
 from mentora.core.errors import fail
-from mentora.features.learning.matching import StoredProfileStrategy
+from mentora.features.learning.matching import StoredProfileStrategy, tokens
 from mentora.features.learning.models import RevisionContent
 from mentora.features.learning.repository import LearningRepository
 
@@ -38,16 +38,47 @@ class LearningService:
             )
         return workspace
 
-    def discover(self, user, course, subject, level, goal, limit, offset):
+    def discover(
+        self,
+        user,
+        course,
+        subject,
+        level,
+        goal,
+        limit,
+        offset,
+        available_only=False,
+        min_rating=None,
+        sort_by="match",
+    ):
         with self.transaction(user) as conn:
-            rows = LearningRepository(conn).mentors(
-                course.casefold(), subject.casefold(), level
+            rows, total = LearningRepository(conn).mentors(
+                course.casefold(),
+                subject.casefold(),
+                level,
+                goal_tokens=sorted(tokens(goal)),
+                available_only=available_only,
+                min_rating=min_rating,
+                sort_by=sort_by,
+                limit=limit,
+                offset=offset,
             )
-        ranked = [self.strategy.rank(row, course, goal) for row in rows]
-        ranked.sort(key=lambda row: (-row["match"]["score"], row["user_id"]))
+        internal_fields = {"matched_terms", "match_score"}
+        ranked = [
+            self.strategy.rank(
+                {
+                    key: value
+                    for key, value in row.items()
+                    if key not in internal_fields
+                },
+                course,
+                goal,
+            )
+            for row in rows
+        ]
         return {
-            "items": ranked[offset : offset + limit],
-            "total": len(ranked),
+            "items": ranked,
+            "total": total,
             "limit": limit,
             "offset": offset,
             "strategy": self.strategy.name,

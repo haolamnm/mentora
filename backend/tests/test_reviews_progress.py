@@ -1,5 +1,7 @@
 """Local-only S4-35/S4-28 tests used by the S4-39 acceptance journey."""
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 from helpers import book, login
 
@@ -87,6 +89,61 @@ def test_learner_reviews_completed_session_and_reputation_updates(client):
             restarted.get("/api/mentors/mentor-hao/reputation").json()["review_count"]
             == 1
         )
+
+
+def test_multiple_reviews_rating_filters_and_timezone_hours(client):
+    login(client)
+    first_booking, _ = completed_workspace(client)
+    first_review = review(client, first_booking, clarity=5, patience=4, punctuality=3)
+    assert first_review.status_code == 201
+    with db() as conn:
+        slot_id = conn.execute(
+            "SELECT slot_id FROM bookings WHERE id=%s", (first_booking,)
+        ).fetchone()["slot_id"]
+        start = (datetime.now(timezone.utc) + timedelta(days=30)).astimezone(
+            timezone(timedelta(hours=7))
+        )
+        conn.execute(
+            "UPDATE slots SET starts_at=%s, ends_at=%s WHERE id=%s",
+            (start, start + timedelta(minutes=90), slot_id),
+        )
+
+    second_booking, _ = completed_workspace(client)
+    second_review = review(client, second_booking, clarity=1, patience=2, punctuality=3)
+    assert second_review.status_code == 201
+
+    reputation = client.get("/api/mentors/mentor-hao/reputation").json()
+    assert reputation == {
+        "mentor_id": "mentor-hao",
+        "review_count": 2,
+        "clarity": 3.0,
+        "patience": 3.0,
+        "punctuality": 3.0,
+        "overall": 3.0,
+    }
+    search = client.get("/api/mentors", params={"sort_by": "rating"}).json()
+    hao = next(row for row in search["items"] if row["user_id"] == "mentor-hao")
+    assert hao["rating"] == 3.0 and hao["review_count"] == 2
+    assert client.get("/api/mentors?min_rating=3.1").json()["items"] == []
+    assert "mentor-hao" in {
+        row["user_id"]
+        for row in client.get("/api/mentors?min_rating=3").json()["items"]
+    }
+
+    progress = client.get("/api/progress").json()
+    assert progress["completed_sessions"] == 2
+    assert progress["study_hours"] == 2.5
+    assert progress["topics"] == ["AVL tree rotations"]
+
+    # Reviews are immutable in this API; a retry cannot change the aggregate.
+    assert (
+        client.put(
+            f"/api/reviews/{first_review.json()['id']}",
+            json={"clarity_rating": 1, "patience_rating": 1, "punctuality_rating": 1},
+        ).status_code
+        == 404
+    )
+    assert client.get("/api/mentors/mentor-hao/reputation").json() == reputation
 
 
 def test_review_requires_completed_session_and_learner_role(client):

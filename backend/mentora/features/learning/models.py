@@ -159,6 +159,8 @@ class MentorResult(Contract):
     out_of_scope: list[str]
     available_slots: int
     credential_status: str
+    rating: float | None
+    review_count: int
     match: Relevance
 
 

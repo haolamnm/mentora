@@ -147,9 +147,19 @@ erDiagram
     users ||--o{ workspace_consents : "gives"
     workspaces ||--o{ revision_requests : "AI request"
     revision_requests ||--o| revision_assets : "stored output"
+    courses ||--o{ resources : "catalogued under"
+    users ||--o{ resources : "uploads"
+    resources ||--o{ resource_reports : "reported"
+    users ||--o{ resource_reports : "reports"
+    resources ||--o{ moderation_actions : "moderated"
+    resource_reports o|--o{ moderation_actions : "decision history"
+    users ||--o{ moderation_actions : "admin decision"
+    bookings ||--o| reviews : "one review per session"
+    users ||--o{ reviews : "learner / mentor"
+    users ||--o{ credentials : "mentor claim / admin review"
 ```
 
-The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
+The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. `courses` is the shared catalogue for mentor profiles and course resources. Resources can have multiple learner reports and append-only admin moderation actions. `credentials` keeps private submitted evidence and decisions; public profile/search exposes only its derived status. A completed booking can have at most one review. Progress and reputation are aggregates over stored sessions and reviews, not separate mutable counters. RLS is enabled on participant/private tables and feature transactions set `mentora_app` plus the authenticated user id. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request query (S4-17).
 
 ## 7. Logical deployment and Hao's Docker support
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.

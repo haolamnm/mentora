@@ -220,6 +220,30 @@ def test_overlapping_slot_rejected_and_adjacent_slot_allowed(client):
     assert client.post("/api/slots", json=adjacent).status_code == 201
 
 
+def test_slot_timezone_offset_is_preserved_as_the_same_instant(client):
+    login(client, "mentor-hao")
+    requested = (
+        (datetime.now(timezone.utc) + timedelta(days=55))
+        .replace(microsecond=0)
+        .astimezone(timezone(timedelta(hours=7)))
+    )
+    response = client.post(
+        "/api/slots",
+        json={"starts_at": requested.isoformat(), "duration_minutes": 90},
+    )
+    assert response.status_code == 201, response.text
+    slot = next(
+        row
+        for row in client.get("/api/slots").json()
+        if row["id"] == response.json()["id"]
+    )
+    returned = datetime.fromisoformat(slot["starts_at"])
+    assert returned.tzinfo is not None
+    assert returned.astimezone(timezone.utc) == requested.astimezone(timezone.utc)
+    ended = datetime.fromisoformat(slot["ends_at"])
+    assert ended - returned == timedelta(minutes=90)
+
+
 def test_two_independent_connections_race_hold_one_winner(client, monkeypatch):
     login(client)
     slot = first_slot(client)

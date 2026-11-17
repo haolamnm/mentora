@@ -9,21 +9,100 @@ class LearningRepository:
     def __init__(self, conn):
         self.conn = conn
 
-    def mentors(self, course="", subject="", level=""):
-        return self.conn.execute(
-            """
-            SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              p.teaching_scope, p.out_of_scope,
-              mentor_open_slot_count(p.user_id) AS available_slots,
-              coalesce(s.credential_status,'unverified') AS credential_status
-            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
-            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
-            WHERE p.published AND u.role='mentor'
-              AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
-              AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
-            """,
-            (course, course, subject, subject, level, level),
+    def mentors(
+        self,
+        course="",
+        subject="",
+        level="",
+        goal_tokens=(),
+        available_only=False,
+        min_rating=None,
+        sort_by="match",
+        limit=20,
+        offset=0,
+    ):
+        """Filter, score, count and page discovery candidates in PostgreSQL.
+
+        The token expression mirrors ``matching.tokens`` for Unicode letters,
+        digits and underscores. Ranking inputs are passed as data, never SQL.
+        """
+        query = """
+            WITH candidates AS MATERIALIZED (
+              SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
+                p.teaching_scope, p.out_of_scope,
+                mentor_open_slot_count(p.user_id) AS available_slots,
+                coalesce(s.credential_status,'unverified') AS credential_status,
+                CASE WHEN (rep.value->>'review_count')::int > 0
+                  THEN (rep.value->>'overall')::numeric END AS rating,
+                coalesce((rep.value->>'review_count')::int, 0) AS review_count,
+                ARRAY(
+                  SELECT DISTINCT offered.token
+                  FROM regexp_split_to_table(
+                    lower(concat_ws(' ', p.bio, array_to_string(p.courses, ' '),
+                                          array_to_string(p.subjects, ' '))),
+                    '[^[:alnum:]_]+'
+                  ) AS offered(token)
+                  WHERE offered.token <> '' AND offered.token = ANY(%s::text[])
+                  ORDER BY offered.token
+                ) AS matched_terms,
+                (CASE WHEN %s <> '' AND %s=ANY(p.courses) THEN 60 ELSE 0 END
+                 + CASE WHEN cardinality(%s::text[]) = 0 THEN 0 ELSE round(
+                   30.0 * (
+                     SELECT count(DISTINCT offered.token)
+                     FROM regexp_split_to_table(
+                       lower(concat_ws(' ', p.bio, array_to_string(p.courses, ' '),
+                                             array_to_string(p.subjects, ' '))),
+                       '[^[:alnum:]_]+'
+                     ) AS offered(token)
+                     WHERE offered.token <> '' AND offered.token = ANY(%s::text[])
+                   ) / cardinality(%s::text[])
+                 )::int END
+                 + CASE WHEN mentor_open_slot_count(p.user_id) > 0 THEN 10 ELSE 0 END
+                ) AS match_score
+              FROM mentor_profiles p
+              JOIN users u ON u.id=p.user_id
+              LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
+              CROSS JOIN LATERAL (SELECT mentor_reputation(p.user_id) AS value) rep
+              WHERE p.published AND u.role='mentor'
+                AND (%s='' OR p.courses @> ARRAY[%s]::text[])
+                AND (%s='' OR p.subjects @> ARRAY[%s]::text[])
+                AND (%s='' OR lower(p.school_level)=lower(%s))
+            ), filtered AS MATERIALIZED (
+              SELECT * FROM candidates
+              WHERE (NOT %s OR available_slots > 0)
+                AND (%s::numeric IS NULL OR rating >= %s::numeric)
+            )
+        """
+        base_params = (
+            list(goal_tokens),
+            course,
+            course,
+            list(goal_tokens),
+            list(goal_tokens),
+            list(goal_tokens),
+            course,
+            course,
+            subject,
+            subject,
+            level,
+            level,
+            available_only,
+            min_rating,
+            min_rating,
+        )
+        total = self.conn.execute(
+            query + " SELECT count(*) AS total FROM filtered", base_params
+        ).fetchone()["total"]
+        ordering = (
+            "rating DESC NULLS LAST, match_score DESC, user_id"
+            if sort_by == "rating"
+            else "match_score DESC, user_id"
+        )
+        rows = self.conn.execute(
+            query + f" SELECT * FROM filtered ORDER BY {ordering} LIMIT %s OFFSET %s",
+            (*base_params, limit, offset),
         ).fetchall()
+        return rows, total
 
     def owner_profile(self, user_id):
         """The mentor's own row, published or not (RLS: own row only)."""

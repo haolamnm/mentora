@@ -2,6 +2,27 @@
 -- Append-only: one decision per submitted credential, recording who decided,
 -- when and why. The credentials row keeps the same values as current state.
 
+-- Some local/data-lane databases already had a legacy table named credentials
+-- without the UUID key introduced by 004. CREATE TABLE IF NOT EXISTS in 004
+-- leaves that shape untouched, so upgrade it before declaring this FK.
+DO $$
+BEGIN
+ IF to_regclass('public.credentials') IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema='public' AND table_name='credentials' AND column_name='id'
+    ) THEN
+  ALTER TABLE public.credentials ADD COLUMN id uuid;
+ END IF;
+ IF to_regclass('public.credentials') IS NOT NULL THEN
+  UPDATE public.credentials SET id=gen_random_uuid() WHERE id IS NULL;
+  ALTER TABLE public.credentials ALTER COLUMN id SET DEFAULT gen_random_uuid();
+  ALTER TABLE public.credentials ALTER COLUMN id SET NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS credentials_id_compat_unique
+   ON public.credentials(id);
+ END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS credential_decisions (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  credential_id uuid NOT NULL REFERENCES credentials(id) ON DELETE CASCADE,
