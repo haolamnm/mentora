@@ -51,8 +51,9 @@ export const completeWorkspace = (id: string) => api<Workspace>(`/workspaces/${e
 export const setConsent = (id: string, allowed: boolean) =>
   api<{ consents: Record<string, boolean>; all_consented: boolean }>(`/workspaces/${encodeURIComponent(id)}/ai-consent`, "PUT", { allowed });
 
-export const generateRevision = (ws: Workspace) =>
-  api<Revision>(`/workspaces/${encodeURIComponent(ws.id)}/revisions`, "POST", { request_id: crypto.randomUUID(), source_version: ws.current_version });
+/** Every attempt, including a retry after a failure, sends a fresh request ID so a failed one is never replayed. */
+export const generateRevision = (ws: Workspace, requestId: string = crypto.randomUUID()) =>
+  api<Revision>(`/workspaces/${encodeURIComponent(ws.id)}/revisions`, "POST", { request_id: requestId, source_version: ws.current_version });
 
 let syncRoute: boolean | null = null; // null = not tried yet
 

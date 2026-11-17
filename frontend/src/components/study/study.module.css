@@ -186,3 +186,28 @@
 .preview ol,.quiz{list-style:decimal}
 .preview h3,.preview h4,.preview h5{font-weight:800}
 .wrapGrid .previewBox{min-height:0;padding-bottom:12px}
+
+/* Pre-session brief (FG5-1) */
+.briefPanel{max-width:1360px;margin:14px auto 0;padding:0 32px}
+.briefPanel > summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;cursor:pointer;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:10px 14px;font-weight:800}
+.briefPanel > summary span:last-child{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.briefPanel[open] > summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.briefPanel > section{background:var(--card);border:1px solid var(--rule);border-top:0;border-radius:0 0 4px 4px;padding:14px}
+.briefForm{display:grid;gap:10px}
+.briefForm label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.briefForm input,.briefForm textarea{font:inherit;font-weight:500;border:1.5px solid #C5CEDF;border-radius:5px;padding:8px 10px;color:var(--ink);background:#FCFDFF}
+.briefForm input:focus,.briefForm textarea:focus{border-color:var(--pen);outline:none;box-shadow:0 0 0 3px #D9E1FB}
+.briefActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.briefRead{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.briefRead dt{font-weight:700;color:var(--muted)}
+.briefRead dd{margin:0;overflow-wrap:anywhere}
+.room .briefPanel summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (max-width:720px){.briefPanel{padding:0 16px}.briefRead{grid-template-columns:1fr}}
+
+/* Revision failure (FG5-2) */
+.failure{margin-top:16px;background:#FFF1EF;border:1.5px solid var(--danger);border-radius:4px;padding:16px 18px}
+.failure h3{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--danger)}
+.failure p{margin:0 0 10px}
+.failure details{margin-top:12px}
+.failure summary{font-weight:700;cursor:pointer}
+.failure pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,monospace}

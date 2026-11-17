@@ -94,6 +94,7 @@ export default function WrapUpPage() {
   const [busy, setBusy] = useState<"" | "consent" | "generate">("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [failure, setFailure] = useState<{ message: string; requestId: string } | null>(null);
 
   if (status === "loading") return <div className={`${styles.wrap} ${grotesk.className}`}><p className={styles.loading} aria-busy="true">Loading the wrap-up…</p></div>;
   if (status === "error" || !ws || !user) {
@@ -131,12 +132,13 @@ export default function WrapUpPage() {
 
   async function generate() {
     if (!ws) return;
-    setBusy("generate"); setError(""); setNotice("");
+    const requestId = crypto.randomUUID();
+    setBusy("generate"); setError(""); setNotice(""); setFailure(null);
     try {
-      const revision = await generateRevision(ws);
+      const revision = await generateRevision(ws, requestId);
       setWorkspace({ ...ws, revisions: [revision, ...ws.revisions.filter(r => r.request_id !== revision.request_id)] });
       setNotice("Revision suggestions saved. They stay here after refresh.");
-    } catch (e) { setError((e as Error).message); }
+    } catch (e) { setFailure({ message: (e as Error).message, requestId }); }
     finally { setBusy(""); }
   }
 
@@ -156,9 +158,8 @@ export default function WrapUpPage() {
 
         <div aria-live="polite">
           {error && (
-            <div role="alert" className={styles.error} data-testid="wrap-error">
+            <div role="alert" className={styles.error}>
               <span>{error} Your notes and the completed session are safe.</span>
-              {ready && <button type="button" onClick={() => void generate()} disabled={!!busy}>Try again</button>}
             </div>
           )}
           {notice && <div role="status" className={styles.success}>{notice}</div>}
@@ -200,6 +201,20 @@ export default function WrapUpPage() {
             </p>
           </section>
         </div>
+
+        {failure && (
+          <section role="alert" aria-label="Revision failed" className={styles.failure} data-testid="wrap-error">
+            <h3>Meowtor could not finish this revision</h3>
+            <p>{failure.message}</p>
+            <p>Nothing from this attempt was saved. Your notes (v{ws.current_version}) and the completed session are unchanged. Retrying sends a new request; the failed one (ID {failure.requestId.slice(0, 8)}…) is not replayed.</p>
+            <button type="button" className={styles.primary} disabled={!ready || !!busy} onClick={() => void generate()}>{busy === "generate" ? "Meowtor is reading your notes…" : "Retry revision"}</button>
+            <details>
+              <summary>Study without AI: your saved notes</summary>
+              <p className={styles.muted}>This is your own text, not AI output.</p>
+              <pre>{ws.notes}</pre>
+            </details>
+          </section>
+        )}
 
         {latest ? <RevisionView revision={latest} /> : ws.completed_at && (
           <p className={styles.noRevision} data-testid="no-revision">No suggestions yet. When both of you agree, generate them above.</p>
