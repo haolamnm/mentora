@@ -173,7 +173,9 @@ def main():
             page.get_by_role("button", name="Back to the previous mentor").click()
         expect(position).to_have_text("1 of 7")
         page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()
-        expect(page).to_have_url(BASE + "/booking?mentor=mentor-hao&course=CS162")
+        expect(page).to_have_url(
+            BASE + "/booking?mentor=mentor-hao&course=CS162&topic=AVL+rotations"
+        )
         print("ok  keep/skip by keyboard and drag, kept pile, back, booking handoff")
 
         # 5. Paging: the deck fetches more mentors as the learner moves through it.
