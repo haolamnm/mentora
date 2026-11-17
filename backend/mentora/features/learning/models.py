@@ -17,6 +17,8 @@ class MentorProfile(Contract):
     subjects: list[str] = Field(default_factory=list, max_length=20)
     school_level: str = Field(default="", max_length=80)
     published: bool = False
+    teaching_scope: list[str] = Field(default_factory=list, max_length=20)
+    out_of_scope: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator("courses", "subjects")
     @classmethod
@@ -24,6 +26,19 @@ class MentorProfile(Contract):
         if any(not value.strip() or len(value) > 100 for value in values):
             raise ValueError("Tags must contain 1–100 characters.")
         return sorted({value.strip().casefold() for value in values})
+
+    @field_validator("teaching_scope", "out_of_scope")
+    @classmethod
+    def valid_scope(cls, values):
+        """Free-text scope statements keep their case; duplicates are dropped."""
+        cleaned = []
+        for value in values:
+            text = value.strip()
+            if not text or len(text) > 200:
+                raise ValueError("Scope items must contain 1–200 characters.")
+            if text not in cleaned:
+                cleaned.append(text)
+        return cleaned
 
 
 class Point(Contract):
@@ -54,6 +69,18 @@ class ConsentInput(Contract):
 class RevisionInput(Contract):
     request_id: UUID
     source_version: int = Field(gt=0)
+
+
+class BriefInput(Contract):
+    goal: str = Field(min_length=1, max_length=500)
+    background: str = Field(default="", max_length=1000)
+    stuck_points: str = Field(default="", max_length=1000)
+
+
+class BriefRecord(BriefInput):
+    booking_id: str
+    updated_by: str
+    updated_at: datetime
 
 
 class PlanDay(Contract):
@@ -128,7 +155,10 @@ class MentorResult(Contract):
     courses: list[str]
     subjects: list[str]
     school_level: str
+    teaching_scope: list[str]
+    out_of_scope: list[str]
     available_slots: int
+    credential_status: str
     match: Relevance
 
 
@@ -142,6 +172,44 @@ class MentorResults(Contract):
 
 class SavedProfile(MentorProfile):
     user_id: str
+    credential_status: str
+
+
+class PublicMentorProfile(Contract):
+    """What any signed-in user may see. Private fields are not declared here."""
+
+    user_id: str
+    name: str
+    bio: str
+    courses: list[str]
+    subjects: list[str]
+    school_level: str
+    teaching_scope: list[str]
+    out_of_scope: list[str]
+    available_slots: int
+    credential_status: str
+
+
+class CredentialInput(Contract):
+    """A mentor's claim. Submitting never sets the review outcome."""
+
+    kind: Literal["degree", "certificate", "license", "experience"]
+    evidence: str = Field(min_length=3, max_length=2000)
+
+
+class CredentialRecord(Contract):
+    id: UUID
+    mentor_id: str
+    kind: str
+    evidence: str
+    status: str
+    submitted_at: datetime
+    decision_reason: str | None
+
+
+class CredentialList(Contract):
+    items: list[CredentialRecord]
+    credential_status: str
 
 
 class WorkspaceRecord(Contract):
@@ -176,6 +244,32 @@ class WorkspaceSnapshot(WorkspaceRecord):
     consents: dict[str, bool]
     revisions: list[SavedRevision]
     synchronization: str
+
+
+class WorkspaceVersion(Contract):
+    """One saved snapshot in the history. Note text stays out of the list."""
+
+    version: int
+    author_id: str
+    created_at: datetime
+    notes_length: int
+    whiteboard_strokes: int
+    is_current: bool
+
+
+class WorkspaceHistory(Contract):
+    items: list[WorkspaceVersion]
+    current_version: int
+    total: int
+
+
+class WorkspaceSync(Contract):
+    """Cheap polling reply. Fetch the snapshot only when ``changed`` is true."""
+
+    since_version: int
+    current_version: int
+    changed: bool
+    completed_at: datetime | None
 
 
 class ConsentResult(Contract):

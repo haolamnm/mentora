@@ -37,6 +37,6 @@ class StoredProfileStrategy:
                     "availability_points": 10 if available else 0,
                 },
                 "matched_terms": overlap,
-                "credential_status": "not_verified_by_this_service",
+                "credential_status": profile.get("credential_status", "unverified"),
             },
         }

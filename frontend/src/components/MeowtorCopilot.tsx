@@ -16,7 +16,7 @@ export default function MeowtorCopilot() {
       case "/booking":
         return "Slot lock active! Once you click Saturday 14:00, your slot is held for 10 minutes so nobody else can double-book it.";
       case "/study-room":
-        return "Privacy Shield Active: 0% server recording. Your voice and video stay 100% private. I only process your written notes when you hit End Session!";
+        return "Mentora does not capture voice or video. I only process your written notes when you hit End Session!";
       case "/post-session":
         return "Nya~ I synthesized your AVL rotation notes into 4 active-recall flashcards! Test yourself using the flip card below.";
       default:

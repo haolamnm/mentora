@@ -57,7 +57,58 @@ class LearningService:
         if user["role"] != "mentor":
             fail(403, "mentor_required", "Only mentors can publish a teaching profile.")
         with self.transaction(user) as conn:
-            return LearningRepository(conn).save_profile(user["id"], body)
+            repo = LearningRepository(conn)
+            saved = repo.save_profile(user["id"], body)
+            return {**saved, "credential_status": repo.credential_status(user["id"])}
+
+    def my_profile(self, user):
+        """Owner read: unpublished fields included, because this is the editor."""
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors have a teaching profile.")
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            saved = repo.owner_profile(user["id"]) or {
+                "user_id": user["id"],
+                "bio": "",
+                "courses": [],
+                "subjects": [],
+                "school_level": "",
+                "published": False,
+                "teaching_scope": [],
+                "out_of_scope": [],
+            }
+            return {**saved, "credential_status": repo.credential_status(user["id"])}
+
+    def submit_credential(self, user, body):
+        """A mentor submits evidence; the decision stays with an administrator."""
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors can submit credentials.")
+        with self.transaction(user) as conn:
+            saved = LearningRepository(conn).submit_credential(user["id"], body)
+        if not saved:
+            fail(
+                409,
+                "credential_pending",
+                "That credential type is already awaiting review.",
+            )
+        return saved
+
+    def my_credentials(self, user):
+        if user["role"] != "mentor":
+            fail(403, "mentor_required", "Only mentors have submitted credentials.")
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            items = repo.credentials(user["id"])
+            status = repo.credential_status(user["id"])
+        return {"items": items, "credential_status": status}
+
+    def public_profile(self, mentor_id, user):
+        """Public-safe read: published only, and only the declared public fields."""
+        with self.transaction(user) as conn:
+            profile = LearningRepository(conn).public_profile(mentor_id)
+        if not profile:
+            fail(404, "mentor_not_found", "Mentor profile not found.")
+        return profile
 
     def open_booking(self, booking_id, user):
         with self.transaction(user) as conn:
@@ -75,6 +126,31 @@ class LearningService:
                     "A cancelled booking cannot open a workspace.",
                 )
             return LearningRepository(conn).ensure_workspace(booking_id)
+
+    def save_brief(self, booking_id, user, body):
+        """Learner-owned pre-session brief; stored without any AI call so it never blocks booking."""
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            booking = repo.booking(booking_id, user["id"], lock=True)
+            if not booking:
+                fail(404, "booking_not_found", "Booking not found.")
+            if booking["learner_id"] != user["id"]:
+                fail(403, "learner_required", "Only the learner can edit the brief.")
+            if booking["status"] != "confirmed":
+                fail(
+                    409, "booking_cancelled", "A cancelled booking cannot take a brief."
+                )
+            return repo.save_brief(booking_id, user["id"], body)
+
+    def read_brief(self, booking_id, user):
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            if not repo.booking(booking_id, user["id"]):
+                fail(404, "booking_not_found", "Booking not found.")
+            brief = repo.brief(booking_id)
+            if not brief:
+                fail(404, "brief_not_found", "No pre-session brief yet.")
+            return brief
 
     @staticmethod
     def snapshot(repo, workspace):
@@ -94,6 +170,31 @@ class LearningService:
             # A coherent snapshot also serializes against note saves and cancellation.
             workspace = self.authorized(repo, workspace_id, user["id"], lock=True)
             return self.snapshot(repo, workspace)
+
+    def history(self, workspace_id, user):
+        """Saved versions from newest to oldest, without note bodies."""
+        with self.transaction(user) as conn:
+            repo = LearningRepository(conn)
+            workspace = self.authorized(repo, workspace_id, user["id"])
+            current = workspace["current_version"]
+            rows = repo.versions(workspace_id)
+        items = [{**row, "is_current": row["version"] == current} for row in rows]
+        return {"items": items, "current_version": current, "total": len(items)}
+
+    def sync(self, workspace_id, user, since_version):
+        """Answer 'did anything change?' without shipping notes or whiteboard."""
+        with self.transaction(user) as conn:
+            workspace = self.authorized(
+                LearningRepository(conn), workspace_id, user["id"]
+            )
+        current = workspace["current_version"]
+        return {
+            "since_version": since_version,
+            "current_version": current,
+            "changed": current != since_version,
+            # Completion does not create a version, so it is reported separately.
+            "completed_at": workspace["completed_at"],
+        }
 
     def save(self, workspace_id, user, body):
         with self.transaction(user) as conn:
