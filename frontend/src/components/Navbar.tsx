@@ -92,6 +92,7 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
 export default function Navbar() {
   const pathname = usePathname();
   // The landing page draws its own header.
-  if (pathname === "/") return null;
+  // The landing has its own header; the study room is a focus space with its own bar.
+  if (pathname === "/" || pathname === "/study-room") return null;
   return <ConnectedNavbar pathname={pathname} />;
 }
