@@ -5,6 +5,7 @@ identity, authorization, validation, transactions and provider access.
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 
@@ -21,6 +22,9 @@ from mentora.features.learning.api import learning_router
 from mentora.features.learning.service import LearningService
 from mentora.features.progress.api import progress_router
 from mentora.features.progress.service import ProgressService
+from mentora.features.resources.api import resources_router
+from mentora.features.resources.service import ResourceService
+from mentora.features.resources.storage import LocalResourceStorage
 from mentora.features.reviews.api import reviews_router
 from mentora.features.reviews.service import ReviewService
 
@@ -67,6 +71,7 @@ booking = BookingService(db)
 learning = LearningService(db)
 auth = AuthService(db)
 admin = AdminService(db)
+resources = ResourceService(db, LocalResourceStorage(Path(settings.resource_dir)))
 reviews = ReviewService(db)
 progress = ProgressService(db)
 
@@ -74,5 +79,6 @@ app.include_router(auth_router(auth))
 app.include_router(booking_router(booking))
 app.include_router(learning_router(learning))
 app.include_router(admin_router(admin))
+app.include_router(resources_router(resources))
 app.include_router(reviews_router(reviews))
 app.include_router(progress_router(progress))

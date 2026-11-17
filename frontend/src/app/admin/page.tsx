@@ -212,12 +212,22 @@ export default function AdminCredentialsPage() {
               decided again.
             </p>
           </div>
-          <Link
-            href="/discover"
-            className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            Back to mentor search
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {user?.role === "admin" && (
+              <Link
+                href="/admin/resources"
+                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Resources &amp; course catalogue
+              </Link>
+            )}
+            <Link
+              href="/discover"
+              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Back to mentor search
+            </Link>
+          </div>
         </header>
 
         {!ready ? (

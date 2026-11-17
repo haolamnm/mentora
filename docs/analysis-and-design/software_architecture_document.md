@@ -18,7 +18,7 @@ Learners search published mentor profiles, hold/confirm a slot, open a private w
 | FG6 / UC-05 | Source-linked summary, three-day plan, 3-5 four-option MCQs, flashcards, persistence and retry | Live provider/model and educational quality review |
 | FG7 / UC-08 | Not implemented here | Reviews/reputation: Minh/Dat/Tri |
 | FG8 / UC-09 | Not implemented here | Progress/analytics: Dat/Tri |
-| FG9 / UC-07,11 | Not implemented here | Resources/moderation: Minh/Dat/Tri |
+| FG9 / UC-07 | Implemented | Course-resource storage, metadata and access: resources/ |
 
 `/learn` is the connected integration path. The existing study-room, post-session, discovery and profile prototypes do not prove remaining groups complete. Snapshot collaboration is an increment, not a waiver of the constitution's live collaboration requirements.
 
@@ -32,7 +32,7 @@ flowchart LR
     admin["Administrator: pending teammate lane"] -.-> app
     app -->|"Optional HTTPS: consented saved notes"| ai["Configured Gemini provider/model"]
     identity["Google / Supabase identity: planned"] -.-> app
-    storage["Resource storage: planned"] -.-> app
+    storage["Resource storage adapter"] --> app
 ```
 
 The application owns authorization and data lifecycle. AI receives only selected saved notes, with no database access, tools, participant IDs, booking brief or whiteboard. No audio/video recording or external calendar synchronization exists here. Review provider data-use policy before real student data; use synthetic text for rehearsal.
@@ -102,6 +102,7 @@ flowchart LR
 | backend/mentora/features/learning/service.py | Authorization, transactions, state/version/consent rules and provider orchestration |
 | backend/mentora/features/learning/repository.py | Feature SQL using the caller's transaction; never commits independently |
 | backend/mentora/features/learning/matching.py | Reproducible ranking Strategy, injected into the service |
+| backend/mentora/features/resources/ | Course-resource models, repository, service, API and local storage Adapter; database rows remain behind RLS |
 | backend/mentora/ai/adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
 | backend/migrations/001_baseline.sql, 002_learning.sql | Idempotent schema applied in order at startup: PA3 baseline; additive learning constraints, participant policies and safe availability aggregate |
 

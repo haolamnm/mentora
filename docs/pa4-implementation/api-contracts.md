@@ -58,6 +58,39 @@ S4-15 review note: the existing save path was reviewed against these acceptance 
 
 POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
 
+## Course resources (FG9 / UC-07)
+
+`POST /api/resources` is a mentor-only multipart upload with `course_code`,
+`title`, `topic`, optional `week` (1–52), and `file`. Only PDF files with a
+valid header and size up to 50 MB are accepted. The mentor must have a
+published profile and the course must exist. The response returns metadata and
+never exposes the generated storage key or filesystem path.
+
+`GET /api/resources?course_code=cs162` lists active resources for signed-in
+learners; mentors also see their own hidden/removed rows, and administrators see
+every status. `GET /api/resources/{id}/download` streams only active resources;
+`?disposition=inline` is allowed for preview, and the filename is stripped of
+header-breaking characters. `DELETE /api/resources/{id}` is mentor-owner-only,
+marks the row removed for audit and deletes its storage object. Unknown, private
+or removed resources return 404.
+
+`POST /api/resources/{id}/reports` accepts `{ "reason": "..." }` from a
+signed-in learner or mentor who can see the active resource; a second report for
+the same resource returns 409. `GET /api/resources/admin/reports?status=open`
+is administrator-only and returns the moderation queue. `POST
+/api/resources/{id}/moderation?report_id=...` accepts `{ "action":
+"dismiss" | "hide" | "restore" | "remove", "reason": "..." }` from an
+administrator only. Dismiss requires an open report, records the reason and
+marks that report dismissed without changing resource visibility. The other
+actions are applied to the resource, written to `moderation_actions`, and an
+attached report is marked actioned. A report id belonging to another resource
+returns 404; an already resolved report returns 409.
+
+`GET /api/resources/catalogue` lists courses for signed-in users. `POST
+/api/resources/catalogue` and `PUT /api/resources/catalogue/{code}` are
+administrator-only; codes are immutable and duplicate codes or names return
+409.
+
 ## Consent / revision generation
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
