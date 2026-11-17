@@ -15,7 +15,7 @@ export type StudySession = {
 };
 
 const VN = { timeZone: "Asia/Ho_Chi_Minh" } as const;
-export function sessionWhen(booking: Booking | null): string {
+export function sessionWhen(booking: Pick<Booking, "starts_at" | "ends_at"> | null): string {
   if (!booking) return "";
   const start = new Date(booking.starts_at), end = new Date(booking.ends_at);
   const day = start.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...VN });
