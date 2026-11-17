@@ -5,6 +5,8 @@
  *
  * Three short steps instead of one long form: why you are here, what to call you, and
  * then in your own words what you need (learner) or what you can help with (mentor).
+ * Mentors get a fourth step once their account exists: send grade evidence for the
+ * Mentora team to check (POST /mentors/me/credentials), or skip and do it later.
  * The card on the left is the one other people will see and fills in as you type.
  * Learner or mentor only: admin is never offered and the server rejects it (422).
  * Course codes are optional everywhere; the learner's need is carried into /discover.
@@ -14,6 +16,7 @@ import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
 import o from "@/components/auth/onboarding.module.css";
 import { grotesk } from "@/lib/fonts";
+import { submitCredential, type CredentialKind } from "@/lib/credentials-api";
 import { ApiError } from "@/lib/learning-api";
 import {
   addTags, BIO_LIMIT, learnerDestination, NAME_LIMIT, NEED_LIMIT, splitHelpTags,
@@ -24,7 +27,7 @@ import {
   safeNext, saveMentorProfile, type SchoolLevel, type SelfServiceRole, type SessionUser,
 } from "@/lib/session";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4;
 type Level = SchoolLevel | "none" | "";
 const LEVELS: { value: Level; label: string }[] = [
   { value: "high_school", label: "School" },
@@ -34,6 +37,13 @@ const LEVELS: { value: Level; label: string }[] = [
 const NEED_EXAMPLES = ["AVL tree rotations before my exam", "Speaking practice for IELTS", "Getting started with React"];
 const HELP_EXAMPLES = ["AVL trees", "CS162", "IELTS speaking", "Calculus", "React"];
 const STEP_NAMES = ["Why you're here", "Your name", "In your words"];
+const MENTOR_STEPS = ["Why here", "Your name", "Your words", "Verify"];
+const EVIDENCE_KINDS: { value: CredentialKind; label: string; hint: string }[] = [
+  { value: "degree", label: "Transcript or grade report", hint: "Shows the grade you got in a course" },
+  { value: "certificate", label: "Certificate", hint: "IELTS, olympiad, online course…" },
+  { value: "experience", label: "Tutoring or TA experience", hint: "Where, when and what you taught" },
+];
+const EVIDENCE_MIN = 3;
 function Initials({ name }: { name: string }) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const text = ((words[0]?.[0] ?? "") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase() || "?";
@@ -101,6 +111,9 @@ export default function OnboardingPage() {
   const [formError, setFormError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
+  const [kind, setKind] = useState<CredentialKind>("degree");
+  const [evidence, setEvidence] = useState("");
+  const [after, setAfter] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -164,6 +177,18 @@ export default function OnboardingPage() {
       if (!fail(role ? {} : { role: "Choose whether you want to learn or to mentor." })) setStep(2);
       return;
     }
+    if (step === 4) {
+      if (evidence.trim().length < EVIDENCE_MIN) { fail({ evidence: "Paste a link or describe your evidence, or choose Skip for now." }); return; }
+      setPending(true);
+      try {
+        await submitCredential(kind, evidence.trim());
+        router.replace(after);
+      } catch (error) {
+        setFormError((error as Error).message);
+        setPending(false);
+      }
+      return;
+    }
     if (step === 2) {
       if (!fail(validateWho({ role, display_name: displayName }))) { setErrors({}); setStep(3); }
       return;
@@ -179,6 +204,10 @@ export default function OnboardingPage() {
       if (role === "mentor") {
         const { courses, subjects } = splitHelpTags(tags);
         await saveMentorProfile({ bio: bio.trim(), courses, subjects, school_level: school ?? "", published: publish });
+        // The account exists now; evidence is a separate, skippable step.
+        setAfter(safeNext(result.redirect_to || next, homeFor(result.user)));
+        setErrors({}); setPending(false); setStep(4);
+        return;
       }
       router.replace(safeNext(role === "learner" ? destination : result.redirect_to || next, homeFor(result.user)));
     } catch (error) {
@@ -198,7 +227,8 @@ export default function OnboardingPage() {
   if (!user) return <div className={`${styles.page} ${grotesk.className}`}><p className={styles.muted} aria-busy="true">Checking your account…</p></div>;
 
   const mentor = role === "mentor";
-  const finishLabel = pending ? "Saving…" : mentor ? "Finish setup" : need.trim() ? "Show me mentors" : "Skip and browse mentors";
+  const finishLabel = pending ? "Saving…" : mentor ? "Save and continue" : need.trim() ? "Show me mentors" : "Skip and browse mentors";
+  const stepNames = mentor ? MENTOR_STEPS : STEP_NAMES;
 
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
@@ -213,7 +243,7 @@ export default function OnboardingPage() {
 
         <form className={`${styles.card} ${o.form}`} onSubmit={e => void submit(e)} noValidate aria-labelledby="step-title" data-testid="onboarding-step" data-step={step}>
           <ol className={o.steps} aria-label="Setup progress">
-            {STEP_NAMES.map((name, i) => (
+            {stepNames.map((name, i) => (
               <li key={name} aria-current={step === i + 1 ? "step" : undefined} className={step > i + 1 ? o.stepDone : undefined}>
                 <span>{i + 1}</span>{name}
               </li>
@@ -314,9 +344,35 @@ export default function OnboardingPage() {
             </div>
           )}
 
+          {step === 4 && (
+            <div className={o.fieldset} data-testid="verify-step">
+              <h1 id="step-title" ref={heading} tabIndex={-1}>Show how you learned it</h1>
+              <p className={o.lead}>Your profile is saved. Learners trust mentors whose grades the Mentora team has checked, and checked mentors show up first. Only the team sees what you send.</p>
+              <fieldset className={o.field}>
+                <legend>What can you show?</legend>
+                <div className={o.choices}>
+                  {EVIDENCE_KINDS.map(k => (
+                    <label key={k.value} className={`${o.choice} ${o.choiceSmall}`}>
+                      <input type="radio" name="kind" value={k.value} checked={kind === k.value} onChange={() => setKind(k.value)} />
+                      <strong>{k.label}</strong>
+                      <span>{k.hint}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className={o.field}>Link or description
+                <textarea id="field-evidence" rows={3} maxLength={2000} value={evidence} onChange={e => setEvidence(e.target.value)} {...invalid("evidence")}
+                  placeholder="e.g. https://drive.google.com/… (transcript, CS162: A, Spring 2026)" />
+                <span className={o.hint}>A shared link to a PDF or photo works. Say which course and grade it shows.</span>
+                {fieldError("evidence")}
+              </label>
+            </div>
+          )}
+
           <div className={o.actions}>
-            {step > 1 && <button type="button" className={o.back} onClick={() => { setErrors({}); setStep((step - 1) as Step); }} disabled={pending}>Back</button>}
-            <button type="submit" className={styles.primary} disabled={pending}>{step < 3 ? "Continue" : finishLabel}</button>
+            {step === 4 && <button type="button" className={o.back} onClick={() => router.replace(after)} disabled={pending}>Skip for now</button>}
+            {step > 1 && step < 4 && <button type="button" className={o.back} onClick={() => { setErrors({}); setStep((step - 1) as Step); }} disabled={pending}>Back</button>}
+            <button type="submit" className={styles.primary} disabled={pending}>{step < 3 ? "Continue" : step === 4 ? (pending ? "Sending…" : "Send for checking") : finishLabel}</button>
           </div>
         </form>
       </div>
