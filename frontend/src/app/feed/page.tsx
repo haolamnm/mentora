@@ -9,11 +9,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
 import Composer from "@/components/feed/Composer";
 import PostCard from "@/components/feed/PostCard";
 import styles from "@/components/feed/feed.module.css";
-import { acceptedMentorIds } from "@/lib/connection-api";
+import { acceptedMentorIds, connectionWith, type Connection } from "@/lib/connection-api";
 import { EMPTY_QUERY, searchMentors } from "@/lib/discovery-api";
 import { createPost, getFeed, type Author, type Post, type PostInput } from "@/lib/feed-api";
 import { grotesk } from "@/lib/fonts";
@@ -29,7 +30,7 @@ export default function FeedPage() {
   const [mentors, setMentors] = useState<MentorView[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
-  const connections = useConnections(user?.role === "learner" ? user.id : null);
+  const connections = useConnections(user?.id);
   const connected = acceptedMentorIds(connections.items);
 
   async function load() {
@@ -51,6 +52,16 @@ export default function FeedPage() {
   useEffect(() => { void Promise.resolve().then(load); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const me: Author | null = user && { id: user.id, name: user.name, role: user.role === "mentor" ? "mentor" : "learner", headline: "", avatar_url: null };
+
+  const learner = user?.role === "learner";
+  const person = user ? { id: user.id, name: user.name, avatar_url: null } : null;
+  const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
+  const network = connections.items.filter(c => c.status === "accepted");
+  const waiting = connections.items.filter(c => c.status === "pending");
+  const connectTo = (mentor: { id: string; name: string; avatar_url: string | null }, course: string, className: string, short = false) => person && (
+    <ConnectAction me={person} mentor={mentor} connection={connectionWith(connections.items, mentor.id)} sample={connections.sample}
+      message="" course={course} onChange={upsert} className={className} short={short} />
+  );
 
   async function post(input: PostInput) {
     if (!me) return;
@@ -75,10 +86,19 @@ export default function FeedPage() {
                 <h2>{user.name}</h2>
                 <p>{user.role === "mentor" ? "Mentor" : "Learner"} on Mentora</p>
               </div>
+              <Link className={styles.netStats} href="/connections" data-testid="feed-network">
+                <span><b>{network.length}</b> connection{network.length === 1 ? "" : "s"}</span>
+                <span><b>{waiting.length}</b> {learner ? "waiting for reply" : "new request" + (waiting.length === 1 ? "" : "s")}</span>
+              </Link>
+              {network.length > 0 && (
+                <ul className={styles.netFaces} aria-label="Your network">
+                  {network.slice(0, 5).map(c => { const o = learner ? c.mentor : c.learner; return <li key={c.id} title={o.name}><Avatar id={o.id} name={o.name} url={o.avatar_url} size={32} /></li>; })}
+                </ul>
+              )}
               <nav className={styles.meLinks} aria-label="Your shortcuts">
-                <Link href="/discover">Find a mentor</Link>
-                <Link href="/booking">My sessions</Link>
-                <Link href="/learn">Study room</Link>
+                <Link href="/connections">My network</Link>
+                {learner && <Link href="/discover">Find a mentor</Link>}
+                <Link href="/learn">Sessions</Link>
                 {user.role === "mentor" && <Link href={`/mentors/${user.id}`}>My public profile</Link>}
               </nav>
             </section>
@@ -95,6 +115,7 @@ export default function FeedPage() {
               <div className={styles.empty}><h2>No posts yet</h2><p>Be the first to ask a question or share a tip.</p></div>
             ) : posts.map(item => (
               <PostCard key={item.id} post={item} sample={sample} me={me} canBook={user.role === "learner" && connected.has(item.author.id)}
+                connect={learner && item.author.role === "mentor" ? connectTo({ id: item.author.id, name: item.author.name, avatar_url: item.author.avatar_url }, item.tags[0] ?? "", styles.bookButton) : undefined}
                 onChange={next => setPosts(list => list.map(p => p.id === next.id ? next : p))}
                 onDelete={gone => setPosts(list => list.filter(p => p.id !== gone.id))} />
             ))}
@@ -112,6 +133,7 @@ export default function FeedPage() {
                         <Link href={`/mentors/${mentor.user_id}`}><strong>{mentor.name}</strong></Link>
                         <small>{mentor.headline}{mentor.sample.profile ? " (sample)" : ""}</small>
                         <small>{mentor.available_slots ? `${mentor.available_slots} open times` : "No open times"}</small>
+                        {learner && <div className={styles.miniConnect}>{connectTo({ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }, mentor.courses[0] ?? "", styles.connectPill, true)}</div>}
                       </div>
                     </li>
                   ))}

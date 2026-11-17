@@ -26,6 +26,9 @@ export type Connection = {
 export type Connections = { items: Connection[]; sample: boolean };
 
 const KEY = "mentora:sample-connections";
+/** Fired in this tab whenever a connection changes, so the navbar badge and feed stay in step. */
+export const CONNECTIONS_EVENT = "mentora:connections-changed";
+const changed = () => { try { window.dispatchEvent(new Event(CONNECTIONS_EVENT)); } catch { /* not in a browser */ } };
 const missing = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 405);
 
 function readAll(): Connection[] {
@@ -36,6 +39,7 @@ function readAll(): Connection[] {
 }
 function writeAll(items: Connection[]) {
   try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable: this page only */ }
+  changed();
 }
 
 /** Requests the signed-in person sent (learner) or received (mentor), newest first. */
@@ -51,7 +55,7 @@ export async function listConnections(meId: string): Promise<Connections> {
 
 export async function requestConnection(me: Person, mentor: Person, message: string, course: string, sample: boolean): Promise<Connection> {
   const body = { mentor_id: mentor.id, message: message.trim().slice(0, 500), course: course.trim().slice(0, 100) };
-  if (!sample) return api<Connection>("/connections", "POST", body);
+  if (!sample) { const made = await api<Connection>("/connections", "POST", body); changed(); return made; }
   const all = readAll();
   const live = all.find(c => c.learner.id === me.id && c.mentor.id === mentor.id && c.status !== "declined");
   if (live) return live;
@@ -66,7 +70,7 @@ export async function requestConnection(me: Person, mentor: Person, message: str
 
 export async function respondToConnection(connection: Connection, accept: boolean, sample: boolean): Promise<Connection> {
   const action = accept ? "accept" : "decline";
-  if (!sample) return api<Connection>(`/connections/${encodeURIComponent(connection.id)}/${action}`, "POST");
+  if (!sample) { const next = await api<Connection>(`/connections/${encodeURIComponent(connection.id)}/${action}`, "POST"); changed(); return next; }
   const next: Connection = { ...connection, status: accept ? "accepted" : "declined", responded_at: new Date().toISOString() };
   writeAll(readAll().map(c => (c.id === connection.id ? next : c)));
   return next;
@@ -74,7 +78,7 @@ export async function respondToConnection(connection: Connection, accept: boolea
 
 /** Learner withdraws a pending request, or either side ends an accepted connection. */
 export async function removeConnection(connection: Connection, sample: boolean): Promise<void> {
-  if (!sample) { await api(`/connections/${encodeURIComponent(connection.id)}`, "DELETE"); return; }
+  if (!sample) { await api(`/connections/${encodeURIComponent(connection.id)}`, "DELETE"); changed(); return; }
   writeAll(readAll().filter(c => c.id !== connection.id));
 }
 
