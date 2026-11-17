@@ -105,6 +105,7 @@ export const levelText = (level: string) => level === "high_school" ? "High scho
 
 export function credentialText(status: string): string {
   switch (status) {
+    case "verified":
     case "approved": return "Credentials reviewed by an administrator";
     case "pending": return "Credential review pending";
     case "rejected": return "Credentials not accepted";
