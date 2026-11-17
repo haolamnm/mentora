@@ -59,9 +59,7 @@ def main():
         browser = pw.chromium.launch()
 
         # 1. Finish a session: book, save notes, end it in the study room.
-        tri = signed_in(
-            browser, "Anh Tri (demo)", "/booking?mentor=mentor-hao", errors
-        )
+        tri = signed_in(browser, "Anh Tri (demo)", "/booking?mentor=mentor-hao", errors)
         tri.locator('[data-testid="slot"][data-state="available"]').first.click()
         tri.get_by_label("Session topic", exact=True).fill(TOPIC)
         tri.get_by_role("button", name="Confirm booking").click()
@@ -105,9 +103,7 @@ def main():
         tri.screenshot(path=str(OUT / "review-form.png"), full_page=True)
         submit.click()
         done = tri.get_by_test_id("review-done")
-        expect(done).to_contain_text(
-            "clarity 5, patience 4, punctuality 3"
-        )
+        expect(done).to_contain_text("clarity 5, patience 4, punctuality 3")
         expect(tri.get_by_test_id("review-item").filter(has_text=TOPIC)).to_have_count(
             0
         )
@@ -167,7 +163,9 @@ def main():
         hao = signed_in(browser, "Hao Lam (demo)", "/progress", errors)
         reputation = hao.get_by_test_id("reputation")
         expect(reputation).to_contain_text("review")
-        expect(reputation.get_by_role("img", name=re.compile("Clarity"))).to_be_visible()
+        expect(
+            reputation.get_by_role("img", name=re.compile("Clarity"))
+        ).to_be_visible()
         hao.screenshot(path=str(OUT / "progress-mentor.png"), full_page=True)
         hao.goto(BASE + "/reviews")
         expect(hao.get_by_test_id("reviews-learner-only")).to_be_visible()
