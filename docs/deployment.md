@@ -45,7 +45,7 @@ Supabase dashboards, never in git.
 5. Do Supabase step 1.5 after the first request has created the `mentora_app` role.
 6. Preview deployments use other hostnames, and the API rejects their writes (403 "Origin not allowed"). That is expected; test on the production URL.
 
-How startup works: each cold start runs the FastAPI lifespan, which applies `backend/migrations/` under a database advisory lock, so several instances starting together take turns (covered by `tests/test_migrate.py`).
+How startup works: each cold start runs the FastAPI lifespan, which applies only the *pending* files of `backend/migrations/`. Applied files are recorded by name and checksum in `schema_migrations`, so booting an up-to-date database runs no DDL and takes no table locks. Each pending file runs in its own transaction under a database advisory lock, with a 5 s `lock_timeout` and a few retries, so simultaneous boots take turns and can no longer deadlock with in-flight requests (SCRUM-103; covered by `tests/test_migrate.py` and `tests/test_migrate_contention.py`). The first boot after this change replays every file once (production had no ledger yet).
 
 ## 3. Verify (record results below)
 
