@@ -214,3 +214,29 @@ def test_rejection_is_visible_to_the_mentor_but_not_the_public(client):
     assert public["credential_status"] == "rejected"
     assert "decision_reason" not in public
     assert "evidence" not in public
+
+
+def test_a_decided_kind_can_be_resubmitted_and_only_one_claim_stays_pending(client):
+    login(client, "mentor-hao")
+    first = submit_ok(client)
+
+    login(client, "admin-demo")
+    assert (
+        decide(client, first["id"], "rejected", "Evidence is unreadable.").status_code
+        == 200
+    )
+
+    login(client, "mentor-hao")
+    second = submit_ok(client)  # spec 005: a decided kind may be resubmitted
+    assert second["id"] != first["id"]
+    assert second["status"] == "pending"
+
+    duplicate = submit(client, "degree")
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"]["code"] == "credential_pending"
+
+    own = client.get("/api/mentors/me/credentials").json()
+    statuses = [item["status"] for item in own["items"]]
+    assert statuses.count("pending") == 1
+    assert statuses.count("rejected") == 1
+    assert own["credential_status"] == "pending"
