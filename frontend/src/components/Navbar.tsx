@@ -19,11 +19,12 @@ import {
 } from "reicon-react";
 
 /** Screens backed by the real API use a simple header with the server-reported account. */
-const CONNECTED = ["/discover", "/booking", "/learn", "/login", "/onboarding"];
+const CONNECTED = ["/discover", "/booking", "/learn", "/login", "/onboarding", "/reviews"];
 const CONNECTED_LINKS = [
   { label: "Find a mentor", href: "/discover" },
   { label: "My sessions", href: "/booking" },
   { label: "Study room", href: "/learn" },
+  { label: "Reviews", href: "/reviews" },
 ];
 
 function ConnectedNavbar({ pathname }: { pathname: string }) {

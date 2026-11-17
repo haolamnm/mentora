@@ -123,6 +123,7 @@ def test_eligible_list_is_private_and_clears_after_review(client):
     booking_id, _ = completed_workspace(client)
     eligible = client.get("/api/reviews/eligible").json()
     assert [row["booking_id"] for row in eligible] == [booking_id]
+    assert eligible[0]["mentor_id"] == "mentor-hao"
 
     login(client, "learner-minh")
     assert client.get("/api/reviews/eligible").json() == []

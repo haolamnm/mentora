@@ -27,6 +27,7 @@ class ReviewRecord(ReviewInput):
 
 class EligibleReview(Contract):
     booking_id: str
+    mentor_id: str
     topic: str
     mentor_name: str
     starts_at: datetime

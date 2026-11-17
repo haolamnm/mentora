@@ -37,7 +37,7 @@ class ReviewRepository:
 
     def eligible(self, learner_id):
         return self.conn.execute(
-            """SELECT b.id AS booking_id, b.topic, u.name AS mentor_name,
+            """SELECT b.id AS booking_id, b.mentor_id, b.topic, u.name AS mentor_name,
             s.starts_at, s.ends_at
             FROM bookings b
             JOIN slots s ON s.id=b.slot_id
