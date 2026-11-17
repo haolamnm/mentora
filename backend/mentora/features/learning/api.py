@@ -4,16 +4,24 @@ from fastapi import APIRouter, Depends, Query
 
 from mentora.core.security import current_user
 from mentora.features.learning.models import (
+    BriefInput,
+    BriefRecord,
     ConsentInput,
     ConsentResult,
+    CredentialInput,
+    CredentialList,
+    CredentialRecord,
     MentorProfile,
     MentorResults,
     NotesInput,
+    PublicMentorProfile,
     RevisionInput,
     SavedProfile,
     SavedRevision,
+    WorkspaceHistory,
     WorkspaceRecord,
     WorkspaceSnapshot,
+    WorkspaceSync,
 )
 from mentora.features.learning.service import LearningService
 
@@ -37,13 +45,51 @@ def learning_router(service: LearningService) -> APIRouter:
     def profile(body: MentorProfile, user=Depends(current_user)):
         return service.profile(user, body)
 
+    @router.get("/mentors/me/profile", response_model=SavedProfile)
+    def own_profile(user=Depends(current_user)):
+        return service.my_profile(user)
+
+    @router.post(
+        "/mentors/me/credentials", response_model=CredentialRecord, status_code=201
+    )
+    def submit_credential(body: CredentialInput, user=Depends(current_user)):
+        return service.submit_credential(user, body)
+
+    @router.get("/mentors/me/credentials", response_model=CredentialList)
+    def own_credentials(user=Depends(current_user)):
+        return service.my_credentials(user)
+
+    @router.get("/mentors/{mentor_id}", response_model=PublicMentorProfile)
+    def public_profile(mentor_id: str, user=Depends(current_user)):
+        return service.public_profile(mentor_id, user)
+
     @router.post("/bookings/{booking_id}/workspace", response_model=WorkspaceRecord)
     def open_workspace(booking_id: str, user=Depends(current_user)):
         return service.open_booking(booking_id, user)
 
+    @router.put("/bookings/{booking_id}/brief", response_model=BriefRecord)
+    def save_brief(booking_id: str, body: BriefInput, user=Depends(current_user)):
+        return service.save_brief(booking_id, user, body)
+
+    @router.get("/bookings/{booking_id}/brief", response_model=BriefRecord)
+    def read_brief(booking_id: str, user=Depends(current_user)):
+        return service.read_brief(booking_id, user)
+
     @router.get("/workspaces/{workspace_id}", response_model=WorkspaceSnapshot)
     def read_workspace(workspace_id: str, user=Depends(current_user)):
         return service.read(workspace_id, user)
+
+    @router.get("/workspaces/{workspace_id}/versions", response_model=WorkspaceHistory)
+    def workspace_history(workspace_id: str, user=Depends(current_user)):
+        return service.history(workspace_id, user)
+
+    @router.get("/workspaces/{workspace_id}/sync", response_model=WorkspaceSync)
+    def workspace_sync(
+        workspace_id: str,
+        since_version: int = Query(0, ge=0, le=100000),
+        user=Depends(current_user),
+    ):
+        return service.sync(workspace_id, user, since_version)
 
     @router.put("/workspaces/{workspace_id}/notes", response_model=WorkspaceSnapshot)
     def save_notes(workspace_id: str, body: NotesInput, user=Depends(current_user)):

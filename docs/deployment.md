@@ -66,3 +66,12 @@ How startup works: each cold start runs the FastAPI lifespan, which applies `bac
 | Date | Who | URL | Steps 1–4 passed | Notes |
 |---|---|---|---|---|
 | 2026-11-15 | Hao Lam, Claude Code assisting | https://mentora-vn.vercel.app | Steps 1, 3 and the RLS read path passed; booking and note saving in the browser not yet done | `/api/health` 200 (`demo_auth: true`); login cookie is `HttpOnly; Secure; SameSite=strict`; `/api/me`, `/api/mentors` (1 mentor, 9 slots), `/api/slots`, `/api/bookings` (empty, via `SET ROLE mentora_app`) return 200; a write with a foreign `Origin` returns 403; `/learn` 200. First deploy failed until the env vars were saved (see step 2.4) and the role grant was applied. |
+
+## Schema drift on the shared Supabase database (found 2026-11-16)
+
+The first deploy of `main` after the data lane's import crashed at startup (`column "subjects" does not exist`, then `infinite recursion detected in policy`, then a strict response model rejecting extra columns). Cause: Supabase held a `mentor_profiles` shape that no repo migration creates (uuid `id`, `publication_state`/`review_state`, subjects in a join table, 420 imported rows, plus a `users_read` policy that reads `mentor_profiles`).
+
+- `003_mentor_profile_compat.sql` (sorts between `003_auth_identity` and `004`) adds the columns `main` expects, backfills subjects once from `mentor_profile_subjects`, replaces the recursive write policy with a `SECURITY DEFINER` mentor check, and keeps `publication_state` in step with `published`. It does not change `review_state`, so the data lane's review gate still applies. All 420 imported mentors are `draft`/`pending`, so none is discoverable until approved.
+- `tests/test_prod_schema_compat.py` rebuilds that shape inside a rolled-back transaction.
+- **Before deploying a migration change, replay it on the real schema:** `supabase db dump --linked --schema public -f /tmp/prod.sql`, load it into a scratch database, then run the app against it. Migrations alone passed there; the recursion and extra-column failures only showed up when the app ran.
+- Schema changes to the shared database must go through `backend/migrations/`, not the Supabase dashboard, or `main` and production diverge again.
