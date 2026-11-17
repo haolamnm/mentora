@@ -93,7 +93,9 @@ export default function PostCard({ post, sample, me, canBook, onChange, onDelete
           {post.next_open ? (
             <>
               <div><small>Next open time</small><strong>{slotText(post.next_open.starts_at, post.next_open.ends_at)}</strong></div>
-              {canBook && <Link className={styles.bookButton} href={`/booking?mentor=${encodeURIComponent(post.author.id)}`}>Book this mentor</Link>}
+              {canBook
+                ? <Link className={styles.bookButton} href={`/booking?mentor=${encodeURIComponent(post.author.id)}`}>Book this mentor</Link>
+                : me.role === "learner" && !post.author.id.startsWith("sample-") && <Link className={styles.bookButton} href={`/mentors/${encodeURIComponent(post.author.id)}`}>Ask to connect first</Link>}
             </>
           ) : <div><small>Next open time</small><strong>All booked for now</strong></div>}
         </div>

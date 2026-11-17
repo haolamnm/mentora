@@ -9,16 +9,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
 import {
   DURATIONS, HOLD_MINUTES, calendarHref, cancelBooking, confirmBooking, holdSlot, listBookings, listSlots,
   minutesOf, offsetFromHold, publishSlot, serverClockOffset, type Booking, type Slot,
 } from "@/lib/booking-api";
+import { acceptedMentorIds, connectionWith } from "@/lib/connection-api";
 import { EMPTY_QUERY, credentialText, queryToParams } from "@/lib/discovery-api";
 import { grotesk } from "@/lib/fonts";
 import { findMentor } from "@/lib/mentor-lookup";
 import { toMentorView, type MentorView } from "@/lib/mentor-preview";
 import { isUnauthenticated, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
+import { useConnections } from "@/lib/use-connections";
 import styles from "./booking.module.css";
 
 const VN = { timeZone: "Asia/Ho_Chi_Minh" } as const;
@@ -54,6 +57,7 @@ export default function BookingPage() {
   const [startsAt, setStartsAt] = useState("");
   const [duration, setDuration] = useState<number>(60);
   const [cancelId, setCancelId] = useState("");
+  const connections = useConnections(user?.id);
 
   const signIn = useCallback((expired: boolean) => {
     router.replace(loginHref(`${location.pathname}${location.search}`, expired ? "expired" : "signin"));
@@ -153,8 +157,16 @@ export default function BookingPage() {
     });
   }
 
+  // Learners only see open times of mentors who accepted them (spec 008). A time they
+  // already hold stays visible. Mentors see their own times as before.
+  const allowed = useMemo(() => acceptedMentorIds(connections.items), [connections.items]);
+  const gated = user?.role === "learner";
+  const connection = context.mentorId ? connectionWith(connections.items, context.mentorId) : undefined;
+  const connected = !gated || connection?.status === "accepted";
   const focused = !!context.mentorId && mentorStatus !== "missing" && !showAll;
-  const visible = useMemo(() => slots.filter(s => !focused || s.mentor_id === context.mentorId), [slots, focused, context.mentorId]);
+  const visible = useMemo(() => slots.filter(s =>
+    (!gated || allowed.has(s.mentor_id) || s.state === "held_by_you") && (!focused || s.mentor_id === context.mentorId),
+  ), [slots, focused, context.mentorId, gated, allowed]);
   const openCount = visible.filter(s => s.state === "available" || s.state === "held_by_you").length;
   const groups = useMemo(() => {
     const map = new Map<string, Slot[]>();
@@ -162,7 +174,7 @@ export default function BookingPage() {
     return [...map.entries()];
   }, [visible]);
 
-  if (loading) return <div className={`${styles.page} ${grotesk.className}`}><div className={styles.empty} aria-busy="true">Loading open times…</div></div>;
+  if (loading || (user?.role === "learner" && !connections.loaded)) return <div className={`${styles.page} ${grotesk.className}`}><div className={styles.empty} aria-busy="true">Loading open times…</div></div>;
   if (!user) return <div className={`${styles.page} ${grotesk.className}`}>{error && <div role="alert" className={styles.error}>{error} <button onClick={() => location.reload()}>Try again</button></div>}</div>;
 
   const isLearner = user.role === "learner";
@@ -179,8 +191,8 @@ export default function BookingPage() {
     <div className={`${styles.page} ${grotesk.className}`}>
       <header className={styles.heading}>
         <div>
-          <h1>{mentor ? `Book a session with ${firstName}` : "Book a session with a mentor"}</h1>
-          <p className={styles.subtitle}>Pick an open time, say what you are stuck on, and the session is saved for both of you. All times are Vietnam time (UTC+7).</p>
+          <h1>{mentor && !connected ? `Connect with ${firstName}` : mentor ? `Book a session with ${firstName}` : "Book a session with a mentor"}</h1>
+          <p className={styles.subtitle}>Once a mentor accepts you, pick one of their open times, say what you are stuck on, and the session is saved for both of you. All times are Vietnam time (UTC+7).</p>
         </div>
       </header>
 
@@ -203,6 +215,26 @@ export default function BookingPage() {
           </nav>
         </section>
       )}
+      {mentorStatus === "found" && mentor && !connected && (
+        <section className={styles.gate} data-testid="connect-gate" data-state={connection?.status ?? "none"} aria-labelledby="gate-title">
+          <div>
+            <h2 id="gate-title">{connection?.status === "pending" ? `Waiting for ${firstName} to accept` : connection?.status === "declined" ? `${firstName} can't take new learners right now` : `Connect with ${firstName} first`}</h2>
+            <p>{connection?.status === "pending"
+              ? `${firstName} has your request and what you need. Their open times appear here as soon as they accept.`
+              : connection?.status === "declined"
+                ? "You can ask again later, or find another mentor who fits."
+                : `Mentors share their open times only with learners they have accepted. Send ${firstName} what you need, and you can book once they say yes.`}</p>
+            {connections.sample && <p className={styles.gateNote}><span className={styles.sample} title="The connections service is not on the server yet">Sample</span> Requests are saved on this device until the connections service is ready.</p>}
+          </div>
+          <div className={styles.gateActions}>
+            <ConnectAction me={{ id: user.id, name: user.name, avatar_url: null }} mentor={{ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }}
+              connection={connection} sample={connections.sample} message={topic || context.topic} course={context.course}
+              onChange={next => connections.setItems(list => [next, ...list.filter(c => c.mentor.id !== next.mentor.id)])}
+              className={styles.primary} />
+            <Link className={styles.secondary} href={backToDiscover}>Find another mentor</Link>
+          </div>
+        </section>
+      )}
       {mentorStatus === "missing" && (
         <div className={styles.recover} role="alert" data-testid="mentor-missing">
           <div><strong>This mentor&rsquo;s profile is no longer available.</strong><span>They may have hidden it, or the link is wrong. Open times from other mentors are shown below.</span></div>
@@ -221,25 +253,31 @@ export default function BookingPage() {
         </section>
       )}
 
-      <div className={styles.columns}>
+      {!(focused && !connected) && <div className={styles.columns}>
         <section className={styles.availability} aria-labelledby="availability-title">
           <div className={styles.sectionhead}>
             <h2 id="availability-title">Mentor availability</h2>
             <button className={styles.textButton} disabled={pending} onClick={() => void run(async () => { await refresh(); setNotice("Open times refreshed."); })}>Refresh</button>
           </div>
           <p className={styles.description}>
-            {focused && mentor ? `${firstName}'s open times` : "Open times from all mentors"}
+            {focused && mentor ? `${firstName}'s open times` : gated ? "Open times from mentors you are connected with" : "Your open times"}
             {context.mentorId && mentorStatus === "found" && (
-              <button className={styles.textButton} onClick={() => setShowAll(v => !v)}>{showAll ? `Only ${firstName}` : "Show all mentors"}</button>
+              <button className={styles.textButton} onClick={() => setShowAll(v => !v)}>{showAll ? `Only ${firstName}` : "Show all my mentors"}</button>
             )}
           </p>
 
-          {visible.length === 0 || (focused && openCount === 0) ? (
+          {gated && allowed.size === 0 && visible.length === 0 ? (
+            <div className={styles.empty} data-testid="no-connections">
+              <strong>You are not connected with a mentor yet.</strong>
+              <p>Find a mentor who fits what you need and ask to connect. Their open times appear here once they accept.</p>
+              <div className={styles.emptyActions}><Link className={styles.secondary} href={backToDiscover}>Find a mentor</Link></div>
+            </div>
+          ) : visible.length === 0 || (focused && openCount === 0) ? (
             <div className={styles.empty} data-testid="no-open-times">
               <strong>{focused ? `${firstName} has no open times right now.` : "No open times right now."}</strong>
               <p>{focused ? "Mentors publish new hours often. You can check back later or see who else can help." : "Mentors have not published new hours yet."}</p>
               <div className={styles.emptyActions}>
-                {focused && <button className={styles.secondary} onClick={() => setShowAll(true)}>Show all mentors&rsquo; times</button>}
+                {focused && <button className={styles.secondary} onClick={() => setShowAll(true)}>Show all my mentors&rsquo; times</button>}
                 <Link className={styles.secondary} href={backToDiscover}>Find another mentor</Link>
               </div>
             </div>
@@ -273,7 +311,7 @@ export default function BookingPage() {
                 <div><label htmlFor="duration">Length</label><select id="duration" value={duration} onChange={e => setDuration(Number(e.target.value))}>{DURATIONS.map(m => <option key={m} value={m}>{m} minutes</option>)}</select></div>
               </div>
               <button className={styles.primary} disabled={pending || !startsAt}>Publish {duration}-minute slot</button>
-              <small>Future times only. A time that overlaps one of your open times is rejected.</small>
+              <small>Future times only. A time that overlaps one of your open times is rejected. Only learners you accepted can see and book your times. <Link href="/connections">Review requests</Link></small>
             </form>
           )}
         </section>
@@ -304,7 +342,7 @@ export default function BookingPage() {
             <div className={styles.summary}><strong>Only learner accounts can book</strong><span>{user.role === "mentor" ? "Publish your open hours on the left. Sessions learners book with you appear below." : "Sign in with a learner account to book."}</span></div>
           )}
         </section>
-      </div>
+      </div>}
 
       <section className={styles.bookings} aria-labelledby="bookings-title">
         <div className={styles.sectionhead}>

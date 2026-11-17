@@ -9,15 +9,18 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
 import PostCard from "@/components/feed/PostCard";
 import styles from "@/components/feed/feed.module.css";
+import { acceptedMentorIds, connectionWith } from "@/lib/connection-api";
 import { credentialText, levelText } from "@/lib/discovery-api";
 import { getFeed, type Author, type Post } from "@/lib/feed-api";
 import { grotesk } from "@/lib/fonts";
 import { findMentor } from "@/lib/mentor-lookup";
 import { toMentorView, type MentorView } from "@/lib/mentor-preview";
 import { loadSession, loginHref, type SessionUser } from "@/lib/session";
+import { useConnections } from "@/lib/use-connections";
 
 const Sample = () => <span className={styles.sample} title="Sample data: the profile service does not return this yet">Sample</span>;
 
@@ -30,6 +33,7 @@ export default function MentorProfilePage() {
   const [sampleFeed, setSampleFeed] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [error, setError] = useState("");
+  const connections = useConnections(user?.role === "learner" ? user.id : null);
 
   async function load() {
     setStatus("loading"); setError("");
@@ -65,7 +69,10 @@ export default function MentorProfilePage() {
   }
 
   const record = mentor.track_record;
-  const canBook = user.role === "learner";
+  const isLearner = user.role === "learner";
+  const connection = connectionWith(connections.items, mentor.user_id);
+  // Booking (and open times) only after the mentor accepted this learner (spec 008).
+  const canBook = isLearner && acceptedMentorIds(connections.items).has(mentor.user_id);
   const me: Author = { id: user.id, name: user.name, role: user.role === "mentor" ? "mentor" : "learner", headline: "", avatar_url: null };
 
   return (
@@ -85,7 +92,11 @@ export default function MentorProfilePage() {
               </p>
               <p className={styles.badgeLine}>{credentialText(mentor.match.credential_status)}</p>
               <div className={styles.profileActions}>
-                {canBook && mentor.available_slots > 0 && <Link className={styles.primaryLink} href={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`}>Book a time</Link>}
+                {isLearner && <ConnectAction me={{ id: user.id, name: user.name, avatar_url: null }}
+                  mentor={{ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }}
+                  connection={connection} sample={connections.sample} message="" course={mentor.courses[0] ?? ""}
+                  onChange={next => connections.setItems(list => [next, ...list.filter(c => c.mentor.id !== next.mentor.id)])}
+                  className={styles.primaryLink} bookHref={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`} />}
                 <Link className={styles.secondaryLink} href="/discover">Back to suggestions</Link>
               </div>
             </div>
@@ -138,10 +149,14 @@ export default function MentorProfilePage() {
         <aside className={styles.right} aria-label="Booking">
           <section className={styles.sideCard}>
             <h2>Open times</h2>
-            <p className={styles.bigNumber}>{mentor.available_slots}</p>
-            <p className={styles.muted}>{mentor.available_slots ? "upcoming hours you can book" : "No open times right now. Check back later."}</p>
-            {canBook && mentor.available_slots > 0 && <Link className={styles.primaryLink} href={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`}>Choose a time</Link>}
-            {!canBook && <p className={styles.muted}>Only learner accounts can book.</p>}
+            {isLearner && !canBook ? (
+              <p className={styles.muted} data-testid="times-locked">{connection?.status === "pending" ? "You asked to connect. Open times appear once they accept." : "Mentors share open times with learners they have accepted. Ask to connect first."}</p>
+            ) : <>
+              <p className={styles.bigNumber}>{mentor.available_slots}</p>
+              <p className={styles.muted}>{mentor.available_slots ? "upcoming hours you can book" : "No open times right now. Check back later."}</p>
+              {canBook && mentor.available_slots > 0 && <Link className={styles.primaryLink} href={`/booking?mentor=${encodeURIComponent(mentor.user_id)}`}>Choose a time</Link>}
+              {!isLearner && <p className={styles.muted}>Only learner accounts can book.</p>}
+            </>}
           </section>
         </aside>
       </div>

@@ -19,11 +19,12 @@ import {
 } from "reicon-react";
 
 /** Screens backed by the real API use a simple header with the server-reported account. */
-const CONNECTED = ["/feed", "/discover", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
+const CONNECTED = ["/feed", "/discover", "/connections", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
 const isConnected = (path: string) => CONNECTED.includes(path) || path.startsWith("/mentors/") || path.startsWith("/admin/");
 const CONNECTED_LINKS = [
   { label: "Feed", href: "/feed" },
   { label: "Find a mentor", href: "/discover" },
+  { label: "Connections", href: "/connections" },
   { label: "My sessions", href: "/booking" },
   { label: "Study room", href: "/learn" },
   { label: "Resources", href: "/resources" },

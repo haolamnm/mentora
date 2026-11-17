@@ -13,11 +13,13 @@ import Avatar from "@/components/discovery/Avatar";
 import Composer from "@/components/feed/Composer";
 import PostCard from "@/components/feed/PostCard";
 import styles from "@/components/feed/feed.module.css";
+import { acceptedMentorIds } from "@/lib/connection-api";
 import { EMPTY_QUERY, searchMentors } from "@/lib/discovery-api";
 import { createPost, getFeed, type Author, type Post, type PostInput } from "@/lib/feed-api";
 import { grotesk } from "@/lib/fonts";
 import { toMentorView, type MentorView } from "@/lib/mentor-preview";
 import { loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
+import { useConnections } from "@/lib/use-connections";
 
 export default function FeedPage() {
   const router = useRouter();
@@ -27,6 +29,8 @@ export default function FeedPage() {
   const [mentors, setMentors] = useState<MentorView[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
+  const connections = useConnections(user?.role === "learner" ? user.id : null);
+  const connected = acceptedMentorIds(connections.items);
 
   async function load() {
     setStatus("loading"); setError("");
@@ -90,7 +94,7 @@ export default function FeedPage() {
             {posts.length === 0 ? (
               <div className={styles.empty}><h2>No posts yet</h2><p>Be the first to ask a question or share a tip.</p></div>
             ) : posts.map(item => (
-              <PostCard key={item.id} post={item} sample={sample} me={me} canBook={user.role === "learner"}
+              <PostCard key={item.id} post={item} sample={sample} me={me} canBook={user.role === "learner" && connected.has(item.author.id)}
                 onChange={next => setPosts(list => list.map(p => p.id === next.id ? next : p))}
                 onDelete={gone => setPosts(list => list.filter(p => p.id !== gone.id))} />
             ))}
