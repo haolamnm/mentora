@@ -19,8 +19,10 @@ import {
 } from "reicon-react";
 
 /** Screens backed by the real API use a simple header with the server-reported account. */
-const CONNECTED = ["/discover", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin"];
+const CONNECTED = ["/feed", "/discover", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
+const isConnected = (path: string) => CONNECTED.includes(path) || path.startsWith("/mentors/") || path.startsWith("/admin/");
 const CONNECTED_LINKS = [
+  { label: "Feed", href: "/feed" },
   { label: "Find a mentor", href: "/discover" },
   { label: "My sessions", href: "/booking" },
   { label: "Study room", href: "/learn" },
@@ -99,7 +101,7 @@ export default function Navbar() {
     { label: "Flashcards", href: "/post-session", icon: Flash },
   ];
 
-  if (CONNECTED.includes(pathname)) return <ConnectedNavbar pathname={pathname} />;
+  if (isConnected(pathname)) return <ConnectedNavbar pathname={pathname} />;
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-2xs">
