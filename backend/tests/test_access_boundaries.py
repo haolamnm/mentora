@@ -1,13 +1,12 @@
 """S4-20: workspace and administrator access boundaries.
 
 Negative cases assert the intended status and that stored data did not change.
-The administrator fixture and credential endpoint do not exist yet, so the
-admin-route check skips explicitly instead of pretending to pass.
+Administrator credentials are seeded server-side only; a learner or mentor
+never reaches the review routes and never receives an elevated role.
 """
 
 from uuid import uuid4
 
-import pytest
 from helpers import book, login
 
 from mentora.core.db import db, participant_db
@@ -146,38 +145,46 @@ def test_cancelled_booking_revokes_workspace_but_preserves_rows(client):
         )
 
 
-def test_demo_accounts_do_not_offer_an_administrator_role(client):
-    roles = {row["role"] for row in client.get("/api/demo/accounts").json()}
-    assert roles <= {"learner", "mentor"}
+def test_administrator_role_is_seeded_not_self_selected(client):
+    accounts = {
+        row["id"]: row["role"] for row in client.get("/api/demo/accounts").json()
+    }
+    assert accounts == {
+        "learner-tri": "learner",
+        "learner-minh": "learner",
+        "mentor-hao": "mentor",
+        "admin-demo": "admin",
+    }
+
+    login(client, "learner-tri")
+    me = client.get("/api/me")
+    assert me.status_code == 200
+    assert me.json()["role"] == "learner"
+
+    elevated = client.post(
+        "/api/demo/login", json={"user_id": "learner-tri", "role": "admin"}
+    )
+    assert elevated.status_code == 422
+    assert client.get("/api/me").json()["role"] == "learner"
 
 
 def test_non_admin_cannot_call_admin_routes(client):
-    """Dynamic guard: skips only while no /api/admin route exists."""
-    spec = client.get("/openapi.json").json()["paths"]
-    admin_paths = [path for path in spec if path.startswith("/api/admin")]
-    if not admin_paths:
-        pytest.skip(
-            "Blocked by S4-05/S4-16: no /api/admin credential route or admin role exists"
-        )
-
     login(client, "learner-tri")
-    for path in admin_paths:
-        url = path
-        for parameter in (
-            "{mentor_id}",
-            "{user_id}",
-            "{mentor}",
-            "{credential_id}",
-            "{id}",
-        ):
-            url = url.replace(parameter, "mentor-pending")
-        if "{" in url:
-            continue
-        for method in spec[path]:
-            if method.lower() not in {"get", "post", "put", "patch", "delete"}:
-                continue
-            response = getattr(client, method.lower())(url)
-            assert response.status_code in {401, 403, 404}, (method, url, response.text)
+
+    queue = client.get("/api/admin/credentials")
+    assert queue.status_code == 403, queue.text
+    assert queue.json()["detail"]["code"] == "admin_required"
+
+    decision = client.post(
+        f"/api/admin/credentials/{uuid4()}/decision",
+        json={"outcome": "approved", "reason": "Should never be applied."},
+    )
+    assert decision.status_code == 403, decision.text
+    assert decision.json()["detail"]["code"] == "admin_required"
+
+    client.post("/api/demo/login", json={"user_id": "mentor-hao"})
+    mentor_queue = client.get("/api/admin/credentials")
+    assert mentor_queue.status_code == 403, mentor_queue.text
 
     with db() as conn:
         status = conn.execute(

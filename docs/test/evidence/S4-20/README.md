@@ -1,7 +1,7 @@
 # S4-20 evidence: workspace and administrator boundaries
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Date: 2026-11-16 Asia/Ho_Chi_Minh. Revision before commit: `81aa8e0` (branch `chore/s4-20-workspace-admin-boundaries`). Environment: local PostgreSQL 17 Docker on `127.0.0.1:55440`, pytest through the real FastAPI app and `mentora_pa3_test`.
+Date: 2026-11-17 Asia/Ho_Chi_Minh. Revision before commit: `ea19dc3` (branch `chore/s4-20-workspace-admin-boundaries`, `origin/main` merged in). Environment: local PostgreSQL 17 Docker on `127.0.0.1:55440`, pytest through the real FastAPI app and `mentora_pa3_test`.
 
 ## Added coverage
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
@@ -12,8 +12,8 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 - Direct RLS reads return no workspace or version rows for an outsider and the expected rows for a participant.
 - A stale save returns 409 and preserves the latest notes; the next valid save creates version 2.
 - Cancellation returns 409 for read/reopen/save, preserves the saved notes row, and keeps the private history.
-- Demo accounts expose only learner and mentor roles.
-- A dynamic admin-route guard skips while no `/api/admin` route exists.
+- Demo roles are seeded server-side: `learner-tri`, `learner-minh`, `mentor-hao` and the explicit `admin-demo`; a learner cannot self-select `admin`.
+- A learner and a mentor are both denied `/api/admin/credentials` and the credential decision route with `403 admin_required`.
 
 ## Commands and actual results
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
@@ -26,22 +26,16 @@ cd backend && uv run pytest -q
 cd backend && uv run ruff check . && uv run ruff format --check .
 ```
 
-- Targeted run: `6 passed, 1 skipped, 1 warning in 3.36s`.
-- Full backend suite: `54 passed, 1 skipped, 1 warning in 24.32s`.
-- Ruff check: `All checks passed!`; format check: `36 files already formatted`.
+- Targeted run: `7 passed, 1 warning in 3.58s`.
+- Full backend suite: `136 passed, 1 warning in 58.08s`.
+- Ruff check: `All checks passed!`; format check: `58 files already formatted`.
 
-## Blocked administrator case
+## Administrator boundary
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-`test_non_admin_cannot_call_admin_routes` skips with:
-
-```text
-Blocked by S4-05/S4-16: no /api/admin credential route or admin role exists
-```
-
-Current `users.role` allows only `learner` and `mentor`; there is no administrator fixture or credential-decision endpoint. The test will execute automatically once an `/api/admin` route appears. This is an explicit blocked dependency, not a pass.
+`admin-demo` is the only administrator account and is seeded by the server. `test_administrator_role_is_seeded_not_self_selected` proves the learner session stays `learner` and that an extra `role` field is rejected with `422`. `test_non_admin_cannot_call_admin_routes` proves both the queue (`GET`) and decision (`POST`) routes return `403 admin_required` for a learner and a mentor. No skip remains.
 
 ## Remaining gates
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Human PR approval by a different teammate is required. SCRUM-72 remains in review or blocked until the admin dependency lands.
+Human PR approval by a different teammate is required. SCRUM-72 remains in review until that approval.
