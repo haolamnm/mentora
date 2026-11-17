@@ -23,3 +23,11 @@ export type Mentor = { user_id: string; name: string; bio: string; courses: stri
 
 // Kept for existing imports; new code should import `api` from "@/lib/api".
 export const learningApi = api;
+export { ApiError } from "./api";
+
+export type SessionBrief = { booking_id: string; goal: string; background: string; stuck_points: string; updated_by: string; updated_at: string };
+export type SessionBriefInput = Pick<SessionBrief, "goal" | "background" | "stuck_points">;
+// Learner saves; both participants read. A 404 on read means "no brief yet" (or not your booking).
+export const saveBrief = (bookingId: string, brief: SessionBriefInput) =>
+  api<SessionBrief>(`/bookings/${bookingId}/brief`, "PUT", brief);
+export const readBrief = (bookingId: string) => api<SessionBrief>(`/bookings/${bookingId}/brief`);

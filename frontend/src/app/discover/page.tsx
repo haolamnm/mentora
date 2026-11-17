@@ -1,394 +1,329 @@
 "use client";
 
+/**
+ * UC-02 / UC-06 Discover mentors (S4-04, SCRUM-56).
+ * Need-first: the learner writes what they are stuck on; Mentora deals stored mentor
+ * profiles one at a time, best fit first (GET /api/mentors, need-first-v2 ranking).
+ * There is no hard-coded mentor list. The query lives in the URL so a refresh or a
+ * shared link re-runs the same stored-data search.
+ */
 import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import KeptPile from "@/components/discovery/KeptPile";
+import MentorCard from "@/components/discovery/MentorCard";
+import NeedCard from "@/components/discovery/NeedCard";
+import styles from "@/components/discovery/discovery.module.css";
+import { grotesk } from "@/lib/fonts";
 import {
-  Cards,
-  CloseCircle,
-  Heart,
-  Calendar,
-  Verify,
-  Filter,
-} from "reicon-react";
+  EMPTY_QUERY, PAGE_SIZE, bookingHref, hasFilters, queryFromSearch, queryToParams, searchMentors,
+  type DiscoveryQuery, type MentorResult,
+} from "@/lib/discovery-api";
+import { toMentorView } from "@/lib/mentor-preview";
+import { readKept, toKept, writeKept, type KeptMentor } from "@/lib/kept-mentors";
+import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
+
+type Status = "loading" | "ready" | "error";
+type Direction = "left" | "right";
+type Point = { x: number; y: number };
+/** Where the thrown card flies to, and how it is tilted on the way. */
+type Flight = Point & { rot: number };
+const THROW_DISTANCE = 110; // px dragged that always counts as a throw
+const FLICK_SPEED = 0.55; // px/ms: a fast flick throws even a short drag
+const FLIGHT_MS = 320;
 
 export default function DiscoverPage() {
   const router = useRouter();
-  const [currentCard, setCurrentCard] = useState(0);
-  const [savedMentors, setSavedMentors] = useState<number[]>([]);
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [query, setQuery] = useState<DiscoveryQuery | null>(null);
+  const [items, setItems] = useState<MentorResult[]>([]);
+  const [total, setTotal] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [kept, setKept] = useState<KeptMentor[]>([]);
+  const [status, setStatus] = useState<Status>("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+  // Hold-and-throw physics: the card follows the pointer, tilts around where it was
+  // grabbed, and is thrown left (skip) or right (keep) by distance or flick speed.
+  const [drag, setDrag] = useState<(Point & { fromTop: boolean }) | null>(null);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const grab = useRef<{ start: Point; fromTop: boolean; samples: { x: number; y: number; t: number }[] } | null>(null);
+  const leaving = flight !== null;
+  const requestId = useRef(0);
+  const deckRef = useRef<HTMLDivElement>(null);
 
-  const mentors = [
-    {
-      id: 1,
-      name: "Hao Lam",
-      initials: "HL",
-      university: "HCMUS (VNU-HCM)",
-      major: "Computer Science (Year 3)",
-      gpa: "3.82 / 4.0",
-      gradeProof: "CS162: Grade 9.8/10 (A+)",
-      matchScore: 94,
-      matchBreakdown: { syllabus: 98, schedule: 92, style: 95 },
-      targetCourse: "CS162: Data Structures",
-      strengths: ["AVL Trees & Rotations", "Graph Traversals (BFS/DFS)", "Complexity O(n) Proofs"],
-      schedule: "Saturday 14:00 - 18:00 (Matches your slot!)",
-      teachingStyle: "Socratic questioning & interactive C++ live-coding",
-      rate: "0 VND (Peer Exchange) or 50k VND / hr",
-      badges: ["Fast Responder (<15m)", "Top 5% Algorithm Mentor", "Verified Transcript"],
-      aiQuote: "Hao solved AVL rebalancing in his midterm and has 2 open slots this Saturday!",
-    },
-    {
-      id: 2,
-      name: "Minh Anh Le",
-      initials: "MA",
-      university: "FTU (Foreign Trade Univ)",
-      major: "International Economics (Year 4)",
-      gpa: "3.89 / 4.0",
-      gradeProof: "Calculus II: 9.5/10 (A+)",
-      matchScore: 88,
-      matchBreakdown: { syllabus: 85, schedule: 95, style: 89 },
-      targetCourse: "MTH251: Discrete Math",
-      strengths: ["Logic & Proofs", "Combinatorics", "Exam Strategy"],
-      schedule: "Sunday 09:00 - 12:00",
-      teachingStyle: "Structured step-by-step walk-throughs & past-paper drills",
-      rate: "80,000 VND / hr",
-      badges: ["Dean's List 2025", "40+ Mentored Scholars"],
-      aiQuote: "Highly rated for patient explanations of mathematical induction!",
-    },
-    {
-      id: 3,
-      name: "Duc Nguyen",
-      initials: "DN",
-      university: "HCMUT (Bach Khoa)",
-      major: "Software Engineering (Year 3)",
-      gpa: "3.75 / 4.0",
-      gradeProof: "OOP & Systems: 9.0/10",
-      matchScore: 82,
-      matchBreakdown: { syllabus: 80, schedule: 84, style: 85 },
-      targetCourse: "CS201: Object-Oriented Dev",
-      strengths: ["Design Patterns", "Memory Safety", "Modern C++ & Rust"],
-      schedule: "Weekday evenings (20:00 - 22:00)",
-      teachingStyle: "Hands-on code reviews & real-world debugging",
-      rate: "0 VND (Peer Credit)",
-      badges: ["FAANG Intern Finalist", "Linux Kernel Contributor"],
-      aiQuote: "Excellent for hands-on project architecture and clean coding practices!",
-    },
-  ];
+  const toLogin = useCallback((error: unknown) => {
+    const path = `${location.pathname}${location.search}`;
+    router.replace(loginHref(path, isExpired(error) ? "expired" : "signin"));
+  }, [router]);
 
-  // Dynamic Filtering based on selected pill
-  const filteredMentors = mentors.filter((m) => {
-    if (selectedFilter === "All") return true;
-    if (selectedFilter === "CS162") return m.targetCourse.includes("CS162");
-    if (selectedFilter === "MTH251") return m.targetCourse.includes("MTH251");
-    if (selectedFilter === "CS201") return m.targetCourse.includes("CS201");
-    if (selectedFilter === "Weekends") {
-      const s = m.schedule.toLowerCase();
-      return s.includes("saturday") || s.includes("sunday");
+  const run = useCallback(async (next: DiscoveryQuery) => {
+    const id = ++requestId.current;
+    setStatus("loading"); setError("");
+    try {
+      const result = await searchMentors(next, 0, PAGE_SIZE);
+      if (id !== requestId.current) return;
+      setItems(result.items); setTotal(result.total); setIndex(0);
+      setStatus("ready");
+      setAnnouncement(result.total === 0
+        ? "No mentors match this yet."
+        : `${result.total} mentor${result.total === 1 ? "" : "s"} found. Showing ${result.items[0].name} first.`);
+    } catch (error) {
+      if (id !== requestId.current) return;
+      if (isUnauthenticated(error)) { toLogin(error); return; }
+      setError((error as Error).message); setStatus("error");
     }
-    return true;
-  });
+  }, [toLogin]);
 
-  const activeIndex = Math.min(currentCard, Math.max(0, filteredMentors.length - 1));
-  const currentMentor = filteredMentors[activeIndex] || mentors[0];
-
-  const handlePass = useCallback(() => {
-    if (filteredMentors.length <= 1) return;
-    setCurrentCard((prev) => (prev < filteredMentors.length - 1 ? prev + 1 : 0));
-  }, [filteredMentors.length]);
-
-  const handleSave = useCallback(() => {
-    if (!currentMentor) return;
-    if (!savedMentors.includes(currentMentor.id)) {
-      setSavedMentors((prev) => [...prev, currentMentor.id]);
-    }
-    handlePass();
-  }, [currentMentor, savedMentors, handlePass]);
-
-  // Keyboard navigation: ArrowLeft (Pass), ArrowRight (Save), Space (Book)
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        handlePass();
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        handleSave();
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        router.push("/booking");
+    let alive = true;
+    (async () => {
+      const initial = queryFromSearch(location.search);
+      setKept(readKept());
+      try {
+        const session = await loadSession();
+        if (!alive) return;
+        if (!session.user) {
+          router.replace(loginHref(`${location.pathname}${location.search}`, session.expired ? "expired" : "signin"));
+          return;
+        }
+        if (needsOnboarding(session.user)) { router.replace(`/onboarding?next=${encodeURIComponent("/discover" + location.search)}`); return; }
+        setUser(session.user); setQuery(initial);
+        await run(initial);
+      } catch (error) {
+        if (!alive) return;
+        setQuery(initial); setError((error as Error).message); setStatus("error");
       }
+    })();
+    return () => { alive = false; };
+  }, [router, run]);
+
+  const loadMore = useCallback(async () => {
+    if (!query || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const result = await searchMentors(query, items.length, PAGE_SIZE);
+      setItems(previous => [...previous, ...result.items.filter(item => !previous.some(p => p.user_id === item.user_id))]);
+      setTotal(result.total);
+    } catch (error) {
+      if (isUnauthenticated(error)) { toLogin(error); return; }
+      setError((error as Error).message);
+    } finally { setLoadingMore(false); }
+  }, [query, loadingMore, items.length, toLogin]);
+
+
+  function search(next: DiscoveryQuery) {
+    const params = queryToParams(next).toString();
+    history.replaceState(null, "", params ? `/discover?${params}` : "/discover");
+    setQuery(next);
+    void run(next);
+  }
+
+  const current = items[index] ?? null;
+
+  // If the deck was briefly replaced by a loading card, give keyboard focus back to it.
+  const deckFocused = useRef(false);
+  useEffect(() => {
+    if (current && deckFocused.current && document.activeElement === document.body) deckRef.current?.focus({ preventScroll: true });
+  }, [current]);
+  const canBook = user?.role === "learner";
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function advance(direction: Direction, step = 1, from: Point = { x: 0, y: 0 }, velocity: Point = { x: 0, y: 0 }, fromTop = true) {
+    const next = index + step;
+    const finish = () => {
+      setFlight(null); setDrag(null); setIndex(next);
+      // Fetch the next page before the learner reaches the bottom of the deck.
+      if (!error && items.length < total && next >= items.length - 3) void loadMore();
+      const upcoming = items[next];
+      setAnnouncement(upcoming ? `Mentor ${next + 1} of ${total}: ${upcoming.name}.` : "You have seen every mentor for this search.");
+      deckRef.current?.focus({ preventScroll: true });
     };
+    if (reduceMotion() || step < 0) { finish(); return; }
+    const sign = direction === "right" ? 1 : -1;
+    const away = window.innerWidth + 200;
+    setFlight({
+      x: sign * Math.max(away, Math.abs(from.x) + Math.abs(velocity.x) * FLIGHT_MS),
+      y: from.y + velocity.y * FLIGHT_MS + 60,
+      rot: sign * (fromTop ? 28 : -28),
+    });
+    window.setTimeout(finish, FLIGHT_MS);
+  }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handlePass, handleSave, router]);
+  type Throw = { from?: Point; velocity?: Point; fromTop?: boolean };
 
-  const handleFilterChange = (filter: string) => {
-    setSelectedFilter(filter);
-    setCurrentCard(0);
-  };
+  function skip(motion: Throw = {}) { if (current && !leaving) advance("left", 1, motion.from, motion.velocity, motion.fromTop); }
+
+  function keep(motion: Throw = {}) {
+    if (!current || !query || leaving) return;
+    if (!kept.some(item => item.user_id === current.user_id)) {
+      const next = [toKept(current, bookingHref(current, query)), ...kept];
+      setKept(next); writeKept(next);
+    }
+    advance("right", 1, motion.from, motion.velocity, motion.fromTop);
+  }
+
+  function back() { if (index > 0 && !leaving) advance("left", -1); }
+
+  function removeKept(id: string) {
+    const next = kept.filter(item => item.user_id !== id);
+    setKept(next); writeKept(next);
+  }
+
+  function onDeckKey(event: React.KeyboardEvent) {
+    if (event.target !== deckRef.current) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); skip(); }
+    if (event.key === "ArrowRight") { event.preventDefault(); keep(); }
+  }
+
+  // Hold the card with a finger, pen or mouse and throw it.
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || leaving) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    grab.current = {
+      start: { x: event.clientX, y: event.clientY },
+      fromTop: event.clientY - rect.top < rect.height / 2,
+      samples: [{ x: event.clientX, y: event.clientY, t: event.timeStamp }],
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ x: 0, y: 0, fromTop: grab.current.fromTop });
+  }
+  function onPointerMove(event: ReactPointerEvent) {
+    const held = grab.current;
+    if (!held) return;
+    held.samples = [...held.samples.slice(-5), { x: event.clientX, y: event.clientY, t: event.timeStamp }];
+    setDrag({ x: event.clientX - held.start.x, y: event.clientY - held.start.y, fromTop: held.fromTop });
+  }
+  function onPointerUp() {
+    const held = grab.current;
+    grab.current = null;
+    if (!held || !drag) return;
+    const first = held.samples[0], last = held.samples[held.samples.length - 1];
+    const dt = Math.max(last.t - first.t, 1);
+    const velocity = { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+    const flicked = Math.abs(velocity.x) > FLICK_SPEED && Math.abs(drag.x) > 30 && Math.sign(velocity.x) === Math.sign(drag.x);
+    const motion = { from: { x: drag.x, y: drag.y }, velocity, fromTop: held.fromTop };
+    if (drag.x <= -THROW_DISTANCE || (flicked && drag.x < 0)) skip(motion);
+    else if (drag.x >= THROW_DISTANCE || (flicked && drag.x > 0)) keep(motion);
+    else setDrag(null); // springs back to the deck
+  }
+  function onPointerCancel() { grab.current = null; setDrag(null); }
+
+  const hasNeed = Boolean(query?.goal.trim());
+  const filtered = query ? hasFilters(query) : false;
+  const remaining = Math.max(total - index - 1, 0);
+  const tilt = drag?.fromTop === false ? -1 : 1;
+  const dx = flight?.x ?? drag?.x ?? 0;
+  // 0 → 1 as the card travels; the next card rises to take its place.
+  const progress = Math.min(Math.abs(flight ? 160 : dx) / 160, 1);
+  const cardStyle = flight
+    ? { transform: `translate(${flight.x}px, ${flight.y}px) rotate(${flight.rot}deg)`, transition: `transform ${FLIGHT_MS}ms cubic-bezier(.3,.7,.4,1), opacity ${FLIGHT_MS}ms ease-in`, opacity: 0 }
+    : drag
+      ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(${(drag.x / 18) * tilt}deg)`, transition: "none" }
+      : undefined;
+  const cardClass = [styles.top, drag && styles.held].filter(Boolean).join(" ");
+  const stampOpacity = Math.min(Math.max((Math.abs(dx) - 20) / 90, 0), 1);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
-        
-        {/* Top Header & Filter Chips */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <Cards size={20} className="text-amber-600" weight="Filled" />
-              <h1 className="text-xl font-black text-slate-900">Mentor Compatibility Match Cards</h1>
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300">
-                Tinder-Style
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Swipe or use keyboard arrows to evaluate peer mentors based on syllabus overlap and schedule fit.
-            </p>
+    <div className={`${styles.page} ${grotesk.className}`}>
+      <div className={styles.inner}>
+        {query && <NeedCard key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} />}
+
+        <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
+
+        {status === "error" && (
+          <div role="alert" className={styles.error}>
+            <span>{error || "Mentor search is unavailable."}</span>
+            <button onClick={() => query ? void run(query) : location.reload()}>Try again</button>
           </div>
+        )}
 
-          {/* Clean Flat Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-slate-400 mr-0.5 hidden sm:inline">
-              <Filter size={14} />
-            </span>
-            {["All", "CS162", "MTH251", "CS201", "Weekends"].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => handleFilterChange(filter)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                  selectedFilter === filter
-                    ? "bg-slate-900 text-white"
-                    : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
+        {status === "loading" && (
+          <div className={styles.table} aria-busy="true" aria-label="Loading mentors">
+            <div className={`${styles.skeleton} ${styles.deckSkeleton}`} />
           </div>
-        </div>
+        )}
 
-        {/* Card Arena */}
-        <div className="mt-6 flex justify-center">
-          <div className="w-full max-w-xl">
-            
-            {/* Flat Social Match Card */}
-            <div className="bg-white border-2 border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              
-              {/* Meowtor Solid Amber Bar */}
-              <div className="bg-amber-400 border-b border-amber-500 px-5 py-3 text-slate-950 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg overflow-hidden bg-white border border-slate-900 flex-shrink-0">
-                    <Image
-                      src="/meowtor-avatar.svg"
-                      alt="Meowtor"
-                      width={28}
-                      height={28}
-                      className="object-cover"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase font-black tracking-wider text-slate-950">
-                      Mutual Compatibility
-                    </div>
-                    <div className="text-xs font-bold text-slate-900 line-clamp-1">
-                      {currentMentor.aiQuote}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black tracking-tight leading-none text-slate-950">
-                    {currentMentor.matchScore}%
-                  </div>
-                  <div className="text-[9px] font-bold uppercase tracking-wide text-slate-900">
-                    Fit Score
-                  </div>
-                </div>
+        {status === "ready" && query && (total === 0 ? (
+          <div className={styles.state} data-testid="no-results">
+            <h2>{filtered ? "No mentor fits this yet" : "No mentors have published a profile yet"}</h2>
+            <p>{filtered
+              ? "Try fewer or simpler words, or remove the details you added. A new mentor may cover it soon."
+              : "Profiles appear here as soon as mentors publish them."}</p>
+            {filtered && <button onClick={() => search(EMPTY_QUERY)}>Start over</button>}
+          </div>
+        ) : (
+          <div className={styles.table}>
+            <section className={styles.deckArea} aria-label="Suggested mentors">
+              <div className={styles.deckTop}>
+                <p>
+                  {hasNeed
+                    ? <><strong>{total} mentor{total === 1 ? "" : "s"}</strong> for what you wrote, best fit first</>
+                    : <><strong>{total} mentor{total === 1 ? "" : "s"}</strong>. Write what you need above to put the best fits on top.</>}
+                </p>
+                {current && <span data-testid="deck-position">{index + 1} of {total}</span>}
               </div>
 
-              {/* Card Body */}
-              <div className="p-6">
-                
-                {/* Mentor Identity */}
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-14 h-14 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg font-black border border-slate-300">
-                      {currentMentor.initials}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="text-lg font-black text-slate-900">{currentMentor.name}</h2>
-                        <Verify size={15} className="text-emerald-700" weight="Filled" />
-                      </div>
-                      <p className="text-xs text-slate-600 font-medium">{currentMentor.major}</p>
-                      <p className="text-xs text-slate-900 font-bold">{currentMentor.university}</p>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                      GPA {currentMentor.gpa}
-                    </span>
-                    <div className="text-[11px] text-slate-500 font-medium mt-1">{currentMentor.gradeProof}</div>
-                  </div>
-                </div>
-
-                {/* Compatibility Breakdown Bars */}
-                <div className="mt-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Meowtor Match Breakdown
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.syllabus}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Syllabus Match</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.syllabus}%` }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.schedule}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Schedule Overlap</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.schedule}%` }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{currentMentor.matchBreakdown.style}%</div>
-                      <div className="text-[10px] text-slate-500 font-medium">Learning Style</div>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div className="bg-indigo-700 h-full rounded-full" style={{ width: `${currentMentor.matchBreakdown.style}%` }}></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Details Section */}
-                <div className="mt-4 space-y-2.5 text-xs">
-                  <div>
-                    <span className="text-slate-500 font-medium">Teaching Focus: </span>
-                    <span className="text-slate-900 font-bold">{currentMentor.targetCourse}</span>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Core Strengths: </span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {currentMentor.strengths.map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 font-mono text-[11px]">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Free Slot: </span>
-                    <span className="text-emerald-700 font-bold">{currentMentor.schedule}</span>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-500 font-medium">Pedagogy Style: </span>
-                    <span className="text-slate-700 italic">{currentMentor.teachingStyle}</span>
-                  </div>
-
-                  <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                    <div>
-                      <span className="text-slate-500">Rate: </span>
-                      <span className="text-slate-900 font-extrabold">{currentMentor.rate}</span>
-                    </div>
-                    <div className="flex gap-1">
-                      {currentMentor.badges.map((b, i) => (
-                        <span key={i} className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                          {b}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Flat Action Buttons */}
-                <div className="mt-6 grid grid-cols-3 gap-3">
-                  <button
-                    onClick={handlePass}
-                    className="py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 font-bold text-xs border border-slate-300 hover:border-rose-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              {current ? (
+                <>
+                  <div
+                    ref={deckRef}
+                    className={styles.deck}
+                    tabIndex={0}
+                    aria-roledescription="mentor deck"
+                    aria-label={`${current.name}, mentor ${index + 1} of ${total}. Left arrow skips, right arrow keeps for later.`}
+                    onKeyDown={onDeckKey}
+                    onFocus={() => { deckFocused.current = true; }}
+                    onBlur={event => { if (event.relatedTarget) deckFocused.current = false; }}
                   >
-                    <CloseCircle size={15} />
-                    <span>Pass</span>
-                  </button>
+                    {remaining > 1 && <div className={`${styles.under} ${styles.under2}`} style={{ transform: `translate(${14 - 7 * progress}px, ${14 - 7 * progress}px)` }} aria-hidden="true" />}
+                    {remaining > 0 && <div className={`${styles.under} ${styles.under1}`} style={{ transform: `translate(${7 - 7 * progress}px, ${7 - 7 * progress}px)` }} aria-hidden="true" />}
+                    <div
+                      key={current.user_id}
+                      className={cardClass}
+                      style={cardStyle}
+                      onPointerDown={onPointerDown}
+                      onPointerMove={onPointerMove}
+                      onPointerUp={onPointerUp}
+                      onPointerCancel={onPointerCancel}
+                    >
+                      {dx < 0 && <span className={`${styles.stamp} ${styles.stampSkip}`} style={{ opacity: stampOpacity }} aria-hidden="true">Skip</span>}
+                      {dx > 0 && <span className={`${styles.stamp} ${styles.stampKeep}`} style={{ opacity: stampOpacity }} aria-hidden="true">Keep</span>}
+                      <MentorCard mentor={toMentorView(current)} query={query} />
+                    </div>
+                  </div>
 
-                  <button
-                    onClick={handleSave}
-                    className="py-2.5 rounded-xl bg-white hover:bg-pink-50 text-pink-700 font-bold text-xs border border-slate-300 hover:border-pink-400 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Heart size={15} weight={savedMentors.includes(currentMentor.id) ? "Filled" : "Outline"} />
-                    <span>{savedMentors.includes(currentMentor.id) ? "Saved" : "Shortlist"}</span>
-                  </button>
-
-                  <Link
-                    href="/booking"
-                    className="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs border border-slate-900 transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <Calendar size={15} />
-                    <span>Schedule</span>
-                  </Link>
-                </div>
-
-                {/* View Full Profile Link */}
-                <div className="mt-4 text-center">
-                  <Link
-                    href="/profile"
-                    className="text-xs text-indigo-700 hover:underline font-semibold"
-                  >
-                    View {currentMentor.name}&apos;s Full LinkedIn-Style Scope &amp; Transcript Proofs →
-                  </Link>
-                </div>
-
-              </div>
-
-              {/* Card Counter Footer */}
-              <div className="bg-slate-50 px-6 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                <span>Card {activeIndex + 1} of {filteredMentors.length}</span>
-                <span>Keyboard: ← (Pass) | → (Save) | Space (Book)</span>
-              </div>
-
-            </div>
-
-            {/* Saved Shortlist Drawer */}
-            {savedMentors.length > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                <div className="text-xs font-bold text-pink-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Heart size={14} weight="Filled" />
-                  <span>Shortlisted Mentors ({savedMentors.length})</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {savedMentors.map((id) => {
-                    const m = mentors.find((x) => x.id === id);
-                    if (!m) return null;
-                    return (
-                      <Link
-                        key={id}
-                        href="/booking"
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-900 border border-slate-200"
-                      >
-                        <span className="w-5 h-5 rounded bg-slate-900 text-white flex items-center justify-center text-[10px] font-bold">
-                          {m.initials}
-                        </span>
-                        <span>{m.name}</span>
-                        <span className="text-amber-800 text-[10px] font-bold">({m.matchScore}%)</span>
+                  <div className={styles.deckActions}>
+                    <button type="button" onClick={() => skip()} disabled={leaving}>Skip <kbd aria-hidden="true">←</kbd></button>
+                    <button type="button" onClick={() => keep()} disabled={leaving}>Keep for later <kbd aria-hidden="true">→</kbd></button>
+                    {!canBook ? (
+                      <p className={styles.hint}>Only learner accounts can book sessions.</p>
+                    ) : current.available_slots === 0 ? (
+                      <button type="button" className={styles.primary} disabled>No open times right now</button>
+                    ) : (
+                      <Link className={`${styles.button} ${styles.primary}`} href={bookingHref(current, query)}>
+                        Book a time with {current.name}
                       </Link>
-                    );
-                  })}
+                    )}
+                  </div>
+                  {index > 0 && <button type="button" className={styles.backLink} onClick={back}>Back to the previous mentor</button>}
+                  {error && <div role="alert" className={styles.error}><span>{error}</span><button onClick={() => { setError(""); void loadMore(); }}>Try again</button></div>}
+                </>
+              ) : loadingMore ? (
+                <div className={`${styles.skeleton} ${styles.deckSkeleton}`} aria-busy="true" aria-label="Loading more mentors" />
+              ) : (
+                <div className={styles.state} data-testid="deck-end">
+                  <h2>You have seen everyone for this</h2>
+                  <p>{kept.length ? "Your kept mentors are waiting on the right. Book one, or go through the deck again." : "Go through the deck again, or describe what you need in other words."}</p>
+                  <button onClick={() => { setIndex(0); setAnnouncement(`Mentor 1 of ${total}: ${items[0]?.name}.`); }}>Go through again</button>
                 </div>
-              </div>
-            )}
+              )}
+            </section>
 
+            <KeptPile kept={kept} canBook={canBook} onRemove={removeKept} />
           </div>
-        </div>
-
+        ))}
       </div>
     </div>
   );

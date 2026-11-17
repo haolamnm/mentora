@@ -131,6 +131,25 @@ Generation checks authorization, completion, current source, both consents, boun
 
 Timeout, refusal, malformed/oversized output and provider absence return sanitized errors without undoing notes/completion. Narrow source heuristics and system instructions do not prove resistance to every attack or academic-misconduct request. Schema-valid content remains a suggestion for human review. No provider training/privacy/cost guarantee is inferred.
 
+### 6.1 Learning data model
+
+```mermaid
+erDiagram
+    users ||--o| mentor_profiles : "owns"
+    users ||--o{ slots : "mentor publishes"
+    users ||--o{ bookings : "learner or mentor"
+    slots ||--o| bookings : "one confirmed"
+    bookings ||--|| workspaces : "opens"
+    workspaces ||--o{ workspace_versions : "versioned notes"
+    users ||--o{ workspace_versions : "writes"
+    workspaces ||--o{ workspace_consents : "participant consent"
+    users ||--o{ workspace_consents : "gives"
+    workspaces ||--o{ revision_requests : "AI request"
+    revision_requests ||--o| revision_assets : "stored output"
+```
+
+The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
+
 ## 7. Logical deployment and Hao's Docker support
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 

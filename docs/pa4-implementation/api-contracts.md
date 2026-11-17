@@ -8,12 +8,34 @@ Canonical input and typed success models: GET /openapi.json on FastAPI :8039. Br
 
 All endpoints require authentication. Missing/foreign IDs: 404; cancelled/completed/stale transitions: 409; role/consent denial: 403; malformed input: 422; unavailable provider: 503; invalid provider output: 502; rate limit: 429. Raw provider errors and credentials are never returned.
 
+## Authentication / onboarding
+Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+Two identity sources, both server-owned. Google OAuth (target product) and, only when `MENTORA_DEMO_AUTH=1`, the synthetic PA3 account selector. `/api/auth/providers` reports `{google, demo}` so a client never invents a sign-in button that cannot work. Start at `GET /api/auth/google/start` (302 to Google, single-use 10-minute state). Google returns to `GET /api/auth/google/callback`; that endpoint always redirects to the web app, never returns JSON: `{app}/learn` on success, `{app}/signin?ticket=…` for a first-time identity, `{app}/signin?error=<code>` on failure. Only fixed configured paths are used, so there is no open redirect.
+
+`POST /api/auth/onboarding` accepts `{ "ticket": "...", "role": "learner" | "mentor" }` and returns 201 with the created user plus the session cookie. `admin` is not a valid literal and extra fields are rejected with 422: administrator rights are assigned separately, never self-selected. A ticket is single use (15 minutes); replay gives 409 `ticket_invalid`, a duplicate identity or reused email gives 409 `account_exists`. Google `sub` is the account key; a verified email links an account that has no identity yet, but an account that already has an identity is never taken over by a different `sub`.
+
+Sessions stay HTTP-only, `SameSite=Strict`, stored as SHA256 hashes with a configurable lifetime (`MENTORA_SESSION_HOURS`, default 8). Missing/expired sessions are 401; logout revokes only the presented session. Provider unavailability is 503 `provider_unavailable`; an unconfigured server is 503 `provider_not_configured` and must not fall back to a fake identity. Google must be configured with `MENTORA_GOOGLE_CLIENT_ID`, `MENTORA_GOOGLE_CLIENT_SECRET` and a redirect URI registered in the Google Cloud console; real provider behaviour is only claimed after a recorded browser sign-in.
+
 ## Discovery / profile
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, available slots and explicit score signals. Points are not probabilities or verified qualifications. AI failure cannot break this query.
 
-PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level and published; only the current mentor can write. This minimal table contract gives Minh/Dat a compatible extension point; it does not implement credential review. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
+PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level, teaching_scope, out_of_scope and published; only the current mentor can write. Courses/subjects are normalized codes; scope lists are bounded prose (1–200 characters, at most 20 unique items). `GET /api/mentors/me/profile` is the owner read: unpublished values included, defaults returned for a mentor who has never saved. `GET /api/mentors/{mentor_id}` is the public-safe read: published and mentor-role only (otherwise 404) and limited to user_id, name, bio, courses, subjects, school_level, teaching_scope, out_of_scope, available_slots and credential_status. `published`, email and every credential evidence/decision field stay private; the response model, not a hand-written filter, enforces that.
+
+`credential_status` is derived from stored credential records, never asserted by the profile: `verified` when an approved credential exists, else `pending`, else `rejected`, else `unverified`. Discovery returns the same value both at item level and in `match.credential_status`; points remain relevance points, not verified qualifications. Uploading the evidence and deciding it are separate endpoints, documented under credential review below. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
+
+## Credential review (administration)
+Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+A mentor submits evidence; an administrator decides. Neither step accepts an identity, role or outcome from the body.
+
+`POST /api/mentors/me/credentials` (mentor role only, otherwise 403 `mentor_required`) accepts `{ "kind": "degree" | "certificate" | "license" | "experience", "evidence": "..." }` (3–2000 characters) and returns 201 with the stored row, always `status: "pending"`. A second pending claim of the same kind returns 409 `credential_pending`; once decided, that kind may be submitted again. `GET /api/mentors/me/credentials` is the owner read: the mentor's own rows plus the derived `credential_status`. Only the owner and administrators can see a row; PostgreSQL row-level security enforces it as well.
+
+`GET /api/admin/credentials?status=pending|approved|rejected|` (administrator only, otherwise 403 `admin_required`) is the review queue: credential id, mentor id/name/email (contact is legitimate here), kind, evidence, status, submitted_at and the mentor's derived credential status. Empty `status` lists everything.
+
+`POST /api/admin/credentials/{credential_id}/decision` accepts `{ "outcome": "approved" | "rejected", "reason": "3–1000 characters" }` and returns the decision with `decided_by`, `decided_at` and the mentor's new `credential_status`. Decisions are append-only: the credential row stores the current state and `credential_decisions` stores who decided, when and why. Repeating a decision returns 409 `already_decided` instead of overwriting it; an unknown id is 404 `credential_not_found`; an outcome outside the two values is 422. Only an administrator policy can move a credential out of `pending`, so a mentor cannot approve their own evidence even by forging a request. Deciding a credential changes the public badge (`verified`/`rejected`) for discovery and the public profile; the evidence and reason never become public.
 
 ## Booking / workspace
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
@@ -27,6 +49,12 @@ PUT /api/workspaces/{id}/notes input:
 ```
 
 Notes preserve whitespace, maximum 12,000 characters. Board coordinates are finite 0-1; maximum 100 strokes / 500 points each. Success returns the full current snapshot. A stale version returns 409 and never overwrites another save: keep the draft and ask before discarding it. Snapshot synchronization is not live CRDT state.
+
+`GET /api/workspaces/{id}/versions` lists saved snapshots newest first: `{items,total,current_version}`, each item carrying `version`, `author_id`, `created_at`, `notes_length`, `whiteboard_strokes` and `is_current`. Note bodies and board content are deliberately not repeated — the history is a timeline, and the snapshot remains the place to read content.
+
+`GET /api/workspaces/{id}/sync?since_version=N` is the polling contract for collaborators: `{since_version,current_version,changed,completed_at}`. `changed` is a plain version comparison, so a waiting participant can poll cheaply and refetch the snapshot only when it is true. Completion does not create a version, so `completed_at` must be read from the same reply: a session can be completed with `changed: false`. Both endpoints answer only the two participants (outsider or unknown workspace → 404, cancelled booking → 409) and never send notes, board or consent data on the polling path.
+
+S4-15 review note: the existing save path was reviewed against these acceptance cases. Version allocation happens while the booking and workspace rows are locked, and `workspace_versions` has a `(workspace_id, version)` primary key, so two concurrent saves cannot both win; the loser receives 409 `stale_notes` (covered by `test_concurrent_saves_have_one_winner`). Lock order is always booking → workspace, so completion, cancellation and note saves cannot deadlock. Two hardening observations are recorded instead of changed here: reads take the same row locks as writes for a coherent snapshot, which is correct but coarser than necessary at scale, and cancellation is detected by the participant query rather than a stored flag.
 
 POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
 

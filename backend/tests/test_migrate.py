@@ -23,3 +23,17 @@ def test_concurrent_migrations_from_a_blank_schema(database):
             )
         }
     assert {"users", "slots", "bookings"} <= tables
+
+
+def test_learning_lookup_indexes_exist(client):
+    with db() as conn:
+        indexes = {
+            row["indexname"]
+            for row in conn.execute(
+                "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'"
+            )
+        }
+    assert {
+        "workspace_versions_author_idx",
+        "revision_requests_workspace_created_idx",
+    } <= indexes
