@@ -40,4 +40,6 @@ The browser now owns a Supabase Auth session for real Google sign-in. It sends t
 
 The legacy demo session cookie and the backend-owned Google OAuth flow remain available as fallbacks during the migration. `/api/auth/config` exposes `supabase_google_enabled` separately; the UI uses Supabase Auth only when the Supabase project has the Google provider enabled, otherwise it keeps the backend flow. Enabling the provider and the exact callback URLs are documented in `docs/deployment.md`.
 
-Covered by `backend/tests/test_supabase_auth.py`: pending `/me`, onboarding creating an active app user with the subject id, a 403 for protected routes before onboarding, invalid-token rejection, idempotent onboarding and the legacy demo path. The real Google provider is still a dashboard prerequisite; the tests use a verified Supabase token/identity, not a fake app identity.
+Account linking follows the same rule as the backend flow: only a confirmed email may match a provisioned app row. Supabase's `email_confirmed_at` is required before `users.email` is used, so an unconfirmed address is ignored and can never inherit an existing role.
+
+Covered by `backend/tests/test_supabase_auth.py`: pending `/me`, onboarding creating an active app user with the subject id, a 403 for protected routes before onboarding, invalid-token rejection, idempotent onboarding, verified-email linking, unverified-email takeover refusal and the legacy demo path. The real Google provider is still a dashboard prerequisite; the tests use a verified Supabase token/identity, not a fake app identity.
