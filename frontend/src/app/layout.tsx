@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
-import MeowtorCopilot from "@/components/MeowtorCopilot";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,8 +14,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mentora | Open Academic Mentorship Network",
-  description: "Next-gen peer academic tutoring with Meowtor AI copilot and mutual compatibility matching.",
+  title: "Mentora",
+  description: "Say what you are stuck on and meet a peer mentor who has been there.",
 };
 
 export default function RootLayout({
@@ -32,7 +31,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans bg-slate-50 text-slate-900 selection:bg-amber-300 selection:text-slate-950">
         <Navbar />
         <main className="flex-1">{children}</main>
-        <MeowtorCopilot />
       </body>
     </html>
   );

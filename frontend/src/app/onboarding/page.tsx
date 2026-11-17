@@ -27,7 +27,7 @@ import {
 type Step = 1 | 2 | 3;
 type Level = SchoolLevel | "none" | "";
 const LEVELS: { value: Level; label: string }[] = [
-  { value: "high_school", label: "High school" },
+  { value: "high_school", label: "School" },
   { value: "university", label: "University" },
   { value: "none", label: "Not in school right now" },
 ];

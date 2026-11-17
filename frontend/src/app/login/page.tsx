@@ -5,7 +5,9 @@
  * Google sign-in is offered only when the server reports it is configured (S4-05).
  * PA3 synthetic demo accounts are listed only when the server runs in explicit demo mode.
  */
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import MeowtorScene from "@/components/auth/MeowtorScene";
 import { useCallback, useEffect, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
 import { grotesk } from "@/lib/fonts";
@@ -113,20 +115,16 @@ export default function LoginPage() {
     <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.grid}>
         <section>
-          <h1>Learn from a student who just passed the course</h1>
-          <p className={styles.lead}>Find a peer mentor, book an hour together and keep the notes you write. Any Google account works.</p>
-          <div className={styles.stack} aria-hidden="true">
-            <div className={`${styles.flash} ${styles.back}`} />
-            <div className={`${styles.flash} ${styles.front}`}>
-              <span className={styles.flashTab}>CS162</span>
-              <p className={styles.flashQ}>When does an AVL tree need a rotation?</p>
-              <p className={styles.flashA}>When a node&apos;s <mark>balance factor</mark> leaves −1, 0 or 1 after an insert.</p>
-            </div>
-          </div>
+          <h1>Say what you&rsquo;re stuck on. Meet someone who&rsquo;s been there.</h1>
+          <p className={styles.lead}>Describe what you need in your own words. Mentora finds a peer who has learned it, shows how their grades were checked, and gives you a quiet room to study together.</p>
+          <MeowtorScene />
         </section>
 
         <section className={styles.card} aria-labelledby="signin-title">
-          <h2 id="signin-title">Sign in</h2>
+          <div className={styles.signinHead}>
+            <Image src="/meowtor-avatar.svg" alt="" width={44} height={44} />
+            <h2 id="signin-title">Sign in to Mentora</h2>
+          </div>
           <p className={styles.cardIntro}>{DESTINATIONS[next.split("?")[0]] ? `After signing in you will go to ${DESTINATIONS[next.split("?")[0]]}.` : "After signing in you will go back to the page you opened."}</p>
 
           <div aria-live="polite">
