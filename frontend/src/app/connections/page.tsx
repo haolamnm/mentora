@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Connections (specs/007-mentor-connections). A learner asks a mentor to connect from
+ * Connections (specs/008-mentor-connections). A learner asks a mentor to connect from
  * discovery; the mentor accepts or declines here. Only accepted learners see the
  * mentor's open times and can book. UI only: until the server has /api/connections the
  * requests are sample data kept in this browser (labelled on screen).
