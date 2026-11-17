@@ -19,7 +19,7 @@ import {
 } from "reicon-react";
 
 /** Screens backed by the real API use a simple header with the server-reported account. */
-const CONNECTED = ["/feed", "/discover", "/connections", "/booking", "/learn", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
+const CONNECTED = ["/feed", "/discover", "/connections", "/booking", "/learn", "/study-room", "/post-session", "/reviews", "/progress", "/login", "/onboarding", "/resources", "/admin", "/credentials"];
 const isConnected = (path: string) => CONNECTED.includes(path) || path.startsWith("/mentors/") || path.startsWith("/admin/");
 const CONNECTED_LINKS = [
   { label: "Feed", href: "/feed" },
@@ -59,7 +59,7 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
         {!authScreen && (
           <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm font-semibold overflow-x-auto">
             {CONNECTED_LINKS.map(link => {
-              const current = pathname === link.href;
+              const current = pathname === link.href || (link.href === "/learn" && (pathname === "/study-room" || pathname === "/post-session"));
               return (
                 <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined}
                   className={`whitespace-nowrap px-3 py-2 rounded-[5px] ${current ? "bg-[#FFE45C] text-[#18223B]" : "text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>{link.label}</Link>

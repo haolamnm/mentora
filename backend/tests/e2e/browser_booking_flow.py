@@ -175,9 +175,9 @@ def run():
         tri.get_by_role("button", name="Confirm booking").click()
         done = tri.get_by_test_id("booking-done")
         expect(done).to_contain_text("booked with Hao Lam (demo)")
-        expect(
-            done.get_by_role("link", name="Open your study workspace")
-        ).to_have_attribute("href", re.compile(r"^/learn\?workspace=.+"))
+        expect(done.get_by_role("link", name="Open the study room")).to_have_attribute(
+            "href", re.compile(r"^/study-room\?workspace=.+")
+        )
         tri.screenshot(
             path=str(OUT / "booking-from-discovery-done.png"), full_page=True
         )
