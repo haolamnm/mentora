@@ -172,6 +172,20 @@ def test_completion_idempotent_and_does_not_require_ai(client):
     )
 
 
+def test_a_cancelled_workspace_cannot_be_completed(client):
+    bid, wid = workspace(client)
+    saved(client, wid)
+    assert client.post(f"/api/bookings/{bid}/cancel").status_code == 200
+
+    response = client.post(f"/api/workspaces/{wid}/complete")
+    assert response.status_code == 409
+    with db() as conn:
+        row = conn.execute(
+            "SELECT completed_at FROM workspaces WHERE id=%s", (wid,)
+        ).fetchone()
+    assert row["completed_at"] is None
+
+
 def test_revision_requires_both_participants_and_latest_source(client):
     _, wid = workspace(client)
     saved(client, wid)
@@ -331,7 +345,7 @@ def test_profile_ownership_discovery_filters_and_relevance(client):
         "avl",
         "rotations",
     ]
-    assert row["match"]["credential_status"] == "not_verified_by_this_service"
+    assert row["match"]["credential_status"] == "unverified"
     assert client.get("/api/mentors?course=unknown").json()["items"] == []
     assert client.get("/api/mentors?subject=unknown").json()["items"] == []
     assert client.get("/api/mentors?level=school").json()["items"] == []
@@ -361,6 +375,28 @@ def test_mutations_reject_foreign_origin_and_invalid_board(client):
                 "expected_version": 0,
                 "notes": "x",
                 "whiteboard": {"strokes": [{"points": [{"x": 4, "y": 0}]}]},
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/notes",
+            json={
+                "expected_version": 0,
+                "notes": "x",
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}]}] * 101},
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/notes",
+            json={
+                "expected_version": 0,
+                "notes": "x",
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}] * 501}]},
             },
         ).status_code
         == 422
@@ -536,3 +572,26 @@ def test_gemini_explicit_thinking_and_bounded_timeout(monkeypatch):
             GeminiProvider("private-key", "model", timeout=timeout)
     with pytest.raises(ProviderError):
         GeminiProvider("private-key", "model", thinking_level="minimal")
+
+
+@pytest.mark.parametrize(
+    ("status", "code", "http"),
+    [
+        (400, "provider_rejected_request", 502),  # e.g. unsupported thinking level
+        (403, "provider_rejected_request", 502),
+        (429, "provider_unavailable", 503),
+        (503, "provider_unavailable", 503),
+    ],
+)
+def test_gemini_http_errors_are_distinguishable(monkeypatch, status, code, http):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    def refuse(*args, **kwargs):
+        body = BytesIO(b'{"error":{"message":"Thinking level is not supported"}}')
+        raise HTTPError("https://example.test", status, "err", {}, body)
+
+    monkeypatch.setattr("mentora.ai.adapter.urlopen", refuse)
+    with pytest.raises(ProviderError) as raised:
+        GeminiProvider("private-key", "configured-test-model").generate(NOTES)
+    assert (raised.value.code, raised.value.status) == (code, http)

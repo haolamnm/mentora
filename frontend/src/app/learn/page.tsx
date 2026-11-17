@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { learningApi as api, Booking, Mentor, Point, Revision, Stroke, User, Whiteboard, Workspace } from "@/lib/learning-api";
+import { learningApi as api, readBrief, saveBrief, Booking, Mentor, Point, Revision, SessionBrief, Stroke, User, Whiteboard, Workspace } from "@/lib/learning-api";
 import styles from "./learning.module.css";
 import { grotesk } from "@/lib/fonts";
 import { announceSessionChange } from "@/lib/session";
@@ -36,11 +36,14 @@ export default function LearningPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [brief, setBrief] = useState<SessionBrief | null>(null);
+  const [briefDraft, setBriefDraft] = useState({ goal: "", background: "", stuck_points: "" });
+  const [failure, setFailure] = useState<{ message: string; requestId: string } | null>(null);
   const dirty = !!workspace && (notes !== workspace.notes || JSON.stringify(board) !== JSON.stringify(workspace.whiteboard));
 
   const applyWorkspace = useCallback((value: Workspace) => {
     setWorkspace(value); setNotes(value.notes); setBoard(value.whiteboard);
-    setStroke({ points: [] }); drawing.current = false;
+    setStroke({ points: [] }); drawing.current = false; setFailure(null);
     history.replaceState(null, "", `/learn?workspace=${encodeURIComponent(value.id)}`);
   }, []);
 
@@ -66,6 +69,19 @@ export default function LearningPage() {
     }
     void load(); return () => { alive = false; };
   }, [applyWorkspace]);
+
+  const bookingId = workspace?.booking_id;
+  const shownBrief = brief && brief.booking_id === bookingId ? brief : null;
+  useEffect(() => {
+    // FG5-1: the pre-session brief is optional; a 404 simply means "none yet".
+    if (!bookingId) return;
+    let alive = true;
+    readBrief(bookingId).then(value => {
+      if (!alive) return;
+      setBrief(value); setBriefDraft({ goal: value.goal, background: value.background, stuck_points: value.stuck_points });
+    }).catch(() => { if (alive) { setBrief(null); setBriefDraft({ goal: "", background: "", stuck_points: "" }); } });
+    return () => { alive = false; };
+  }, [bookingId]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -120,6 +136,24 @@ export default function LearningPage() {
       }
     });
   }
+  async function generate() {
+    if (!workspace) return;
+    // Every attempt, including a retry after failure, uses a fresh request ID so a failed one is never replayed.
+    const requestId = crypto.randomUUID();
+    setFailure(null);
+    await action(async () => {
+      try {
+        const revision = await api<Revision>(`/workspaces/${workspace.id}/revisions`, "POST", { request_id: requestId, source_version: workspace.current_version });
+        setWorkspace(previous => previous ? { ...previous, revisions: [revision, ...previous.revisions] } : previous);
+        setNotice("Revision suggestions saved. Review them with your mentor.");
+      } catch (e) { setFailure({ message: (e as Error).message, requestId }); }
+    });
+  }
+  async function submitBrief(event: FormEvent) {
+    event.preventDefault();
+    if (!workspace) return;
+    await action(async () => { setBrief(await saveBrief(workspace.booking_id, briefDraft)); setNotice("Pre-session brief saved."); });
+  }
   function point(event: PointerEvent<SVGSVGElement>): Point {
     const box = event.currentTarget.getBoundingClientRect();
     return { x: Math.max(0, Math.min(1, (event.clientX-box.left)/box.width)), y: Math.max(0, Math.min(1, (event.clientY-box.top)/box.height)) };
@@ -155,13 +189,24 @@ export default function LearningPage() {
       </section>
       {workspace && <section aria-label="Study workspace"><div className={styles.row}><div><h2>{workspace.topic}</h2></div><span>{workspace.completed_at ? "Session completed" : "In progress"} · Notes v{workspace.current_version}</span></div>
         {workspace.study_brief && <p className={styles.brief}>Study brief: {workspace.study_brief}</p>}
+        <section aria-label="Pre-session brief" className={styles.intake}><h3>Pre-session brief</h3>
+          {user.role === "learner" && !workspace.completed_at ? <form onSubmit={event => void submitBrief(event)}>
+            <label>What do you want to get out of this session?<input aria-label="Brief goal" required maxLength={500} value={briefDraft.goal} onChange={event => setBriefDraft({ ...briefDraft, goal: event.target.value })} /></label>
+            <label>What do you already know?<textarea aria-label="Brief background" rows={2} maxLength={1000} value={briefDraft.background} onChange={event => setBriefDraft({ ...briefDraft, background: event.target.value })} /></label>
+            <label>Where are you stuck?<textarea aria-label="Brief stuck points" rows={2} maxLength={1000} value={briefDraft.stuck_points} onChange={event => setBriefDraft({ ...briefDraft, stuck_points: event.target.value })} /></label>
+            <button disabled={pending || !briefDraft.goal.trim()}>{shownBrief ? "Update brief" : "Save brief"}</button> <small>Your mentor sees this before the session. Saving never calls AI.</small>
+          </form> : shownBrief ? <dl><dt>Goal</dt><dd>{shownBrief.goal}</dd>{shownBrief.background && <><dt>Background</dt><dd>{shownBrief.background}</dd></>}{shownBrief.stuck_points && <><dt>Stuck on</dt><dd>{shownBrief.stuck_points}</dd></>}</dl> : <p className={styles.muted}>The learner has not written a brief for this session.</p>}
+        </section>
         <p className={styles.muted}>Versioned notes and whiteboard snapshots. Refresh to receive your partner’s saved changes; simultaneous live editing and calls are not part of this view.</p>
         <div className={styles.workspace}><label>Shared notes<textarea aria-label="Shared notes" rows={12} value={notes} maxLength={12000} disabled={pending || !!workspace.completed_at} onChange={event => setNotes(event.target.value)} /><small>{notes.length}/12000 characters · text/code/LaTeX source is saved as text.</small></label>
           <div><div className={styles.row}><h3>Whiteboard snapshot</h3><button disabled={pending || !!workspace.completed_at} onClick={() => setBoard({ strokes: [] })}>Clear board</button></div><svg aria-label="Whiteboard drawing area" role="img" viewBox="0 0 600 360" className={styles.board} onPointerDown={startStroke} onPointerMove={moveStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke}>{[...board.strokes, stroke].map((line, i) => <polyline key={i} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={line.points.map(p => `${p.x*600},${p.y*360}`).join(" ")} />)}</svg><p className={styles.muted}>Draw with a pointer, or use the shared notes with a keyboard. {board.strokes.length}/100 strokes.</p></div>
         </div>
         <div className={styles.actions}><button disabled={pending || !dirty || !!workspace.completed_at} onClick={() => void action(async () => { applyWorkspace(await api<Workspace>(`/workspaces/${workspace.id}/notes`, "PUT", { expected_version: workspace.current_version, notes, whiteboard: board })); setNotice("Notes and whiteboard saved."); })}>Save notes & board</button><button disabled={pending} onClick={() => { if (allowDiscard()) void action(async () => { applyWorkspace(await api<Workspace>(`/workspaces/${workspace.id}`)); setNotice("Loaded the latest saved workspace."); }); }}>Refresh saved workspace</button><span className={styles.muted}>{dirty ? "Unsaved draft — save before completing" : "Saved version loaded"}</span></div>
         {!workspace.completed_at && <button className={styles.primary} disabled={pending || dirty || workspace.current_version === 0} onClick={() => void action(async () => { applyWorkspace(await api<Workspace>(`/workspaces/${workspace.id}/complete`, "POST", {})); setNotice("Session completed. Your saved notes are preserved."); })}>Complete session</button>}
-        <div className={styles.consent}><h3>Meowtor revision</h3><p>Only this saved note version is sent to the configured AI provider. Both participants must opt in. Revoke your consent at any time; previously saved revision assets remain visible to participants.</p><label><input type="checkbox" checked={!!workspace.consents[user.id]} disabled={pending} onChange={event => void changeConsent(event.target.checked)} />I consent to sending the saved notes for revision generation.</label><p className={styles.muted}>{Object.values(workspace.consents).every(Boolean) ? "Both participants have consented." : "Waiting for both participants’ consent. Your partner can open this session using their account."}</p><button className={styles.primary} disabled={pending || !workspace.completed_at || !Object.values(workspace.consents).every(Boolean)} onClick={() => void action(async () => { const revision = await api<Revision>(`/workspaces/${workspace.id}/revisions`, "POST", { request_id: crypto.randomUUID(), source_version: workspace.current_version }); setWorkspace(previous => previous ? { ...previous, revisions: [revision, ...previous.revisions] } : previous); setNotice("Revision suggestions saved. Review them with your mentor."); })}>{pending ? "Working…" : workspace.revisions.length ? "Generate another revision" : "Generate revision"}</button><p className={styles.muted}>Generation requires a configured provider. Failure never undoes session completion or saved notes.</p></div>
+        <div className={styles.consent}><h3>Meowtor revision</h3><p>Only this saved note version is sent to the configured AI provider. Both participants must opt in. Revoke your consent at any time; previously saved revision assets remain visible to participants.</p><label><input type="checkbox" checked={!!workspace.consents[user.id]} disabled={pending} onChange={event => void changeConsent(event.target.checked)} />I consent to sending the saved notes for revision generation.</label><p className={styles.muted}>{Object.values(workspace.consents).every(Boolean) ? "Both participants have consented." : "Waiting for both participants’ consent. Your partner can open this session using their account."}</p><button className={styles.primary} disabled={pending || !workspace.completed_at || !Object.values(workspace.consents).every(Boolean)} onClick={() => void generate()}>{pending ? "Working…" : workspace.revisions.length ? "Generate another revision" : "Generate revision"}</button><p className={styles.muted}>Generation requires a configured provider. Failure never undoes session completion or saved notes.</p></div>
+        {failure && <section role="alert" aria-label="Revision failed" className={styles.failure}><h3>Meowtor could not finish this revision</h3><p>{failure.message}</p><p>Nothing from this attempt was saved. Your notes (v{workspace.current_version}) and the completed session are unchanged. Retrying sends a new request (ID {failure.requestId.slice(0, 8)}… failed and is not replayed).</p>
+          <button className={styles.primary} disabled={pending || !Object.values(workspace.consents).every(Boolean)} onClick={() => void generate()}>Retry revision</button>
+          <details><summary>Study without AI: your saved notes</summary><p className={styles.muted}>This is your own text, not AI output.</p><pre>{workspace.notes}</pre></details></section>}
         {workspace.revisions.map(revision => <RevisionView key={revision.request_id} revision={revision} />)}
       </section>}
     </>}
