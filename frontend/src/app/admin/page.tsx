@@ -1,87 +1,167 @@
 "use client";
 
 /**
- * FG9 / UC-07 / UC-11 administrator screens (S4-34, SCRUM-86):
- * credential review, reported-resource moderation and course-catalogue editing.
- * The API refuses every action for a non-administrator even if this page is bypassed.
+ * Administrator credential queue (SCRUM-111 / UC-10, UC-11).
+ * The queue is fetched only when the server says the session is an administrator;
+ * everyone else gets a safe panel and no data. The server enforces the same rule.
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { grotesk } from "@/lib/fonts";
+import { useCallback, useEffect, useState } from "react";
+import StatusBadge from "@/components/credentials/StatusBadge";
 import {
-  createCourse,
   decideCredential,
-  listCourses,
-  listCredentials,
-  listReports,
-  listResources,
-  moderateResource,
-  updateCourse,
-  type Course,
-  type Credential,
-  type ModerationAction,
-  type Report,
-  type Resource,
-} from "@/lib/resource-api";
-import {
-  isUnauthenticated,
-  isExpired,
-  loadSession,
-  loginHref,
-  needsOnboarding,
-  type SessionUser,
-} from "@/lib/session";
+  kindLabel,
+  listCredentialQueue,
+  type CredentialOutcome,
+  type CredentialQueue,
+  type CredentialStatus,
+  type QueueItem,
+} from "@/lib/credentials-api";
+import { loadSession, loginHref, type SessionUser } from "@/lib/session";
 
-type Tab = "credentials" | "reports" | "catalogue";
+const FILTERS: { value: CredentialStatus | ""; label: string }[] = [
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+  { value: "", label: "All" },
+];
 
-const focus =
-  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2346D5]";
-
-const date = (value: string) =>
+const stamp = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
+    dateStyle: "medium",
+    timeStyle: "short",
     timeZone: "Asia/Ho_Chi_Minh",
-  }).format(new Date(value));
+  }).format(new Date(iso));
 
-const STATUS_LABEL: Record<Resource["status"], string> = {
-  active: "Published",
-  hidden: "Hidden",
-  removed: "Removed",
-};
+function ReviewRow({
+  item,
+  onDecided,
+}: {
+  item: QueueItem;
+  onDecided: (outcome: CredentialOutcome, mentor: string) => Promise<void>;
+}) {
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState<CredentialOutcome | "">("");
+  const [error, setError] = useState("");
 
-export default function AdminPage() {
+  const pending = item.status === "pending";
+
+  async function decide(outcome: CredentialOutcome) {
+    if (reason.trim().length < 3) {
+      setError("Write a reason of at least 3 characters.");
+      return;
+    }
+    setSaving(outcome);
+    setError("");
+    try {
+      await decideCredential(item.id, outcome, reason.trim());
+      await onDecided(outcome, item.mentor_name);
+    } catch (problem) {
+      setError((problem as Error).message);
+    } finally {
+      setSaving("");
+    }
+  }
+
+  return (
+    <li
+      data-testid="admin-item"
+      className="rounded-lg border border-slate-200 bg-white p-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold">
+            {item.mentor_name}{" "}
+            <span className="font-normal text-slate-500">
+              {item.mentor_email ?? "no email on file"}
+            </span>
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            {kindLabel(item.kind)} · submitted {stamp(item.submitted_at)}
+          </p>
+        </div>
+        <StatusBadge status={item.status} />
+      </div>
+
+      <p className="mt-3 border-l-2 border-slate-200 pl-3 text-sm whitespace-pre-wrap text-slate-700">
+        {item.evidence}
+      </p>
+      <p className="mt-2 text-xs text-slate-500">
+        Mentor badge after this decision: <StatusBadge status={item.credential_status} />
+      </p>
+
+      {pending ? (
+        <div className="mt-4 space-y-2">
+          <label
+            htmlFor={`reason-${item.id}`}
+            className="block text-xs font-semibold text-slate-700"
+          >
+            Decision reason
+          </label>
+          <textarea
+            id={`reason-${item.id}`}
+            rows={2}
+            maxLength={1000}
+            value={reason}
+            onChange={event => setReason(event.target.value)}
+            placeholder="What did you check, and what did you decide?"
+            className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
+            data-testid="decision-reason"
+          />
+          {error && (
+            <p role="alert" className="text-sm text-rose-700">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="decision-approve"
+              disabled={saving !== ""}
+              onClick={() => void decide("approved")}
+              className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
+            >
+              {saving === "approved" ? "Approving…" : "Approve"}
+            </button>
+            <button
+              type="button"
+              data-testid="decision-reject"
+              disabled={saving !== ""}
+              onClick={() => void decide("rejected")}
+              className="rounded border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
+            >
+              {saving === "rejected" ? "Rejecting…" : "Reject"}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-slate-500">
+          Decided claims are read-only; the audit row keeps the reviewer,
+          outcome and reason.
+        </p>
+      )}
+    </li>
+  );
+}
+
+export default function AdminCredentialsPage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [filter, setFilter] = useState<CredentialStatus | "">("pending");
+  const [queue, setQueue] = useState<CredentialQueue | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [tab, setTab] = useState<Tab>("credentials");
 
-  const [credentials, setCredentials] = useState<Credential[]>([]);
-  const [reports, setReports] = useState<Report[]>([]);
-  const [resources, setResources] = useState<Resource[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [reasons, setReasons] = useState<Record<string, string>>({});
-
-  const [newCourse, setNewCourse] = useState({ code: "", name: "", level: "" });
-  const [editing, setEditing] = useState("");
-
-  const loadAll = useCallback(async () => {
-    const [queue, openReports, files, catalogue] = await Promise.all([
-      listCredentials("pending"),
-      listReports("open"),
-      listResources(),
-      listCourses(),
-    ]);
-    setCredentials(queue.items);
-    setReports(openReports.items);
-    setResources(files.items);
-    setCourses(catalogue.items);
-  }, []);
+  const load = useCallback(async () => {
+    try {
+      setQueue(await listCredentialQueue(filter));
+      setError("");
+    } catch (problem) {
+      setError((problem as Error).message);
+    }
+  }, [filter]);
 
   useEffect(() => {
     let alive = true;
@@ -90,517 +170,158 @@ export default function AdminPage() {
         const session = await loadSession();
         if (!alive) return;
         if (!session.user) {
-          router.replace(loginHref("/admin", session.expired ? "expired" : "signin"));
-          return;
-        }
-        if (needsOnboarding(session.user)) {
-          router.replace(`/onboarding?next=${encodeURIComponent("/admin")}`);
+          router.replace(
+            loginHref("/admin", session.expired ? "expired" : "signin"),
+          );
           return;
         }
         setUser(session.user);
-        if (session.user.role === "admin") await loadAll();
-      } catch (reason) {
-        if (!alive) return;
-        if (isUnauthenticated(reason)) {
-          router.replace(loginHref("/admin", isExpired(reason) ? "expired" : "signin"));
-          return;
-        }
-        setError((reason as Error).message);
+        if (session.user.role === "admin") await load();
+      } catch (problem) {
+        if (alive) setError((problem as Error).message);
       } finally {
-        if (alive) setLoading(false);
+        if (alive) setReady(true);
       }
     })();
     return () => {
       alive = false;
     };
-  }, [router, loadAll]);
+  }, [load, router]);
 
-  const reasonFor = (id: string) => reasons[id]?.trim() ?? "";
-
-  function setReason(id: string, value: string) {
-    setReasons((previous) => ({ ...previous, [id]: value }));
-  }
-
-  async function run(work: () => Promise<void>, success: string) {
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await work();
-      await loadAll();
-      setNotice(success);
-    } catch (reason) {
-      setError((reason as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function decide(credential: Credential, outcome: "approved" | "rejected") {
-    const reason = reasonFor(credential.id);
-    if (reason.length < 3) return;
-    await run(
-      async () => {
-        await decideCredential(credential.id, outcome, reason);
-        setReasons((previous) => ({ ...previous, [credential.id]: "" }));
-      },
-      `Credential ${outcome}.`,
+  async function refreshAfterDecision(outcome: CredentialOutcome, mentor: string) {
+    setNotice(
+      `${mentor}'s claim was ${outcome}. The mentor badge and the audit row now reflect it.`,
     );
+    await load();
   }
-
-  async function moderate(
-    resource: Resource,
-    action: ModerationAction,
-    reportId?: string,
-  ) {
-    const key = reportId ?? resource.id;
-    const reason = reasonFor(key);
-    if (reason.length < 3) return;
-    await run(
-      async () => {
-        await moderateResource(resource.id, action, reason, reportId);
-        setReasons((previous) => ({ ...previous, [key]: "" }));
-      },
-      `Resource ${action === "remove" ? "removed" : action === "hide" ? "hidden" : "restored"}.`,
-    );
-  }
-
-  async function addCourse(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    await run(async () => {
-      await createCourse({
-        code: newCourse.code.trim().toLowerCase(),
-        name: newCourse.name.trim(),
-        level: newCourse.level.trim(),
-      });
-      form.reset();
-      setNewCourse({ code: "", name: "", level: "" });
-    }, "Course created.");
-  }
-
-  async function saveCourse(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const course = courses.find((item) => item.code === editing);
-    if (!course) return;
-    await run(async () => {
-      await updateCourse(course.code, {
-        code: course.code,
-        name: course.name,
-        level: course.level,
-      });
-    }, "Course updated.");
-  }
-
-  function editCourse(code: string, field: "name" | "level", value: string) {
-    setCourses((previous) =>
-      previous.map((course) =>
-        course.code === code ? { ...course, [field]: value } : course,
-      ),
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className={`${grotesk.className} max-w-[1060px] mx-auto px-4 py-10 text-sm text-[#5B6680]`}>
-        Checking administrator access…
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "admin") {
-    return (
-      <div className={`${grotesk.className} max-w-[720px] mx-auto px-4 py-12`}>
-        <h1 className="text-2xl font-extrabold">Administrator only</h1>
-        <p className="text-sm text-[#5B6680] mt-2">
-          This page reviews credentials and moderates course resources. Your
-          account does not have the administrator role, and the server would
-          refuse these actions regardless of what the browser shows.
-        </p>
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-[#B42318]">
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  const openReportCount = reports.length;
-  const pendingCredentials = credentials.length;
-  const editingCourse = courses.find((course) => course.code === editing);
 
   return (
-    <div className={`${grotesk.className} min-h-screen bg-[#F7F8FB] text-[#18223B]`}>
-      <div className="max-w-[1060px] mx-auto px-4 sm:px-8 py-8">
-        <header className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">
-            Administration
-          </h1>
-          <p className="text-sm text-[#5B6680] mt-1">
-            Signed in as <strong>{user.name}</strong>. Every decision is recorded
-            with your account and a reason.
-          </p>
+    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
+              Administration
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight">
+              Credential review
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Read the evidence, then record one decision with a written reason.
+              Nobody reviews their own evidence, and a decided claim cannot be
+              decided again.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {user?.role === "admin" && (
+              <Link
+                href="/admin/resources"
+                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Resources &amp; course catalogue
+              </Link>
+            )}
+            <Link
+              href="/discover"
+              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Back to mentor search
+            </Link>
+          </div>
         </header>
 
-        <div aria-live="polite" className="space-y-2 mb-4">
-          {error && (
-            <p role="alert" className="rounded-[5px] border border-[#B42318] bg-[#FEF3F2] px-3 py-2 text-sm">
-              {error}
+        {!ready ? (
+          <p className="text-sm text-slate-500" aria-busy="true">
+            Checking your account…
+          </p>
+        ) : !user ? (
+          <p className="text-sm text-slate-500">Taking you to sign in…</p>
+        ) : user.role !== "admin" ? (
+          <section
+            role="status"
+            data-testid="admin-unavailable"
+            className="rounded-xl border border-slate-200 bg-white p-6"
+          >
+            <h2 className="text-base font-semibold">
+              This area is for administrators
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Your account is signed in as a {user.role}. The credential queue is
+              not shown here, and the server would refuse the request anyway.
             </p>
-          )}
-          {notice && (
-            <p role="status" className="rounded-[5px] border border-[#067647] bg-[#ECFDF3] px-3 py-2 text-sm">
-              {notice}
-            </p>
-          )}
-        </div>
-
-        <div role="tablist" aria-label="Administration sections" className="flex flex-wrap gap-2 mb-6">
-          {(
-            [
-              ["credentials", `Credentials (${pendingCredentials})`],
-              ["reports", `Reports & resources (${openReportCount})`],
-              ["catalogue", `Catalogue (${courses.length})`],
-            ] as [Tab, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              role="tab"
-              aria-selected={tab === value}
-              onClick={() => setTab(value)}
-              className={`px-4 py-2 text-sm font-semibold rounded-[5px] border-[1.5px] ${
-                tab === value
-                  ? "bg-[#18223B] text-white border-[#18223B]"
-                  : "bg-white border-[#D7DCE7] hover:bg-[#EEF1F7]"
-              } ${focus}`}
+            <Link
+              href="/discover"
+              className="mt-4 inline-block rounded bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
             >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {tab === "credentials" && (
-          <section aria-label="Pending credential claims">
-            {credentials.length === 0 ? (
-              <p className="text-sm text-[#5B6680]">No pending credential claims.</p>
-            ) : (
-              <ul className="space-y-3">
-                {credentials.map((credential) => (
-                  <li
-                    key={credential.id}
-                    data-testid="credential-row"
-                    className="rounded-[8px] border-[1.5px] border-[#D7DCE7] bg-white p-4"
+              Back to mentor search
+            </Link>
+          </section>
+        ) : (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by status">
+                {FILTERS.map(option => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    aria-pressed={filter === option.value}
+                    onClick={() => setFilter(option.value)}
+                    className={`rounded border px-3 py-1.5 text-xs font-semibold ${
+                      filter === option.value
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    }`}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-bold">{credential.mentor_name}</h2>
-                        <p className="text-sm text-[#5B6680]">
-                          {credential.kind} · submitted {date(credential.submitted_at)}
-                        </p>
-                        {credential.mentor_email && (
-                          <p className="text-xs text-[#7A8397]">{credential.mentor_email}</p>
-                        )}
-                      </div>
-                      <span className="px-2 py-0.5 rounded-[4px] bg-[#FFF6E5] text-xs font-bold">
-                        {credential.status}
-                      </span>
-                    </div>
-                    <p className="mt-3 rounded-[5px] bg-[#F7F8FB] border border-[#E7EAF1] px-3 py-2 text-sm">
-                      {credential.evidence}
-                    </p>
-                    <label htmlFor={`credential-reason-${credential.id}`} className="block text-sm font-semibold mt-3 mb-1">
-                      Review note
-                    </label>
-                    <textarea
-                      id={`credential-reason-${credential.id}`}
-                      rows={2}
-                      value={reasons[credential.id] ?? ""}
-                      onChange={(event) => setReason(credential.id, event.target.value)}
-                      className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                      placeholder="What did you check?"
-                    />
-                    <div className="flex gap-2 mt-2">
-                      <button
-                        type="button"
-                        disabled={busy || reasonFor(credential.id).length < 3}
-                        onClick={() => void decide(credential, "approved")}
-                        className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] bg-[#067647] text-white disabled:opacity-50 ${focus}`}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || reasonFor(credential.id).length < 3}
-                        onClick={() => void decide(credential, "rejected")}
-                        className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] border-[1.5px] border-[#B42318] text-[#B42318] disabled:opacity-50 ${focus}`}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </li>
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {queue && (
+                <p className="text-xs text-slate-500" data-testid="admin-total">
+                  {queue.total} {queue.total === 1 ? "claim" : "claims"}
+                </p>
+              )}
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+              >
+                {error}
+              </div>
+            )}
+            {notice && (
+              <p role="status" className="text-sm text-emerald-800">
+                {notice}
+              </p>
+            )}
+
+            {!queue ? (
+              <p className="text-sm text-slate-500" aria-busy="true">
+                Loading the queue…
+              </p>
+            ) : queue.items.length === 0 ? (
+              <p
+                className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+                data-testid="admin-empty"
+              >
+                No claims with this status.
+              </p>
+            ) : (
+              <ul className="space-y-3" data-testid="admin-queue">
+                {queue.items.map(item => (
+                  <ReviewRow
+                    key={item.id}
+                    item={item}
+                    onDecided={refreshAfterDecision}
+                  />
                 ))}
               </ul>
             )}
-          </section>
-        )}
-
-        {tab === "reports" && (
-          <div className="space-y-8">
-            <section aria-label="Open resource reports">
-              <h2 className="text-lg font-bold mb-3">Open reports</h2>
-              {reports.length === 0 ? (
-                <p className="text-sm text-[#5B6680]">No open reports.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {reports.map((report) => {
-                    const resource = resources.find(
-                      (item) => item.id === report.resource_id,
-                    );
-                    return (
-                      <li
-                        key={report.id}
-                        data-testid="report-row"
-                        className="rounded-[8px] border-[1.5px] border-[#D7DCE7] bg-white p-4"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-bold">
-                              {resource?.title ?? `Resource ${report.resource_id.slice(0, 8)}`}
-                            </h3>
-                            <p className="text-xs text-[#7A8397]">
-                              Reported by {report.reporter_id} · {date(report.created_at)}
-                            </p>
-                          </div>
-                          <span className="px-2 py-0.5 rounded-[4px] bg-[#FEF3F2] text-[#B42318] text-xs font-bold">
-                            {report.status}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm">{report.reason}</p>
-                        <label htmlFor={`report-reason-${report.id}`} className="block text-sm font-semibold mt-3 mb-1">
-                          Moderation reason
-                        </label>
-                        <textarea
-                          id={`report-reason-${report.id}`}
-                          rows={2}
-                          value={reasons[report.id] ?? ""}
-                          onChange={(event) => setReason(report.id, event.target.value)}
-                          className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                          placeholder="Why this decision?"
-                        />
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {resource && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={busy || reasonFor(report.id).length < 3}
-                                onClick={() => void moderate(resource, "hide", report.id)}
-                                className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] bg-[#18223B] text-white disabled:opacity-50 ${focus}`}
-                              >
-                                Hide resource
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busy || reasonFor(report.id).length < 3}
-                                onClick={() => void moderate(resource, "remove", report.id)}
-                                className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] border-[1.5px] border-[#B42318] text-[#B42318] disabled:opacity-50 ${focus}`}
-                              >
-                                Remove resource
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-
-            <section aria-label="All resources">
-              <h2 className="text-lg font-bold mb-3">All resources</h2>
-              <ul className="space-y-3">
-                {resources.map((resource) => {
-                  const key = resource.id;
-                  return (
-                    <li
-                      key={resource.id}
-                      data-testid="resource-row"
-                      className="rounded-[8px] border-[1.5px] border-[#D7DCE7] bg-white p-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-bold">{resource.title}</h3>
-                          <p className="text-xs text-[#7A8397]">
-                            {resource.course_code.toUpperCase()} · {resource.mentor_id} ·{" "}
-                            {date(resource.created_at)}
-                          </p>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-[4px] bg-[#EEF1F7] text-xs font-bold">
-                          {STATUS_LABEL[resource.status]}
-                        </span>
-                      </div>
-                      <label htmlFor={`resource-reason-${resource.id}`} className="block text-sm font-semibold mt-3 mb-1">
-                        Moderation reason
-                      </label>
-                      <textarea
-                        id={`resource-reason-${resource.id}`}
-                        rows={2}
-                        value={reasons[key] ?? ""}
-                        onChange={(event) => setReason(key, event.target.value)}
-                        className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                        placeholder="Why this decision?"
-                      />
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {resource.status === "active" && (
-                          <button
-                            type="button"
-                            disabled={busy || reasonFor(key).length < 3}
-                            onClick={() => void moderate(resource, "hide")}
-                            className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] bg-[#18223B] text-white disabled:opacity-50 ${focus}`}
-                          >
-                            Hide
-                          </button>
-                        )}
-                        {resource.status !== "active" && (
-                          <button
-                            type="button"
-                            disabled={busy || reasonFor(key).length < 3}
-                            onClick={() => void moderate(resource, "restore")}
-                            className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] bg-[#067647] text-white disabled:opacity-50 ${focus}`}
-                          >
-                            Restore resource
-                          </button>
-                        )}
-                        {resource.status !== "removed" && (
-                          <button
-                            type="button"
-                            disabled={busy || reasonFor(key).length < 3}
-                            onClick={() => void moderate(resource, "remove")}
-                            className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] border-[1.5px] border-[#B42318] text-[#B42318] disabled:opacity-50 ${focus}`}
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          </div>
-        )}
-
-        {tab === "catalogue" && (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <form onSubmit={(event) => void addCourse(event)} className="rounded-[8px] border-[1.5px] border-[#18223B] bg-white p-4">
-              <h2 className="text-lg font-bold">Add a course</h2>
-              <label htmlFor="course-code" className="block text-sm font-semibold mt-3 mb-1">
-                Course code
-              </label>
-              <input
-                id="course-code"
-                required
-                minLength={2}
-                maxLength={20}
-                value={newCourse.code}
-                onChange={(event) => setNewCourse({ ...newCourse, code: event.target.value })}
-                className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                placeholder="cs163"
-              />
-              <label htmlFor="course-name" className="block text-sm font-semibold mt-3 mb-1">
-                Course name
-              </label>
-              <input
-                id="course-name"
-                required
-                minLength={2}
-                maxLength={160}
-                value={newCourse.name}
-                onChange={(event) => setNewCourse({ ...newCourse, name: event.target.value })}
-                className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                placeholder="Discrete Mathematics"
-              />
-              <label htmlFor="course-level" className="block text-sm font-semibold mt-3 mb-1">
-                Level <span className="font-normal text-[#7A8397]">(optional)</span>
-              </label>
-              <input
-                id="course-level"
-                maxLength={80}
-                value={newCourse.level}
-                onChange={(event) => setNewCourse({ ...newCourse, level: event.target.value })}
-                className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                placeholder="university"
-              />
-              <button
-                type="submit"
-                disabled={busy || !newCourse.code.trim() || !newCourse.name.trim()}
-                className={`mt-4 px-4 py-2 rounded-[5px] bg-[#18223B] text-white font-bold text-sm disabled:opacity-50 ${focus}`}
-              >
-                Create course
-              </button>
-            </form>
-
-            <form onSubmit={(event) => void saveCourse(event)} className="rounded-[8px] border-[1.5px] border-[#D7DCE7] bg-white p-4">
-              <h2 className="text-lg font-bold">Edit a course</h2>
-              <label htmlFor="edit-course" className="block text-sm font-semibold mt-3 mb-1">
-                Course
-              </label>
-              <select
-                id="edit-course"
-                value={editing}
-                onChange={(event) => setEditing(event.target.value)}
-                className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] bg-white px-3 py-2 text-sm ${focus}`}
-              >
-                <option value="">Select a course</option>
-                {courses.map((course) => (
-                  <option key={course.code} value={course.code}>
-                    {course.code.toUpperCase()} — {course.name}
-                  </option>
-                ))}
-              </select>
-
-              {editingCourse && (
-                <>
-                  <p className="mt-3 text-xs text-[#7A8397]">
-                    Code <strong>{editingCourse.code}</strong> is permanent; resources
-                    and mentors reference it.
-                  </p>
-                  <label htmlFor="edit-course-name" className="block text-sm font-semibold mt-3 mb-1">
-                    Course name
-                  </label>
-                  <input
-                    id="edit-course-name"
-                    required
-                    minLength={2}
-                    maxLength={160}
-                    value={editingCourse.name}
-                    onChange={(event) => editCourse(editingCourse.code, "name", event.target.value)}
-                    className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                  />
-                  <label htmlFor="edit-course-level" className="block text-sm font-semibold mt-3 mb-1">
-                    Level
-                  </label>
-                  <input
-                    id="edit-course-level"
-                    maxLength={80}
-                    value={editingCourse.level}
-                    onChange={(event) => editCourse(editingCourse.code, "level", event.target.value)}
-                    className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className={`mt-4 px-4 py-2 rounded-[5px] bg-[#18223B] text-white font-bold text-sm disabled:opacity-50 ${focus}`}
-                  >
-                    Save course
-                  </button>
-                </>
-              )}
-            </form>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

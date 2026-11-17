@@ -61,7 +61,7 @@ class ReportQueue(Contract):
 
 
 class ModerationInput(Contract):
-    action: str = Field(pattern="^(hide|restore|remove)$")
+    action: str = Field(pattern="^(dismiss|hide|restore|remove)$")
     reason: str = Field(min_length=3, max_length=1000)
 
 

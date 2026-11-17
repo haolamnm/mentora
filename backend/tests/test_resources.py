@@ -196,6 +196,46 @@ def test_moderation_rejects_a_report_from_another_resource(client, tmp_path: Pat
     assert client.get(f"/api/resources/{second['id']}/download").status_code == 200
 
 
+def test_admin_can_dismiss_report_without_changing_resource(client, tmp_path: Path):
+    main.resources.storage = LocalResourceStorage(tmp_path)
+    login(client, "mentor-hao")
+    resource = upload(client).json()
+
+    login(client)
+    report = client.post(
+        f"/api/resources/{resource['id']}/reports",
+        json={"reason": "The report lacks enough context."},
+    ).json()
+
+    login(client, "admin-demo")
+    dismissed = client.post(
+        f"/api/resources/{resource['id']}/moderation",
+        params={"report_id": report["id"]},
+        json={"action": "dismiss", "reason": "Reviewed; no policy issue found."},
+    )
+    assert dismissed.status_code == 200, dismissed.text
+    assert dismissed.json()["action"] == "dismiss"
+    assert dismissed.json()["status"] == "active"
+    assert client.get("/api/resources/admin/reports").json()["total"] == 0
+
+    with db() as conn:
+        audit = conn.execute(
+            "SELECT action,reason FROM moderation_actions WHERE report_id=%s",
+            (report["id"],),
+        ).fetchone()
+        saved_report = conn.execute(
+            "SELECT status,resolved_at FROM resource_reports WHERE id=%s",
+            (report["id"],),
+        ).fetchone()
+    assert audit["action"] == "dismiss"
+    assert audit["reason"] == "Reviewed; no policy issue found."
+    assert saved_report["status"] == "dismissed"
+    assert saved_report["resolved_at"] is not None
+
+    login(client)
+    assert client.get(f"/api/resources/{resource['id']}/download").status_code == 200
+
+
 def test_catalogue_is_admin_writable_and_codes_are_immutable(client):
     suffix = uuid4().hex[:6]
     code = f"t{suffix}"

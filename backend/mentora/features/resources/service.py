@@ -121,10 +121,14 @@ class ResourceService:
         self.require_admin(user)
         with self.transaction(user) as conn:
             repo = ResourceRepository(conn)
+            if action == "dismiss" and not report_id:
+                fail(422, "report_required", "Dismissal requires a report.")
             if report_id and not repo.report_belongs(resource_id, report_id):
                 fail(404, "report_not_found", "Report not found for this resource.")
             result = repo.moderate(resource_id, report_id, user["id"], action, reason)
             if not result:
+                if action == "dismiss":
+                    fail(409, "report_resolved", "This report is no longer open.")
                 fail(404, "resource_not_found", "Resource not found.")
             return result
 

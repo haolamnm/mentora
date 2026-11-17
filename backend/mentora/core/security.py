@@ -27,6 +27,19 @@ def _bearer(authorization: str | None) -> str:
     return authorization.split(" ", 1)[1].strip()
 
 
+def _verified_email(claims: dict) -> str:
+    """The provider email only when Supabase confirms it.
+
+    Matching an app account by email is an authorization decision, so an
+    unconfirmed address is dropped instead of trusted: otherwise anyone who can
+    create a Supabase user with a provisioned administrator's address would be
+    linked to that account and inherit its role.
+    """
+    if claims.get("email_confirmed_at") or claims.get("confirmed_at"):
+        return claims.get("email") or ""
+    return ""
+
+
 def _pending_user(claims: dict) -> dict:
     metadata = claims.get("user_metadata") or {}
     name = (
@@ -39,7 +52,7 @@ def _pending_user(claims: dict) -> dict:
         "id": claims["id"],
         "name": str(name)[:80],
         "role": "learner",
-        "email": claims.get("email"),
+        "email": _verified_email(claims),
         "onboarded_at": None,
         "status": "pending",
     }
@@ -54,18 +67,19 @@ def current_user(
     token = _bearer(authorization)
     if token:
         claims = supabase_user(token)
+        verified_email = _verified_email(claims)
         with db() as conn:
             user = conn.execute(
                 "SELECT u.* FROM users u WHERE u.auth_user_id=%s OR u.id=%s",
                 (claims["id"], claims["id"]),
             ).fetchone()
-            if not user and claims.get("email"):
+            if not user and verified_email:
                 # One-time migration link: a Supabase-verified Google email may
                 # already own a PA3/S4 app row created before Supabase Auth.
                 user = conn.execute(
                     """SELECT * FROM users
                     WHERE email IS NOT NULL AND lower(email)=lower(%s)""",
-                    (claims["email"],),
+                    (verified_email,),
                 ).fetchone()
                 if user:
                     if user["auth_user_id"] and user["auth_user_id"] != claims["id"]:
@@ -118,7 +132,7 @@ def supabase_identity(
     )
     return {
         "id": claims["id"],
-        "email": claims.get("email") or "",
+        "email": _verified_email(claims),
         "name": str(name)[:80],
     }
 

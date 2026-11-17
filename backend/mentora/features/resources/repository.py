@@ -115,6 +115,30 @@ class ResourceRepository:
     def moderate(
         self, resource_id: UUID, report_id, admin_id: str, action: str, reason: str
     ):
+        if action == "dismiss":
+            if not report_id:
+                return None
+            report = self.conn.execute(
+                """UPDATE resource_reports SET status='dismissed',resolved_at=now()
+                WHERE id=%s AND resource_id=%s AND status='open'
+                RETURNING id""",
+                (report_id, resource_id),
+            ).fetchone()
+            if not report:
+                return None
+            audit = self.conn.execute(
+                """INSERT INTO moderation_actions(resource_id,report_id,decided_by,action,reason)
+                VALUES (%s,%s,%s,%s,%s)
+                RETURNING action,reason,decided_by,decided_at""",
+                (resource_id, report_id, admin_id, action, reason),
+            ).fetchone()
+            resource = self.conn.execute(
+                "SELECT status FROM resources WHERE id=%s", (resource_id,)
+            ).fetchone()
+            if not resource:
+                return None
+            return {"resource_id": resource_id, "status": resource["status"], **audit}
+
         status = {"hide": "hidden", "restore": "active", "remove": "removed"}[action]
         row = self.conn.execute(
             """UPDATE resources SET status=%s,removed_at=

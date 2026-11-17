@@ -1,0 +1,11 @@
+Integration revision: 707ef6a (integration/s4-acceptance-rehearsal)
+Backend: 70 passed, 8 skipped, 1 warning in 29.55s
+Ruff: All checks passed! 41 files already formatted
+Frontend lint: passed
+Frontend build: passed (Next.js 16.4.1)
+Browser PA3 booking: passed
+Browser discovery/booking: PASS
+Browser learning: PASS
+Browser full app: BLOCKED exit 2 (resources/reviews/progress/admin 404)
+Complete-app recommendation: No-Go
+Implemented-slice recommendation: Conditional Go

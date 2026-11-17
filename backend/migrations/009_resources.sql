@@ -1,5 +1,31 @@
 -- Course resources and moderation (FG9 / UC-07, UC-11). Additive and idempotent.
 
+-- Preserve the earlier resource schema used by some local databases. These
+-- tables use different names/columns and cannot safely be treated as the new
+-- API schema; renaming keeps their rows and foreign-key history intact.
+DO $$
+BEGIN
+ IF to_regclass('public.course_resources') IS NOT NULL
+    AND to_regclass('public.legacy_course_resources') IS NULL THEN
+  ALTER TABLE public.course_resources RENAME TO legacy_course_resources;
+ END IF;
+
+ IF to_regclass('public.resource_reports') IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema='public' AND table_name='resource_reports'
+        AND column_name='reporter_id'
+    )
+    AND to_regclass('public.legacy_resource_reports') IS NULL THEN
+  ALTER TABLE public.resource_reports RENAME TO legacy_resource_reports;
+ END IF;
+
+ IF to_regclass('public.moderation_audit_log') IS NOT NULL
+    AND to_regclass('public.legacy_moderation_audit_log') IS NULL THEN
+  ALTER TABLE public.moderation_audit_log RENAME TO legacy_moderation_audit_log;
+ END IF;
+END $$;
+
 -- Course lookups run as mentora_app. This migration enables RLS on courses, so
 -- without a SELECT policy every catalogue/upload existence check would silently
 -- see no rows. The catalogue is readable by any signed-in user; only
@@ -90,10 +116,31 @@ CREATE TABLE IF NOT EXISTS moderation_actions (
  resource_id uuid NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
  report_id uuid REFERENCES resource_reports(id) ON DELETE SET NULL,
  decided_by text NOT NULL REFERENCES users(id),
- action text NOT NULL CHECK (action IN ('hide', 'restore', 'remove')),
+ action text NOT NULL CHECK (action IN ('dismiss', 'hide', 'restore', 'remove')),
  reason text NOT NULL CHECK (length(trim(reason)) BETWEEN 3 AND 1000),
  decided_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Also upgrades the constraint when this migration was previously applied.
+DO $$
+DECLARE action_check text;
+BEGIN
+ SELECT pg_get_constraintdef(oid) INTO action_check
+ FROM pg_constraint
+ WHERE conrelid='public.moderation_actions'::regclass
+   AND conname='moderation_actions_action_check';
+ IF action_check IS NULL THEN
+  ALTER TABLE public.moderation_actions
+   ADD CONSTRAINT moderation_actions_action_check
+   CHECK (action IN ('dismiss', 'hide', 'restore', 'remove'));
+ ELSIF action_check NOT LIKE '%dismiss%' THEN
+  ALTER TABLE public.moderation_actions
+   DROP CONSTRAINT moderation_actions_action_check;
+  ALTER TABLE public.moderation_actions
+   ADD CONSTRAINT moderation_actions_action_check
+   CHECK (action IN ('dismiss', 'hide', 'restore', 'remove'));
+ END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS moderation_actions_resource
  ON moderation_actions (resource_id, decided_at DESC);

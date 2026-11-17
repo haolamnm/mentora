@@ -36,7 +36,7 @@ export type Report = {
   resolved_at: string | null;
 };
 export type ReportQueue = { items: Report[]; total: number };
-export type ModerationAction = "hide" | "restore" | "remove";
+export type ModerationAction = "dismiss" | "hide" | "restore" | "remove";
 export type ModerationResult = {
   resource_id: string;
   action: ModerationAction;

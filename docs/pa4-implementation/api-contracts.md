@@ -79,10 +79,12 @@ signed-in learner or mentor who can see the active resource; a second report for
 the same resource returns 409. `GET /api/resources/admin/reports?status=open`
 is administrator-only and returns the moderation queue. `POST
 /api/resources/{id}/moderation?report_id=...` accepts `{ "action":
-"hide" | "restore" | "remove", "reason": "..." }` from an administrator only:
-the action is applied to the resource, written to `moderation_actions`, and an
+"dismiss" | "hide" | "restore" | "remove", "reason": "..." }` from an
+administrator only. Dismiss requires an open report, records the reason and
+marks that report dismissed without changing resource visibility. The other
+actions are applied to the resource, written to `moderation_actions`, and an
 attached report is marked actioned. A report id belonging to another resource
-returns 404.
+returns 404; an already resolved report returns 409.
 
 `GET /api/resources/catalogue` lists courses for signed-in users. `POST
 /api/resources/catalogue` and `PUT /api/resources/catalogue/{code}` are

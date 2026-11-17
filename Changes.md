@@ -66,3 +66,16 @@ Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited:
 - Add the connected /learn path and selected-mentor booking handoff, plus typed API contracts and additive RLS migration.
 - Replace the historical architecture's unverified cloud/free-tier claims with C4 L1-L3, actual pattern/source consumers and the local logical deployment diagram.
 - Keep real auth, other team groups, rich/live collaboration, real-provider validation and human peer approval explicit; this is no claim of full-app or submission readiness.
+
+## Sprint 4 complete-app revision - 2026-11-17
+Performed: Nguyen Minh Duc (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+
+Traced against `origin/main` at `ea19dc3`, with the per-group evidence table in `docs/requirements/use_cases.md` §5. Open pull requests are listed as pending and are never counted as merged work.
+
+- **FG1 Authentication and role access (UC-01, UC-10):** Supabase/Google sign-in, server-owned onboarding, learner/mentor roles, HTTP-only sessions with expiry and logout, and administrator credential review with RLS and an append-only audit. Account linking now requires a confirmed email. Tests: `backend/tests/test_auth.py`, `backend/tests/test_supabase_auth.py`, `backend/tests/test_admin.py`.
+- **FG2 Discovery and mentor profile (UC-02, UC-06):** need-first mentor search with stored-profile ranking, public credential badge, mentor profile read/write. Tests: `backend/tests/test_learning.py`, `backend/tests/test_profiles.py`.
+- **FG3 Booking and calendar (UC-03):** PA3 hold/confirm/cancel baseline preserved, conflict-free slots, foreign-hold privacy and ICS export. Tests: `backend/tests/test_booking.py`.
+- **FG4 Workspace backend (UC-04):** one workspace per confirmed booking, versioned notes and whiteboard, cheap sync, participant RLS, completion and read-only behavior. Tests: `backend/tests/test_learning.py`, `backend/tests/test_workspace_sync.py`.
+- **FG5 Brief and FG6 revision assets (UC-05):** pre-session brief; two-party AI consent; persisted revision generation with retry and consent bounds. Tests use the fake provider: `backend/tests/test_brief.py`, `backend/tests/test_learning.py`. No paid live-provider call was made.
+
+Pending and deliberately not claimed: FG7 reviews/reputation (SCRUM-87/85), FG8 progress analytics (SCRUM-110), FG9 resources and moderation (PR #81), the connected study-room and wrap-up UI (PR #68 plus version history PR #83), and the credential submission/review screens (PR #82). Real Google consent, hosted object storage and a real AI provider still require external configuration; human peer review and SCRUM-92/93 reconciliation remain open.

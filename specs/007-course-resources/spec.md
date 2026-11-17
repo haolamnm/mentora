@@ -18,7 +18,7 @@ Acceptance for the storage half, covered by `backend/tests/test_resource_storage
 The catalogue/API acceptance covered by the implementation and HTTP tests:
 
 - A mentor-owned upload persists metadata plus the storage key; a learner or an outsider cannot upload or list private rows.
-- A learner can list/download only active resources; a removed/hidden resource is not downloadable and its storage object is gone.
+- A learner can list/download only active resources; a removed/hidden resource is not downloadable. Mentor-initiated permanent removal deletes the stored object; administrator moderation retains bytes so a decision can be restored.
 - The download route resolves the stored key server-side; the API never exposes a filesystem path or a public bucket URL.
 
 ## Constraints and remaining scope
@@ -28,9 +28,9 @@ The adapter is a local-filesystem implementation behind a small interface; objec
 
 The browser UI (S4-34, Tri) is a separate lane. Moderation decisions (S4-36)
 are implemented against the same `009_resources.sql` schema: report, queue,
-hide/restore/remove with an audit row, and administrator-only course-catalogue
-writes. Moderation states stay `active`, `hidden` and `removed`; no additional
-state is invented.
+dismiss/hide/restore/remove with an audit row, and administrator-only
+course-catalogue writes. Dismiss resolves a report without changing resource
+visibility; resource states stay `active`, `hidden` and `removed`.
 
 ## Implemented schema for S4-27 (SCRUM-79) and S4-36
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
