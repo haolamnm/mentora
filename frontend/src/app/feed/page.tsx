@@ -105,6 +105,7 @@ export default function FeedPage() {
           </aside>
 
           <main className={styles.center} aria-label="Study feed">
+            <h1 className="sr-only">Study feed</h1>
             {sample && (
               <p className={styles.sampleBanner} data-testid="sample-feed">
                 <strong>Sample feed.</strong> The feed service is not built yet, so these posts are examples and anything you post, mark or reply is not saved.

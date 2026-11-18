@@ -245,6 +245,7 @@ export default function DiscoverPage() {
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.inner}>
+        <h1 className={styles.srOnly}>Find a mentor</h1>
         {query && <NeedCard key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} />}
 
         <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
