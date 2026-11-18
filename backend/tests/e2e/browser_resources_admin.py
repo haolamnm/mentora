@@ -16,6 +16,7 @@ Exit 0 only if every journey passed; any failure prints the journey and exits 1.
 
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -212,7 +213,9 @@ def moderation(learner_ctx, learner, admin_ctx, admin):
     expect(learner.get_by_role("status")).to_be_visible()
 
     admin.goto(BASE + "/admin/resources")
-    admin.get_by_role("tab", name="Reports").click()
+    admin.get_by_role("navigation", name="Administration sections").get_by_role(
+        "link", name=re.compile(r"^Reports & resources")
+    ).click()
     report = admin.locator("[data-testid=report-row]").filter(has_text=TITLE)
     expect(report).to_be_visible()
     report.get_by_placeholder("Why this decision?").fill(

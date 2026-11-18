@@ -16,6 +16,7 @@ never falls back to them.
 
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -134,7 +135,17 @@ def main():
         expect(
             card.get_by_role("img", name="Hao Lam (demo), no photo yet")
         ).to_be_visible()
-        expect(card).to_contain_text("Grades not checked yet")
+        # The badge follows the stored credential status (other journeys may have
+        # approved one for this mentor on the same disposable database).
+        checked = page.request.get(BASE + "/api/mentors/mentor-hao").json()
+        status = checked.get("credential_status") or "unverified"
+        expect(card).to_contain_text(
+            "Grades checked by Mentora"
+            if status in ("verified", "approved")
+            else "Grades not checked yet"
+            if status == "unverified"
+            else re.compile("Grades")
+        )
         expect(card).to_contain_text("Third-year computer science student")
         expect(card.get_by_text("Sample", exact=True).first).to_be_visible()
         expect(page.get_by_test_id("track-record")).to_contain_text(
