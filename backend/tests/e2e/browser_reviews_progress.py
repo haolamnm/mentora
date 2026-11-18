@@ -132,7 +132,10 @@ def main():
         assert int(tri.get_by_test_id("stat-sessions").inner_text()) >= 1
         expect(tri.get_by_test_id("topics")).to_contain_text(TOPIC)
         expect(tri.get_by_test_id("history")).to_contain_text(TOPIC)
-        expect(tri.get_by_test_id("to-review")).not_to_contain_text(TOPIC)
+        # The reviewed session is not waiting for a review (the list may be absent).
+        expect(
+            tri.get_by_test_id("to-review").locator("li").filter(has_text=TOPIC)
+        ).to_have_count(0)
         tri.screenshot(path=str(OUT / "progress-learner.png"), full_page=True)
         print("ok  learner progress counts the completed session and its topic")
 
