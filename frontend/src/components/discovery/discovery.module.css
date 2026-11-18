@@ -38,7 +38,7 @@
 
 /* Deck + kept pile */
 .table{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start;margin-top:44px}
-.deckTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:14px;color:var(--muted);margin-bottom:22px}
+.deckTop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 12px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:22px}
 .deckTop p{margin:0}
 .deckTop strong{color:var(--ink)}
 .deckTop span{font-weight:700;color:var(--ink);white-space:nowrap}

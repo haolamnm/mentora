@@ -12,9 +12,11 @@ import { useEffect, useState } from "react";
 import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
 import PostCard from "@/components/feed/PostCard";
+import TrustLadder, { TrustBadge } from "@/components/trust/TrustLadder";
 import styles from "@/components/feed/feed.module.css";
 import { acceptedMentorIds, connectionWith } from "@/lib/connection-api";
-import { credentialText, levelText } from "@/lib/discovery-api";
+import { levelText } from "@/lib/discovery-api";
+import { CRITERIA, getReputation, type Reputation } from "@/lib/review-api";
 import { getFeed, type Author, type Post } from "@/lib/feed-api";
 import { grotesk } from "@/lib/fonts";
 import { findMentor } from "@/lib/mentor-lookup";
@@ -30,6 +32,7 @@ export default function MentorProfilePage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [mentor, setMentor] = useState<MentorView | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [reputation, setReputation] = useState<Reputation | null>(null);
   const [sampleFeed, setSampleFeed] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [error, setError] = useState("");
@@ -44,7 +47,9 @@ export default function MentorProfilePage() {
       const found = await findMentor(id);
       if (!found) { setStatus("missing"); return; }
       setMentor(toMentorView(found));
-      const feed = await getFeed({ author: id });
+      // Reviews are optional context: a failed lookup shows "no reviews", not an error page.
+      const [feed, rep] = await Promise.all([getFeed({ author: id }), getReputation(id).catch(() => null)]);
+      setReputation(rep);
       setPosts(feed.items); setSampleFeed(feed.sample);
       setStatus("ready");
     } catch (e) {
@@ -90,7 +95,7 @@ export default function MentorProfilePage() {
                 {mentor.subjects.length > 0 && <span>{mentor.subjects.join(", ")}</span>}
                 {mentor.languages.length > 0 && <span>Teaches in {mentor.languages.join(", ")}</span>}
               </p>
-              <p className={styles.badgeLine}>{credentialText(mentor.match.credential_status)}</p>
+              <div style={{ marginTop: 10 }}><TrustBadge credential_status={mentor.match.credential_status} review_count={reputation?.review_count} overall={reputation?.overall} /></div>
               <div className={styles.profileActions}>
                 {isLearner && <ConnectAction me={{ id: user.id, name: user.name, avatar_url: null }}
                   mentor={{ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }}
@@ -113,6 +118,8 @@ export default function MentorProfilePage() {
             </dl>
           </section>
 
+          <TrustLadder credential_status={mentor.match.credential_status} review_count={reputation?.review_count} overall={reputation?.overall} />
+
           <section className={styles.block} aria-labelledby="about-heading">
             <h2 id="about-heading">About</h2>
             <p>{mentor.bio || "No biography yet."}</p>
@@ -120,7 +127,7 @@ export default function MentorProfilePage() {
 
           <section className={styles.block} aria-labelledby="experience-heading">
             <h2 id="experience-heading">Experience {mentor.sample.profile && <Sample />}</h2>
-            <p className={styles.muted}>In {mentor.name.replace(/\s*\(.*\)$/, "")}&rsquo;s own words. Grades are not checked unless the badge above says so.</p>
+            <p className={styles.muted}>In {mentor.name.replace(/\s*\(.*\)$/, "")}&rsquo;s own words. Grades are not checked unless the trust level says so.</p>
             <p>{mentor.experience || "Not added yet."}</p>
           </section>
 
@@ -133,7 +140,12 @@ export default function MentorProfilePage() {
 
           <section className={styles.block} aria-labelledby="reviews-heading">
             <h2 id="reviews-heading">Reviews</h2>
-            <p className={styles.muted}>No reviews yet. After a completed session, learners rate clarity, patience and punctuality.</p>
+            {reputation && reputation.review_count > 0 ? (
+              <dl className={styles.statRow} data-testid="profile-reviews">
+                <div><dt>Overall ({reputation.review_count})</dt><dd>{reputation.overall.toFixed(1)}</dd></div>
+                {CRITERIA.map(c => <div key={c.key}><dt>{c.label}</dt><dd>{reputation[c.key].toFixed(1)}</dd></div>)}
+              </dl>
+            ) : <p className={styles.muted}>No reviews yet. After a completed session, learners rate clarity, patience and punctuality.</p>}
           </section>
 
           <section className={styles.block} aria-labelledby="activity-heading">
