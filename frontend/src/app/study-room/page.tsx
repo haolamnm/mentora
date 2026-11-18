@@ -22,12 +22,14 @@ import { grotesk } from "@/lib/fonts";
 import { joinFocusRoom, whereText, type FocusState, type Layout, type Pane, type Presence, type PresenceMode } from "@/lib/focus-presence";
 import { partnerOf, sessionWhen, useStudySession } from "@/lib/use-study-session";
 import {
-  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, saveWorkspace, wrapUpHref,
-  type Whiteboard as Board, type Workspace,
+  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, listVersions, saveWorkspace, wrapUpHref,
+  type Whiteboard as Board, type Workspace, type WorkspaceHistory,
 } from "@/lib/workspace-api";
 
 type Conflict = { latest: Workspace; notes: string; board: Board };
 const same = (a: Board, b: Board) => JSON.stringify(a) === JSON.stringify(b);
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
 
 export default function StudyRoomPage() {
   const router = useRouter();
@@ -53,6 +55,10 @@ export default function StudyRoomPage() {
   const [following, setFollowing] = useState(false);
   const presence = useRef<Presence | null>(null);
   const notesBox = useRef<HTMLElement | null>(null);
+  const [history, setHistory] = useState<WorkspaceHistory | null>(null);
+  const [historyError, setHistoryError] = useState("");
+  const wsId = ws?.id;
+  const wsVersion = ws?.current_version;
 
   const apply = useCallback((next: Workspace) => {
     setWs(next); setWorkspace(next); setNotes(next.notes); setBoard(next.whiteboard); setRemote(null);
@@ -143,6 +149,15 @@ export default function StudyRoomPage() {
     const range = el.scrollHeight - el.clientHeight;
     setScroll(range > 0 ? Math.round((el.scrollTop / range) * 100) / 100 : 0);
   }
+  // Version history: saved versions, newest first (SCRUM-75 acceptance).
+  useEffect(() => {
+    if (!wsId) return;
+    let alive = true;
+    listVersions(wsId)
+      .then(data => { if (alive) { setHistory(data); setHistoryError(""); } })
+      .catch(() => { if (alive) setHistoryError("Version history is unavailable right now."); });
+    return () => { alive = false; };
+  }, [wsId, wsVersion]);
 
   async function run(work: () => Promise<void>) {
     setBusy(true); setError(""); setNotice("");
@@ -332,6 +347,33 @@ export default function StudyRoomPage() {
           <p className={styles.hint}>Saved together with the notes. Sketch with a mouse, pen or finger; use the notes if you work with a keyboard.</p>
         </section>}
       </main>
+
+      <section className={styles.history} aria-labelledby="history-title" data-testid="version-history">
+        <div className={styles.historyHead}>
+          <h2 id="history-title">Version history</h2>
+          <span className={styles.hint}>{history ? `${history.total} saved` : ""}</span>
+        </div>
+        {historyError ? (
+          <p className={styles.hint}>{historyError}</p>
+        ) : !history ? (
+          <p className={styles.hint} aria-busy="true">Loading saved versions…</p>
+        ) : history.items.length === 0 ? (
+          <p className={styles.hint}>No saved versions yet.</p>
+        ) : (
+          <ol className={styles.versionList}>
+            {history.items.map(item => (
+              <li key={item.version} data-testid="version-row" className={item.is_current ? styles.currentVersion : undefined}>
+                <strong>v{item.version}</strong>
+                <span>{item.author_id === user.id ? "You" : partner.name}</span>
+                <span>{when(item.created_at)}</span>
+                <span>{item.notes_length.toLocaleString()} notes characters · {item.whiteboard_strokes} strokes</span>
+                {item.is_current && <em>Current</em>}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className={styles.hint}>Every save is kept on the server. Opening an older version in the editor is not supported yet.</p>
+      </section>
 
       <footer className={styles.syncNote}>
         Saved versions, not live co-editing: Mentora checks for {partnerFirst}&rsquo;s saves every {POLL_MS / 1000} seconds. This room has no audio or video and records nothing; use the call app you agreed on.

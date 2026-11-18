@@ -229,6 +229,32 @@ def run():
         ).to_be_visible()
         print("ok  mentor publishes with a chosen length")
 
+        # 8b. When2meet-style: the mentor paints an hour on the week grid and
+        # publishes it as two 30-minute sessions (next week, so cleanup removes them).
+        grid = hao.get_by_test_id("week-grid")
+        grid.get_by_role("button", name="Next week").click()
+        column = grid.get_by_role("group").last
+        # Synchronous scroll so the measured box matches where the mouse lands.
+        column.evaluate(
+            "e => { e.scrollIntoView({block: 'start'}); scrollBy(0, -120); }"
+        )
+        box = column.bounding_box()
+        assert box, "no day column"
+        x = box["x"] + box["width"] / 2
+        hao.mouse.move(x, box["y"] + 6)
+        hao.mouse.down()
+        hao.mouse.move(x, box["y"] + 20, steps=4)
+        hao.mouse.move(x, box["y"] + 32, steps=4)
+        hao.mouse.up()
+        painted = hao.get_by_test_id("painted")
+        expect(painted).to_contain_text("60 minutes painted")
+        painted.get_by_label("Each session").select_option("30")
+        hao.screenshot(path=str(OUT / "booking-mentor-paint.png"), full_page=True)
+        painted.get_by_role("button", name="Publish 2 × 30-minute sessions").click()
+        expect(hao.get_by_role("status")).to_contain_text("Published 2 sessions")
+        expect(column.locator('[data-testid="slot"]')).to_have_count(2)
+        print("ok  mentor paints a range on the week grid and publishes it")
+
         # 9. Mobile: no horizontal overflow.
         tri.set_viewport_size({"width": 390, "height": 844})
         tri.goto(BASE + path)

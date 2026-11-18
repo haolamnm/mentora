@@ -8,4 +8,5 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending. Ed
 - [x] T5 Booking shows only accepted mentors' times; connect gate for `?mentor=`
 - [x] T6 Feed and profile show Book only when connected
 - [x] T7 Browser checks updated (`browser_connections.py`, booking flow, discovery, PA3 booking)
-- [ ] T8 Backend: `/api/connections` + slot/booking enforcement (needs an owner; not Tri's lane)
+- [x] T8 Contract v1 for the backend (SCRUM-107): endpoints, error codes, table + RLS proposal, booking gate, acceptance tests, proposed owners (`contracts/connections-api.md`)
+- [ ] T9 Backend: `/api/connections` + slot/booking enforcement (owners proposed in the contract; not Tri's lane)
