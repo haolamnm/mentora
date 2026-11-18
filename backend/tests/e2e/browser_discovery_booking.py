@@ -47,7 +47,9 @@ def main():
 
         try:
             sign_in(page, "Anh Tri (demo)", "/discover?course=CS162&goal=AVL+rotations")
-            expect(page.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
+            expect(page.get_by_test_id("mentor-tile").first).to_contain_text(
+                "Hao Lam (demo)"
+            )
             page.screenshot(path=str(OUT / "01-discovered.png"), full_page=True)
 
             page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()

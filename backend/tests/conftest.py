@@ -4,6 +4,7 @@ The environment is set *before* importing the app so configuration picks it up.
 """
 
 import os
+from urllib.parse import urlsplit
 
 import psycopg
 import pytest
@@ -16,6 +17,15 @@ TEST_URL = os.getenv(
 )
 if not TEST_URL.endswith(f"/{TEST_DB}"):
     raise RuntimeError(f"Refusing to reset a database other than {TEST_DB}")
+# These tests TRUNCATE every application table. A remote URL is only accepted when
+# the operator has explicitly confirmed it is a dedicated test project; the shared
+# demo database must never be a test target.
+if urlsplit(TEST_URL).hostname not in {"127.0.0.1", "localhost", "::1"}:
+    if os.getenv("MENTORA_ALLOW_REMOTE_TEST_DB") != "1":
+        raise RuntimeError(
+            "Refusing a remote test database without MENTORA_ALLOW_REMOTE_TEST_DB=1. "
+            "Set it only for a dedicated test project, never the demo database."
+        )
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["MENTORA_DEMO_AUTH"] = "1"
 

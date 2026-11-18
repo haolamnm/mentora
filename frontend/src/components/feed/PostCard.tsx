@@ -29,10 +29,10 @@ export function AuthorLink({ author, children }: { author: Author; children: Rea
     : <span>{children}</span>;
 }
 
-type Props = { post: Post; sample: boolean; me: Author; canBook: boolean; onChange: (post: Post) => void; onDelete: (post: Post) => void };
+type Props = { post: Post; sample: boolean; me: Author; canBook: boolean; connect?: React.ReactNode; onChange: (post: Post) => void; onDelete: (post: Post) => void };
 
 /** One post: who wrote it, what kind it is, and Helpful / Reply / Book actions. */
-export default function PostCard({ post, sample, me, canBook, onChange, onDelete }: Props) {
+export default function PostCard({ post, sample, me, canBook, connect, onChange, onDelete }: Props) {
   const [open, setOpen] = useState(false);
   const [replies, setReplies] = useState<Reply[] | null>(null);
   const [draft, setDraft] = useState("");
@@ -95,7 +95,7 @@ export default function PostCard({ post, sample, me, canBook, onChange, onDelete
               <div><small>Next open time</small><strong>{slotText(post.next_open.starts_at, post.next_open.ends_at)}</strong></div>
               {canBook
                 ? <Link className={styles.bookButton} href={`/booking?mentor=${encodeURIComponent(post.author.id)}`}>Book this mentor</Link>
-                : me.role === "learner" && !post.author.id.startsWith("sample-") && <Link className={styles.bookButton} href={`/mentors/${encodeURIComponent(post.author.id)}`}>Ask to connect first</Link>}
+                : me.role === "learner" && !post.author.id.startsWith("sample-") && (connect ?? <Link className={styles.bookButton} href={`/mentors/${encodeURIComponent(post.author.id)}`}>Ask to connect first</Link>)}
             </>
           ) : <div><small>Next open time</small><strong>All booked for now</strong></div>}
         </div>
