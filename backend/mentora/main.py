@@ -24,7 +24,7 @@ from mentora.features.progress.api import progress_router
 from mentora.features.progress.service import ProgressService
 from mentora.features.resources.api import resources_router
 from mentora.features.resources.service import ResourceService
-from mentora.features.resources.storage import LocalResourceStorage
+from mentora.features.resources.storage import build_storage
 from mentora.features.reviews.api import reviews_router
 from mentora.features.reviews.service import ReviewService
 
@@ -71,7 +71,7 @@ booking = BookingService(db)
 learning = LearningService(db)
 auth = AuthService(db)
 admin = AdminService(db)
-resources = ResourceService(db, LocalResourceStorage(Path(settings.resource_dir)))
+resources = ResourceService(db, build_storage(settings))
 reviews = ReviewService(db)
 progress = ProgressService(db)
 

@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from connections_seed import accept_connections
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -11,17 +12,30 @@ OUT.mkdir(parents=True, exist_ok=True)
 BASE = "http://127.0.0.1:3039"
 
 
+def sign_in(page, account):
+    """Switch account through the real sign-in page (demo accounts, local only)."""
+    page.context.clear_cookies()
+    page.goto(BASE + "/login?next=%2Fbooking")
+    page.get_by_role("group", name="Local demo accounts").get_by_role(
+        "button", name=account
+    ).click()
+    page.wait_for_url(BASE + "/booking")
+
+
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(
             viewport={"width": 1440, "height": 1050}, accept_downloads=True
         )
+        # Spec 008: learners book only mentors who accepted them.
+        accept_connections(
+            context, [("learner-tri", "mentor-hao"), ("learner-minh", "mentor-hao")]
+        )
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.goto(BASE + "/booking")
-        page.get_by_label("Local demo account").select_option("learner-tri")
+        sign_in(page, "Anh Tri (demo)")
         expect(page.get_by_role("heading", name="Mentor availability")).to_be_visible()
         slot = page.locator('[data-testid="slot"][data-state="available"]').first
         slot.click()
@@ -39,7 +53,7 @@ def main():
         booking = (
             page.get_by_test_id("booking")
             .filter(has_text="Browser acceptance: AVL rotations")
-            .last
+            .first
         )
         expect(booking).to_contain_text("confirmed")
         booking.scroll_into_view_if_needed()
@@ -52,35 +66,43 @@ def main():
         booking = (
             page.get_by_test_id("booking")
             .filter(has_text="Browser acceptance: AVL rotations")
-            .last
+            .first
         )
         expect(booking).to_be_visible()
         expect(booking).to_contain_text("confirmed")
         page.screenshot(path=str(OUT / "booking-persisted.png"), full_page=True)
-        page.get_by_label("Local demo account").select_option("learner-minh")
+        sign_in(page, "Minh Tran (demo)")
         expect(
             page.locator('[data-testid="booking"]').filter(
                 has_text="Browser acceptance: AVL rotations"
             )
         ).to_have_count(0)
-        page.get_by_label("Local demo account").select_option("mentor-hao")
+        sign_in(page, "Hao Lam (demo)")
         expect(page.get_by_role("heading", name="Publish availability")).to_be_visible()
         expect(
             page.get_by_test_id("booking")
             .filter(has_text="Browser acceptance: AVL rotations")
-            .last
+            .first
         ).to_be_visible()
         page.screenshot(path=str(OUT / "booking-mentor.png"), full_page=True)
-        page.get_by_label("Local demo account").select_option("learner-tri")
+        sign_in(page, "Anh Tri (demo)")
         booking = (
             page.get_by_test_id("booking")
             .filter(has_text="Browser acceptance: AVL rotations")
-            .last
+            .first
         )
+        # Earlier runs on the same disposable DB can leave rows with this topic.
+        open_rows = (
+            page.get_by_test_id("booking")
+            .filter(has_text="Browser acceptance: AVL rotations")
+            .filter(has=page.get_by_role("button", name="Cancel booking"))
+        )
+        expect(booking).to_be_visible()
+        before = open_rows.count()
         booking.get_by_role("button", name="Cancel booking").click()
         booking.get_by_role("button", name="Yes, cancel").click()
         expect(page.get_by_role("status")).to_contain_text("Booking cancelled")
-        expect(booking).to_contain_text("cancelled")
+        expect(open_rows).to_have_count(before - 1)
         page.screenshot(path=str(OUT / "booking-cancelled.png"), full_page=True)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("window.scrollTo(0,0)")

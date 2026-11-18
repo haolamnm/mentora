@@ -1,17 +1,30 @@
 """S4-19: real-browser discovery-to-booking journey.
 
 Run only against the explicit test server (isolated database) and the real Next
-server. Two independent browser contexts represent two learners.
+server. Two independent browser contexts represent two learners. Both are already
+connected with Hao (spec 007: booking opens after the mentor accepts), seeded with
+connections_seed until the connections API exists.
 """
 
 from pathlib import Path
+from urllib.parse import quote
 from uuid import uuid4
 
+from connections_seed import accept_connections
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs/test/evidence/S4-19"
 BASE = "http://127.0.0.1:3039"
+PAIRS = [("learner-tri", "mentor-hao"), ("learner-minh", "mentor-hao")]
+
+
+def sign_in(page, account, path):
+    page.goto(BASE + "/login?next=" + quote(path, safe=""))
+    page.get_by_role("group", name="Local demo accounts").get_by_role(
+        "button", name=account
+    ).click()
+    page.wait_for_url(lambda url: url.startswith(BASE + path.split("?")[0]))
 
 
 def main():
@@ -23,6 +36,8 @@ def main():
         browser = pw.chromium.launch()
         learner_ctx = browser.new_context(viewport={"width": 1440, "height": 1050})
         other_ctx = browser.new_context(viewport={"width": 1280, "height": 1000})
+        accept_connections(learner_ctx, PAIRS)
+        accept_connections(other_ctx, PAIRS)
         learner_ctx.tracing.start(screenshots=True, snapshots=True, sources=True)
         other_ctx.tracing.start(screenshots=True, snapshots=True, sources=True)
         page = learner_ctx.new_page()
@@ -31,23 +46,14 @@ def main():
         other.on("pageerror", lambda error: errors.append("second: " + str(error)))
 
         try:
-            page.goto(BASE + "/learn")
-            page.get_by_label("Local demo account", exact=True).select_option(
-                "learner-tri"
-            )
-            expect(page.get_by_text("Signed in as", exact=False)).to_contain_text(
-                "Anh Tri"
-            )
-            page.get_by_label("Course", exact=True).fill("CS162")
-            page.get_by_label("Your learning goal").fill("AVL rotations")
-            page.get_by_role("button", name="Find mentors").click()
-            expect(
-                page.get_by_role("heading", name="Hao Lam (demo)", exact=True)
-            ).to_be_visible()
+            sign_in(page, "Anh Tri (demo)", "/discover?course=CS162&goal=AVL+rotations")
+            expect(page.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
             page.screenshot(path=str(OUT / "01-discovered.png"), full_page=True)
 
-            page.get_by_role("link", name="Choose a time with Hao Lam (demo)").click()
-            expect(page).to_have_url(BASE + "/booking?mentor=mentor-hao")
+            page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()
+            expect(page).to_have_url(
+                BASE + "/booking?mentor=mentor-hao&course=CS162&topic=AVL+rotations"
+            )
             slot = page.locator('[data-testid="slot"][data-state="available"]').first
             slot.click()
             expect(page.get_by_role("status")).to_contain_text("held for you")
@@ -65,13 +71,7 @@ def main():
             slot_id = held["id"]
 
             # A second learner cannot take the held slot.
-            other.goto(BASE + "/booking?mentor=mentor-hao")
-            other.get_by_label("Local demo account", exact=True).select_option(
-                "learner-minh"
-            )
-            expect(other.get_by_text("Signed in as", exact=False)).to_contain_text(
-                "Minh Tran"
-            )
+            sign_in(other, "Minh Tran (demo)", "/booking?mentor=mentor-hao")
             expect(
                 other.locator('[data-testid="slot"][data-state="held"]')
             ).to_have_count(1)

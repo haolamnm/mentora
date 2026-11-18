@@ -204,6 +204,11 @@ Date: 2026-11-16. Build: local integration revision `707ef6a`, composed of the S
 | Learning browser | passed |
 | Resources/review/progress/admin browser | blocked, exit 2 (all routes 404) |
 
-Complete-app acceptance is **No-Go**: FG7 reviews, FG8 progress, FG9 resources/administration and administrator access are missing. Implemented slices are a **Conditional Go** with those limitations explicit. The 8 skips are 7 resource cases (S4-26/S4-27) and 1 administrator guard (S4-05/S4-16).
+Complete-app acceptance is **No-Go**: FG7 reviews, FG8 progress, FG9 resources/administration and administrator access are missing. Implemented slices are a **Conditional Go** with those limitations explicit. The 8 skips are 7 resource cases (S4-26/S4-27) and 1 administrator guard (S4-05/S4-16). See the 2026-11-18 FG9 update below; this sentence describes the 2026-11-16 revision only.
 
 Full scenario table, blocker owners and exit-criteria review: [`acceptance-report.md`](acceptance-report.md). Evidence: [`evidence/S4-49/`](evidence/S4-49/). Human peer approval remains required.
+
+## Sprint 4 (PA4) - FG9 update (2026-11-18)
+Performed: AI agent (documentation update only). Reviewed: human peer review pending. Edited: AI agent.
+
+The 2026-11-16 entry above records that revision only. FG9 course resources, credential review and resource moderation merged into `main` in PR #85 (`1907e80`, 2026-11-17); the current UC-07/UC-10/UC-11 rows are in [`acceptance-matrix.md`](acceptance-matrix.md). A fresh pytest/browser run is still pending because the Docker PostgreSQL instance was not running during this update, so the earlier 70-pass/8-skip count is not a result for the merged revision. Local-disk resource storage remains a non-production limitation, and catalogue deletion is not offered. FG7 and FG8 are outside this FG9 note.

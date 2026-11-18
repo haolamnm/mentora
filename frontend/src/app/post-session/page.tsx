@@ -1,380 +1,237 @@
 "use client";
 
+/**
+ * Session wrap-up (UC-05, S4-24 SCRUM-76). Built only from the final saved notes of a
+ * completed session: both participants opt in, then Meowtor suggests a summary, a
+ * three-day plan, a quiz and flashcards. Generation failure never undoes completion or
+ * the notes; saved suggestions reopen after refresh.
+ */
 import Link from "next/link";
 import { useState } from "react";
-import Image from "next/image";
-import {
-  ArrowLeft,
-  Flash,
-  DocumentDownload,
-  Restart,
-  TickCircle,
-  Star,
-  Calendar,
-  Cards,
-} from "reicon-react";
+import NotesPreview from "@/components/study/NotesPreview";
+import Whiteboard from "@/components/study/Whiteboard";
+import styles from "@/components/study/study.module.css";
+import { grotesk } from "@/lib/fonts";
+import { partnerOf, sessionWhen, useStudySession } from "@/lib/use-study-session";
+import { generateRevision, roomHref, setConsent, type Revision } from "@/lib/workspace-api";
 
-export default function PostSessionPage() {
-  const [currentCard, setCurrentCard] = useState(0);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [starRating, setStarRating] = useState(5);
-  const [selectedEndorsements, setSelectedEndorsements] = useState<string[]>([
-    "Clear Explanations",
-    "Patient",
-    "On Time",
-  ]);
-  const [planTasks, setPlanTasks] = useState([
-    { day: "Day 1 (Tomorrow)", task: "Re-code rotateRight from memory without looking at notes", done: true },
-    { day: "Day 2 (Oct 26)", task: "Solve LeetCode #110 (Balanced Binary Tree) using AVL height logic", done: false },
-    { day: "Day 3 (Oct 28)", task: "Complete the 4 active-recall flashcards self-test before class", done: false },
-  ]);
+const VN = { timeZone: "Asia/Ho_Chi_Minh" } as const;
+const stamp = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...VN });
 
-  const flashcards = [
-    {
-      id: 1,
-      question: "When is a Left-Right (LR) double rotation required in an AVL Tree?",
-      answer: "When a new node is inserted into the RIGHT subtree of the LEFT child, creating a balance factor of +2 at the ancestor. First rotate left on the child, then rotate right on the ancestor.",
-      tag: "AVL Tree Balancing",
-    },
-    {
-      id: 2,
-      question: "What are the only valid Balance Factor values in a strictly balanced AVL Tree?",
-      answer: "Valid Balance Factors are strictly {-1, 0, 1}. Any balance factor of +2 or -2 triggers an immediate rotation.",
-      tag: "Tree Invariants",
-    },
-    {
-      id: 3,
-      question: "What is the Big-O Time Complexity of rotateRight(Node* y)?",
-      answer: "O(1) Constant Time. Only a fixed number of pointer rewires and height recalculations are performed.",
-      tag: "Complexity Proof",
-    },
-    {
-      id: 4,
-      question: "Why is a double rotation mandatory when grandchild insertion sign differs?",
-      answer: "Because a single rotation would shift the taller subtree to the opposite side without reducing the maximum height difference.",
-      tag: "Rotation Theory",
-    },
-  ];
+function Quiz({ items }: { items: Revision["content"]["quiz"] }) {
+  const [picked, setPicked] = useState<Record<number, number>>({});
+  return (
+    <ol className={styles.quiz}>
+      {items.map((item, i) => (
+        <li key={i}>
+          <p>{item.question}</p>
+          <div className={styles.choices} role="group" aria-label={`Answers for question ${i + 1}`}>
+            {item.choices.map((choice, c) => {
+              const chosen = picked[i] === c;
+              const reveal = picked[i] !== undefined;
+              const mark = reveal && c === item.correct_index ? styles.right : chosen ? styles.wrong : "";
+              return <button key={c} type="button" aria-pressed={chosen} className={mark} onClick={() => setPicked(p => ({ ...p, [i]: c }))}>{choice}</button>;
+            })}
+          </div>
+          {picked[i] !== undefined && <p className={styles.answer} role="status">{picked[i] === item.correct_index ? "Correct. " : "Not quite. "}{item.answer}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
-  const toggleTask = (index: number) => {
-    const updated = [...planTasks];
-    updated[index].done = !updated[index].done;
-    setPlanTasks(updated);
-  };
+function Flashcards({ cards }: { cards: Revision["content"]["flashcards"] }) {
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const card = cards[index];
+  if (!card) return null;
+  const go = (step: number) => { setIndex(i => (i + step + cards.length) % cards.length); setFlipped(false); };
+  return (
+    <div className={styles.flash}>
+      <button type="button" className={`${styles.card} ${flipped ? styles.flipped : ""}`} onClick={() => setFlipped(f => !f)} aria-label={flipped ? "Show question" : "Show answer"} data-testid="flashcard">
+        <small>{flipped ? "Answer" : "Question"} · {card.difficulty}</small>
+        <span>{flipped ? card.answer : card.question}</span>
+        <em>{flipped ? "Tap to see the question" : "Tap to reveal the answer"}</em>
+      </button>
+      <div className={styles.flashNav}>
+        <button type="button" onClick={() => go(-1)} disabled={cards.length < 2}>Previous</button>
+        <span>Card {index + 1} of {cards.length}</span>
+        <button type="button" onClick={() => go(1)} disabled={cards.length < 2}>Next</button>
+      </div>
+    </div>
+  );
+}
 
-  const toggleEndorsement = (tag: string) => {
-    if (selectedEndorsements.includes(tag)) {
-      setSelectedEndorsements(selectedEndorsements.filter((t) => t !== tag));
-    } else {
-      setSelectedEndorsements([...selectedEndorsements, tag]);
-    }
-  };
+function RevisionView({ revision }: { revision: Revision }) {
+  const c = revision.content;
+  return (
+    <section className={styles.revision} aria-labelledby={`rev-${revision.request_id}`} data-testid="revision">
+      <header>
+        <h2 id={`rev-${revision.request_id}`}>Revision suggestions</h2>
+        <p>From saved notes v{revision.source_version} · {revision.provider} / {revision.model} · {stamp(revision.created_at)}</p>
+        <p className={styles.muted}>Suggestions to review with your mentor, not a measure of what you have mastered.</p>
+      </header>
+      <div className={styles.revGrid}>
+        <div>
+          <h3>Key ideas</h3>
+          <ul className={styles.summary}>{c.summary.map((text, i) => <li key={i}>{text}</li>)}</ul>
+          <h3>Three-day plan</h3>
+          <ol className={styles.plan}>{c.plan.map(day => <li key={day.day}><strong>Day {day.day}</strong><span>{day.task}</span></li>)}</ol>
+        </div>
+        <div>
+          <h3>Flashcards</h3>
+          <Flashcards cards={c.flashcards} />
+          <h3>Check your understanding</h3>
+          <Quiz items={c.quiz} />
+        </div>
+      </div>
+    </section>
+  );
+}
 
-  const handleNextCard = () => {
-    setIsFlipped(false);
-    setCurrentCard((currentCard + 1) % flashcards.length);
-  };
+export default function WrapUpPage() {
+  const { user, workspace: ws, booking, status, error: loadError, setWorkspace } = useStudySession("/post-session");
+  const [busy, setBusy] = useState<"" | "consent" | "generate">("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [failure, setFailure] = useState<{ message: string; requestId: string } | null>(null);
 
-  const activeFlashcard = flashcards[currentCard];
+  if (status === "loading") return <div className={`${styles.wrap} ${grotesk.className}`}><p className={styles.loading} aria-busy="true">Loading the wrap-up…</p></div>;
+  if (status === "error" || !ws || !user) {
+    return (
+      <div className={`${styles.wrap} ${grotesk.className}`}>
+        <div className={styles.missing} role="alert" data-testid="room-error">
+          <h1>This wrap-up can&rsquo;t be opened</h1>
+          <p>{loadError || "Workspace not found."}</p>
+          <Link className={styles.primary} href="/learn">Back to your sessions</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const partner = partnerOf(user, booking);
+  const partnerId = user.id === ws.learner_id ? ws.mentor_id : ws.learner_id;
+  const mine = !!ws.consents[user.id];
+  const theirs = !!ws.consents[partnerId];
+  const ready = !!ws.completed_at && mine && theirs;
+  const [latest, ...earlier] = ws.revisions;
+
+  async function consent(allowed: boolean) {
+    if (!ws) return;
+    setBusy("consent"); setError(""); setNotice("");
+    const before = ws;
+    // Show the choice at once; undo it if the server refuses.
+    setWorkspace({ ...ws, consents: { ...ws.consents, [user!.id]: allowed } });
+    try {
+      const result = await setConsent(ws.id, allowed);
+      setWorkspace({ ...before, consents: result.consents });
+      setNotice(allowed ? "You agreed to send the saved notes to Meowtor." : "You withdrew your agreement. Saved suggestions stay visible.");
+    } catch (e) { setWorkspace(before); setError((e as Error).message); }
+    finally { setBusy(""); }
+  }
+
+  async function generate() {
+    if (!ws) return;
+    const requestId = crypto.randomUUID();
+    setBusy("generate"); setError(""); setNotice(""); setFailure(null);
+    try {
+      const revision = await generateRevision(ws, requestId);
+      setWorkspace({ ...ws, revisions: [revision, ...ws.revisions.filter(r => r.request_id !== revision.request_id)] });
+      setNotice("Revision suggestions saved. They stay here after refresh.");
+    } catch (e) { setFailure({ message: (e as Error).message, requestId }); }
+    finally { setBusy(""); }
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        
-        {/* Navigation Breadcrumb */}
-        <div className="mb-4 flex items-center justify-between">
-          <Link
-            href="/study-room"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Study Room</span>
-          </Link>
-          <span className="text-xs px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold flex items-center gap-1">
-            <TickCircle size={13} weight="Filled" className="text-emerald-600" />
-            <span>Session Completed Successfully</span>
+    <div className={`${styles.wrap} ${grotesk.className}`}>
+      <div className={styles.wrapInner}>
+        <Link href={roomHref(ws.id)} className={styles.back}>← Back to the study room</Link>
+        <header className={styles.wrapHead}>
+          <div>
+            <h1>Wrap-up: {ws.topic}</h1>
+            <p>with <strong>{partner.name}</strong>{booking && <> · {sessionWhen(booking)}</>}</p>
+          </div>
+          <span className={ws.completed_at ? styles.doneChip : styles.openChip} data-testid="wrap-state">
+            {ws.completed_at ? `Completed ${stamp(ws.completed_at)}` : "Session still open"}
           </span>
+        </header>
+
+        <div aria-live="polite">
+          {error && (
+            <div role="alert" className={styles.error}>
+              <span>{error} Your notes and the completed session are safe.</span>
+            </div>
+          )}
+          {notice && <div role="status" className={styles.success}>{notice}</div>}
         </div>
 
-        {/* Flat Celebration Banner (Zero Gradient) */}
-        <div className="rounded-2xl border border-amber-300 bg-[#FFFDF5] p-5 sm:p-6 shadow-2xs mb-6 flex flex-col sm:flex-row items-center justify-between gap-5">
-          <div className="flex items-center gap-4">
-            <div className="relative w-14 h-14 rounded-xl overflow-hidden border-2 border-amber-400 bg-white flex-shrink-0">
-              <Image
-                src="/meowtor-avatar.svg"
-                alt="Meowtor"
-                width={56}
-                height={56}
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-bold mb-1 border border-amber-300">
-                <span>Meowtor Post-Session Synthesis</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-                Session Wrap-Up Completed!
-              </h1>
-              <p className="text-xs text-slate-600 mt-0.5 font-medium">
-                Your notes with <strong className="text-slate-900">Hao Lam (CS162)</strong> have been transformed into structured study assets for Anh Tri.
-              </p>
-            </div>
+        {!ws.completed_at && (
+          <div className={styles.banner}>
+            <span><strong>End the session in the study room first.</strong> The wrap-up is built from the final saved notes.</span>
+            <Link href={roomHref(ws.id)}>Go to the study room</Link>
           </div>
+        )}
 
-          <div className="flex gap-2 flex-shrink-0">
-            <button className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer">
-              <DocumentDownload size={14} />
-              <span>Download PDF</span>
+        <div className={styles.wrapGrid}>
+          <section className={styles.pane} aria-labelledby="final-notes">
+            <div className={styles.paneHead}><h2 id="final-notes">Final notes</h2><span className={styles.muted}>Version {ws.current_version}</span></div>
+            <div className={styles.previewBox}><NotesPreview text={ws.notes} /></div>
+            {ws.whiteboard.strokes.length > 0 && <>
+              <h3 className={styles.subhead}>Whiteboard</h3>
+              <Whiteboard board={ws.whiteboard} readOnly onChange={() => undefined} />
+            </>}
+          </section>
+
+          <section className={`${styles.pane} ${styles.meowtor}`} aria-labelledby="meowtor-title">
+            <h2 id="meowtor-title">Turn these notes into revision</h2>
+            <p>Meowtor reads only the saved notes (version {ws.current_version}) and suggests key ideas, a three-day plan, flashcards and a short quiz. Nothing is sent until both of you agree.</p>
+            <label className={styles.consent}>
+              <input type="checkbox" checked={mine} disabled={!!busy} onChange={e => void consent(e.target.checked)} />
+              <span>I agree to send the saved notes to Meowtor</span>
+            </label>
+            <ul className={styles.consents} data-testid="consents">
+              <li className={mine ? styles.yes : undefined}>{mine ? "✓" : "○"} You {mine ? "agreed" : "have not agreed yet"}</li>
+              <li className={theirs ? styles.yes : undefined}>{theirs ? "✓" : "○"} {partner.name} {theirs ? "agreed" : "has not agreed yet"}</li>
+            </ul>
+            <button type="button" className={styles.primary} disabled={!ready || !!busy} onClick={() => void generate()}>
+              {busy === "generate" ? "Meowtor is reading your notes…" : latest ? "Generate again" : "Generate revision"}
             </button>
-            <Link
-              href="/"
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1"
-            >
-              <span>Return to Feed</span>
-              <span>→</span>
-            </Link>
-          </div>
+            <p className={styles.small}>
+              {!ws.completed_at ? "Available after the session ends." : !(mine && theirs) ? `Waiting for ${!mine ? "your" : `${partner.name}’s`} agreement. They can agree from this page on their account.` : "If it fails, try again: your notes and the completed session are never lost."}
+            </p>
+          </section>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Left Column (7 Cols): Executive Summary & 3-Day Plan */}
-          <div className="lg:col-span-7 space-y-5">
-            
-            {/* Section 1: Executive Summary */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Flash size={16} className="text-amber-600" weight="Filled" />
-                  <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                    1. Core Concept Takeaways
-                  </h2>
-                </div>
-                <span className="text-[10px] text-slate-500 font-mono">Synthesized via Gemini Flash</span>
-              </div>
+        {failure && (
+          <section role="alert" aria-label="Revision failed" className={styles.failure} data-testid="wrap-error">
+            <h3>Meowtor could not finish this revision</h3>
+            <p>{failure.message}</p>
+            <p>Nothing from this attempt was saved. Your notes (v{ws.current_version}) and the completed session are unchanged. Retrying sends a new request; the failed one (ID {failure.requestId.slice(0, 8)}…) is not replayed.</p>
+            <button type="button" className={styles.primary} disabled={!ready || !!busy} onClick={() => void generate()}>{busy === "generate" ? "Meowtor is reading your notes…" : "Retry revision"}</button>
+            <details>
+              <summary>Study without AI: your saved notes</summary>
+              <p className={styles.muted}>This is your own text, not AI output.</p>
+              <pre>{ws.notes}</pre>
+            </details>
+          </section>
+        )}
 
-              <div className="space-y-2.5 text-xs leading-relaxed text-slate-800">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="font-bold text-slate-900 mb-0.5">Takeaway #1: The Balance Factor Condition</div>
-                  <p className="text-slate-600">In an AVL tree, each node maintains: <code className="text-slate-900 font-mono bg-white px-1.5 py-0.2 rounded border border-slate-200 font-bold">Balance Factor = Height(Left) - Height(Right)</code>. Rebalancing is triggered the instant this value reaches ±2.</p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="font-bold text-slate-900 mb-0.5">Takeaway #2: Left-Right (LR) Double Rotation Rule</div>
-                  <p className="text-slate-600">When an insertion occurs in the inside grandchild subtree (Right child of Left child), a single rotation will not resolve the height violation. First rotate Left on the child, then Right on the parent.</p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="font-bold text-slate-900 mb-0.5">Takeaway #3: O(1) Constant Time Efficiency</div>
-                  <p className="text-slate-600">Rotations only rearrange 3 pointer links and recalculate local node heights, without allocating heap memory or traversing the entire tree.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Section 2: 3-Day Adaptive Study Plan */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Calendar size={16} className="text-indigo-600" />
-                  <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                    2. 3-Day Adaptive Action Plan
-                  </h2>
-                </div>
-                <span className="text-[10px] text-slate-600 font-bold bg-slate-100 px-2 py-0.5 rounded">Spaced Repetition Schedule</span>
-              </div>
-
-              <div className="space-y-2">
-                {planTasks.map((t, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => toggleTask(idx)}
-                    className={`p-3 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
-                      t.done
-                        ? "bg-emerald-50 border-emerald-200 text-slate-600"
-                        : "bg-slate-50 border-slate-200 text-slate-900 hover:border-slate-300"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-black ${
-                        t.done ? "bg-emerald-600 text-white" : "border border-slate-300 bg-white"
-                      }`}>
-                        {t.done ? <TickCircle size={12} weight="Filled" /> : ""}
-                      </span>
-                      <div>
-                        <div className="text-[11px] font-bold text-slate-900">{t.day}</div>
-                        <div className={`text-xs ${t.done ? "line-through text-slate-400" : "font-medium"}`}>
-                          {t.task}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-slate-500 font-mono">
-                      {t.done ? "Done" : "Pending"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+        {ws.completed_at && user.role === "learner" && (
+          <div className={styles.banner} data-testid="rate-session">
+            <span><strong>How did it go?</strong> Rate clarity, patience and punctuality. It takes a minute and helps the next learner.</span>
+            <Link href={`/reviews?booking=${encodeURIComponent(ws.booking_id)}`}>Rate this session</Link>
           </div>
+        )}
 
-          {/* Right Column (5 Cols): Flashcards & Peer Review */}
-          <div className="lg:col-span-5 space-y-5">
-            
-            {/* Section 3: Interactive Active-Recall Flashcards */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Cards size={16} className="text-amber-600" weight="Filled" />
-                  <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                    3. Active Recall Flashcards
-                  </h2>
-                </div>
-                <span className="text-[10px] font-mono text-slate-600 font-bold">
-                  Card {currentCard + 1} of {flashcards.length}
-                </span>
-              </div>
-
-              {/* Flat Card Container */}
-              <div
-                onClick={() => setIsFlipped(!isFlipped)}
-                className="w-full min-h-[200px] rounded-xl border-2 border-slate-300 bg-white p-5 flex flex-col justify-between cursor-pointer hover:border-slate-400 shadow-2xs transition-all relative group"
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="px-2 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200">
-                    {activeFlashcard.tag}
-                  </span>
-                  <span className="text-slate-500 group-hover:text-slate-900 font-medium flex items-center gap-1">
-                    <Restart size={12} />
-                    <span>{isFlipped ? "View Question" : "Click to Reveal Answer"}</span>
-                  </span>
-                </div>
-
-                <div className="my-auto py-3">
-                  {isFlipped ? (
-                    <div>
-                      <div className="text-[10px] uppercase font-bold text-emerald-800 tracking-wider mb-1">
-                        Answer &amp; Explanation:
-                      </div>
-                      <p className="text-xs text-slate-800 font-medium leading-relaxed">
-                        {activeFlashcard.answer}
-                      </p>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="text-[10px] uppercase font-bold text-amber-900 tracking-wider mb-1">
-                        Question:
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 leading-relaxed">
-                        {activeFlashcard.question}
-                      </h3>
-                    </div>
-                  )}
-                </div>
-
-                <div className="text-[10px] text-slate-400 text-center pt-2 border-t border-slate-100 font-medium">
-                  Spaced Repetition: SuperMemo SM-2
-                </div>
-              </div>
-
-              {/* Self Assessment Rating Buttons */}
-              <div className="mt-3.5 grid grid-cols-3 gap-2">
-                <button
-                  onClick={handleNextCard}
-                  className="py-2 px-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold border border-rose-200 transition-colors cursor-pointer"
-                >
-                  Hard (1 Day)
-                </button>
-                <button
-                  onClick={handleNextCard}
-                  className="py-2 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200 transition-colors cursor-pointer"
-                >
-                  Good (3 Days)
-                </button>
-                <button
-                  onClick={handleNextCard}
-                  className="py-2 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-colors cursor-pointer"
-                >
-                  Easy (Mastered)
-                </button>
-              </div>
-            </div>
-
-            {/* Section 4: Peer Rating & Multi-Dimensional Endorsement */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Star size={16} className="text-amber-500" weight="Filled" />
-                  <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                    4. Endorse Hao Lam
-                  </h2>
-                </div>
-                <span className="text-[10px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  Reputation Engine
-                </span>
-              </div>
-
-              {/* Interactive Stars */}
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs text-slate-600 font-medium">Rating:</span>
-                <div className="flex gap-1 text-lg cursor-pointer">
-                  {[1, 2, 3, 4, 5].map((starVal) => (
-                    <button
-                      key={starVal}
-                      type="button"
-                      onClick={() => setStarRating(starVal)}
-                      className="cursor-pointer"
-                    >
-                      <Star
-                        size={18}
-                        weight="Filled"
-                        className={starVal <= starRating ? "text-amber-500" : "text-slate-200"}
-                      />
-                    </button>
-                  ))}
-                </div>
-                <span className="text-xs font-bold text-slate-900 ml-1">({starRating}.0 Stars)</span>
-              </div>
-
-              {/* Endorsement Tags */}
-              <div className="mb-4">
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Select Competencies:
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {["Clear Explanations", "Patient", "On Time", "Deep Algorithms", "Encouraging"].map((tag) => {
-                    const isSelected = selectedEndorsements.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        onClick={() => toggleEndorsement(tag)}
-                        className={`px-2 py-0.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-slate-900 text-white font-bold"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200"
-                        }`}
-                      >
-                        {isSelected ? "✓ " : "+ "}
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Final Submit & Return Button */}
-              <Link
-                href="/"
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2"
-              >
-                <span>Submit Endorsement &amp; Complete Flow</span>
-                <TickCircle size={15} weight="Filled" />
-              </Link>
-            </div>
-
-          </div>
-
-        </div>
-
+        {latest ? <RevisionView revision={latest} /> : ws.completed_at && (
+          <p className={styles.noRevision} data-testid="no-revision">No suggestions yet. When both of you agree, generate them above.</p>
+        )}
+        {earlier.length > 0 && (
+          <details className={styles.earlier}>
+            <summary>Earlier suggestions ({earlier.length})</summary>
+            {earlier.map(r => <RevisionView key={r.request_id} revision={r} />)}
+          </details>
+        )}
       </div>
     </div>
   );

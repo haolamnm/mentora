@@ -58,6 +58,7 @@
 .avatar{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;object-fit:cover;color:#fff;font-weight:800;letter-spacing:-.02em;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--mark)}
 .identity{min-width:0}
 .mentor h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0}
+.profileLink{display:inline-block;font-size:13px;font-weight:700;color:var(--pen);margin-top:2px}
 .headline{margin:4px 0 0;font-size:16px;font-weight:600}
 .mentorMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:13px;color:var(--muted)}
 .badge{font-size:12px;font-weight:700;color:var(--ink);background:#EEF1F7;border:1px solid var(--rule);border-radius:4px;padding:1px 8px}
@@ -153,3 +154,9 @@
   .deckActions .primary{flex-basis:100%;margin-left:0}
   .page kbd{display:none}
 }
+
+/* Connection requests (spec 008) */
+.req_pending{color:var(--muted)}
+.req_accepted{color:var(--ok)!important;font-weight:700}
+.req_declined{color:var(--danger)!important}
+.pileNote a{color:var(--pen);font-weight:700}

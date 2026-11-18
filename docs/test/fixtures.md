@@ -11,10 +11,10 @@ Created 2026-11-16 for S4-09. All data is synthetic. No real password, token, tr
 | F-LB | `learner-minh` | learner | Second learner; competing booking; privacy checks |
 | F-M | `mentor-hao` | mentor | Published mentor with seeded slots |
 | F-OUT | `learner-minh` when not a participant; a separate `learner-outsider` if a later migration adds it | learner | Outsider read/write denial |
-| F-ADM | `admin-demo` (not yet available) | administrator | Credential review and moderation |
-| F-PEND | `mentor-pending` (not yet available) | mentor | Unlisted mentor awaiting credential approval |
+| F-ADM | `admin-demo` (seeded) | administrator | Credential review and moderation |
+| F-PEND | `mentor-hao` with a pending credential claim | mentor | Mentor awaiting an administrator decision |
 
-`F-ADM` and `F-PEND` are blocked by S4-05/S4-16: current `users.role` allows only `learner` and `mentor`, and no admin credential endpoint exists. They must not be simulated as working.
+`F-ADM` is the seeded `admin-demo` role from `features/auth/demo.py`; it is never self-selected. `F-PEND` is a pending credential claim submitted by a mentor, exercised in `backend/tests/test_admin.py`.
 
 The demo accounts are seeded by `backend/mentora/features/auth/demo.py` only when `MENTORA_DEMO_AUTH=1`. Demo authentication is a local substitute, not production OAuth.
 
@@ -53,7 +53,7 @@ No live provider call is part of the regression suite. `backend/tests/live/` rem
 
 ## 4. Resource fixtures
 
-Resource tests are blocked until S4-26/S4-27 expose the API and schema. The fixtures are prepared so the tests can run immediately afterwards.
+Resource tests run against the merged S4-26/S4-27 API and schema (`backend/tests/test_resources.py`).
 
 | Fixture ID | Name | Content | Expected result |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Assertions must check both the HTTP status and the stored row/file bytes. A fail
 | learner A | `learner-tri` | search, hold, confirm, review, progress |
 | learner B | `learner-minh` | competing booking and outsider denial |
 | mentor | `mentor-hao` | profile, slot publication, workspace participation, resource upload |
-| admin | `admin-demo` | credential approval and moderation, blocked until dependency lands |
+| admin | `admin-demo` | credential approval and moderation |
 
 Every browser run uses a unique topic (`uuid4`) so repeated runs cannot pass on stale data. The test database is truncated before the run; the demo database is never touched.
 

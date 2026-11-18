@@ -206,9 +206,9 @@ The legacy IDs above remain historical PA1/PA2 material. They are not proof that
 |---|---|---|
 | AUTH-001 to AUTH-010 | ACC-01, ACC-06, ACC-10, ACC-11 | `backend/tests/test_booking.py`, `test_auth_booking_regression.py`, `test_access_boundaries.py` |
 | DISC-001 to DISC-009 | ACC-02, ACC-06 | `backend/tests/test_learning.py`, `browser_learning.py` |
-| ADM-001 to ADM-005 | ACC-10, ACC-11 | `test_access_boundaries.py`, `browser_full_app.py` (blocked) |
+| ADM-001 to ADM-005 | ACC-10, ACC-11 | `backend/tests/test_admin.py`, `test_access_boundaries.py`, `browser_resources_admin.py` |
 | BOOK-001 to BOOK-010 | ACC-03 | `backend/tests/test_booking.py`, `browser_booking.py`, `browser_discovery_booking.py` |
-| MAT-001 to MAT-005 | ACC-04, ACC-07 | `test_learning.py`, `test_resources.py` (blocked) |
+| MAT-001 to MAT-005 | ACC-04, ACC-07 | `backend/tests/test_learning.py`, `test_resources.py` |
 | REV-001 to REV-005 | ACC-08 | `browser_full_app.py` (blocked) |
 | AI-001 to AI-013 | ACC-05 | `test_learning.py`, `test_ai_failure_paths.py` |
 | HW/REM/SCH | Not mapped | Outside the current UC-01–UC-11 acceptance scope; retained as historical cases |

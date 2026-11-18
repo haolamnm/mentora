@@ -1,0 +1,20 @@
+/* Meowtor sign-in scene: a need card in front, the match behind, the cat holding them. */
+.scene{position:relative;height:330px;max-width:540px;margin-top:36px}
+.cat{position:absolute;left:-10px;bottom:0;width:168px;height:168px;z-index:3;filter:drop-shadow(4px 6px 0 rgba(24,34,59,.12))}
+.need{position:absolute;left:150px;right:0;top:92px;z-index:2;background:#fff;border:1.5px solid #18223B;border-radius:3px;padding:28px 22px 18px;box-shadow:6px 6px 0 #2346D5;
+  background-image:linear-gradient(#fff 26px,transparent 26px),repeating-linear-gradient(transparent 0 29px,#E6EBF4 29px 30px);background-position:0 0,0 22px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.need::before{content:"";position:absolute;left:0;right:0;top:26px;border-top:1.5px solid #E58A84}
+.need p{margin:6px 0 0;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:30px;color:#18223B}
+.needTab,.matchTab{position:absolute;top:-16px;left:16px;font-size:12px;font-weight:700;border:1px solid #18223B;border-bottom:0;border-radius:4px 4px 0 0;padding:2px 10px 1px}
+.needTab{background:#FFE45C}
+.match{position:absolute;left:196px;right:-14px;top:6px;z-index:1;background:#EEF3FF;border:1.5px solid #18223B;border-radius:3px;padding:18px 18px 40px;transform:rotate(2.5deg);display:flex;flex-direction:column;gap:2px;animation:slide .6s cubic-bezier(.2,.8,.2,1) .15s both}
+.match strong{font-size:16px;color:#18223B}
+.match span:last-child{font-size:13px;color:#1E6B45;font-weight:700}
+.matchTab{background:#fff}
+.dots{position:absolute;right:4px;bottom:0;display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.dots li{width:7px;height:7px;border-radius:50%;background:#C5CEDF}
+.dots li.on{background:#18223B}
+@keyframes rise{from{opacity:0;transform:translateY(14px) rotate(-1deg)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translate(-18px,8px) rotate(0)}to{opacity:1;transform:rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.need,.match{animation:none}}
+@media(max-width:860px){.scene{display:none}}

@@ -7,11 +7,11 @@ database whose name ends in ``_test``:
         uv run --project backend python backend/tests/e2e/browser_discovery_auth.py
 
 Discovery and sign-in use the real API and database. Discovery is need-first: the
-learner writes what they need and mentors are dealt one at a time (keep / skip / book).
-Two cases inject responses with Playwright routing and say so: a one-off network
-failure (to prove retry), and the onboarding form, whose server endpoint belongs to
-S4-05. Those injected responses are test fixtures only; the app never falls back to
-them.
+learner writes what they need and mentors are dealt one at a time (connect / skip; book
+after the mentor accepts). Two cases inject responses with Playwright routing and say
+so: a one-off network failure (to prove retry), and the onboarding form, whose server
+endpoint belongs to S4-05. Those injected responses are test fixtures only; the app
+never falls back to them.
 """
 
 import json
@@ -136,18 +136,20 @@ def main():
         page.screenshot(path=OUT / "s4-04-discover-track-record.png", full_page=True)
         print("ok  mentor card: real avatar/status, mocked details labelled Sample")
 
-        # 4. Keyboard keep/skip, mentor without slots, kept pile, back, booking handoff.
+        # 4. Keyboard connect/skip, requests pile, back, booking only after acceptance.
         deck = page.locator('[aria-roledescription="mentor deck"]')
         deck.focus()
         page.keyboard.press("ArrowRight")
-        expect(page.get_by_test_id("kept-pile")).to_contain_text("Hao Lam (demo)")
+        pile = page.get_by_test_id("requests-pile")
+        expect(pile).to_contain_text("Hao Lam (demo)")
+        expect(pile).to_contain_text("Waiting for reply")
         expect(position).to_have_text("2 of 7")
-        expect(
-            page.get_by_role("button", name="No open times right now")
-        ).to_be_disabled()
+        expect(page.get_by_test_id("connect-action")).to_have_attribute(
+            "data-state", "none"
+        )
         page.keyboard.press("ArrowLeft")
         expect(position).to_have_text("3 of 7")
-        # Pointer drag to the right keeps the mentor, like a swipe on a phone.
+        # Pointer drag to the right asks to connect, like a swipe on a phone.
         box = page.get_by_test_id("mentor-card").bounding_box()
         y = box["y"] + box["height"] / 2
         page.mouse.move(box["x"] + 200, y)
@@ -166,15 +168,30 @@ def main():
         expect(position).to_have_text("5 of 7")
         page.get_by_role("button", name="Back to the previous mentor").click()
         expect(position).to_have_text("4 of 7")
-        expect(page.get_by_test_id("kept-pile").get_by_role("listitem")).to_have_count(
-            2
-        )
+        expect(pile.get_by_role("listitem")).to_have_count(2)
         for _ in range(3):
             page.get_by_role("button", name="Back to the previous mentor").click()
         expect(position).to_have_text("1 of 7")
+        expect(page.get_by_test_id("connect-action")).to_have_attribute(
+            "data-state", "pending"
+        )
+        # The mentor accepts (sample store until /api/connections exists; the
+        # mentor side is covered by browser_connections.py). Booking then opens.
+        page.evaluate(
+            """() => { const k = 'mentora:sample-connections';
+            const all = JSON.parse(localStorage.getItem(k) || '[]');
+            localStorage.setItem(k, JSON.stringify(all.map(c =>
+              c.mentor.id === 'mentor-hao' ? { ...c, status: 'accepted' } : c))); }"""
+        )
+        page.reload()
+        expect(position).to_have_text("1 of 7")
         page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()
-        expect(page).to_have_url(BASE + "/booking?mentor=mentor-hao&course=CS162")
-        print("ok  keep/skip by keyboard and drag, kept pile, back, booking handoff")
+        expect(page).to_have_url(
+            BASE + "/booking?mentor=mentor-hao&course=CS162&topic=AVL+rotations"
+        )
+        print(
+            "ok  connect/skip by keyboard and drag, requests pile, back, booking after accept"
+        )
 
         # 5. Paging: the deck fetches more mentors as the learner moves through it.
         page.goto(BASE + "/discover")
@@ -222,7 +239,7 @@ def main():
         expect(page).to_have_url(BASE + "/discover")
         page.goto(BASE + "/discover?goal=AVL")
         expect(
-            page.get_by_text("Only learner accounts can book sessions")
+            page.get_by_text("Only learner accounts can ask mentors to connect")
         ).to_be_visible()
         print("ok  sign-out works; mentor cannot book")
 

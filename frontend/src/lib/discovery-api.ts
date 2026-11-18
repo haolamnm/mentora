@@ -98,10 +98,12 @@ export async function searchMentors(query: DiscoveryQuery, offset = 0, limit = P
 export function bookingHref(mentor: MentorResult, query: DiscoveryQuery): string {
   const params = new URLSearchParams({ mentor: mentor.user_id });
   if (query.course.trim()) params.set("course", query.course.trim());
+  // The learner's own words become the suggested session topic on the booking screen.
+  if (query.goal.trim()) params.set("topic", query.goal.trim().slice(0, 160));
   return `/booking?${params}`;
 }
 
-export const levelText = (level: string) => level === "high_school" ? "High school" : level === "university" ? "University" : "Level not given";
+export const levelText = (level: string) => level === "high_school" ? "School" : level === "university" ? "University" : "Level not given";
 
 export function credentialText(status: string): string {
   switch (status) {

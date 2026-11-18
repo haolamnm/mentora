@@ -36,7 +36,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 | FG6 Revision assets | 5.6 | Notes-based summaries, study plan, quizzes and flashcards (UC-05) | Prototype; future increment |
 | FG7 Reviews and reputation | 5.7 | Clarity/patience/punctuality ratings, qualitative feedback and reputation (UC-08) | Prototype; reward values require a recorded decision |
 | FG8 Progress analytics | 5.8 | Study hours, completed sessions and learning-progress views (UC-09) | Prototype; future increment |
-| FG9 Course resources | 5.9 | Authorized upload, tagging, preview, download and moderation (UC-07, UC-11) | Prototype; future increment |
+| FG9 Course resources | 5.9 | Authorized upload, tagging, preview, download and moderation (UC-07, UC-11) | Implemented in PA4 (PR #85): `features/resources/*`, `009_resources.sql`, `/resources`, `/admin/resources`; local-disk storage is not production-durable |
 
 Admin verification/moderation are cross-cutting use cases within these nine groups, not a tenth independent group. Diagnostic intake and quiz generation are work packages within FG5/FG6. Documentation, testing and release are delivery work, not additional functional groups. This resolves the older nine-versus-ten count without deleting product capabilities.
 
