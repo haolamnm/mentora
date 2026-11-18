@@ -55,6 +55,8 @@ def main():
         # 2. Mentor sees the request with the learner's need and accepts.
         sign_in(page, "Hao Lam (demo)", "/connections")
         request = page.get_by_test_id("incoming-request")
+        badge = page.get_by_test_id("network-badge")
+        expect(badge).to_have_text("1")
         expect(request).to_contain_text("Anh Tri (demo)")
         expect(request).to_contain_text("AVL rotations")
         expect(request).to_contain_text("For CS162")
@@ -64,7 +66,9 @@ def main():
             "can now see your open times"
         )
         expect(page.get_by_test_id("connected-learner")).to_contain_text("Anh Tri")
-        print("ok  mentor accepts from /connections")
+        expect(badge).to_have_count(0)
+        page.screenshot(path=str(OUT / "network-mentor.png"), full_page=True)
+        print("ok  mentor accepts from My network; the navbar badge clears")
 
         # 3. Learner now sees Hao's open times and the booking form.
         sign_in(page, "Anh Tri (demo)", BOOKING)
@@ -75,6 +79,11 @@ def main():
         expect(page.get_by_test_id("my-request")).to_have_attribute(
             "data-state", "accepted"
         )
+        expect(page.get_by_test_id("suggested-mentor").first).to_be_visible()
+        page.screenshot(path=str(OUT / "network-learner.png"), full_page=True)
+        # The feed shows the same network: count on the me-card, connect in place.
+        page.goto(BASE + "/feed")
+        expect(page.get_by_test_id("feed-network")).to_contain_text("1 connection")
         print("ok  accepted learner can see times and book")
 
         # 4. A second learner is still gated; decline shows a clear state.

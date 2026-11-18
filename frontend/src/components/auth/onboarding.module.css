@@ -89,3 +89,9 @@
   .blank,.hello{display:none}
 }
 @media(max-width:480px){.steps li:not([aria-current="step"]){flex:0 0 auto;font-size:0;gap:0}.steps li:not([aria-current="step"]) span{font-size:12px}}
+
+/* Mentor step 4: grade evidence */
+.lead{margin:-6px 0 0;font-size:15px;line-height:1.55;color:var(--muted);max-width:60ch}
+.choiceSmall{padding:13px 16px 12px 46px}
+.choiceSmall::before{left:16px;top:15px}
+.choiceSmall strong{font-size:16px}

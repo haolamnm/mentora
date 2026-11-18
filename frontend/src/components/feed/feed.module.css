@@ -143,3 +143,16 @@
   .block{padding:16px}
   .statRow{grid-template-columns:repeat(2,1fr)}
 }
+
+/* Network: stats and faces on the me-card, connect pills in the side list */
+.netStats{display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-decoration:none;text-align:left}
+.netStats:hover{background:#F3F5FA}
+.netStats b{color:var(--pen);font-size:14px;margin-right:3px}
+.netFaces{list-style:none;display:flex;margin:0;padding:0 16px 12px}
+.netFaces li + li{margin-left:-8px}
+.netFaces img,.netFaces span{border:2px solid #fff}
+.miniConnect{margin-top:6px}
+.connectPill{font:inherit;font-size:13px;font-weight:700;color:var(--pen);background:#fff;border:1.5px solid var(--pen);border-radius:999px;padding:3px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+.connectPill:hover:not(:disabled){background:#EEF3FF}
+.connectPill:disabled{color:var(--muted);border-color:var(--rule);cursor:default}
+.miniConnect [role=alert]{display:block;font-size:12px;color:#B8322A}
