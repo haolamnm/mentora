@@ -6,6 +6,8 @@
  * revision sets. Learners see what is waiting for a review; mentors see their review
  * averages (GET /api/mentors/{id}/reputation). Not a measure of mastery.
  */
+import TrustLadder from "@/components/trust/TrustLadder";
+import { listMyCredentials } from "@/lib/credentials-api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -21,7 +23,7 @@ import {
 import { isUnauthenticated, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 import { sessionWhen } from "@/lib/use-study-session";
 
-type Data = { progress: ProgressSummary; past: Booking[]; bookings: Booking[]; toReview: EligibleReview[]; reputation: Reputation | null };
+type Data = { progress: ProgressSummary; past: Booking[]; bookings: Booking[]; toReview: EligibleReview[]; reputation: Reputation | null; credential: string };
 
 function ReputationCard({ rep }: { rep: Reputation }) {
   if (rep.review_count === 0) {
@@ -63,11 +65,12 @@ export default function ProgressPage() {
         if (needsOnboarding(session.user)) { router.replace("/onboarding?next=%2Fprogress"); return; }
         const me = session.user;
         const learner = me.role === "learner";
-        const [progress, bookings, toReview, reputation] = await Promise.all([
+        const [progress, bookings, toReview, reputation, credential] = await Promise.all([
           getProgress(),
           listBookings(),
           learner ? listEligibleReviews() : Promise.resolve([]),
           me.role === "mentor" ? getReputation(me.id) : Promise.resolve(null),
+          me.role === "mentor" ? listMyCredentials().then(c => c.credential_status).catch(() => "unverified") : Promise.resolve(""),
         ]);
         if (!alive) return;
         // /api/progress returns topics, not session ids: a confirmed booking whose topic is
@@ -75,7 +78,7 @@ export default function ProgressPage() {
         const done = new Set(progress.topics);
         const past = bookings.filter(b => b.status === "confirmed" && done.has(b.topic))
           .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-        setUser(me); setData({ progress, past, bookings, toReview, reputation }); setError("");
+        setUser(me); setData({ progress, past, bookings, toReview, reputation, credential }); setError("");
       } catch (e) {
         if (!alive) return;
         if (isUnauthenticated(e)) { router.replace(loginHref("/progress", "expired")); return; }
@@ -97,7 +100,7 @@ export default function ProgressPage() {
     );
   }
 
-  const { progress, past, bookings, toReview, reputation } = data;
+  const { progress, past, bookings, toReview, reputation, credential } = data;
   const mentor = user.role === "mentor";
   const empty = progress.completed_sessions === 0;
 
@@ -123,6 +126,8 @@ export default function ProgressPage() {
             <Link className={styles.primary} href={mentor ? "/learn" : "/discover"}>{mentor ? "Your sessions" : "Find a mentor"}</Link>
           </div>
         )}
+
+        {mentor && <div className={p.trust}><TrustLadder own credential_status={credential} review_count={reputation?.review_count} overall={reputation?.overall} /></div>}
 
         {mentor && reputation && (
           <section className={styles.group} aria-labelledby="rep-title">

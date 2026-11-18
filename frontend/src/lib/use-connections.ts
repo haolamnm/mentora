@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { listConnections, type Connection } from "./connection-api";
+import { CONNECTIONS_EVENT, listConnections, type Connection } from "./connection-api";
 
 /** The signed-in person's connections, re-read when another tab changes the sample store. */
 export function useConnections(meId: string | null | undefined) {
@@ -23,8 +23,10 @@ export function useConnections(meId: string | null | undefined) {
     // Async load; state is set after the request resolves, not synchronously in the effect.
     const first = setTimeout(() => void reload(), 0);
     const onStorage = (event: StorageEvent) => { if (event.key?.startsWith("mentora:sample-connections")) void reload(); };
+    const onChange = () => void reload();
     window.addEventListener("storage", onStorage);
-    return () => { clearTimeout(first); window.removeEventListener("storage", onStorage); };
+    window.addEventListener(CONNECTIONS_EVENT, onChange);
+    return () => { clearTimeout(first); window.removeEventListener("storage", onStorage); window.removeEventListener(CONNECTIONS_EVENT, onChange); };
   }, [reload]);
 
   return { items, setItems, sample, loaded, error, reload };
