@@ -16,6 +16,7 @@ never falls back to them.
 
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -106,6 +107,13 @@ def main():
             "AVL rotations"
         )
         expect(page.get_by_label("Course code")).to_have_value("CS162")
+        # Compare view is the default: every result side by side, best fit first.
+        tiles = page.get_by_test_id("mentor-tile")
+        expect(tiles).to_have_count(7)
+        expect(tiles.first).to_contain_text("Hao Lam (demo)")
+        expect(tiles.first).to_contain_text("#1")
+        page.screenshot(path=OUT / "s4-04-discover-compare.png", full_page=True)
+        page.get_by_role("button", name="One at a time").click()
         card = page.get_by_test_id("mentor-card")
         expect(card).to_contain_text("Hao Lam (demo)")
         fit = page.get_by_test_id("fit-reasons")
@@ -127,7 +135,17 @@ def main():
         expect(
             card.get_by_role("img", name="Hao Lam (demo), no photo yet")
         ).to_be_visible()
-        expect(card).to_contain_text("Grades not checked yet")
+        # The badge follows the stored credential status (other journeys may have
+        # approved one for this mentor on the same disposable database).
+        checked = page.request.get(BASE + "/api/mentors/mentor-hao").json()
+        status = checked.get("credential_status") or "unverified"
+        expect(card).to_contain_text(
+            "Grades checked by Mentora"
+            if status in ("verified", "approved")
+            else "Grades not checked yet"
+            if status == "unverified"
+            else re.compile("Grades")
+        )
         expect(card).to_contain_text("Third-year computer science student")
         expect(card.get_by_text("Sample", exact=True).first).to_be_visible()
         expect(page.get_by_test_id("track-record")).to_contain_text(
@@ -302,6 +320,22 @@ def main():
         op.route("**/api/me", me)
         op.route("**/api/auth/onboarding", onboarding)
         op.route("**/api/mentors/me/profile", profile)
+
+        def credential(route):
+            posted["credential"] = json.loads(route.request.post_data or "{}")
+            route.fulfill(
+                status=201,
+                json={
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "mentor_id": "u-new",
+                    **posted["credential"],
+                    "status": "pending",
+                    "submitted_at": "2026-11-17T00:00:00Z",
+                    "decision_reason": None,
+                },
+            )
+
+        op.route("**/api/mentors/me/credentials", credential)
         op.route(
             "**/api/mentors?*",
             lambda route: route.fulfill(
@@ -339,7 +373,7 @@ def main():
         op.get_by_role("button", name="Continue").click()
         # Step 3: what they can help with, in their own words; codes are optional.
         expect(step).to_have_attribute("data-step", "3")
-        op.get_by_role("button", name="Finish setup").click()
+        op.get_by_role("button", name="Save and continue").click()
         expect(
             op.get_by_text("Add at least one thing you can help with")
         ).to_be_visible()
@@ -354,8 +388,22 @@ def main():
         expect(preview).to_contain_text("IELTS speaking")
         expect(preview).to_contain_text("CS162")
         op.screenshot(path=OUT / "s4-03-onboarding-mentor.png")
-        op.get_by_role("button", name="Finish setup").click()
+        op.get_by_role("button", name="Save and continue").click()
+        # Step 4 (mentors only): grade evidence for the Mentora team, skippable.
+        expect(step).to_have_attribute("data-step", "4")
+        expect(op.get_by_test_id("verify-step")).to_be_visible()
+        expect(op.get_by_role("button", name="Back")).to_have_count(0)
+        op.get_by_role("button", name="Send for checking").click()
+        expect(op.get_by_text("Paste a link or describe your evidence")).to_be_visible()
+        op.get_by_text("Certificate", exact=True).click()
+        op.get_by_label("Link or description").fill("https://drive.example/ielts 7.5")
+        op.screenshot(path=OUT / "s4-03-onboarding-verify.png")
+        op.get_by_role("button", name="Send for checking").click()
         expect(op).to_have_url(BASE + "/discover")
+        assert posted["credential"] == {
+            "kind": "certificate",
+            "evidence": "https://drive.example/ielts 7.5",
+        }, posted
         assert posted["onboarding"] == {
             "role": "mentor",
             "school_level": "university",
@@ -392,6 +440,10 @@ def main():
         mp = mobile.new_page()
         mp.goto(BASE + "/login?next=%2Fdiscover%3Fgoal%3DAVL%2Brotations")
         sign_in(mp, "Minh Tran (demo)")
+        expect(mp.get_by_test_id("mentor-tile").first).to_contain_text("Hao Lam (demo)")
+        width = mp.evaluate("document.documentElement.scrollWidth")
+        assert width <= 390, f"horizontal overflow on mobile grid: {width}px"
+        mp.get_by_role("button", name="One at a time").click()
         expect(mp.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         width = mp.evaluate("document.documentElement.scrollWidth")
         assert width <= 390, f"horizontal overflow on mobile: {width}px"

@@ -16,13 +16,15 @@ type Props = {
   className?: string;
   /** Booking link to use once connected (keeps discovery context); defaults to the connection's. */
   bookHref?: string;
+  /** Short labels for tight spaces (side lists): Connect / Pending / Book. Full name stays in aria-label. */
+  short?: boolean;
 };
 
 /**
  * One place that decides what a learner can do with a mentor:
  * ask to connect → wait for the mentor → book once accepted.
  */
-export default function ConnectAction({ me, mentor, connection, sample, message, course, onChange, className, bookHref }: Props) {
+export default function ConnectAction({ me, mentor, connection, sample, message, course, onChange, className, bookHref, short = false }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = mentor.name.replace(/\s*\(.*\)$/, "").split(" ")[0];
@@ -35,15 +37,16 @@ export default function ConnectAction({ me, mentor, connection, sample, message,
   }
 
   if (connection?.status === "accepted") {
-    return <Link className={className} href={bookHref ?? bookingHrefFor(connection)} data-testid="connect-action" data-state="accepted">Book a time with {mentor.name}</Link>;
+    return <Link className={className} href={bookHref ?? bookingHrefFor(connection)} data-testid="connect-action" data-state="accepted" aria-label={`Book a time with ${mentor.name}`}>{short ? "Book" : `Book a time with ${mentor.name}`}</Link>;
   }
   if (connection?.status === "pending") {
-    return <button type="button" className={className} disabled data-testid="connect-action" data-state="pending">Request sent · waiting for {first}</button>;
+    return <button type="button" className={className} disabled data-testid="connect-action" data-state="pending" aria-label={`Request sent, waiting for ${first}`}>{short ? "Pending" : `Request sent · waiting for ${first}`}</button>;
   }
   return (
     <>
-      <button type="button" className={className} disabled={busy} onClick={() => void ask()} data-testid="connect-action" data-state={connection?.status ?? "none"}>
-        {connection?.status === "declined" ? `Ask ${first} again` : `Ask to connect with ${first}`}
+      <button type="button" className={className} disabled={busy} onClick={() => void ask()} data-testid="connect-action" data-state={connection?.status ?? "none"}
+        aria-label={connection?.status === "declined" ? `Ask ${first} again` : `Ask to connect with ${first}`}>
+        {short ? (connection?.status === "declined" ? "Ask again" : "+ Connect") : connection?.status === "declined" ? `Ask ${first} again` : `Ask to connect with ${first}`}
       </button>
       {error && <span role="alert">{error}</span>}
     </>

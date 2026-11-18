@@ -3,6 +3,7 @@
   --paper:#F7F9FC;--card:#FFFFFF;--ink:#18223B;--muted:#5B6680;--rule:#DCE2EE;--pen:#2346D5;--pen-dark:#1A35A6;--mark:#FFE45C;--danger:#B8322A;--ok:#1E6B45;
   background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55;min-height:calc(100vh - 64px)
 }
+.room{min-height:100vh}
 .room :is(button,a,textarea,summary,[tabindex]):focus-visible,.wrap :is(button,a,summary,input):focus-visible,.list :is(button,a):focus-visible{outline:3px solid var(--pen);outline-offset:2px}
 .muted{color:var(--muted)}
 .loading{max-width:1360px;margin:0 auto;padding:48px 32px;color:var(--muted)}
@@ -86,6 +87,21 @@
 .mathBlock{background:#FFF8D6;color:var(--ink);font:italic 15px "Times New Roman",Georgia,serif;text-align:center}
 .previewEmpty{color:var(--muted);margin:16px 0}
 
+/* Focus room: presence strip, expandable panes, partner marker */
+.presence{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:1360px;margin:0 auto;padding:10px 32px 0;font-size:14px;font-weight:600}
+.room .presence button{padding:5px 12px;font-size:13px}
+.room .presence button[aria-pressed="true"]{background:var(--pen);border-color:var(--pen);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:#C5CEDF;border:1.5px solid var(--ink);flex:none}
+.dot.here{background:#2FBF71}
+.presenceNote{font-size:12px;font-weight:500;color:var(--muted)}
+.paneTools{display:flex;align-items:center;gap:8px}
+.room .expand{padding:6px 12px;font-size:13px}
+.solo{grid-template-columns:minmax(0,1fr)}
+.solo .notes,.solo .previewBox{min-height:calc(100vh - 300px)}
+.partnerPane{border-color:var(--pen);box-shadow:4px 4px 0 #D9E1FB}
+.tag{display:inline-block;vertical-align:middle;margin-left:10px;font-size:12px;font-weight:700;color:#fff;background:var(--pen);border-radius:3px;padding:2px 8px;letter-spacing:0}
+.previewBox{max-height:calc(100vh - 260px);overflow:auto}
+
 /* Error page */
 .missing{max-width:640px;margin:64px auto;padding:28px;background:var(--card);border:1.5px solid var(--ink);border-radius:4px}
 .missing h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em}
@@ -94,7 +110,8 @@
   .panes{grid-template-columns:1fr}
   .bar{grid-template-columns:1fr;gap:8px;padding:12px 16px;position:static}
   .barActions{flex-wrap:wrap}
-  .messages,.brief,.panes,.syncNote{padding-left:16px;padding-right:16px}
+  .messages,.brief,.panes,.syncNote,.presence{padding-left:16px;padding-right:16px}
+  .paneHead{flex-wrap:wrap}
   .title h1{white-space:normal}
   .notes,.previewBox{min-height:300px}
 }

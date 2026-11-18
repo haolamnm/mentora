@@ -1,0 +1,27 @@
+/* Trust ladder: four rungs drawn as a stepped bar, current rung marked in highlighter yellow. */
+.ladder{background:#fff;border:1.5px solid #18223B;border-radius:4px;padding:18px 20px;color:#18223B}
+.ladder h2{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 0 14px}
+.ladder ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}
+.ladder li{position:relative;border:1.5px solid #C5CEDF;border-radius:3px;padding:10px 10px 9px;background:#F7F9FC;color:#5B6680;display:flex;flex-direction:column;gap:3px;min-height:76px}
+.ladder li:nth-child(2){min-height:88px}.ladder li:nth-child(3){min-height:100px}.ladder li:nth-child(4){min-height:112px}
+.ladder li strong{font-size:14px;line-height:1.2}
+.ladder li span{font-size:12px;line-height:1.35}
+.ladder li.done{border-color:#18223B;background:#EEF3FF;color:#18223B}
+.ladder li.current{background:#FFE45C;box-shadow:4px 4px 0 #2346D5}
+.next{margin:16px 0 0;font-size:14px;line-height:1.5}
+.next a{font-weight:700;color:#2346D5}
+.note{margin:14px 0 0;font-size:13px;color:#5B6680}
+
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border:1px solid #18223B;border-radius:4px;padding:3px 9px;background:#fff;color:#18223B}
+.badge[data-level="1"]{background:#EEF3FF}
+.badge[data-level="2"],.badge[data-level="3"]{background:#FFE45C}
+.pips{display:inline-flex;gap:2px;align-items:flex-end}
+.pips i{display:block;width:4px;border-radius:1px;background:#C5CEDF}
+.pips i:nth-child(1){height:6px}.pips i:nth-child(2){height:8px}.pips i:nth-child(3){height:10px}.pips i:nth-child(4){height:12px}
+.pips i.on{background:#18223B}
+
+@media(max-width:560px){
+  .ladder ol{grid-template-columns:1fr;gap:4px}
+  .ladder li,.ladder li:nth-child(n){min-height:0;flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px}
+  .ladder li span{text-align:right}
+}

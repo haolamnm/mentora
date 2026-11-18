@@ -57,6 +57,23 @@ flowchart LR
 
 No cloud deployment, free quota, production TLS setup or managed Supabase/Cloudflare service is verified. Lockfiles define dependencies; historical architecture versions and zero-cost claims are not current evidence.
 
+### 3.1 Exception: focus-room presence over Supabase Realtime
+Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
+
+```mermaid
+flowchart LR
+    browser["Browser: study room"] -.->|"WebSocket presence, channel focus:{workspace id}"| rt["Supabase Realtime (when configured)"]
+    browser -->|"Same-origin HTTP /api: notes, board, versions"| web["Next.js → FastAPI"]
+```
+
+The study room shows where the other participant is looking (pane, notes tab, scroll, away) and lets a person follow the other's view (`frontend/src/lib/focus-presence.ts`). This is the one place where the browser talks to a service other than the FastAPI server. Tri Le approved it on 2026-11-17, and it needs Hao Lam's review.
+
+- **Why it is acceptable.** Presence is throwaway UI state. Nothing is stored. Identity, authorization, notes, whiteboard and versions still go only through FastAPI. A wrong or forged presence message can change only what the other screen labels, never data.
+- **What is shared.** User id, first name, role, pane, layout, tab, scroll fraction and an away flag.
+- **Without Supabase config** (local development), a BroadcastChannel stands in, so presence works only between tabs of one browser. The UI says so.
+- **Open risk.** The channel is a public Realtime channel named by the workspace UUID. Anyone holding the anon key and that UUID could watch presence. Moving it to a private channel with Realtime Authorization (RLS on `realtime.messages`, membership from bookings) is a follow-up for the backend/infra owner.
+- **Not verified.** Realtime between two machines has not been tested. The browser test relays messages between two browser contexts in place of the server.
+
 ## 4. C4 Level 3: actual components
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 feature-package restructure).
 

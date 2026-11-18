@@ -227,7 +227,7 @@ export default function ResourcesPage() {
               Mentors upload; anyone signed in can download.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             {user?.role === "admin" && (
               <Link
                 href="/admin"
@@ -236,7 +236,7 @@ export default function ResourcesPage() {
                 Administrator
               </Link>
             )}
-            <label className="text-sm font-semibold">
+            <label className="text-sm font-semibold min-w-0 max-w-full">
               <span className="sr-only">Filter by course</span>
               <select
                 aria-label="Filter by course"
@@ -245,7 +245,7 @@ export default function ResourcesPage() {
                   setFilter(event.target.value);
                   void reload(event.target.value);
                 }}
-                className={`px-3 py-2 rounded-[5px] border-[1.5px] border-[#18223B] bg-white ${focus}`}
+                className={`max-w-full px-3 py-2 rounded-[5px] border-[1.5px] border-[#18223B] bg-white ${focus}`}
               >
                 <option value="">All courses</option>
                 {courses.map((course) => (

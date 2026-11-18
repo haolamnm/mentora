@@ -2,23 +2,22 @@
 
 /**
  * FG9 / UC-07 / UC-11 administrator screens (S4-34, SCRUM-86):
- * credential review, reported-resource moderation and course-catalogue editing.
+ * reported-resource moderation and course-catalogue editing. Credential review is on
+ * /admin; AdminNav switches between them (one queue, not two).
  * The API refuses every action for a non-administrator even if this page is bypassed.
  */
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
+import AdminNav from "@/components/admin/AdminNav";
 import { grotesk } from "@/lib/fonts";
 import {
   createCourse,
-  decideCredential,
   listCourses,
-  listCredentials,
   listReports,
   listResources,
   moderateResource,
   updateCourse,
   type Course,
-  type Credential,
   type ModerationAction,
   type Report,
   type Resource,
@@ -32,7 +31,7 @@ import {
   type SessionUser,
 } from "@/lib/session";
 
-type Tab = "credentials" | "reports" | "catalogue";
+type Tab = "reports" | "catalogue";
 
 const focus =
   "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2346D5]";
@@ -52,16 +51,20 @@ const STATUS_LABEL: Record<Resource["status"], string> = {
   removed: "Removed",
 };
 
-export default function AdminPage() {
+export default function AdminResourcesPage() {
+  return <Suspense fallback={null}><AdminResources /></Suspense>;
+}
+
+function AdminResources() {
   const router = useRouter();
+  const params = useSearchParams();
+  const tab: Tab = params.get("tab") === "catalogue" ? "catalogue" : "reports";
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [tab, setTab] = useState<Tab>("credentials");
 
-  const [credentials, setCredentials] = useState<Credential[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -71,13 +74,11 @@ export default function AdminPage() {
   const [editing, setEditing] = useState("");
 
   const loadAll = useCallback(async () => {
-    const [queue, openReports, files, catalogue] = await Promise.all([
-      listCredentials("pending"),
+    const [openReports, files, catalogue] = await Promise.all([
       listReports("open"),
       listResources(),
       listCourses(),
     ]);
-    setCredentials(queue.items);
     setReports(openReports.items);
     setResources(files.items);
     setCourses(catalogue.items);
@@ -90,11 +91,11 @@ export default function AdminPage() {
         const session = await loadSession();
         if (!alive) return;
         if (!session.user) {
-          router.replace(loginHref("/admin", session.expired ? "expired" : "signin"));
+          router.replace(loginHref("/admin/resources", session.expired ? "expired" : "signin"));
           return;
         }
         if (needsOnboarding(session.user)) {
-          router.replace(`/onboarding?next=${encodeURIComponent("/admin")}`);
+          router.replace(`/onboarding?next=${encodeURIComponent("/admin/resources")}`);
           return;
         }
         setUser(session.user);
@@ -102,7 +103,7 @@ export default function AdminPage() {
       } catch (reason) {
         if (!alive) return;
         if (isUnauthenticated(reason)) {
-          router.replace(loginHref("/admin", isExpired(reason) ? "expired" : "signin"));
+          router.replace(loginHref("/admin/resources", isExpired(reason) ? "expired" : "signin"));
           return;
         }
         setError((reason as Error).message);
@@ -134,18 +135,6 @@ export default function AdminPage() {
     } finally {
       setBusy(false);
     }
-  }
-
-  async function decide(credential: Credential, outcome: "approved" | "rejected") {
-    const reason = reasonFor(credential.id);
-    if (reason.length < 3) return;
-    await run(
-      async () => {
-        await decideCredential(credential.id, outcome, reason);
-        setReasons((previous) => ({ ...previous, [credential.id]: "" }));
-      },
-      `Credential ${outcome}.`,
-    );
   }
 
   async function moderate(
@@ -215,7 +204,7 @@ export default function AdminPage() {
       <div className={`${grotesk.className} max-w-[720px] mx-auto px-4 py-12`}>
         <h1 className="text-2xl font-extrabold">Administrator only</h1>
         <p className="text-sm text-[#5B6680] mt-2">
-          This page reviews credentials and moderates course resources. Your
+          This page moderates course resources and edits the course catalogue. Your
           account does not have the administrator role, and the server would
           refuse these actions regardless of what the browser shows.
         </p>
@@ -229,21 +218,12 @@ export default function AdminPage() {
   }
 
   const openReportCount = reports.length;
-  const pendingCredentials = credentials.length;
   const editingCourse = courses.find((course) => course.code === editing);
 
   return (
     <div className={`${grotesk.className} min-h-screen bg-[#F7F8FB] text-[#18223B]`}>
       <div className="max-w-[1060px] mx-auto px-4 sm:px-8 py-8">
-        <header className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">
-            Administration
-          </h1>
-          <p className="text-sm text-[#5B6680] mt-1">
-            Signed in as <strong>{user.name}</strong>. Every decision is recorded
-            with your account and a reason.
-          </p>
-        </header>
+        <AdminNav current={tab} userName={user.name} counts={{ reports: openReportCount, catalogue: courses.length }} />
 
         <div aria-live="polite" className="space-y-2 mb-4">
           {error && (
@@ -257,95 +237,6 @@ export default function AdminPage() {
             </p>
           )}
         </div>
-
-        <div role="tablist" aria-label="Administration sections" className="flex flex-wrap gap-2 mb-6">
-          {(
-            [
-              ["credentials", `Credentials (${pendingCredentials})`],
-              ["reports", `Reports & resources (${openReportCount})`],
-              ["catalogue", `Catalogue (${courses.length})`],
-            ] as [Tab, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              role="tab"
-              aria-selected={tab === value}
-              onClick={() => setTab(value)}
-              className={`px-4 py-2 text-sm font-semibold rounded-[5px] border-[1.5px] ${
-                tab === value
-                  ? "bg-[#18223B] text-white border-[#18223B]"
-                  : "bg-white border-[#D7DCE7] hover:bg-[#EEF1F7]"
-              } ${focus}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {tab === "credentials" && (
-          <section aria-label="Pending credential claims">
-            {credentials.length === 0 ? (
-              <p className="text-sm text-[#5B6680]">No pending credential claims.</p>
-            ) : (
-              <ul className="space-y-3">
-                {credentials.map((credential) => (
-                  <li
-                    key={credential.id}
-                    data-testid="credential-row"
-                    className="rounded-[8px] border-[1.5px] border-[#D7DCE7] bg-white p-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-bold">{credential.mentor_name}</h2>
-                        <p className="text-sm text-[#5B6680]">
-                          {credential.kind} · submitted {date(credential.submitted_at)}
-                        </p>
-                        {credential.mentor_email && (
-                          <p className="text-xs text-[#7A8397]">{credential.mentor_email}</p>
-                        )}
-                      </div>
-                      <span className="px-2 py-0.5 rounded-[4px] bg-[#FFF6E5] text-xs font-bold">
-                        {credential.status}
-                      </span>
-                    </div>
-                    <p className="mt-3 rounded-[5px] bg-[#F7F8FB] border border-[#E7EAF1] px-3 py-2 text-sm">
-                      {credential.evidence}
-                    </p>
-                    <label htmlFor={`credential-reason-${credential.id}`} className="block text-sm font-semibold mt-3 mb-1">
-                      Review note
-                    </label>
-                    <textarea
-                      id={`credential-reason-${credential.id}`}
-                      rows={2}
-                      value={reasons[credential.id] ?? ""}
-                      onChange={(event) => setReason(credential.id, event.target.value)}
-                      className={`w-full rounded-[5px] border-[1.5px] border-[#C6CDDB] px-3 py-2 text-sm ${focus}`}
-                      placeholder="What did you check?"
-                    />
-                    <div className="flex gap-2 mt-2">
-                      <button
-                        type="button"
-                        disabled={busy || reasonFor(credential.id).length < 3}
-                        onClick={() => void decide(credential, "approved")}
-                        className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] bg-[#067647] text-white disabled:opacity-50 ${focus}`}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || reasonFor(credential.id).length < 3}
-                        onClick={() => void decide(credential, "rejected")}
-                        className={`px-3 py-1.5 text-sm font-semibold rounded-[5px] border-[1.5px] border-[#B42318] text-[#B42318] disabled:opacity-50 ${focus}`}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
 
         {tab === "reports" && (
           <div className="space-y-8">

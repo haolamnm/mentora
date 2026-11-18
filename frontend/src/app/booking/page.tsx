@@ -11,9 +11,10 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
+import WeekGrid from "@/components/booking/WeekGrid";
 import {
   DURATIONS, HOLD_MINUTES, calendarHref, cancelBooking, confirmBooking, holdSlot, listBookings, listSlots,
-  minutesOf, offsetFromHold, publishSlot, serverClockOffset, type Booking, type Slot,
+  offsetFromHold, publishSlot, serverClockOffset, type Booking, type Slot,
 } from "@/lib/booking-api";
 import { acceptedMentorIds, connectionWith } from "@/lib/connection-api";
 import { EMPTY_QUERY, credentialText, queryToParams } from "@/lib/discovery-api";
@@ -29,7 +30,6 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long",
 const shortDay = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", ...VN }).format(new Date(iso));
 const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", ...VN }).format(new Date(iso));
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-const STATE_TEXT = { available: "Open", held_by_you: "Held for you", held: "Someone is booking this", booked: "Booked" } as const;
 
 type Context = { mentorId: string; topic: string; course: string };
 type MentorStatus = "none" | "loading" | "found" | "missing";
@@ -57,6 +57,7 @@ export default function BookingPage() {
   const [startsAt, setStartsAt] = useState("");
   const [duration, setDuration] = useState<number>(60);
   const [cancelId, setCancelId] = useState("");
+  const [focusAt, setFocusAt] = useState("");
   const connections = useConnections(user?.id);
 
   const signIn = useCallback((expired: boolean) => {
@@ -150,10 +151,27 @@ export default function BookingPage() {
 
   function publish(event: FormEvent) {
     event.preventDefault();
+    const iso = new Date(`${startsAt}+07:00`).toISOString();
     return run(async () => {
-      await publishSlot(new Date(`${startsAt}+07:00`).toISOString(), duration);
-      setStartsAt(""); await refresh();
+      await publishSlot(iso, duration);
+      setStartsAt(""); setFocusAt(iso); await refresh();
       setNotice(`Published a ${duration}-minute session. Learners can book it now.`);
+    });
+  }
+
+  /** Painted on the week grid: one POST /slots per session, stopping at the first refusal. */
+  function publishPainted(starts: string[], minutes: number, label: string) {
+    return run(async () => {
+      let made = 0;
+      try {
+        for (const iso of starts) { await publishSlot(iso, minutes); made += 1; }
+      } finally {
+        setFocusAt(starts[0]);
+        if (made < starts.length) await refresh().catch(() => undefined);
+      }
+      await refresh();
+      setNotice(made === 1 ? `Published a ${minutes}-minute session (${label}). Learners you accepted can book it now.`
+        : `Published ${made} sessions of ${minutes} minutes (${label}). Learners you accepted can book them now.`);
     });
   }
 
@@ -168,11 +186,6 @@ export default function BookingPage() {
     (!gated || allowed.has(s.mentor_id) || s.state === "held_by_you") && (!focused || s.mentor_id === context.mentorId),
   ), [slots, focused, context.mentorId, gated, allowed]);
   const openCount = visible.filter(s => s.state === "available" || s.state === "held_by_you").length;
-  const groups = useMemo(() => {
-    const map = new Map<string, Slot[]>();
-    for (const slot of visible) map.set(day(slot.starts_at), [...(map.get(day(slot.starts_at)) ?? []), slot]);
-    return [...map.entries()];
-  }, [visible]);
 
   if (loading || (user?.role === "learner" && !connections.loaded)) return <div className={`${styles.page} ${grotesk.className}`}><div className={styles.empty} aria-busy="true">Loading open times…</div></div>;
   if (!user) return <div className={`${styles.page} ${grotesk.className}`}>{error && <div role="alert" className={styles.error}>{error} <button onClick={() => location.reload()}>Try again</button></div>}</div>;
@@ -191,8 +204,10 @@ export default function BookingPage() {
     <div className={`${styles.page} ${grotesk.className}`}>
       <header className={styles.heading}>
         <div>
-          <h1>{mentor && !connected ? `Connect with ${firstName}` : mentor ? `Book a session with ${firstName}` : "Book a session with a mentor"}</h1>
-          <p className={styles.subtitle}>Once a mentor accepts you, pick one of their open times, say what you are stuck on, and the session is saved for both of you. All times are Vietnam time (UTC+7).</p>
+          <h1>{user.role === "mentor" ? "Your open times" : mentor && !connected ? `Connect with ${firstName}` : mentor ? `Book a session with ${firstName}` : "Book a session with a mentor"}</h1>
+          <p className={styles.subtitle}>{user.role === "mentor"
+            ? "Paint when you are free on the week grid. Learners you accepted can hold and book those times. All times are Vietnam time (UTC+7)."
+            : "Once a mentor accepts you, pick one of their open times, say what you are stuck on, and the session is saved for both of you. All times are Vietnam time (UTC+7)."}</p>
         </div>
       </header>
 
@@ -253,7 +268,7 @@ export default function BookingPage() {
         </section>
       )}
 
-      {!(focused && !connected) && <div className={styles.columns}>
+      {!(focused && !connected) && <div className={`${styles.columns} ${isLearner ? "" : styles.single}`}>
         <section className={styles.availability} aria-labelledby="availability-title">
           <div className={styles.sectionhead}>
             <h2 id="availability-title">Mentor availability</h2>
@@ -272,7 +287,7 @@ export default function BookingPage() {
               <p>Find a mentor who fits what you need and ask to connect. Their open times appear here once they accept.</p>
               <div className={styles.emptyActions}><Link className={styles.secondary} href={backToDiscover}>Find a mentor</Link></div>
             </div>
-          ) : visible.length === 0 || (focused && openCount === 0) ? (
+          ) : isLearner && (visible.length === 0 || (focused && openCount === 0)) ? (
             <div className={styles.empty} data-testid="no-open-times">
               <strong>{focused ? `${firstName} has no open times right now.` : "No open times right now."}</strong>
               <p>{focused ? "Mentors publish new hours often. You can check back later or see who else can help." : "Mentors have not published new hours yet."}</p>
@@ -281,31 +296,16 @@ export default function BookingPage() {
                 <Link className={styles.secondary} href={backToDiscover}>Find another mentor</Link>
               </div>
             </div>
-          ) : groups.map(([label, items]) => (
-            <div key={label} className={styles.dayGroup}>
-              <h3>{label}</h3>
-              <div className={styles.slots}>
-                {items.map(s => {
-                  const taken = s.state === "booked" || s.state === "held";
-                  return (
-                    <button key={s.id} data-testid="slot" data-state={s.state} aria-pressed={selected === s.id}
-                      aria-label={`${shortDay(s.starts_at)}, ${time(s.starts_at)}, ${minutesOf(s)} minutes, ${STATE_TEXT[s.state]}`}
-                      disabled={pending || !isLearner || taken}
-                      onClick={() => void choose(s)} className={`${styles.slot} ${selected === s.id ? styles.selected : ""}`}>
-                      <strong>{time(s.starts_at)} – {time(s.ends_at)}</strong>
-                      <span>{minutesOf(s)} min{!focused ? ` · ${s.mentor_name}` : ""}</span>
-                      <small className={taken ? styles.takenText : undefined}>{STATE_TEXT[s.state]}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          ) : (
+            <WeekGrid slots={visible} bookings={upcoming} selectedId={selected} mode={isLearner ? "learner" : "mentor"} disabled={pending}
+              showMentor={!focused} now={tick} focus={focusAt} onPick={slot => void choose(slot)} onPublish={(a, m, l) => void publishPainted(a, m, l)} />
+          )}
           <p className={styles.footnote}>A hold keeps a time for you for {HOLD_MINUTES} minutes, timed by the server. Times refresh every 10 seconds, and the server checks again when you confirm, so two learners can never book the same time.</p>
 
           {user.role === "mentor" && (
             <form onSubmit={e => void publish(e)} className={styles.mentorform}>
               <h3>Publish availability</h3>
+              <p className={styles.description}>Or type a start time instead of painting.</p>
               <div className={styles.publishRow}>
                 <div><label htmlFor="starts-at">Start (Vietnam time)</label><input id="starts-at" type="datetime-local" required value={startsAt} onChange={e => setStartsAt(e.target.value)} /></div>
                 <div><label htmlFor="duration">Length</label><select id="duration" value={duration} onChange={e => setDuration(Number(e.target.value))}>{DURATIONS.map(m => <option key={m} value={m}>{m} minutes</option>)}</select></div>
@@ -316,7 +316,7 @@ export default function BookingPage() {
           )}
         </section>
 
-        <section className={styles.brief} aria-labelledby="brief-title">
+        {isLearner && <section className={styles.brief} aria-labelledby="brief-title">
           <h2 id="brief-title">What do you want to work on?</h2>
           {isLearner ? (
             <form onSubmit={e => void confirm(e)}>
@@ -339,9 +339,9 @@ export default function BookingPage() {
               <p className={styles.footnote}>Free peer session, no payment. After you confirm you get a private study workspace and a calendar file. No meeting link or email is sent.</p>
             </form>
           ) : (
-            <div className={styles.summary}><strong>Only learner accounts can book</strong><span>{user.role === "mentor" ? "Publish your open hours on the left. Sessions learners book with you appear below." : "Sign in with a learner account to book."}</span></div>
+            <div className={styles.summary}><strong>Only learner accounts can book</strong><span>Sign in with a learner account to book.</span></div>
           )}
-        </section>
+        </section>}
       </div>}
 
       <section className={styles.bookings} aria-labelledby="bookings-title">

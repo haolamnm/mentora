@@ -6,7 +6,7 @@
  * mentor lists what they can help with as free tags. Course codes are optional: tags that
  * look like a code (CS162, MTH 251, CSC13002) go to `courses`, everything else to `subjects`.
  */
-export type OnboardingErrors = Partial<Record<"role" | "display_name" | "help" | "bio" | "need", string>>;
+export type OnboardingErrors = Partial<Record<"role" | "display_name" | "help" | "bio" | "need" | "evidence", string>>;
 
 export const NAME_LIMIT = 80;
 export const TAG_LIMIT = 20;
