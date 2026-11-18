@@ -49,7 +49,7 @@ export default function NeedCard({ initial, busy, onSearch }: Props) {
           <label><span>Level</span>
             <select name="level" value={query.level} onChange={e => set("level")(e.target.value)}>
               <option value="">Any level</option>
-              <option value="high_school">High school</option>
+              <option value="high_school">School</option>
               <option value="university">University</option>
             </select>
           </label>

@@ -8,6 +8,7 @@
  * Missing S4-05 endpoints (404) are reported as "not available yet", never faked.
  */
 import { ApiError, api } from "./api";
+import { getSupabase } from "./supabase";
 
 export type Role = "learner" | "mentor" | "admin";
 export type SelfServiceRole = Exclude<Role, "admin">;
@@ -27,6 +28,8 @@ export type AuthConfig = {
   google_enabled: boolean;
   demo_enabled: boolean;
   dispute_url: string | null;
+  /** True only when the Supabase project has the Google provider enabled. */
+  supabase_google_enabled?: boolean;
   /** False when the backend has no /api/auth/config yet (S4-05 not merged). */
   auth_service: boolean;
 };
@@ -35,9 +38,12 @@ export type DemoAccount = { id: string; name: string; role: Role };
 
 export type OnboardingInput = {
   role: SelfServiceRole;
-  school_level: SchoolLevel;
+  /** Optional: the server accepts null for people who are not in school. */
+  school_level: SchoolLevel | null;
   display_name: string;
   next?: string;
+  /** Google sign-up ticket from the callback; absent for a pending session. */
+  ticket?: string;
 };
 
 export type MentorProfileInput = {
@@ -102,7 +108,7 @@ export async function getAuthConfig(): Promise<AuthConfig> {
     if (!(error instanceof ApiError) || error.status !== 404) throw error;
     // S4-05 not deployed: fall back to the PA3 demo switch only.
     const demo = await getDemoAccounts();
-    return { google_enabled: false, demo_enabled: demo.length > 0, dispute_url: null, auth_service: false };
+    return { google_enabled: false, demo_enabled: demo.length > 0, dispute_url: null, supabase_google_enabled: false, auth_service: false };
   }
 }
 
@@ -126,12 +132,18 @@ export async function demoLogin(id: string): Promise<SessionUser> {
 }
 
 export async function signOut(): Promise<void> {
+  const supabase = getSupabase();
+  if (supabase) await supabase.auth.signOut();
   await api("/logout", "POST", {});
 }
 
 export async function completeOnboarding(input: OnboardingInput): Promise<{ user: SessionUser; redirect_to: string }> {
   try {
-    return await api("/auth/onboarding", "POST", input);
+    const result = await api<SessionUser | { user: SessionUser; redirect_to?: string }>("/auth/onboarding", "POST", input);
+    if ("user" in result) {
+      return { user: result.user, redirect_to: result.redirect_to ?? input.next ?? homeFor(result.user) };
+    }
+    return { user: result, redirect_to: input.next ?? homeFor(result) };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       throw new ApiError("Account onboarding is not available on this server yet (pending the authentication service, S4-05).", 404, "onboarding_unavailable");

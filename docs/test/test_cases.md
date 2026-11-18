@@ -194,3 +194,23 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | Reviews | REV-001 to REV-005 | Project plan 1.5.6 |
 | AI guardrails | AI-001 to AI-013 | MNT-109, Project plan 1.5.5 |
 
+
+## 6. Sprint 4 executable acceptance trace
+Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+
+Sprint 4 replaces the broad legacy case list above with an executable trace across the nine vision functional groups and eleven use cases. The authoritative scenario list, status truth, owners and evidence paths are in [`acceptance-matrix.md`](acceptance-matrix.md); account and data fixtures are in [`fixtures.md`](fixtures.md).
+
+The legacy IDs above remain historical PA1/PA2 material. They are not proof that the current application implements them, and HW/REM/SCH are outside the current eleven-use-case vision scope. Use the `ACC-*` scenarios for Sprint 4 acceptance.
+
+| Legacy area | Sprint 4 scenarios | Executable seam |
+|---|---|---|
+| AUTH-001 to AUTH-010 | ACC-01, ACC-06, ACC-10, ACC-11 | `backend/tests/test_booking.py`, `test_auth_booking_regression.py`, `test_access_boundaries.py` |
+| DISC-001 to DISC-009 | ACC-02, ACC-06 | `backend/tests/test_learning.py`, `browser_learning.py` |
+| ADM-001 to ADM-005 | ACC-10, ACC-11 | `test_access_boundaries.py`, `browser_full_app.py` (blocked) |
+| BOOK-001 to BOOK-010 | ACC-03 | `backend/tests/test_booking.py`, `browser_booking.py`, `browser_discovery_booking.py` |
+| MAT-001 to MAT-005 | ACC-04, ACC-07 | `test_learning.py`, `test_resources.py` (blocked) |
+| REV-001 to REV-005 | ACC-08 | `browser_full_app.py` (blocked) |
+| AI-001 to AI-013 | ACC-05 | `test_learning.py`, `test_ai_failure_paths.py` |
+| HW/REM/SCH | Not mapped | Outside the current UC-01–UC-11 acceptance scope; retained as historical cases |
+
+Execution rule: update a scenario only after running it against the intended seam. A blocked or unrun scenario stays visible in the matrix and in the test report; it is not counted as passed.

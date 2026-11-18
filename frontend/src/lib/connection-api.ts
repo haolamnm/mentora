@@ -1,5 +1,5 @@
 /**
- * Mentor connections (specs/007-mentor-connections, contract: contracts/connections-api.md).
+ * Mentor connections (specs/008-mentor-connections, contract: contracts/connections-api.md).
  *
  * A learner asks to connect (a right swipe in discovery). Only after the mentor accepts
  * can the learner see that mentor's open times and book. Tri's lane is UI only: while

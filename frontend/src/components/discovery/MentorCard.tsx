@@ -11,7 +11,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 
 function Verification({ status }: { status: string }) {
-  if (status === "approved") return <span className={`${styles.badge} ${styles.verified}`}>✓ Grades checked by Mentora</span>;
+  // The credential view derives "verified"; "approved" is the per-claim status.
+  if (status === "verified" || status === "approved") return <span className={`${styles.badge} ${styles.verified}`}>✓ Grades checked by Mentora</span>;
   if (status === "pending") return <span className={styles.badge}>Grade check in progress</span>;
   return <span className={styles.badge}>Grades not checked yet</span>;
 }

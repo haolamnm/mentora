@@ -5,14 +5,17 @@
  * Google sign-in is offered only when the server reports it is configured (S4-05).
  * PA3 synthetic demo accounts are listed only when the server runs in explicit demo mode.
  */
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import MeowtorScene from "@/components/auth/MeowtorScene";
 import { useCallback, useEffect, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
 import { grotesk } from "@/lib/fonts";
 import {
-  LOGIN_ERRORS, demoLogin, getAuthConfig, getDemoAccounts, googleStartHref, homeFor, loadSession,
+  LOGIN_ERRORS, demoLogin, getAuthConfig, getDemoAccounts, homeFor, loadSession,
   needsOnboarding, safeNext, type AuthConfig, type DemoAccount, type SessionUser,
 } from "@/lib/session";
+import { getSupabase } from "@/lib/supabase";
 
 const DESTINATIONS: Record<string, string> = { "/discover": "mentor search", "/booking": "your sessions", "/learn": "the study room" };
 
@@ -36,6 +39,11 @@ export default function LoginPage() {
     const params = new URLSearchParams(location.search);
     const target = safeNext(params.get("next"));
     const code = params.get("error");
+    const ticket = params.get("ticket");
+    if (ticket) {
+      router.replace(`/onboarding?${new URLSearchParams({ ticket, next: target })}`);
+      return;
+    }
     try {
       const session = await loadSession();
       setNext(target);
@@ -49,7 +57,7 @@ export default function LoginPage() {
       setNext(target);
       setLoadError((error as Error).message);
     }
-  }, [proceed]);
+  }, [proceed, router]);
 
   useEffect(() => {
     // Defer to a microtask so state updates happen after the session request, not during the effect.
@@ -71,26 +79,52 @@ export default function LoginPage() {
     }
   }
 
+  async function chooseGoogle() {
+    const supabase = getSupabase();
+    const fallback = () => {
+      // API redirect (not a Next.js page): a full navigation is required.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/api/auth/google/start?next=${encodeURIComponent(next)}`);
+    };
+    if (!supabase || config?.supabase_google_enabled !== true) {
+      fallback();
+      return;
+    }
+    setPending("google"); setActionError("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    if (error) {
+      // Until the Supabase project enables the Google provider, keep the
+      // backend-owned OAuth flow available as a migration fallback.
+      if (/provider.*not enabled|not enabled/i.test(error.message)) {
+        fallback();
+        return;
+      }
+      setActionError(error.message);
+      setPending(null);
+    }
+  }
+
   const noMethod = config && !config.google_enabled && accounts.length === 0;
 
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.grid}>
         <section>
-          <h1>Learn from a student who just passed the course</h1>
-          <p className={styles.lead}>Find a peer mentor, book an hour together and keep the notes you write. Any Google account works.</p>
-          <div className={styles.stack} aria-hidden="true">
-            <div className={`${styles.flash} ${styles.back}`} />
-            <div className={`${styles.flash} ${styles.front}`}>
-              <span className={styles.flashTab}>CS162</span>
-              <p className={styles.flashQ}>When does an AVL tree need a rotation?</p>
-              <p className={styles.flashA}>When a node&apos;s <mark>balance factor</mark> leaves −1, 0 or 1 after an insert.</p>
-            </div>
-          </div>
+          <h1>Say what you&rsquo;re stuck on. Meet someone who&rsquo;s been there.</h1>
+          <p className={styles.lead}>Describe what you need in your own words. Mentora finds a peer who has learned it, shows how their grades were checked, and gives you a quiet room to study together.</p>
+          <MeowtorScene />
         </section>
 
         <section className={styles.card} aria-labelledby="signin-title">
-          <h2 id="signin-title">Sign in</h2>
+          <div className={styles.signinHead}>
+            <Image src="/meowtor-avatar.svg" alt="" width={44} height={44} />
+            <h2 id="signin-title">Sign in to Mentora</h2>
+          </div>
           <p className={styles.cardIntro}>{DESTINATIONS[next.split("?")[0]] ? `After signing in you will go to ${DESTINATIONS[next.split("?")[0]]}.` : "After signing in you will go back to the page you opened."}</p>
 
           <div aria-live="polite">
@@ -114,9 +148,14 @@ export default function LoginPage() {
           ) : (
             <div className={styles.stackList}>
               {config.google_enabled ? (
-                <a className={`${styles.button} ${styles.primary}`} href={googleStartHref(next)} aria-disabled={!!pending}>
-                  Continue with Google
-                </a>
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.primary}`}
+                  onClick={() => void chooseGoogle()}
+                  disabled={!!pending}
+                >
+                  {pending === "google" ? "Opening Google…" : "Continue with Google"}
+                </button>
               ) : (
                 <p className={styles.info} data-testid="google-unavailable">
                   Google sign-in is not set up on this server yet.{config.auth_service ? "" : " It arrives with the authentication service (S4-05)."}

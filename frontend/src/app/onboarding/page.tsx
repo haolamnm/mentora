@@ -1,42 +1,122 @@
 "use client";
 
 /**
- * UC-01 first-sign-in onboarding (S4-03, SCRUM-55).
- * Shown only to accounts the server marks `status: "pending"`. Learner or mentor only:
- * admin is never offered and the server rejects it independently (422).
+ * UC-01 first-sign-in onboarding (S4-03, SCRUM-55), need-first.
+ *
+ * Three short steps instead of one long form: why you are here, what to call you, and
+ * then in your own words what you need (learner) or what you can help with (mentor).
+ * The card on the left is the one other people will see and fills in as you type.
+ * Learner or mentor only: admin is never offered and the server rejects it (422).
+ * Course codes are optional everywhere; the learner's need is carried into /discover.
  */
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import styles from "@/components/auth/auth.module.css";
+import o from "@/components/auth/onboarding.module.css";
 import { grotesk } from "@/lib/fonts";
 import { ApiError } from "@/lib/learning-api";
 import {
+  addTags, BIO_LIMIT, learnerDestination, NAME_LIMIT, NEED_LIMIT, splitHelpTags,
+  validateMentor, validateNeed, validateWho, type OnboardingErrors as Errors,
+} from "@/lib/onboarding";
+import {
   completeOnboarding, homeFor, isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding,
-  parseTags, safeNext, saveMentorProfile, type SchoolLevel, type SelfServiceRole, type SessionUser,
+  safeNext, saveMentorProfile, type SchoolLevel, type SelfServiceRole, type SessionUser,
 } from "@/lib/session";
-import { validateOnboarding, type OnboardingErrors as Errors } from "@/lib/onboarding";
+
+type Step = 1 | 2 | 3;
+type Level = SchoolLevel | "none" | "";
+const LEVELS: { value: Level; label: string }[] = [
+  { value: "high_school", label: "School" },
+  { value: "university", label: "University" },
+  { value: "none", label: "Not in school right now" },
+];
+const NEED_EXAMPLES = ["AVL tree rotations before my exam", "Speaking practice for IELTS", "Getting started with React"];
+const HELP_EXAMPLES = ["AVL trees", "CS162", "IELTS speaking", "Calculus", "React"];
+const STEP_NAMES = ["Why you're here", "Your name", "In your words"];
+function Initials({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const text = ((words[0]?.[0] ?? "") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase() || "?";
+  return <span className={o.initials} aria-hidden="true">{text}</span>;
+}
+const levelText = (level: Level) => LEVELS.find(l => l.value === level && level !== "none")?.label ?? "";
+
+function Preview({ role, name, level, need, course, help, bio, publish }: {
+  role: SelfServiceRole | ""; name: string; level: Level; need: string; course: string; help: string[]; bio: string; publish: boolean;
+}) {
+  const shown = name.trim() || "Your name";
+  if (!role) {
+    return (
+      <div className={`${o.preview} ${o.blank}`} data-testid="onboarding-preview" data-kind="blank">
+        <span className={o.tab}>Your card</span>
+        <p>Answer three short questions. This card fills in as you go, and it&rsquo;s what other people on Mentora will see.</p>
+      </div>
+    );
+  }
+  if (role === "learner") {
+    return (
+      <div className={o.preview} data-testid="onboarding-preview" data-kind="learner">
+        <span className={o.tab}>Looking for help</span>
+        <div className={o.who}>
+          <Initials name={name} />
+          <div><strong>{shown}</strong>{levelText(level) && <span>{levelText(level)}</span>}</div>
+        </div>
+        <p className={need.trim() ? o.need : `${o.need} ${o.placeholder}`}>{need.trim() || "What you need help with goes here, in your own words."}</p>
+        {course.trim() && <ul className={o.chips}><li>{course.trim().toUpperCase()}</li></ul>}
+        <p className={o.caption}>Mentora deals you mentors who fit this, one at a time. A mentor sees it only when you ask to connect.</p>
+      </div>
+    );
+  }
+  return (
+    <div className={o.preview} data-testid="onboarding-preview" data-kind="mentor">
+      <span className={o.tab}>Can help with</span>
+      <div className={o.who}>
+        <Initials name={name} />
+        <div><strong>{shown}</strong><span>{[levelText(level), "Grades not checked yet"].filter(Boolean).join(" · ")}</span></div>
+      </div>
+      {help.length ? <ul className={o.chips}>{help.map(t => <li key={t}>{t}</li>)}</ul>
+        : <p className={`${o.need} ${o.placeholder}`}>The things you can help with show up here.</p>}
+      {bio.trim() && <p className={o.bio}>&ldquo;{bio.trim()}&rdquo;</p>}
+      <p className={o.caption}>{publish ? "Learners who describe a need like yours will see this card in Find a mentor." : "Hidden for now. You can show it later from your profile."}</p>
+    </div>
+  );
+}
 
 export default function OnboardingPage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [ticket, setTicket] = useState("");
   const [next, setNext] = useState("/discover");
+  const [step, setStep] = useState<Step>(1);
   const [role, setRole] = useState<SelfServiceRole | "">("");
   const [displayName, setDisplayName] = useState("");
-  const [level, setLevel] = useState<SchoolLevel | "">("");
-  const [courses, setCourses] = useState("");
-  const [subjects, setSubjects] = useState("");
+  const [level, setLevel] = useState<Level>("");
+  const [need, setNeed] = useState("");
+  const [course, setCourse] = useState("");
+  const [help, setHelp] = useState<string[]>([]);
+  const [draftTag, setDraftTag] = useState("");
   const [bio, setBio] = useState("");
   const [publish, setPublish] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const target = safeNext(new URLSearchParams(location.search).get("next"));
+      const params = new URLSearchParams(location.search);
+      const target = safeNext(params.get("next"));
+      const suppliedTicket = params.get("ticket") ?? "";
       setNext(target);
+      setTicket(suppliedTicket);
+      if (suppliedTicket) {
+        if (!alive) return;
+        // A Google callback has no session yet: the one-time ticket is the proof.
+        setUser({ id: "", name: "", role: "learner", status: "pending", email: null });
+        return;
+      }
       try {
         const session = await loadSession();
         if (!alive) return;
@@ -50,23 +130,57 @@ export default function OnboardingPage() {
     return () => { alive = false; };
   }, [router]);
 
+  // Move focus to the new question so keyboard and screen-reader users land on it.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    heading.current?.focus();
+  }, [step]);
+
+  function fail(found: Errors) {
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) document.getElementById(`field-${first}`)?.focus();
+    return Object.keys(found).length > 0;
+  }
+
+  function commitDraft() {
+    if (!draftTag.trim()) return help;
+    const tags = addTags(help, draftTag);
+    setHelp(tags); setDraftTag("");
+    if (errors.help) setErrors(e => ({ ...e, help: undefined }));
+    return tags;
+  }
+
+  function onTagKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" || event.key === ",") { event.preventDefault(); commitDraft(); }
+    else if (event.key === "Backspace" && !draftTag && help.length) setHelp(help.slice(0, -1));
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setFormError("");
-    const found = validateOnboarding({ role, display_name: displayName, school_level: level, courses, bio });
-    setErrors(found);
-    if (Object.keys(found).length) {
-      const first = Object.keys(found)[0];
-      document.getElementById(`field-${first}`)?.focus();
+    if (step === 1) {
+      if (!fail(role ? {} : { role: "Choose whether you want to learn or to mentor." })) setStep(2);
       return;
     }
+    if (step === 2) {
+      if (!fail(validateWho({ role, display_name: displayName }))) { setErrors({}); setStep(3); }
+      return;
+    }
+    const tags = role === "mentor" ? commitDraft() : help;
+    if (fail(role === "mentor" ? validateMentor({ help: tags, bio }) : validateNeed(need))) return;
+
     setPending(true);
     try {
-      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: level as SchoolLevel, display_name: displayName.trim(), next });
+      const school = level === "high_school" || level === "university" ? level : null;
+      const destination = role === "learner" ? learnerDestination(next, need, course) : next;
+      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: school, display_name: displayName.trim(), next: destination, ticket: ticket || undefined });
       if (role === "mentor") {
-        await saveMentorProfile({ bio: bio.trim(), courses: parseTags(courses), subjects: parseTags(subjects), school_level: level, published: publish });
+        const { courses, subjects } = splitHelpTags(tags);
+        await saveMentorProfile({ bio: bio.trim(), courses, subjects, school_level: school ?? "", published: publish });
       }
-      router.replace(safeNext(result.redirect_to || next, homeFor(result.user)));
+      router.replace(safeNext(role === "learner" ? destination : result.redirect_to || next, homeFor(result.user)));
     } catch (error) {
       if (isUnauthenticated(error)) { router.replace(loginHref(`/onboarding?next=${encodeURIComponent(next)}`, isExpired(error) ? "expired" : "signin")); return; }
       if (error instanceof ApiError && error.code === "already_onboarded") { router.replace(safeNext(next)); return; }
@@ -83,70 +197,127 @@ export default function OnboardingPage() {
   }
   if (!user) return <div className={`${styles.page} ${grotesk.className}`}><p className={styles.muted} aria-busy="true">Checking your account…</p></div>;
 
+  const mentor = role === "mentor";
+  const finishLabel = pending ? "Saving…" : mentor ? "Finish setup" : need.trim() ? "Show me mentors" : "Skip and browse mentors";
+
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
-      <div className={styles.grid}>
-        <section>
-          <h1>One more step before you start</h1>
-          <p className={styles.lead}>Tell us how you will use Mentora. You can start as a learner and apply to mentor later.</p>
-          <p className={styles.muted}>Signed in as {user.email || user.name}. Administrator access is only granted by the Mentora team.</p>
-        </section>
+      <div className={o.layout}>
+        <aside className={o.side} aria-label="Preview of your card">
+          <p className={o.hello}>Welcome to Mentora.</p>
+          <Preview role={role} name={displayName} level={level} need={need} course={course} help={help} bio={bio} publish={publish} />
+          <p className={styles.muted}>
+            {ticket ? "Google verified this account." : user.email ? `Signed in as ${user.email}.` : ""} Administrator access is only granted by the Mentora team.
+          </p>
+        </aside>
 
-        <form className={`${styles.card} ${styles.form}`} onSubmit={e => void submit(e)} noValidate aria-labelledby="onboarding-title">
-          <h2 id="onboarding-title">Set up your account</h2>
+        <form className={`${styles.card} ${o.form}`} onSubmit={e => void submit(e)} noValidate aria-labelledby="step-title" data-testid="onboarding-step" data-step={step}>
+          <ol className={o.steps} aria-label="Setup progress">
+            {STEP_NAMES.map((name, i) => (
+              <li key={name} aria-current={step === i + 1 ? "step" : undefined} className={step > i + 1 ? o.stepDone : undefined}>
+                <span>{i + 1}</span>{name}
+              </li>
+            ))}
+          </ol>
           {formError && <p role="alert" className={styles.alert}>{formError}</p>}
 
-          <fieldset aria-describedby={errors.role ? "error-role" : undefined}>
-            <legend>How will you use Mentora?</legend>
-            <div className={styles.roles}>
-              <label className={styles.role}>
-                <input id="field-role" type="radio" name="role" value="learner" checked={role === "learner"} onChange={() => setRole("learner")} />
-                <strong>Learn</strong><span>Find a mentor for a course and book study sessions.</span>
+          {step === 1 && (
+            <fieldset className={o.fieldset} aria-describedby={errors.role ? "error-role" : undefined}>
+              <legend><h1 id="step-title" ref={heading} tabIndex={-1}>What brings you to Mentora?</h1></legend>
+              <div className={o.choices}>
+                <label className={o.choice}>
+                  <input id="field-role" type="radio" name="role" value="learner" checked={role === "learner"} onChange={() => { setRole("learner"); setErrors({}); }} />
+                  <strong>I&rsquo;m stuck on something</strong>
+                  <span>Describe what you need. Mentora finds people who have been there, and you book a session with one.</span>
+                </label>
+                <label className={o.choice}>
+                  <input type="radio" name="role" value="mentor" checked={role === "mentor"} onChange={() => { setRole("mentor"); setErrors({}); }} />
+                  <strong>I can help someone</strong>
+                  <span>Share what you&rsquo;re good at and choose when you&rsquo;re free. Learners ask to connect first.</span>
+                </label>
+              </div>
+              {fieldError("role")}
+              <p className={o.hint}>You can start as a learner and apply to mentor later.</p>
+            </fieldset>
+          )}
+
+          {step === 2 && (
+            <div className={o.fieldset}>
+              <h1 id="step-title" ref={heading} tabIndex={-1}>What should people call you?</h1>
+              <label className={o.field}>Display name
+                <input id="field-display_name" type="text" value={displayName} maxLength={NAME_LIMIT} autoComplete="name" onChange={e => setDisplayName(e.target.value)} {...invalid("display_name")} />
+                {fieldError("display_name")}
               </label>
-              <label className={styles.role}>
-                <input type="radio" name="role" value="mentor" checked={role === "mentor"} onChange={() => setRole("mentor")} />
-                <strong>Mentor</strong><span>Teach courses you did well in and choose when you are free.</span>
-              </label>
+              <fieldset className={o.field}>
+                <legend>Where are you studying? <span className={styles.optional}>(optional)</span></legend>
+                <div className={o.pills}>
+                  {LEVELS.map(l => (
+                    <label key={l.value} className={o.pill}>
+                      <input type="radio" name="level" value={l.value} checked={level === l.value} onChange={() => setLevel(l.value)} />
+                      <span>{l.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
-            {fieldError("role")}
-          </fieldset>
+          )}
 
-          <label>Display name
-            <input id="field-display_name" type="text" value={displayName} maxLength={80} autoComplete="name" onChange={e => setDisplayName(e.target.value)} {...invalid("display_name")} />
-            {fieldError("display_name")}
-          </label>
-
-          <label>School level
-            <select id="field-school_level" value={level} onChange={e => setLevel(e.target.value as SchoolLevel | "")} {...invalid("school_level")}>
-              <option value="">Choose…</option>
-              <option value="high_school">High school</option>
-              <option value="university">University</option>
-            </select>
-            {fieldError("school_level")}
-          </label>
-
-          {role === "mentor" && (
-            <div className={styles.mentorFields}>
-              <label>Courses you can mentor
-                <input id="field-courses" type="text" value={courses} placeholder="CS162, MTH251" onChange={e => setCourses(e.target.value)} {...invalid("courses")} />
-                <span className={styles.muted}>Separate with commas.</span>
-                {fieldError("courses")}
+          {step === 3 && !mentor && (
+            <div className={o.fieldset}>
+              <h1 id="step-title" ref={heading} tabIndex={-1}>What do you need help with?</h1>
+              <label className={o.field}>Say it the way you&rsquo;d tell a friend
+                <textarea id="field-need" rows={4} maxLength={NEED_LIMIT} value={need} onChange={e => setNeed(e.target.value)} {...invalid("need")}
+                  placeholder="e.g. I keep mixing up left and right rotations in AVL trees, and my exam is on Friday." />
+                {fieldError("need")}
               </label>
-              <label>Subjects <span className={styles.optional}>(optional)</span>
-                <input type="text" value={subjects} placeholder="computer science, discrete math" onChange={e => setSubjects(e.target.value)} />
-              </label>
-              <label>Short biography <span className={styles.optional}>(optional)</span>
-                <textarea id="field-bio" rows={4} maxLength={2000} value={bio} onChange={e => setBio(e.target.value)} {...invalid("bio")} />
-                {fieldError("bio")}
-              </label>
-              <label className={styles.check}>
-                <input type="checkbox" checked={publish} onChange={e => setPublish(e.target.checked)} />
-                <span>Show my profile in mentor search. It says “not verified” until an administrator checks my grades.</span>
+              <div className={o.examples} role="group" aria-label="Examples">
+                {NEED_EXAMPLES.map(text => <button key={text} type="button" onClick={() => setNeed(text)}>{text}</button>)}
+              </div>
+              <label className={o.field}><span>Course code, if it belongs to one <span className={styles.optional}>(optional)</span></span>
+                <input type="text" value={course} maxLength={20} placeholder="e.g. CS162" onChange={e => setCourse(e.target.value)} />
               </label>
             </div>
           )}
 
-          <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Saving…" : "Continue"}</button>
+          {step === 3 && mentor && (
+            <div className={o.fieldset}>
+              <h1 id="step-title" ref={heading} tabIndex={-1}>What can you help with?</h1>
+              <div className={o.field}>
+                <label htmlFor="field-help">Things you can help with</label>
+                <div className={o.tagBox} data-invalid={!!errors.help}>
+                  {help.map(tag => (
+                    <span key={tag} className={o.tag}>
+                      {tag}
+                      <button type="button" aria-label={`Remove ${tag}`} onClick={() => setHelp(help.filter(t => t !== tag))}>×</button>
+                    </span>
+                  ))}
+                  <input id="field-help" type="text" value={draftTag} placeholder={help.length ? "Add another" : "e.g. AVL trees"}
+                    onChange={e => setDraftTag(e.target.value)} onKeyDown={onTagKey} onBlur={() => commitDraft()} {...invalid("help")} />
+                </div>
+                <span className={o.hint}>Topics, skills or course codes: anything a learner might ask about. Press Enter after each one.</span>
+                {fieldError("help")}
+              </div>
+              <div className={o.examples} role="group" aria-label="Add an example">
+                {HELP_EXAMPLES.filter(t => !help.some(h => h.toLowerCase() === t.toLowerCase())).map(text => (
+                  <button key={text} type="button" onClick={() => setHelp(addTags(help, text))}>+ {text}</button>
+                ))}
+              </div>
+              <label className={o.field}><span>How do you like to help? <span className={styles.optional}>(optional)</span></span>
+                <textarea id="field-bio" rows={3} maxLength={BIO_LIMIT} value={bio} onChange={e => setBio(e.target.value)} {...invalid("bio")}
+                  placeholder="e.g. I draw it out first, then we code it together. Happy with beginners." />
+                {fieldError("bio")}
+              </label>
+              <label className={o.check}>
+                <input type="checkbox" checked={publish} onChange={e => setPublish(e.target.checked)} />
+                <span>Let learners find me now. My card says &ldquo;grades not checked yet&rdquo; until the Mentora team checks them.</span>
+              </label>
+            </div>
+          )}
+
+          <div className={o.actions}>
+            {step > 1 && <button type="button" className={o.back} onClick={() => { setErrors({}); setStep((step - 1) as Step); }} disabled={pending}>Back</button>}
+            <button type="submit" className={styles.primary} disabled={pending}>{step < 3 ? "Continue" : finishLabel}</button>
+          </div>
         </form>
       </div>
     </div>

@@ -45,7 +45,7 @@ Supabase dashboards, never in git.
 5. Do Supabase step 1.5 after the first request has created the `mentora_app` role.
 6. Preview deployments use other hostnames, and the API rejects their writes (403 "Origin not allowed"). That is expected; test on the production URL.
 
-How startup works: each cold start runs the FastAPI lifespan, which applies `backend/migrations/` under a database advisory lock, so several instances starting together take turns (covered by `tests/test_migrate.py`).
+How startup works: each cold start runs the FastAPI lifespan, which applies only the *pending* files of `backend/migrations/`. Applied files are recorded by name and checksum in `schema_migrations`, so booting an up-to-date database runs no DDL and takes no table locks. Each pending file runs in its own transaction under a database advisory lock, with a 5 s `lock_timeout` and a few retries, so simultaneous boots take turns and can no longer deadlock with in-flight requests (SCRUM-103; covered by `tests/test_migrate.py` and `tests/test_migrate_contention.py`). The first boot after this change replays every file once (production had no ledger yet).
 
 ## 3. Verify (record results below)
 
@@ -66,3 +66,12 @@ How startup works: each cold start runs the FastAPI lifespan, which applies `bac
 | Date | Who | URL | Steps 1–4 passed | Notes |
 |---|---|---|---|---|
 | 2026-11-15 | Hao Lam, Claude Code assisting | https://mentora-vn.vercel.app | Steps 1, 3 and the RLS read path passed; booking and note saving in the browser not yet done | `/api/health` 200 (`demo_auth: true`); login cookie is `HttpOnly; Secure; SameSite=strict`; `/api/me`, `/api/mentors` (1 mentor, 9 slots), `/api/slots`, `/api/bookings` (empty, via `SET ROLE mentora_app`) return 200; a write with a foreign `Origin` returns 403; `/learn` 200. First deploy failed until the env vars were saved (see step 2.4) and the role grant was applied. |
+
+## Schema drift on the shared Supabase database (found 2026-11-16)
+
+The first deploy of `main` after the data lane's import crashed at startup (`column "subjects" does not exist`, then `infinite recursion detected in policy`, then a strict response model rejecting extra columns). Cause: Supabase held a `mentor_profiles` shape that no repo migration creates (uuid `id`, `publication_state`/`review_state`, subjects in a join table, 420 imported rows, plus a `users_read` policy that reads `mentor_profiles`).
+
+- `003_mentor_profile_compat.sql` (sorts between `003_auth_identity` and `004`) adds the columns `main` expects, backfills subjects once from `mentor_profile_subjects`, replaces the recursive write policy with a `SECURITY DEFINER` mentor check, and keeps `publication_state` in step with `published`. It does not change `review_state`, so the data lane's review gate still applies. All 420 imported mentors are `draft`/`pending`, so none is discoverable until approved.
+- `tests/test_prod_schema_compat.py` rebuilds that shape inside a rolled-back transaction.
+- **Before deploying a migration change, replay it on the real schema:** `supabase db dump --linked --schema public -f /tmp/prod.sql`, load it into a scratch database, then run the app against it. Migrations alone passed there; the recursion and extra-column failures only showed up when the app ran.
+- Schema changes to the shared database must go through `backend/migrations/`, not the Supabase dashboard, or `main` and production diverge again.

@@ -1,0 +1,65 @@
+[
+  {
+    "journey": "setup: administrator creates the course catalogue entry",
+    "passed": true,
+    "detail": {
+      "status": 201
+    }
+  },
+  {
+    "journey": "credentials: mentor submits, admin approves, status persists",
+    "passed": true,
+    "detail": {
+      "mentor_credential_states": [
+        "approved"
+      ]
+    }
+  },
+  {
+    "journey": "credentials: rejection reason is visible to the mentor and persists",
+    "passed": true,
+    "detail": {
+      "reason_shown": true
+    }
+  },
+  {
+    "journey": "credentials: a learner cannot reach the admin queue",
+    "passed": true,
+    "detail": {
+      "api_status": 403
+    }
+  },
+  {
+    "journey": "resources: mentor uploads a PDF, learner sees and downloads it",
+    "passed": true,
+    "detail": {
+      "resource_id": "475e406d-ed22-4a60-ae57-5bc8eeea8fae",
+      "bytes": 51
+    }
+  },
+  {
+    "journey": "resources: a learner cannot upload; non-PDF is rejected for the mentor",
+    "passed": true,
+    "detail": {
+      "learner_upload": 403,
+      "fake_pdf": 422
+    }
+  },
+  {
+    "journey": "moderation: learner reports, admin hides, download is blocked",
+    "passed": true,
+    "detail": {
+      "learner_download_status": 404,
+      "learner_sees_resource": false
+    }
+  },
+  {
+    "journey": "resources: owner removes their own upload",
+    "passed": true,
+    "detail": {
+      "states": [
+        "removed"
+      ]
+    }
+  }
+]

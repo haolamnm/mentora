@@ -103,10 +103,11 @@ export function bookingHref(mentor: MentorResult, query: DiscoveryQuery): string
   return `/booking?${params}`;
 }
 
-export const levelText = (level: string) => level === "high_school" ? "High school" : level === "university" ? "University" : "Level not given";
+export const levelText = (level: string) => level === "high_school" ? "School" : level === "university" ? "University" : "Level not given";
 
 export function credentialText(status: string): string {
   switch (status) {
+    case "verified":
     case "approved": return "Credentials reviewed by an administrator";
     case "pending": return "Credential review pending";
     case "rejected": return "Credentials not accepted";

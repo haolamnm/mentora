@@ -812,7 +812,28 @@ Administrator permissions and an audit trail are mandatory. Destructive actions 
 ---
 
 ## 5. Traceability and completeness check
-Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Duc Nguyen (source); Nguyen Minh Duc (PA4 revision on 2026-11-17, assisted by an AI agent) | Reviewed: human peer review pending; S4-40 reconciliation (SCRUM-92) and S4-41 integration (SCRUM-93) are still open | Edited: AI agent
+
+The PA3 status table is superseded by the PA4 table below. **Merged** means the named source and tests are on `origin/main` (`ea19dc3`); an open PR is listed as pending and is never counted as evidence. Each row links the functional group to its specification and to the tests that exercise the main and alternative flows.
+
+| Vision functional group | Use cases | Specification (spec / plan / tasks) | Merged backend and tests | Frontend on main | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 5.1 Authentication and role access | UC-01, UC-06, UC-10, UC-11 | `specs/003-auth-identity/{spec,plan,tasks}.md` | `features/auth/*`, `core/security.py`, `core/supabase_auth.py`; `tests/test_auth.py`, `tests/test_supabase_auth.py` | `/login`, `/onboarding` (`lib/session.ts`, `lib/supabase.ts`); credential screens `/credentials`, `/admin` (PR #82, merged) | Backend and sign-in/credential UI merged. Real Google sign-in needs the Supabase provider consent. |
+| 5.2 Mentor discovery and matching | UC-02, UC-06 | `specs/003-connected-discovery-auth-ui/`, `specs/004-mentor-profile/` | `learning/service.py` mentor search and `matching.py`; `PUT/GET /mentors/me/profile`; `tests/test_learning.py`, `tests/test_profiles.py` | `/discover` (MentorCard, KeptPile, NeedCard); mentor editing UI is in PR #56 (open) | Discovery merged; profile-editing UI pending. |
+| 5.3 Booking and calendar dispatcher | UC-03, availability in UC-06 | `specs/001-session-booking/` | `features/booking/*`; `tests/test_booking.py` (hold, confirm, cancel, ICS, RLS) | `/booking` | Merged (PA3 baseline, preserved). |
+| 5.4 Shared notes and whiteboard | UC-04 | `specs/002-learning-core/`, `specs/006-workspace-sync/` | Workspace snapshot, versions, sync, notes and RLS; `tests/test_learning.py`, `tests/test_workspace_sync.py` | Main `/study-room` is still the PA3 fixture; the connected room is PR #68 plus version history PR #83 (open) | Backend merged; UI pending. |
+| 5.5 Meowtor lifecycle assistance | UC-02, UC-03, UC-04, UC-05 | `specs/002-learning-core/` | Pre-session brief `PUT/GET /bookings/{id}/brief`; `tests/test_brief.py`, `tests/test_learning.py` | Brief form on `/learn` | Merged; provider calls need a server-side key, never a browser key. |
+| 5.6 Summary, plan, quiz and flashcards | UC-05 | `specs/002-learning-core/` | Revision generation, persistence, consent and retry bounds; Gemini adapter; `tests/test_learning.py` (fake provider; live tests excluded) | `/post-session` is still the PA3 fixture; the connected wrap-up is PR #68 (open) | Backend merged; UI pending. |
+| 5.7 Review, rating and reputation | UC-08 | No specification directory yet | `features/reviews/*` (submit, eligible list, reputation), migration `009_reviews_progress.sql`; `backend/tests/test_reviews_progress.py` (4 review cases) | None; review UI is SCRUM-85 (To Do) | Backend merged; UI pending. |
+| 5.8 Progress analytics | UC-09 | No specification yet | `features/progress/*` (`GET /api/progress`); `backend/tests/test_reviews_progress.py` (2 progress cases) | None; dashboard is SCRUM-110 (To Do) | Backend merged; UI pending. |
+| 5.9 Resource repository | UC-07, UC-11 | `specs/007-course-resources/` | `features/resources/*`, migration `009_resources.sql`; `backend/tests/test_resources.py` (13 cases) | `/resources`, `/admin/resources`, `lib/resource-api.ts` | Merged (PR #85). |
+
+Migration note: `009_resources.sql` and `009_reviews_progress.sql` share the `009` prefix. `core/db.migrate` applies files in lexical filename order and both are idempotent; new migrations must start at `010`.
+
+All eleven use cases have a specification above. All nine groups now have merged backend code; the remaining gaps are frontend screens (mentor profile editing, PR #56; review UI, SCRUM-85; progress dashboard, SCRUM-110; connected study-room and wrap-up, PR #68 plus version history PR #83) and external configuration (real Google consent, hosted storage, a real AI provider). Implemented coverage is stated per row and is not claimed as complete. Each specification states actors, description, preconditions, ordered basic flow, alternative/exception flows, postconditions, special requirements and linked screenshots. The listed alternatives cover identified user, validation, authorization, concurrency and dependency failures; implementation may identify additional exceptions, which must be added rather than treated as impossible. Screens illustrate key main and alternative states, not an exhaustive screenshot for every described error. Prototype coverage and implemented functional coverage are deliberately reported separately.
+
+<details>
+<summary>PA3 status table (historical, superseded by the PA4 table above)</summary>
 
 | Vision functional group | Use-case coverage | Main and alternative UI evidence | Backend status in PA3 |
 | :--- | :--- | :--- | :--- |
@@ -826,7 +847,7 @@ Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewe
 | 5.8 Progress analytics | UC-09 | Metrics and no-history state | Prototype |
 | 5.9 Resource repository | UC-07, UC-11 | Upload/browse/download and invalid upload/moderation | Prototype |
 
-Every use-case node in the model has a specification above. Each specification states actors, description, preconditions, ordered basic flow, alternative/exception flows, postconditions, special requirements and linked screenshots. The listed alternatives cover identified user, validation, authorization, concurrency and dependency failures; implementation may identify additional exceptions, which must be added rather than treated as impossible. Screens illustrate key main and alternative states, not an exhaustive screenshot for every described error. Prototype coverage and implemented functional coverage are deliberately reported separately.
+</details>
 
 ## 6. Open decisions and review status
 Performed: Duc Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex

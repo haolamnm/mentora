@@ -55,7 +55,8 @@ export function explainFit(mentor: MentorView, query: DiscoveryQuery): Fit {
     : { text: "No open times right now", points: `0/${max.availability}`, good: false });
   if (record.sessions_completed > 0) {
     const back = record.returning_learners ? `, and ${record.returning_learners} came back for more` : "";
-    reasons.push({ text: `Has already helped ${record.learners_helped} learner${record.learners_helped === 1 ? "" : "s"} on Mentora${back}`, good: true });
+    const sample = mentor.sample.record ? " (sample data)" : "";
+    reasons.push({ text: `Has already helped ${record.learners_helped} learner${record.learners_helped === 1 ? "" : "s"} on Mentora${back}${sample}`, good: true });
   }
 
   const firstName = mentor.name.replace(/\s*\(.*\)$/, "").split(" ").slice(-1)[0] || mentor.name;

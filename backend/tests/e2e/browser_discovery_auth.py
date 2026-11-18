@@ -1,28 +1,35 @@
 """Real-browser check for Tri's Sprint 4 Day 1 screens (S4-03 SCRUM-55, S4-04 SCRUM-56).
 
-Run against a local rehearsal stack (scripts/start_sprint4.sh, or API :8039 + web :3039
-with MENTORA_DEMO_AUTH=1) and its own disposable database:
+Run against the API (:8039) and web (:3039) stack and a disposable Supabase
+database whose name ends in ``_test``:
 
-    MENTORA_E2E_DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_s4 \
-        uv run --project backend python backend/tests/browser_discovery_auth.py
+    MENTORA_E2E_DATABASE_URL=postgresql://postgres.<ref>:<password>@<pooler>:5432/mentora_browser_test?sslmode=require \
+        uv run --project backend python backend/tests/e2e/browser_discovery_auth.py
 
-Discovery and sign-in use the real API and database. Discovery is need-first: the\nlearner writes what they need and mentors are dealt one at a time (connect / skip; book after the mentor accepts). Two cases inject responses with
-Playwright routing and say so: a one-off network failure (to prove retry), and the
-onboarding form, whose server endpoint belongs to S4-05 and is not merged yet. Those
-injected responses are test fixtures only; the app never falls back to them.
+Discovery and sign-in use the real API and database. Discovery is need-first: the
+learner writes what they need and mentors are dealt one at a time (connect / skip; book
+after the mentor accepts). Two cases inject responses with Playwright routing and say
+so: a one-off network failure (to prove retry), and the onboarding form, whose server
+endpoint belongs to S4-05. Those injected responses are test fixtures only; the app
+never falls back to them.
 """
 
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import psycopg
 from playwright.sync_api import Page, expect, sync_playwright
 
 BASE = os.getenv("MENTORA_E2E_BASE", "http://127.0.0.1:3039")
-DB = os.getenv(
-    "MENTORA_E2E_DATABASE_URL", "postgresql://postgres@127.0.0.1:55440/mentora_s4"
-)
+DB = os.getenv("MENTORA_E2E_DATABASE_URL", "").strip()
+if not DB:
+    raise RuntimeError(
+        "MENTORA_E2E_DATABASE_URL is not set; point it at a disposable *_test database"
+    )
+if not urlsplit(DB).path.lstrip("/").endswith("_test"):
+    raise RuntimeError("Refusing to seed a database whose name does not end in _test")
 OUT = Path(
     os.getenv(
         "MENTORA_E2E_OUT",
@@ -308,27 +315,46 @@ def main():
             ),
         )
         op.goto(BASE + "/onboarding?next=%2Fdiscover")
-        expect(op.get_by_role("radio")).to_have_count(
-            2
-        )  # learner + mentor only; admin never offered
+        step = op.get_by_test_id("onboarding-step")
+        # Step 1: learner or mentor only; admin never offered.
+        expect(op.get_by_role("radio")).to_have_count(2)
         expect(op.get_by_text("Administrator", exact=False).first).to_be_visible()
-        op.get_by_label("Display name").fill("")
         op.get_by_role("button", name="Continue").click()
         expect(
             op.get_by_text("Choose whether you want to learn or to mentor.")
         ).to_be_visible()
-        expect(
-            op.get_by_text("Enter the name other students will see.")
-        ).to_be_visible()
-        expect(op.get_by_text("Choose your school level.")).to_be_visible()
+        op.get_by_text("I can help someone").click()
+        expect(op.get_by_test_id("onboarding-preview")).to_have_attribute(
+            "data-kind", "mentor"
+        )
+        op.get_by_role("button", name="Continue").click()
+        # Step 2: name required, school level optional.
+        expect(step).to_have_attribute("data-step", "2")
+        op.get_by_label("Display name").fill("")
+        op.get_by_role("button", name="Continue").click()
+        expect(op.get_by_text("Enter the name other people will see.")).to_be_visible()
         op.screenshot(path=OUT / "s4-03-onboarding-validation.png")
-        op.get_by_text("Mentor", exact=True).click()
         op.get_by_label("Display name").fill("New Student")
-        op.get_by_label("School level").select_option("university")
+        op.get_by_label("University", exact=True).check()
         op.get_by_role("button", name="Continue").click()
-        expect(op.get_by_text("Add at least one course you can mentor")).to_be_visible()
-        op.get_by_label("Courses you can mentor").fill("CS162, MTH251")
-        op.get_by_role("button", name="Continue").click()
+        # Step 3: what they can help with, in their own words; codes are optional.
+        expect(step).to_have_attribute("data-step", "3")
+        op.get_by_role("button", name="Finish setup").click()
+        expect(
+            op.get_by_text("Add at least one thing you can help with")
+        ).to_be_visible()
+        tags = op.get_by_label("Things you can help with")
+        tags.fill("AVL trees")
+        tags.press("Enter")
+        tags.fill("cs 162, IELTS speaking")
+        tags.press("Enter")
+        op.get_by_label("How do you like to help?").fill("Drawings first.")
+        preview = op.get_by_test_id("onboarding-preview")
+        expect(preview).to_contain_text("New Student")
+        expect(preview).to_contain_text("IELTS speaking")
+        expect(preview).to_contain_text("CS162")
+        op.screenshot(path=OUT / "s4-03-onboarding-mentor.png")
+        op.get_by_role("button", name="Finish setup").click()
         expect(op).to_have_url(BASE + "/discover")
         assert posted["onboarding"] == {
             "role": "mentor",
@@ -336,10 +362,25 @@ def main():
             "display_name": "New Student",
             "next": "/discover",
         }, posted
-        assert (
-            posted["profile"]["courses"] == ["CS162", "MTH251"]
-            and posted["profile"]["published"] is True
-        ), posted
+        assert posted["profile"]["courses"] == ["CS162"], posted
+        assert posted["profile"]["subjects"] == ["AVL trees", "IELTS speaking"], posted
+        assert posted["profile"]["published"] is True, posted
+
+        # A learner's own words go straight into discovery.
+        posted.clear()
+        op.goto(BASE + "/onboarding?next=%2Fdiscover")
+        op.get_by_text("stuck on something").click()
+        op.get_by_role("button", name="Continue").click()
+        op.get_by_label("Display name").fill("New Student")
+        op.get_by_role("button", name="Continue").click()
+        op.get_by_label("Say it the way you").fill("AVL rotations before Friday")
+        expect(op.get_by_test_id("onboarding-preview")).to_contain_text(
+            "AVL rotations before Friday"
+        )
+        op.screenshot(path=OUT / "s4-03-onboarding-learner.png")
+        op.get_by_role("button", name="Show me mentors").click()
+        expect(op).to_have_url(BASE + "/discover?goal=AVL+rotations+before+Friday")
+        assert posted["onboarding"]["school_level"] is None, posted
         print(
             "ok  onboarding: admin not offered, validation, mentor profile saved, return navigation"
         )

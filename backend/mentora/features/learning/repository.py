@@ -13,8 +13,11 @@ class LearningRepository:
         return self.conn.execute(
             """
             SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              mentor_open_slot_count(p.user_id) AS available_slots
+              p.teaching_scope, p.out_of_scope,
+              mentor_open_slot_count(p.user_id) AS available_slots,
+              coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
             WHERE p.published AND u.role='mentor'
               AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
               AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
@@ -22,12 +25,59 @@ class LearningRepository:
             (course, course, subject, subject, level, level),
         ).fetchall()
 
+    def owner_profile(self, user_id):
+        """The mentor's own row, published or not (RLS: own row only)."""
+        return self.conn.execute(
+            """SELECT user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope
+            FROM mentor_profiles WHERE user_id=%s""",
+            (user_id,),
+        ).fetchone()
+
+    def public_profile(self, mentor_id):
+        """Published mentor only; unpublished rows are invisible to everyone else."""
+        return self.conn.execute(
+            """SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
+              p.teaching_scope, p.out_of_scope,
+              mentor_open_slot_count(p.user_id) AS available_slots,
+              coalesce(s.credential_status,'unverified') AS credential_status
+            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
+            WHERE p.user_id=%s AND p.published AND u.role='mentor'""",
+            (mentor_id,),
+        ).fetchone()
+
+    def credential_status(self, user_id):
+        row = self.conn.execute(
+            "SELECT credential_status FROM mentor_credential_status WHERE mentor_id=%s",
+            (user_id,),
+        ).fetchone()
+        return row["credential_status"] if row else "unverified"
+
+    def submit_credential(self, user_id, credential):
+        """A pending duplicate is a no-op, so a double submit cannot open two reviews."""
+        return self.conn.execute(
+            """INSERT INTO credentials(mentor_id,kind,evidence) VALUES (%s,%s,%s)
+            ON CONFLICT DO NOTHING
+            RETURNING id,mentor_id,kind,evidence,status,submitted_at,decision_reason""",
+            (user_id, credential.kind, credential.evidence),
+        ).fetchone()
+
+    def credentials(self, user_id):
+        """Owner read through RLS: only this mentor's submissions are visible."""
+        return self.conn.execute(
+            """SELECT id,mentor_id,kind,evidence,status,submitted_at,decision_reason
+            FROM credentials WHERE mentor_id=%s ORDER BY submitted_at DESC, id""",
+            (user_id,),
+        ).fetchall()
+
     def save_profile(self, user_id, profile):
         return self.conn.execute(
-            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published)
-            VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
-            school_level=excluded.school_level,published=excluded.published RETURNING *""",
+            school_level=excluded.school_level,published=excluded.published,
+            teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope
+            RETURNING user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope""",
             (
                 user_id,
                 profile.bio,
@@ -35,7 +85,31 @@ class LearningRepository:
                 profile.subjects,
                 profile.school_level,
                 profile.published,
+                profile.teaching_scope,
+                profile.out_of_scope,
             ),
+        ).fetchone()
+
+    def booking(self, booking_id, user_id, lock=False):
+        return self.conn.execute(
+            """SELECT * FROM bookings WHERE id=%s AND (learner_id=%s OR mentor_id=%s)"""
+            + (" FOR UPDATE" if lock else ""),
+            (booking_id, user_id, user_id),
+        ).fetchone()
+
+    def brief(self, booking_id):
+        return self.conn.execute(
+            "SELECT * FROM session_briefs WHERE booking_id=%s", (booking_id,)
+        ).fetchone()
+
+    def save_brief(self, booking_id, user_id, brief):
+        return self.conn.execute(
+            """INSERT INTO session_briefs(booking_id,goal,background,stuck_points,updated_by)
+            VALUES (%s,%s,%s,%s,%s) ON CONFLICT(booking_id) DO UPDATE SET
+            goal=excluded.goal,background=excluded.background,
+            stuck_points=excluded.stuck_points,updated_by=excluded.updated_by,updated_at=now()
+            RETURNING *""",
+            (booking_id, brief.goal, brief.background, brief.stuck_points, user_id),
         ).fetchone()
 
     def ensure_workspace(self, booking_id):
@@ -75,6 +149,16 @@ class LearningRepository:
             "UPDATE workspaces SET current_version=%s WHERE id=%s",
             (version, workspace_id),
         )
+
+    def versions(self, workspace_id):
+        """History without note bodies: the editor fetches the snapshot it needs."""
+        return self.conn.execute(
+            """SELECT version,author_id,created_at,length(notes) AS notes_length,
+              coalesce(case when jsonb_typeof(whiteboard->'strokes')='array'
+                then jsonb_array_length(whiteboard->'strokes') else 0 end,0) AS whiteboard_strokes
+            FROM workspace_versions WHERE workspace_id=%s ORDER BY version DESC""",
+            (workspace_id,),
+        ).fetchall()
 
     def consent(self, workspace_id, user_id, allowed):
         self.conn.execute(

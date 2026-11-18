@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import NotesPreview from "@/components/study/NotesPreview";
+import SessionBriefPanel from "@/components/study/SessionBriefPanel";
 import Whiteboard from "@/components/study/Whiteboard";
 import styles from "@/components/study/study.module.css";
 import { grotesk } from "@/lib/fonts";
@@ -226,6 +227,7 @@ export default function StudyRoomPage() {
       </div>
 
       {ws.study_brief && <p className={styles.brief}><strong>Brief:</strong> {ws.study_brief}</p>}
+      <SessionBriefPanel bookingId={ws.booking_id} canEdit={user.role === "learner" && !ws.completed_at} onSaved={message => { setError(""); setNotice(message); }} />
 
       <main className={styles.panes}>
         <section className={styles.pane}>
