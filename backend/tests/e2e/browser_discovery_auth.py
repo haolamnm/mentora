@@ -106,6 +106,13 @@ def main():
             "AVL rotations"
         )
         expect(page.get_by_label("Course code")).to_have_value("CS162")
+        # Compare view is the default: every result side by side, best fit first.
+        tiles = page.get_by_test_id("mentor-tile")
+        expect(tiles).to_have_count(7)
+        expect(tiles.first).to_contain_text("Hao Lam (demo)")
+        expect(tiles.first).to_contain_text("#1")
+        page.screenshot(path=OUT / "s4-04-discover-compare.png", full_page=True)
+        page.get_by_role("button", name="One at a time").click()
         card = page.get_by_test_id("mentor-card")
         expect(card).to_contain_text("Hao Lam (demo)")
         fit = page.get_by_test_id("fit-reasons")
@@ -422,6 +429,10 @@ def main():
         mp = mobile.new_page()
         mp.goto(BASE + "/login?next=%2Fdiscover%3Fgoal%3DAVL%2Brotations")
         sign_in(mp, "Minh Tran (demo)")
+        expect(mp.get_by_test_id("mentor-tile").first).to_contain_text("Hao Lam (demo)")
+        width = mp.evaluate("document.documentElement.scrollWidth")
+        assert width <= 390, f"horizontal overflow on mobile grid: {width}px"
+        mp.get_by_role("button", name="One at a time").click()
         expect(mp.get_by_test_id("mentor-card")).to_contain_text("Hao Lam (demo)")
         width = mp.evaluate("document.documentElement.scrollWidth")
         assert width <= 390, f"horizontal overflow on mobile: {width}px"
