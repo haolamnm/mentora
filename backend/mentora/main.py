@@ -5,7 +5,6 @@ identity, authorization, validation, transactions and provider access.
 """
 
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 

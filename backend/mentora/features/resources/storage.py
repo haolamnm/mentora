@@ -13,7 +13,6 @@ Security rules enforced across all adapters:
 
 from __future__ import annotations
 
-import io
 import re
 import urllib.error
 import urllib.request
@@ -77,7 +76,9 @@ def validate_pdf_content(
 
 
 class ResourceStorage(Protocol):
-    def save(self, filename: str, content: bytes, content_type: str) -> StoredResource: ...
+    def save(
+        self, filename: str, content: bytes, content_type: str
+    ) -> StoredResource: ...
     def read(self, key: str) -> bytes: ...
     def delete(self, key: str) -> None: ...
 
@@ -170,7 +171,9 @@ class SupabaseResourceStorage:
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 if resp.status not in (200, 201):
-                    raise RuntimeError(f"Supabase Storage returned status {resp.status}")
+                    raise RuntimeError(
+                        f"Supabase Storage returned status {resp.status}"
+                    )
         except urllib.error.HTTPError as exc:
             if exc.code in (400, 422):
                 msg = exc.read().decode("utf-8", errors="replace")
@@ -200,7 +203,9 @@ class SupabaseResourceStorage:
         except urllib.error.HTTPError as exc:
             if exc.code in (400, 404):
                 # Try public endpoint in case the bucket is configured as public
-                pub_endpoint = f"{self.url}/storage/v1/object/public/{self.bucket}/{key}"
+                pub_endpoint = (
+                    f"{self.url}/storage/v1/object/public/{self.bucket}/{key}"
+                )
                 pub_req = urllib.request.Request(
                     pub_endpoint, headers=self._headers(), method="GET"
                 )
@@ -233,9 +238,8 @@ class SupabaseResourceStorage:
 
 def build_storage(settings) -> ResourceStorage:
     """Factory selecting the storage adapter based on environment configuration."""
-    if (
-        getattr(settings, "use_supabase_storage", False)
-        and getattr(settings, "supabase_url", "")
+    if getattr(settings, "use_supabase_storage", False) and getattr(
+        settings, "supabase_url", ""
     ):
         auth_key = getattr(settings, "supabase_service_role_key", "") or getattr(
             settings, "supabase_anon_key", ""
