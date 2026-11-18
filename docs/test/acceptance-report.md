@@ -1,26 +1,26 @@
 # Independent complete-app acceptance rehearsal
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Date: 2026-11-16 Asia/Ho_Chi_Minh. Task: S4-49 / SCRUM-101. Planning source: `docs/management/sprint4/plan.json`. Scenario source: `docs/test/acceptance-matrix.md`.
+Date: 2026-11-18 Asia/Ho_Chi_Minh. Task: S4-49 / SCRUM-101. Planning source: `docs/management/sprint4/plan.json`. Scenario source: `docs/test/acceptance-matrix.md`.
+
+Supersedes the 2026-11-16 rehearsal (`707ef6a`, FG7/FG8/FG9 still missing). That record is retained in Git history; this run is the current evidence on `main`.
+
+This is Van's executable acceptance harness. Hao owns the independent integrated acceptance of SCRUM-91/SCRUM-101, and a different human must approve the PR before Done. This report does not self-certify complete-app readiness.
 
 ## 1. Build tested
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-Local integration revision `707ef6a` on `integration/s4-acceptance-rehearsal`, composed by merging the task branches below. This is **not** `main` and no PR was merged; the task branches still require human approval.
+| Item | Value |
+| --- | --- |
+| Revision | `ead43a0` (`main`), 2026-11-18 13:44 +07:00 |
+| Backend | FastAPI, Python 3.14.9, `run_learning_rehearsal.py` on `127.0.0.1:8039` |
+| Database | Docker PostgreSQL 17, disposable `mentora_s4_browser_test` on `127.0.0.1:55440` |
+| Frontend | Next.js 16.4.6 production build on `127.0.0.1:3039` |
+| Browser | Headless Chromium, Playwright 1.65.2 |
+| AI provider | Deterministic test adapter (`test-only` / `deterministic-fixture`); never Gemini |
 
-| Task | Branch | Commit | Result used |
-| --- | --- | --- | --- |
-| S4-09 | `docs/s4-09-acceptance-matrix` | `cca8814` | Matrix and fixtures |
-| S4-10 | `chore/s4-10-auth-booking-regression` | `022e547` | 12 targeted cases |
-| S4-19 | `chore/s4-19-discovery-booking-e2e` | `8497907` | Real-browser journey |
-| S4-20 | `chore/s4-20-workspace-admin-boundaries` | `ee4a388` | 6 pass, 1 admin skip |
-| S4-29 | `chore/s4-29-ai-failure-paths` | `2910bf9` | 4 failure-path cases |
-| S4-30 | `chore/s4-30-resource-validation` | `7c040c5` | 7 blocked cases |
-| S4-39 | `chore/s4-39-full-app-journeys` | `2f35d6a` | Blocked probe |
-| S4-49 | `chore/s4-49-acceptance-rehearsal` | this report | Rehearsal record |
-
-Environment: Docker PostgreSQL 17 on `127.0.0.1:55440`; FastAPI via `run_learning_rehearsal.py` on `127.0.0.1:8039` using the disposable `mentora_s4_browser_test`; Next.js 16.4.1 production build on `127.0.0.1:3039`; Chromium via Playwright 1.65.2. The AI provider was the deterministic test adapter, never Gemini.
+The actions ran sequentially against the isolated rehearsal server. Each script that needs a pristine dataset was also re-run on a freshly dropped `mentora_s4_browser_test`. The demo database `mentora_s4` was never used.
 
 ## 2. Executed checks
 
@@ -28,98 +28,118 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 
 | Check | Command | Actual result |
 | --- | --- | --- |
-| Backend suite | `cd backend && uv run pytest -q` | `70 passed, 8 skipped, 1 warning in 29.55s` |
-| Backend quality | `uv run ruff check . && uv run ruff format --check .` | `All checks passed!`; `41 files already formatted` |
-| Frontend lint | `cd frontend && npm run lint` | passed |
-| Frontend build | `cd frontend && npm run build` | passed; Next.js 16.4.1 production build |
-| PA3 booking browser | `uv run --project backend python backend/tests/e2e/browser_booking.py` | passed: hold, confirm, database-backed refresh, calendar download, isolation, mentor view, cancel, mobile 390px, no browser exceptions |
-| Discovery-to-booking | `uv run --project backend python backend/tests/e2e/browser_discovery_booking.py` | passed: discovery, hold, confirmation, reload persistence, second learner denied |
-| Learning path | `uv run --project backend python backend/tests/e2e/browser_learning.py` | passed: notes/board, stale-save recovery, consent, completion, test-provider revision, refresh persistence, outsider denial |
-| Full-app resources/review/progress/admin | `uv run --project backend python backend/tests/e2e/browser_full_app.py` | `BLOCKED`, exit 2; all four pages 404 and all four APIs absent |
+| Backend quality | `cd backend && uv run ruff check . && uv run ruff format --check .` | `All checks passed!`; `89 files already formatted` |
+| Backend suite | `cd backend && .venv/bin/python -m pytest -q` | `187 passed, 1 warning in 66.41s` |
+| Frontend lint | `cd frontend && npx --yes bun run lint` | passed (bun 1.4.4 via `npx`; bun is not installed globally here) |
+| Frontend build | `cd frontend && npx --yes bun run build` | passed; Next.js 16.4.6, 20 routes |
+| PA3 booking browser | `browser_booking.py` | exit 0: hold, confirm, refresh persistence, calendar, isolation, mentor view, cancel, 390 px |
+| Discovery to booking | `browser_discovery_booking.py` | exit 0: discovery, hold, confirmation, reload, second learner denied |
+| Study room and revision | `browser_learning.py` | exit 0: notes/board, stale save, completion, two-party consent, flashcards, refresh, outsider 404, 390 px |
+| Reviews and progress | `browser_reviews_progress.py` | exit 0: review persisted, duplicate refused, progress counts, retry, mentor averages, 390 px |
+| Resources and administration | `browser_resources_admin.py` | exit 0: 8/8 journeys (upload/download, validation, ownership, credential approve/reject, moderation) |
+| Connections | `browser_connections.py` | exit 0 when the fixture has more than one mentor: ask, accept, book, decline, 390 px |
+| Focus room | `browser_focus_room.py` | exit 0: presence, panes, follow, stepped away, 390 px |
+| Landing | `browser_landing.py` | exit 0: signed-out landing, need carried through sign-in, signed-in skip, 390 px |
+| Sign-in, onboarding, discovery | `browser_discovery_auth.py` | exit 0 on a freshly dropped database (13 steps); exit 1 when chained after scripts that already changed the same rows |
+| Quiz and flashcards | `browser_quiz_flashcards.py` | exit 1: stale harness (written for the old account `<select>` and old study-room DOM); not a product failure |
 
-The 8 skipped backend cases are the 7 resource cases blocked by S4-26/S4-27 and the 1 dynamic admin-route guard blocked by S4-05/S4-16.
+`uv run pytest` in this checkout resolved to an environment without `psycopg`, so the recorded suite command uses `backend/.venv/bin/python -m pytest`, the same interpreter that runs the rehearsal server.
 
-### Browser isolation finding
+## 3. Findings and limits
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-An initial attempt to run the three browser scripts in parallel against the same `mentora_s4_browser_test` database produced a false booking failure because another script had already taken the first slot. The run was discarded, the database was reset, and the scripts passed sequentially. Browser acceptance runs must remain sequential or use separate databases; this is a test-infrastructure risk, not a product defect.
+- **Test-harness drift, not product defects.** `browser_quiz_flashcards.py` (merged in PR #104) still selects demo accounts with `select_option` and expects the old `<details>` revision markup. The account switcher is now a button group and revisions render as cards. UC-05 remains evidenced by `browser_learning.py`; the quiz-specific DOM check is stale and was not counted as passed.
+- **Shared-database order sensitivity.** `browser_discovery_auth.py` passes on a fresh database but fails when it runs after scripts that already onboarded users or booked slots. `browser_connections.py` needs at least two published mentors for its "suggested mentor" assertion; on a single-mentor database that step fails after the connect/accept/book flow already passed. Browser scripts must run on separate databases or in a documented order.
+- **Demo authentication remains.** Google OAuth is still not verified end to end; sign-in evidence uses the local demo accounts. `browser_discovery_auth.py` injects the onboarding endpoints with Playwright routing and says so.
+- **Deterministic AI only.** Revision generation is proven with the test adapter. Live Gemini success, latency, cost and data policy remain unverified; no paid provider test was run.
+- **Snapshots, not live co-editing.** The workspace evidence covers versioned notes/whiteboard snapshots and stale-save recovery, not simultaneous co-editing. Focus-room presence uses the BroadcastChannel fallback locally.
+- **TA feedback absent.** No TA review record exists in the repository; this is an explicit process gap, not an inferred pass.
 
-## 3. Results by use case
+## 4. Persisted database evidence
+
+Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+
+After the sequential rehearsal, `mentora_s4_browser_test` held:
+
+| Table | Rows |
+| --- | --- |
+| users | 16 |
+| mentor_profiles | 13 |
+| slots | 9 |
+| bookings | 5 |
+| sessions | 25 |
+| workspaces | 5 |
+| workspace_versions | 5 |
+| revision_assets | 1 |
+| reviews | 1 |
+| resources | 1 |
+| resource_reports | 1 |
+| moderation_actions | 1 |
+| credentials | 2 |
+| credential_decisions | 2 |
+
+The scripts additionally assert reload persistence in the browser (booking, notes version, revision assets, review eligibility, resource download). Row counts alone are not acceptance; they are corroboration for the executed journeys.
+
+## 5. Results by use case
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 | UC | Result | Evidence | Limitation / blocker |
 | --- | --- | --- | --- |
-| UC-01 Sign in and onboard | Partial | S4-10 expired-session and role tests; browser sign-in | Synthetic demo selector, not Google OAuth or first-time onboarding |
-| UC-02 Discover and match | Pass | S4-19 browser journey; learning discovery tests | Stored-profile ranking only; no verified-credential claim |
-| UC-03 Book and manage | Pass | PA3 booking browser; S4-10 regressions; S4-19 | Rescheduling and external calendar sync remain extensions |
-| UC-04 Collaborate in workspace | Pass | S4-20 boundary tests; learning browser | Versioned snapshots, not live co-editing |
-| UC-05 Complete and revise | Pass with deterministic provider | S4-29 failure tests; learning browser | Live Gemini success, quality, cost and data policy unverified |
-| UC-06 Publish profile/scope | Partial | Learning profile API test | Profile editing UI remains prototype; credential approval blocked |
-| UC-07 Share/access resources | Blocked | `test_resources.py` 7 skips; evidence S4-30 | No resource API, schema or storage boundary |
-| UC-08 Rate and review | Blocked | S4-39 probe; evidence S4-39 | No review screen or service |
-| UC-09 Track progress | Blocked | S4-39 probe; evidence S4-39 | No progress screen or aggregation |
-| UC-10 Verify credentials | Blocked | S4-20 admin skip; S4-39 probe | No admin role or credential endpoint |
-| UC-11 Moderate/catalogue | Blocked | S4-39 probe; evidence S4-39 | No moderation/catalogue implementation |
+| UC-01 Sign in and onboard | Partial | `browser_discovery_auth.py`; expired-session and role tests | Demo accounts; Google OAuth and real onboarding persistence unverified |
+| UC-02 Discover and match | Pass | `browser_discovery_auth.py`, `browser_discovery_booking.py` | Stored-profile ranking only; no verified-credential claim |
+| UC-03 Book and manage | Pass | `browser_booking.py`, `browser_discovery_booking.py`, `browser_connections.py` | Rescheduling and external calendar sync remain extensions |
+| UC-04 Collaborate in workspace | Pass with snapshot limitation | `browser_learning.py`; `browser_focus_room.py` | Versioned snapshots and presence fallback, not live co-editing |
+| UC-05 Complete and revise | Pass with deterministic provider | `browser_learning.py`; `test_ai_failure_paths.py` | Live Gemini success unverified; quiz DOM script stale |
+| UC-06 Publish profile/scope | Partial | `browser_discovery_auth.py`; profile API tests | Full mentor profile-editing UI still partly prototype |
+| UC-07 Share/access resources | Pass | `browser_resources_admin.py` (6/6 resource journeys); `test_resources.py` | Storage is local to the rehearsal server |
+| UC-08 Rate and review | Pass | `browser_reviews_progress.py`; `test_reviews_progress.py` | Eligibility requires a completed session |
+| UC-09 Track progress | Pass | `browser_reviews_progress.py`; `test_reviews_progress.py` | Counts stored completed sessions only |
+| UC-10 Verify credentials | Pass | `browser_resources_admin.py`; `test_admin.py`; `test_profiles.py` | Administrator is a demo fixture, not self-selected |
+| UC-11 Moderate/catalogue | Pass | `browser_resources_admin.py`; `test_resources.py` | Catalogue administration uses the same admin fixture |
 
-## 4. Results by functional group
+## 6. Results by functional group
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 | FG | Status | Evidence |
 | --- | --- | --- |
-| FG1 Authentication and role access | Partial | Demo sessions, expired-session and role/owner regressions pass; OAuth/admin missing |
+| FG1 Authentication and role access | Partial | Demo sessions, onboarding and role/owner regressions pass; Google OAuth unverified |
 | FG2 Discovery and matching | Pass | Connected API and `/learn`; browser journey |
-| FG3 Booking and availability | Pass | PA3 baseline plus S4-10 and S4-19 |
-| FG4 Private workspace | Pass with snapshot limitation | Versioning, stale save, revocation, outsider denial |
+| FG3 Booking and availability | Pass | PA3 baseline plus S4-10/S4-19 |
+| FG4 Private workspace | Pass with snapshot limitation | Versioning, stale save, revocation, outsider denial, focus room |
 | FG5 AI assistance | Pass with deterministic adapter | Consent, hostile input, timeout, malformed output |
 | FG6 Revision assets | Pass with deterministic adapter | Source version/hash, idempotent retry, persistence |
-| FG7 Reviews and reputation | Blocked | Missing |
-| FG8 Progress analytics | Blocked | Missing |
-| FG9 Resources and administration | Blocked | Missing resources, credential review and moderation |
+| FG7 Reviews and reputation | Pass | Review form, duplicate refusal, mentor averages, reload |
+| FG8 Progress analytics | Pass | Completed-session counts, empty state, retry |
+| FG9 Resources and administration | Pass | Upload/download, validation, ownership, credential review, moderation |
 
-## 5. Blockers and severity
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
-
-| Blocker | Severity | Owner | Next action |
-| --- | --- | --- | --- |
-| FG7/FG8/FG9 implementations absent | Critical for complete-app acceptance | Minh, Dat, Tri | Deliver S4-26/27, S4-33/34/35/36/38; then retest S4-30/S4-39 |
-| No administrator role or credential endpoint | Critical for UC-10/UC-11 | Minh, Dat | Deliver S4-05/S4-16; add test-only admin fixture |
-| Google OAuth/onboarding is not implemented | High | Minh, Tri | Deliver S4-03/S4-05 or keep the demo-auth limitation explicit |
-| Live AI inference unverified | High | Hao | Re-run the opt-in live check with explicit authorization; keep deterministic evidence separate |
-| TA feedback absent | Process gap | Team | Obtain and record actual TA feedback; do not infer a pass |
-| Parallel browser runs share one test DB | Medium test-infrastructure risk | Van | Run sequentially or provision separate databases |
-
-No defect in the implemented PA3/learning slices was found by this rehearsal. That does not mean the missing groups are defect-free; they could not be executed.
-
-## 6. Exit-criteria review
+## 7. Exit-criteria review
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 | Criterion | Status |
 | --- | --- |
-| All 9 functional groups evidenced or explicitly failed | Met: 6 evidenced with limitations, 3 blocked |
-| All 11 use cases evidenced or explicitly failed | Met: 6 pass/partial, 5 blocked |
-| No critical unresolved defect accepted as complete | Met: missing groups are not marked complete |
+| All 9 functional groups evidenced or explicitly failed | Met: 8 pass (some with stated limits), FG1 partial |
+| All 11 use cases evidenced or explicitly failed | Met: 9 pass, UC-01 and UC-06 partial |
+| No critical unresolved defect accepted as complete | Met: demo auth, deterministic AI and stale quiz harness stay labelled |
 | Failed/blocked cases have owners and next actions | Met |
 | Actual commands, results and revision recorded | Met |
+| Independent acceptance by Hao (SCRUM-101) | Pending |
 | Human peer PR approval | Pending |
 | Jira evidence update | Pending human owner action |
 
-## 7. Recommendation
+## 8. Recommendation
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-**Complete-app acceptance: No-Go.** FG7, FG8, FG9 and administrator access are missing; the complete application cannot be accepted as delivered.
+**Conditional Go for the integrated application, with limitations stated above.** Every use case now has executable evidence on `main`; the remaining limits are demo authentication, deterministic-only AI, snapshot collaboration, and one stale test harness.
 
-**Implemented-slice release: Conditional Go.** The PA3 booking slice, stored discovery, versioned workspace, and deterministic revision path pass their executed checks and preserve data across refresh/restart. Any release must keep the missing groups, demo authentication, non-live AI and prototype screens explicitly labeled.
-
-**Human sign-off remains required.** No task is marked Done by this report alone.
+**Not self-certified as complete-app ready.** Hao's independent acceptance (SCRUM-101) and a different human's PR approval are still required before Done.
 
 | Reviewer | Role | Decision | Date |
 | --- | --- | --- | --- |
-| Van Phu Duc | Acceptance owner | Pending | TBD |
+| Van Phu Duc | Acceptance owner | Harness run recorded | 2026-11-18 |
 | Hao Lam | Independent reviewer | Pending | TBD |
 | Different teammate | PR approver | Pending | TBD |

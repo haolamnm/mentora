@@ -1,11 +1,32 @@
-Integration revision: 707ef6a (integration/s4-acceptance-rehearsal)
-Backend: 70 passed, 8 skipped, 1 warning in 29.55s
-Ruff: All checks passed! 41 files already formatted
-Frontend lint: passed
-Frontend build: passed (Next.js 16.4.1)
-Browser PA3 booking: passed
-Browser discovery/booking: PASS
-Browser learning: PASS
-Browser full app: BLOCKED exit 2 (resources/reviews/progress/admin 404)
-Complete-app recommendation: No-Go
-Implemented-slice recommendation: Conditional Go
+Rehearsal: 2026-11-18 Asia/Ho_Chi_Minh (S4-49 / SCRUM-101)
+Revision: ead43a0 (main)
+Environment: Docker PostgreSQL 17 on 127.0.0.1:55440, disposable database mentora_s4_browser_test;
+FastAPI run_learning_rehearsal.py on 127.0.0.1:8039 with the deterministic test provider;
+Next.js 16.4.6 production build on 127.0.0.1:3039; Chromium via Playwright 1.65.2.
+No paid provider call and no use of mentora_s4.
+
+Backend Ruff: All checks passed! 89 files already formatted
+Backend suite: 187 passed, 1 warning in 66.41s
+Frontend lint: passed (npx bun 1.4.4)
+Frontend build: passed (Next.js 16.4.6, 20 routes)
+
+browser_booking: PASS (hold, confirm, database-backed refresh, calendar, isolation, mentor view, cancel, 390px)
+browser_discovery_booking: PASS (discovery to booking, reload, second learner denied)
+browser_learning: PASS (notes/board, stale save, completion, consent, flashcards, refresh, outsider 404, 390px)
+browser_reviews_progress: PASS (review, duplicate refusal, progress, retry, mentor averages, 390px)
+browser_resources_admin: PASS (8/8 journeys: upload/download, validation, ownership, credentials, moderation)
+browser_connections: PASS on a multi-mentor fixture (ask, accept, book, decline, 390px)
+browser_focus_room: PASS (presence, panes, follow, stepped away, 390px)
+browser_landing: PASS (signed-out landing, need carried through sign-in, signed-in skip, 390px)
+browser_discovery_auth: PASS standalone on a fresh database (13 steps); FAIL when chained on a reused database
+browser_quiz_flashcards: FAIL, stale harness (old account <select> and old revision DOM); not a product failure
+
+Persisted rows after the sequential run:
+users=16 mentor_profiles=13 slots=9 bookings=5 sessions=25 workspaces=5
+workspace_versions=5 revision_assets=1 reviews=1 resources=1
+resource_reports=1 moderation_actions=1 credentials=2 credential_decisions=2
+
+Use cases: 9 PASS, UC-01 and UC-06 PARTIAL (demo auth; profile editing partly prototype).
+Functional groups: 8 PASS with stated limits, FG1 PARTIAL.
+Recommendation: Conditional Go for the integrated application; not self-certified complete-app ready.
+Independent acceptance by Hao (SCRUM-101) and human PR approval remain pending.
