@@ -4,16 +4,21 @@ Every request opens one connection; leaving the ``with`` block commits (or rolls
 back on error). Repositories receive this connection and never commit themselves.
 """
 
+import hashlib
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+from psycopg.errors import DeadlockDetected, LockNotAvailable
 from psycopg.rows import dict_row
 
 from mentora.core.config import settings
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
 MIGRATION_LOCK = 7_203_901  # arbitrary app-wide advisory-lock key
+LOCK_TIMEOUT_MS = 5_000  # max wait for any one lock while migrating
+MIGRATION_ATTEMPTS = 4  # tries per file before the boot fails loudly
 
 
 @contextmanager
@@ -39,13 +44,91 @@ def participant_db(user):
         yield conn
 
 
-def migrate() -> None:
-    """Apply every ``migrations/NNN_*.sql`` in order. Each file must be idempotent.
-
-    The advisory lock makes instances that start at the same moment (serverless
-    cold starts) take turns instead of racing on CREATE EXTENSION / CREATE POLICY.
-    """
+def _ensure_migration_table() -> None:
+    """Create the ledger once. Skips all locking when it already exists."""
     with db() as conn:
+        if conn.execute(
+            "SELECT to_regclass('public.schema_migrations') AS t"
+        ).fetchone()["t"]:
+            return
+    with db() as conn:
+        conn.execute(f"SET LOCAL lock_timeout = {int(LOCK_TIMEOUT_MS)}")
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
-        for path in sorted(MIGRATIONS_DIR.glob("[0-9][0-9][0-9]_*.sql")):
-            conn.execute(path.read_text())
+        conn.execute(
+            """
+            DO $$ BEGIN
+             IF to_regclass('public.schema_migrations') IS NULL THEN
+              CREATE TABLE schema_migrations (
+               name text PRIMARY KEY,
+               checksum text NOT NULL,
+               applied_at timestamptz NOT NULL DEFAULT now());
+              ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
+              IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN
+               REVOKE ALL ON schema_migrations FROM anon;
+              END IF;
+              IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN
+               REVOKE ALL ON schema_migrations FROM authenticated;
+              END IF;
+             END IF;
+            END $$
+            """
+        )
+
+
+def _pending(conn) -> list[tuple[Path, str]]:
+    applied = {
+        row["name"]: row["checksum"]
+        for row in conn.execute("SELECT name, checksum FROM schema_migrations")
+    }
+    pending = []
+    for path in sorted(MIGRATIONS_DIR.glob("[0-9][0-9][0-9]_*.sql")):
+        checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+        if applied.get(path.name) != checksum:
+            pending.append((path, checksum))
+    return pending
+
+
+def _apply(path: Path, checksum: str) -> bool:
+    """Apply one migration in its own short transaction. False if already applied."""
+    with db() as conn:
+        # Bound every lock wait (including the advisory lock) so a boot can never
+        # sit in a lock queue and turn into a deadlock with ordinary requests.
+        conn.execute(f"SET LOCAL lock_timeout = {int(LOCK_TIMEOUT_MS)}")
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
+        done = conn.execute(
+            "SELECT checksum FROM schema_migrations WHERE name = %s", (path.name,)
+        ).fetchone()
+        if done and done["checksum"] == checksum:
+            return False  # another instance applied it while we waited
+        conn.execute(path.read_text())
+        conn.execute(
+            "INSERT INTO schema_migrations (name, checksum) VALUES (%s, %s) "
+            "ON CONFLICT (name) DO UPDATE SET checksum = EXCLUDED.checksum, "
+            "applied_at = now()",
+            (path.name, checksum),
+        )
+        return True
+
+
+def migrate() -> None:
+    """Apply pending ``migrations/NNN_*.sql`` in order. Each file must be idempotent.
+
+    Applied files are recorded in ``schema_migrations`` by name and checksum, so a
+    boot of an up-to-date database runs no DDL and takes no table locks. Replaying
+    DDL (``ALTER TABLE ... IF NOT EXISTS`` takes ACCESS EXCLUSIVE) in one long
+    transaction deadlocked with in-flight requests on serverless cold starts
+    (SCRUM-103). Pending files now run one transaction each, with bounded lock
+    waits and a few retries; the advisory lock makes simultaneous boots take turns.
+    """
+    _ensure_migration_table()
+    with db() as conn:
+        pending = _pending(conn)
+    for path, checksum in pending:
+        for attempt in range(1, MIGRATION_ATTEMPTS + 1):
+            try:
+                _apply(path, checksum)
+                break
+            except (LockNotAvailable, DeadlockDetected):
+                if attempt == MIGRATION_ATTEMPTS:
+                    raise
+                time.sleep(0.2 * attempt)

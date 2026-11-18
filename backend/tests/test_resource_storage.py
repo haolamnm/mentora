@@ -123,3 +123,15 @@ def test_delete_removes_the_file_and_is_idempotent(
 def test_delete_rejects_a_traversal_key(storage: LocalResourceStorage) -> None:
     with pytest.raises(ResourceNotFound):
         storage.delete("../../etc/passwd")
+
+
+def test_constructing_storage_touches_no_filesystem(tmp_path):
+    """The app builds storage at import; a read-only host must still boot (Vercel)."""
+    root = tmp_path / "does" / "not" / "exist"
+    storage = LocalResourceStorage(root)
+    assert not root.exists()
+    with pytest.raises(ResourceNotFound):
+        storage.read("0" * 32 + ".pdf")
+    storage.delete("0" * 32 + ".pdf")  # still a no-op with no directory
+    stored = storage.save("notes.pdf", b"%PDF-1.4 x", "application/pdf")
+    assert (root / stored.key).read_bytes() == b"%PDF-1.4 x"

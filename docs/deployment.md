@@ -45,7 +45,7 @@ Supabase dashboards, never in git.
 5. Do Supabase step 1.5 after the first request has created the `mentora_app` role.
 6. Preview deployments use other hostnames, and the API rejects their writes (403 "Origin not allowed"). That is expected; test on the production URL.
 
-How startup works: each cold start runs the FastAPI lifespan, which applies `backend/migrations/` under a database advisory lock, so several instances starting together take turns (covered by `tests/test_migrate.py`).
+How startup works: each cold start runs the FastAPI lifespan, which applies only the *pending* files of `backend/migrations/`. Applied files are recorded by name and checksum in `schema_migrations`, so booting an up-to-date database runs no DDL and takes no table locks. Each pending file runs in its own transaction under a database advisory lock, with a 5 s `lock_timeout` and a few retries, so simultaneous boots take turns and can no longer deadlock with in-flight requests (SCRUM-103; covered by `tests/test_migrate.py` and `tests/test_migrate_contention.py`). The first boot after this change replays every file once (production had no ledger yet).
 
 ## 3. Verify (record results below)
 
@@ -53,6 +53,21 @@ How startup works: each cold start runs the FastAPI lifespan, which applies `bac
 2. Open `/learn`, sign in as `learner-tri`, search mentors, book a slot, open the workspace, save a note.
 3. DevTools → Application → Cookies: `mentora_session` is `HttpOnly`, `Secure`, `SameSite=Strict`.
 4. Supabase → Table Editor shows the new booking row.
+
+## Read-only production smoke (no writes)
+
+`backend/tests/e2e/prod_smoke.py` checks the deployed URL without touching the database or creating data:
+
+```bash
+uv run --project backend playwright install chromium   # once
+uv run --project backend python backend/tests/e2e/prod_smoke.py
+```
+
+It asserts: `/api/health`, `/api/auth/config`, demo login (when `demo_enabled`), the `mentora_session` cookie is `HttpOnly; Secure; SameSite=Strict`, `/api/me` plus read-only mentor/slot/booking reads, a non-admin queue call is 403, a write from a foreign `Origin` is 403, and the learner credential/admin pages show their safe panels. Screenshots go to `%TEMP%/mentora-prod-smoke` unless `MENTORA_PROD_SMOKE_OUT` is set.
+
+**Never run `pytest` against production.** The suite truncates application tables; `backend/tests/conftest.py` refuses a remote database unless `MENTORA_ALLOW_REMOTE_TEST_DB=1` is set for a dedicated test project. Write smoke against the shared demo DB is deliberately not done; use a separate Supabase project or the local stack.
+
+The app does not expose its deployment SHA. Check the Vercel deployment before treating a smoke run as evidence for a specific commit.
 
 ## Known risks
 
@@ -66,6 +81,7 @@ How startup works: each cold start runs the FastAPI lifespan, which applies `bac
 | Date | Who | URL | Steps 1–4 passed | Notes |
 |---|---|---|---|---|
 | 2026-11-15 | Hao Lam, Claude Code assisting | https://mentora-vn.vercel.app | Steps 1, 3 and the RLS read path passed; booking and note saving in the browser not yet done | `/api/health` 200 (`demo_auth: true`); login cookie is `HttpOnly; Secure; SameSite=strict`; `/api/me`, `/api/mentors` (1 mentor, 9 slots), `/api/slots`, `/api/bookings` (empty, via `SET ROLE mentora_app`) return 200; a write with a foreign `Origin` returns 403; `/learn` 200. First deploy failed until the env vars were saved (see step 2.4) and the role grant was applied. |
+| 2026-11-18 | Duc Nguyen (AI agent assisting) | https://mentora-vn.vercel.app | Read-only smoke passed; write smoke deliberately not run on the shared demo DB | `/api/health` 200 (`demo_auth: true`); demo login lands on `/discover`; cookie `HttpOnly; Secure; Strict`; `/api/me` role `learner`; mentors/slots/bookings reads 200; non-admin queue 403; foreign-Origin login 403; learner `/credentials` and `/admin` safe panels; no page errors. Local write smoke on `main`: booking → workspace → note → complete; save/cancel after complete 409; mentor read 200; outsider 404; credential submit → approve → public badge `verified`. Deployment SHA not exposed by the app. |
 
 ## Schema drift on the shared Supabase database (found 2026-11-16)
 

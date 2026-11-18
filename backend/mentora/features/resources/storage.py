@@ -48,7 +48,8 @@ class LocalResourceStorage:
     def __init__(self, root: Path, max_bytes: int = MAX_BYTES):
         self.root = Path(root).resolve()
         self.max_bytes = max_bytes
-        self.root.mkdir(parents=True, exist_ok=True)
+        # No filesystem work here: the app builds this at import, and a read-only
+        # host (Vercel) would crash every route, not just uploads.
 
     def save(self, filename: str, content: bytes, content_type: str) -> StoredResource:
         name = self._client_filename(filename)
@@ -64,6 +65,7 @@ class LocalResourceStorage:
             raise ResourceRejected(f"The file exceeds {limit} MB.")
 
         key = f"{uuid4().hex}.pdf"
+        self.root.mkdir(parents=True, exist_ok=True)
         (self.root / key).write_bytes(content)
         return StoredResource(
             key=key,
