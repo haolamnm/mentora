@@ -1,0 +1,48 @@
+/* When2meet-style week grid. Colours follow the study-desk tokens used on /booking. */
+.wrap{--ink:#18223B;--muted:#5B6680;--rule:#DCE2EE;--pen:#2346D5;--mark:#FFE45C;--ok:#1E6B45;margin-top:12px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px;font-size:14px}
+.toolbar button{font:inherit;font-weight:700;background:#fff;border:1.5px solid var(--ink);border-radius:5px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar .today{font-size:13px;padding:3px 10px}
+.legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-left:6px}
+.lOpen{background:#DDF1E4;border:1px solid var(--ok)}
+.lTaken{background:repeating-linear-gradient(135deg,#EEF1F7 0 4px,#DCE2EE 4px 8px);border:1px solid #C5CEDF}
+.lMine{background:#E7ECF8;border:1px solid var(--pen)}
+.howto{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.scroller{overflow-x:auto;border:1.5px solid var(--ink);border-radius:4px;background:#fff}
+.grid{display:grid;grid-template-columns:44px repeat(7,minmax(64px,1fr));min-width:520px}
+.dayHead{position:sticky;top:0;font-size:12px;font-weight:700;text-align:center;padding:8px 2px;border-bottom:1.5px solid var(--ink);border-left:1px solid var(--rule);background:#fff;white-space:nowrap}
+.isToday{background:var(--mark)}
+.dayHead b{font-weight:700}
+@media(max-width:640px){.dayHead{font-size:11px;line-height:1.2}.dayHead span,.dayHead b{display:block}}
+.times{position:relative;border-right:1px solid var(--rule)}
+.times span{position:absolute;right:6px;transform:translateY(-6px);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.times span:first-child{transform:none}
+.col{position:relative;border-left:1px solid var(--rule);background-image:linear-gradient(var(--rule) 1px,transparent 1px);touch-action:pan-y}
+.paintable{cursor:crosshair;touch-action:none}
+.paintable:hover{background-color:#FAFBFE}
+.block,.busy,.paint{position:absolute;left:3px;right:3px;border-radius:3px;overflow:hidden}
+.block{font:inherit;text-align:left;padding:2px 5px;display:flex;flex-direction:column;justify-content:flex-start;gap:0;line-height:1.15;border:1.5px solid var(--ok);background:#DDF1E4;color:var(--ink);cursor:pointer;z-index:2}
+.block strong{font-size:12px}
+.block span{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block:hover:not(:disabled){background:#C6E8D2;box-shadow:2px 2px 0 var(--ok)}
+.block:focus-visible{outline:3px solid var(--pen);outline-offset:1px}
+.block:disabled{cursor:default}
+.held,.booked{border-color:#C5CEDF;background:repeating-linear-gradient(135deg,#F3F5FA 0 5px,#E4E8F1 5px 10px);color:var(--muted)}
+.held_by_you,.selected,.block.held_by_you:hover,.block.selected:hover{border-color:var(--ink);background:var(--mark);box-shadow:3px 3px 0 var(--pen)}
+.block.mine{border-color:var(--pen);background:#E7ECF8;color:var(--pen)}
+.block.mine span{color:var(--pen);font-weight:700}
+.busy{border:1px solid var(--pen);background:#E7ECF8;padding:2px 5px;font-size:10px;color:var(--pen);z-index:1}
+.busy span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.paint{background:rgba(35,70,213,.18);border:2px dashed var(--pen);z-index:3;pointer-events:none}
+.publish{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;border:1.5px solid var(--ink);border-radius:4px;background:#FFFBE6;padding:12px 14px;box-shadow:4px 4px 0 var(--mark)}
+.publish > div{display:flex;flex-direction:column;margin-right:auto}
+.publish > div span{font-size:13px;color:var(--muted)}
+.publish label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.publish select{font:inherit;border:1.5px solid #C5CEDF;border-radius:5px;padding:5px 8px;background:#fff}
+.go{font:inherit;font-weight:700;background:var(--pen);color:#fff;border:1.5px solid var(--pen);border-radius:5px;padding:8px 14px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.clear{font:inherit;font-weight:600;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.paintError{margin:8px 0 0;font-size:13px;color:#B8322A}
+@media(max-width:640px){.legend{margin-left:0;width:100%}}

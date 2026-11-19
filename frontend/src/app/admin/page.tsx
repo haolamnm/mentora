@@ -6,6 +6,7 @@
  * everyone else gets a safe panel and no data. The server enforces the same rule.
  */
 import Link from "next/link";
+import AdminNav from "@/components/admin/AdminNav";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "@/components/credentials/StatusBadge";
@@ -198,37 +199,17 @@ export default function AdminCredentialsPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-              Administration
+        {user?.role === "admin" ? (
+          <>
+            <AdminNav current="credentials" userName={user.name} counts={queue && filter === "pending" ? { credentials: queue.total } : {}} />
+            <p className="-mt-2 mb-6 text-sm text-slate-600">
+              Read the evidence, then record one decision with a written reason. Nobody
+              reviews their own evidence, and a decided claim cannot be decided again.
             </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight">
-              Credential review
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Read the evidence, then record one decision with a written reason.
-              Nobody reviews their own evidence, and a decided claim cannot be
-              decided again.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {user?.role === "admin" && (
-              <Link
-                href="/admin/resources"
-                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-              >
-                Resources &amp; course catalogue
-              </Link>
-            )}
-            <Link
-              href="/discover"
-              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              Back to mentor search
-            </Link>
-          </div>
-        </header>
+          </>
+        ) : (
+          <h1 className="mb-6 text-2xl font-extrabold tracking-[-0.02em]">Administration</h1>
+        )}
 
         {!ready ? (
           <p className="text-sm text-slate-500" aria-busy="true">

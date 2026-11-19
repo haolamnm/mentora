@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import ConnectAction from "@/components/connections/ConnectAction";
 import RequestsPile from "@/components/discovery/RequestsPile";
 import MentorCard from "@/components/discovery/MentorCard";
+import MentorTile from "@/components/discovery/MentorTile";
+import g from "@/components/discovery/grid.module.css";
 import NeedCard from "@/components/discovery/NeedCard";
 import styles from "@/components/discovery/discovery.module.css";
 import { grotesk } from "@/lib/fonts";
@@ -25,6 +27,8 @@ import { useConnections } from "@/lib/use-connections";
 import { isUnauthenticated, isExpired, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 
 type Status = "loading" | "ready" | "error";
+type View = "grid" | "deck";
+const VIEW_KEY = "mentora:discover-view";
 type Direction = "left" | "right";
 type Point = { x: number; y: number };
 /** Where the thrown card flies to, and how it is tilted on the way. */
@@ -52,6 +56,17 @@ export default function DiscoverPage() {
   const leaving = flight !== null;
   const requestId = useRef(0);
   const deckRef = useRef<HTMLDivElement>(null);
+  // "Compare" (grid) is the default: learners asked to see many profiles at once.
+  // The one-at-a-time deck stays one click away; the choice is remembered per browser.
+  const [view, setViewState] = useState<View>("grid");
+  useEffect(() => {
+    try { if (localStorage.getItem(VIEW_KEY) === "deck") void Promise.resolve().then(() => setViewState("deck")); } catch { /* storage blocked */ }
+  }, []);
+  function setView(next: View) {
+    setViewState(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* storage blocked */ }
+    setAnnouncement(next === "grid" ? `Comparing ${items.length} mentors.` : `One at a time: ${items[index]?.name ?? ""}.`);
+  }
 
   const toLogin = useCallback((error: unknown) => {
     const path = `${location.pathname}${location.search}`;
@@ -230,6 +245,7 @@ export default function DiscoverPage() {
   return (
     <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.inner}>
+        <h1 className={styles.srOnly}>Find a mentor</h1>
         {query && <NeedCard key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} />}
 
         <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
@@ -264,10 +280,43 @@ export default function DiscoverPage() {
                     ? <><strong>{total} mentor{total === 1 ? "" : "s"}</strong> for what you wrote, best fit first</>
                     : <><strong>{total} mentor{total === 1 ? "" : "s"}</strong>. Write what you need above to put the best fits on top.</>}
                 </p>
-                {current && <span data-testid="deck-position">{index + 1} of {total}</span>}
+                <span className={g.switch} role="group" aria-label="How to show mentors">
+                  <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Compare</button>
+                  <button type="button" aria-pressed={view === "deck"} onClick={() => setView("deck")}>One at a time</button>
+                </span>
               </div>
+              {view === "deck" && current && <p className={styles.hint} data-testid="deck-position">{index + 1} of {total}</p>}
 
-              {current ? (
+              {view === "grid" ? (
+                <>
+                  <ul className={g.grid} data-testid="mentor-grid">
+                    {items.map((item, i) => (
+                      <li key={item.user_id}>
+                        <MentorTile mentor={toMentorView(item)} query={query} rank={i + 1} action={canBook && me ? (
+                          <ConnectAction
+                            me={me}
+                            mentor={{ id: item.user_id, name: item.name, avatar_url: item.avatar_url ?? null }}
+                            connection={connectionWith(connections.items, item.user_id)}
+                            sample={connections.sample}
+                            message={query.goal}
+                            course={query.course}
+                            onChange={next => { upsert(next); setAnnouncement(`Request sent to ${item.name}. You can book once they accept.`); }}
+                            className={`${styles.button} ${styles.primary}`}
+                            bookHref={bookingHref(item, query)}
+                          />
+                        ) : undefined} />
+                      </li>
+                    ))}
+                  </ul>
+                  {items.length < total && (
+                    <div className={g.more}>
+                      <span>Showing {items.length} of {total}</span>
+                      <button type="button" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : "Show more mentors"}</button>
+                    </div>
+                  )}
+                  {error && <div role="alert" className={styles.error}><span>{error}</span><button onClick={() => { setError(""); void loadMore(); }}>Try again</button></div>}
+                </>
+              ) : current ? (
                 <>
                   <div
                     ref={deckRef}

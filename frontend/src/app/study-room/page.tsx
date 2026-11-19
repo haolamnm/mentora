@@ -6,6 +6,10 @@
  * source) and a whiteboard are saved together as versions through the learning API.
  * It checks for the partner's saves every few seconds; it is not live co-editing and
  * has no audio or video.
+ *
+ * Focus room (Tri's review, 17 Nov): the room is its own space without the app navbar.
+ * Each pane can be expanded, and live presence (lib/focus-presence) shows where the
+ * partner is looking. "Follow" makes your view track theirs: pane, notes tab and scroll.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,14 +19,17 @@ import SessionBriefPanel from "@/components/study/SessionBriefPanel";
 import Whiteboard from "@/components/study/Whiteboard";
 import styles from "@/components/study/study.module.css";
 import { grotesk } from "@/lib/fonts";
+import { joinFocusRoom, whereText, type FocusState, type Layout, type Pane, type Presence, type PresenceMode } from "@/lib/focus-presence";
 import { partnerOf, sessionWhen, useStudySession } from "@/lib/use-study-session";
 import {
-  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, saveWorkspace, wrapUpHref,
-  type Whiteboard as Board, type Workspace,
+  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, listVersions, saveWorkspace, wrapUpHref,
+  type Whiteboard as Board, type Workspace, type WorkspaceHistory,
 } from "@/lib/workspace-api";
 
 type Conflict = { latest: Workspace; notes: string; board: Board };
 const same = (a: Board, b: Board) => JSON.stringify(a) === JSON.stringify(b);
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
 
 export default function StudyRoomPage() {
   const router = useRouter();
@@ -38,6 +45,20 @@ export default function StudyRoomPage() {
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [leftover, setLeftover] = useState("");
   const [askComplete, setAskComplete] = useState(false);
+  // Focus room: layout, presence and follow.
+  const [layout, setLayout] = useState<Layout>("split");
+  const [pane, setPane] = useState<Pane>("notes");
+  const [scroll, setScroll] = useState(0);
+  const [away, setAway] = useState(false);
+  const [peers, setPeers] = useState<FocusState[]>([]);
+  const [mode, setMode] = useState<PresenceMode | null>(null);
+  const [following, setFollowing] = useState(false);
+  const presence = useRef<Presence | null>(null);
+  const notesBox = useRef<HTMLElement | null>(null);
+  const [history, setHistory] = useState<WorkspaceHistory | null>(null);
+  const [historyError, setHistoryError] = useState("");
+  const wsId = ws?.id;
+  const wsVersion = ws?.current_version;
 
   const apply = useCallback((next: Workspace) => {
     setWs(next); setWorkspace(next); setNotes(next.notes); setBoard(next.whiteboard); setRemote(null);
@@ -80,6 +101,63 @@ export default function StudyRoomPage() {
     }, POLL_MS);
     return () => { alive = false; clearInterval(timer); };
   }, [ws, dirty, apply]);
+
+  // Join the room's presence channel once the room is open.
+  const roomId = ws?.id;
+  const userId = user?.id;
+  const myName = (user?.name ?? "").replace(/\s*\(.*\)$/, "").split(" ")[0];
+  const myRole = user?.role ?? "";
+  useEffect(() => {
+    if (!roomId || !userId) return;
+    const room = joinFocusRoom(roomId, userId, setPeers);
+    presence.current = room;
+    Promise.resolve().then(() => setMode(room.mode));
+    const onVisible = () => setAway(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { document.removeEventListener("visibilitychange", onVisible); room.close(); presence.current = null; };
+  }, [roomId, userId]);
+
+  // Share where I am whenever it changes.
+  useEffect(() => {
+    if (!userId || !mode) return;
+    presence.current?.update({ id: userId, name: myName, role: myRole, pane, layout, tab, scroll, away, at: Date.now() });
+  }, [userId, myName, myRole, mode, pane, layout, tab, scroll, away]);
+
+  // Follow: mirror the partner's pane, notes tab and scroll.
+  const partnerHere = peers.find(p => p.id !== userId) ?? null;
+  useEffect(() => {
+    if (!following || !partnerHere) return;
+    Promise.resolve().then(() => {
+      setLayout(partnerHere.layout); setPane(partnerHere.pane);
+      if (!ws?.completed_at) setTab(partnerHere.tab);
+      requestAnimationFrame(() => {
+        const box = notesBox.current;
+        if (box) box.scrollTop = partnerHere.scroll * Math.max(0, box.scrollHeight - box.clientHeight);
+      });
+    });
+  }, [following, partnerHere, ws?.completed_at]);
+
+  /** A change you make yourself: stops following, so the partner's view doesn't pull you back. */
+  function choose(next: { layout?: Layout; pane?: Pane; tab?: "write" | "preview" }) {
+    if (following) { setFollowing(false); setNotice("You stopped following. Your view is your own again."); }
+    if (next.layout) setLayout(next.layout);
+    if (next.pane) setPane(next.pane);
+    if (next.tab) setTab(next.tab);
+  }
+  function onNotesScroll(event: React.UIEvent<HTMLElement>) {
+    const el = event.currentTarget;
+    const range = el.scrollHeight - el.clientHeight;
+    setScroll(range > 0 ? Math.round((el.scrollTop / range) * 100) / 100 : 0);
+  }
+  // Version history: saved versions, newest first (SCRUM-75 acceptance).
+  useEffect(() => {
+    if (!wsId) return;
+    let alive = true;
+    listVersions(wsId)
+      .then(data => { if (alive) { setHistory(data); setHistoryError(""); } })
+      .catch(() => { if (alive) setHistoryError("Version history is unavailable right now."); });
+    return () => { alive = false; };
+  }, [wsId, wsVersion]);
 
   async function run(work: () => Promise<void>) {
     setBusy(true); setError(""); setNotice("");
@@ -177,6 +255,18 @@ export default function StudyRoomPage() {
         </div>
       </header>
 
+      <div className={styles.presence} data-testid="presence">
+        <span className={`${styles.dot} ${partnerHere && !partnerHere.away ? styles.here : ""}`} aria-hidden="true" />
+        <span data-testid="partner-where">{partnerHere ? whereText(partnerHere) : `${partnerFirst} hasn\u2019t opened the room yet`}</span>
+        {partnerHere && !ws.completed_at && (
+          <button type="button" aria-pressed={following} onClick={() => {
+            if (following) { setFollowing(false); setNotice(""); }
+            else { setFollowing(true); setNotice(`Following ${partnerFirst}. Your view moves with theirs until you change it.`); }
+          }}>{following ? `Stop following ${partnerFirst}` : `Follow ${partnerFirst}`}</button>
+        )}
+        {mode === "local" && <span className={styles.presenceNote}>Live presence works only between tabs of this browser here.</span>}
+      </div>
+
       <div className={styles.messages} aria-live="polite">
         {error && <div role="alert" className={styles.error}><span>{error}</span><button type="button" onClick={() => void refreshLatest()}>Load latest</button></div>}
         {notice && <div role="status" className={styles.success}>{notice}</div>}
@@ -213,23 +303,29 @@ export default function StudyRoomPage() {
       {ws.study_brief && <p className={styles.brief}><strong>Brief:</strong> {ws.study_brief}</p>}
       <SessionBriefPanel bookingId={ws.booking_id} canEdit={user.role === "learner" && !ws.completed_at} onSaved={message => { setError(""); setNotice(message); }} />
 
-      <main className={styles.panes}>
-        <section className={styles.pane}>
+      <main className={`${styles.panes} ${layout !== "split" ? styles.solo : ""}`} data-layout={layout}>
+        {layout !== "board" && <section className={`${styles.pane} ${partnerHere?.pane === "notes" && !partnerHere.away ? styles.partnerPane : ""}`}
+          onFocusCapture={() => setPane("notes")} onPointerDown={() => setPane("notes")}>
           <div className={styles.paneHead}>
-            <h2 id="notes-title">Shared notes</h2>
-            <div className={styles.tabs} role="tablist" aria-label="Notes view">
-              <button role="tab" aria-selected={tab === "write"} onClick={() => setTab("write")} disabled={!!ws.completed_at}>Write</button>
-              <button role="tab" aria-selected={tab === "preview" || !!ws.completed_at} onClick={() => setTab("preview")}>Preview</button>
+            <h2 id="notes-title">Shared notes{partnerHere?.pane === "notes" && !partnerHere.away && <span className={styles.tag}>{partnerFirst} is here</span>}</h2>
+            <div className={styles.paneTools}>
+              <div className={styles.tabs} role="tablist" aria-label="Notes view">
+                <button role="tab" aria-selected={tab === "write" && !ws.completed_at} onClick={() => choose({ tab: "write", pane: "notes" })} disabled={!!ws.completed_at}>Write</button>
+                <button role="tab" aria-selected={tab === "preview" || !!ws.completed_at} onClick={() => choose({ tab: "preview", pane: "notes" })}>Preview</button>
+              </div>
+              <button type="button" className={styles.expand} onClick={() => choose({ layout: layout === "notes" ? "split" : "notes", pane: "notes" })}>
+                {layout === "notes" ? "Show both" : "Expand notes"}
+              </button>
             </div>
           </div>
           {tab === "write" && !ws.completed_at ? (
             <>
-              <textarea aria-label="Shared notes" className={styles.notes} value={notes} maxLength={NOTES_LIMIT} disabled={readOnly}
+              <textarea aria-label="Shared notes" className={styles.notes} ref={el => { if (el) notesBox.current = el; }} onScroll={onNotesScroll} value={notes} maxLength={NOTES_LIMIT} disabled={readOnly}
                 placeholder={"# What we covered\n- Balance factor = height(left) − height(right)\n\n```cpp\nNode* rotateRight(Node* y) { … }\n```\n\nInline maths: $O(\\log n)$"}
                 onChange={e => setNotes(e.target.value)} />
               <p className={styles.hint}><span>Markdown, code blocks and $LaTeX$ show formatted in Preview.</span><span>{notes.length.toLocaleString()}/{NOTES_LIMIT.toLocaleString()}</span></p>
             </>
-          ) : <div className={styles.previewBox} data-testid="notes-preview"><NotesPreview text={notes} /></div>}
+          ) : <div className={styles.previewBox} data-testid="notes-preview" ref={el => { if (el) notesBox.current = el; }} onScroll={onNotesScroll}><NotesPreview text={notes} /></div>}
           {leftover && (
             <details className={styles.leftover} open>
               <summary>Your earlier draft (not saved)</summary>
@@ -237,14 +333,47 @@ export default function StudyRoomPage() {
               <button type="button" onClick={() => setLeftover("")}>Dismiss</button>
             </details>
           )}
-        </section>
+        </section>}
 
-        <section className={styles.pane} aria-labelledby="board-title">
-          <div className={styles.paneHead}><h2 id="board-title">Whiteboard</h2></div>
+        {layout !== "notes" && <section className={`${styles.pane} ${partnerHere?.pane === "board" && !partnerHere.away ? styles.partnerPane : ""}`} aria-labelledby="board-title"
+          onFocusCapture={() => setPane("board")} onPointerDown={() => setPane("board")}>
+          <div className={styles.paneHead}>
+            <h2 id="board-title">Whiteboard{partnerHere?.pane === "board" && !partnerHere.away && <span className={styles.tag}>{partnerFirst} is here</span>}</h2>
+            <button type="button" className={styles.expand} onClick={() => choose({ layout: layout === "board" ? "split" : "board", pane: "board" })}>
+              {layout === "board" ? "Show both" : "Expand whiteboard"}
+            </button>
+          </div>
           <Whiteboard board={board} readOnly={readOnly} onChange={setBoard} />
           <p className={styles.hint}>Saved together with the notes. Sketch with a mouse, pen or finger; use the notes if you work with a keyboard.</p>
-        </section>
+        </section>}
       </main>
+
+      <section className={styles.history} aria-labelledby="history-title" data-testid="version-history">
+        <div className={styles.historyHead}>
+          <h2 id="history-title">Version history</h2>
+          <span className={styles.hint}>{history ? `${history.total} saved` : ""}</span>
+        </div>
+        {historyError ? (
+          <p className={styles.hint}>{historyError}</p>
+        ) : !history ? (
+          <p className={styles.hint} aria-busy="true">Loading saved versions…</p>
+        ) : history.items.length === 0 ? (
+          <p className={styles.hint}>No saved versions yet.</p>
+        ) : (
+          <ol className={styles.versionList}>
+            {history.items.map(item => (
+              <li key={item.version} data-testid="version-row" className={item.is_current ? styles.currentVersion : undefined}>
+                <strong>v{item.version}</strong>
+                <span>{item.author_id === user.id ? "You" : partner.name}</span>
+                <span>{when(item.created_at)}</span>
+                <span>{item.notes_length.toLocaleString()} notes characters · {item.whiteboard_strokes} strokes</span>
+                {item.is_current && <em>Current</em>}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className={styles.hint}>Every save is kept on the server. Opening an older version in the editor is not supported yet.</p>
+      </section>
 
       <footer className={styles.syncNote}>
         Saved versions, not live co-editing: Mentora checks for {partnerFirst}&rsquo;s saves every {POLL_MS / 1000} seconds. This room has no audio or video and records nothing; use the call app you agreed on.
