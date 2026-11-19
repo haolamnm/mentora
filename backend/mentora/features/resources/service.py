@@ -11,13 +11,13 @@ from mentora.core.errors import fail
 from mentora.features.resources.models import CourseInput, ResourceMetadata
 from mentora.features.resources.repository import ResourceRepository
 from mentora.features.resources.storage import (
-    LocalResourceStorage,
     ResourceRejected,
+    ResourceStorage,
 )
 
 
 class ResourceService:
-    def __init__(self, db, storage: LocalResourceStorage):
+    def __init__(self, db, storage: ResourceStorage):
         self.db = db
         self.storage = storage
 

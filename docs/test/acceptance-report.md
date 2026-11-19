@@ -112,7 +112,7 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
-**Complete-app acceptance: No-Go.** FG7, FG8, FG9 and administrator access are missing; the complete application cannot be accepted as delivered.
+**Complete-app acceptance: No-Go.** FG7, FG8, FG9 and administrator access are missing; the complete application cannot be accepted as delivered. This verdict describes revision `707ef6a`; see §8 for the 2026-11-18 FG9 and administrator update.
 
 **Implemented-slice release: Conditional Go.** The PA3 booking slice, stored discovery, versioned workspace, and deterministic revision path pass their executed checks and preserve data across refresh/restart. Any release must keep the missing groups, demo authentication, non-live AI and prototype screens explicitly labeled.
 
@@ -123,3 +123,17 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 | Van Phu Duc | Acceptance owner | Pending | TBD |
 | Hao Lam | Independent reviewer | Pending | TBD |
 | Different teammate | PR approver | Pending | TBD |
+
+## 8. 2026-11-18 update — FG9 and administrator flows merged
+
+Performed: AI agent (documentation update only). Reviewed: human peer review pending. Edited: AI agent.
+
+The 2026-11-16 rehearsal above is retained as the dated record for revision `707ef6a`. After it was recorded, FG9 and the administrator credential flow merged into `main` in PR #85 (`1907e80`, 2026-11-17), so the "Blocked"/"Missing" rows for FG9 no longer describe current source:
+
+| Item | Current source on `main` | Tests |
+| --- | --- | --- |
+| UC-07 course resources | `features/resources/*`, `009_resources.sql`, `/resources` | `backend/tests/test_resources.py` (13 HTTP cases), `test_resource_storage.py` |
+| UC-10 credential review | `features/admin/*`, `/admin` | `backend/tests/test_admin.py` |
+| UC-11 moderation/catalogue | reports, hide/restore/remove with audit rows, catalogue create/update | `test_resources.py` moderation and catalogue cases |
+
+Not re-executed for this note: the backend suite needs the Docker PostgreSQL instance, which was not running. The earlier pass/fail counts must not be read as a result for the merged revision. A fresh S4-30/S4-39/S4-49 run is still required before complete-app acceptance, and the No-Go recommendation above remains until that re-run. Known limitations: resource bytes live on the local disk (not durable on a serverless host) and catalogue entries cannot be deleted (codes are immutable).

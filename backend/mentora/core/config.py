@@ -22,6 +22,9 @@ class Settings:
     google_redirect_uri: str
     supabase_url: str
     supabase_anon_key: str
+    supabase_service_role_key: str
+    supabase_storage_bucket: str
+    use_supabase_storage: bool
     resource_dir: str
 
 
@@ -39,6 +42,11 @@ def load() -> Settings:
         google_redirect_uri=os.getenv("MENTORA_GOOGLE_REDIRECT_URI", ""),
         supabase_url=os.getenv("SUPABASE_URL", ""),
         supabase_anon_key=os.getenv("SUPABASE_ANON_KEY", ""),
+        supabase_service_role_key=os.getenv("SUPABASE_SERVICE_ROLE_KEY", ""),
+        supabase_storage_bucket=os.getenv(
+            "SUPABASE_STORAGE_BUCKET", "course-resources"
+        ),
+        use_supabase_storage=os.getenv("MENTORA_USE_SUPABASE_STORAGE", "0") == "1",
         resource_dir=os.getenv("MENTORA_RESOURCE_DIR", "backend/var/resources"),
     )
 
