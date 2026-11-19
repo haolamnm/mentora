@@ -108,7 +108,7 @@ class ResourceRepository:
             """SELECT id,resource_id,reporter_id,reason,status,created_at,resolved_at
             FROM resource_reports
             WHERE (%s='' OR status=%s)
-            ORDER BY created_at,id""",
+            ORDER BY created_at DESC,id DESC""",
             (status, status),
         ).fetchall()
 

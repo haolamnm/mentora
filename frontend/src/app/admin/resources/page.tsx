@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * FG9 / UC-07 / UC-11 administrator screens (S4-34, SCRUM-86):
@@ -79,8 +79,14 @@ function AdminResources() {
       listResources(),
       listCourses(),
     ]);
-    setReports(openReports.items);
-    setResources(files.items);
+    const sortedReports = [...openReports.items].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    const sortedFiles = [...files.items].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    setReports(sortedReports);
+    setResources(sortedFiles);
     setCourses(catalogue.items);
   }, []);
 
