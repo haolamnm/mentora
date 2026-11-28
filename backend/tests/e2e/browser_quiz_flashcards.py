@@ -1,174 +1,231 @@
-"""SCRUM-87 / FG6 follow-up: deep browser acceptance for quiz and flashcards.
+"""SCRUM-87 / FG6: deep browser acceptance for the wrap-up quiz and flashcards.
 
-Run only against ``run_learning_rehearsal.py`` (isolated DB, deterministic test
-provider) with the Next.js production build on :3039. This is not live-AI evidence.
+Drives the real UI on the current ``post-session`` page: book a session, save notes,
+end the session, both participants consent, generate revision, then answer quiz
+questions and flip every flashcard. The stored revision contract is checked over
+the learning API.
+
+Run against a disposable database with the real provider selected by the server's
+environment (``backend/.env``), plus the production web server on :3039::
+
+    DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_s4_live_test \\
+        MENTORA_DEMO_AUTH=1 backend/.venv/bin/python -m uvicorn \\
+        mentora.main:app --app-dir backend --port 8039 --env-file backend/.env
+    cd frontend && bun run start -p 3039
+    backend/.venv/bin/python backend/tests/e2e/browser_quiz_flashcards.py
+
+An isolated database and a real provider are deliberate: this is paid-provider
+acceptance evidence, never the demo database ``mentora_s4``.
 """
 
+import os
+import re
 from pathlib import Path
+from urllib.parse import quote
 from uuid import uuid4
 
-from playwright.sync_api import expect, sync_playwright
+from connections_seed import accept_connections
+from playwright.sync_api import BrowserContext, Page, expect, sync_playwright
 
-BASE = "http://127.0.0.1:3039"
-OUT = Path("/tmp/mentora-quiz-evidence")
-OUT.mkdir(exist_ok=True)
+BASE = os.getenv("MENTORA_E2E_BASE", "http://127.0.0.1:3039")
+OUT = Path(os.getenv("MENTORA_E2E_OUT", "/tmp/mentora-quiz-evidence"))
+OUT.mkdir(parents=True, exist_ok=True)
 TOPIC = "Browser quiz " + str(uuid4())[:8]
 NOTES = (
     "An AVL tree keeps heights. The balance factor is left height minus right "
     "height. Rotations rewire pointers in constant time."
 )
 DIFFICULTIES = {"easy", "medium", "hard"}
+CONSENT = "I agree to send the saved notes to Meowtor"
 
 
-def check_asset_contract(page):
-    payload = page.evaluate(
-        """async () => {
-            const wid = new URLSearchParams(location.search).get('workspace');
+def signed_in(context: BrowserContext, account: str, path: str, errors: list) -> Page:
+    page = context.new_page()
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(BASE + "/login?next=" + quote(path, safe=""))
+    page.get_by_role("group", name="Local demo accounts").get_by_role(
+        "button", name=account
+    ).click()
+    page.wait_for_url(lambda url: url.startswith(BASE + path.split("?")[0]))
+    return page
+
+
+def workspace_snapshot(page: Page, wid: str) -> dict:
+    return page.evaluate(
+        """async (wid) => {
             const r = await fetch('/api/workspaces/' + encodeURIComponent(wid),
                 {credentials: 'same-origin'});
-            const data = await r.json();
-            return data.revisions.map(rev => ({
-                quiz: rev.content.quiz,
-                flashcards: rev.content.flashcards,
-                provider: rev.provider,
-                model: rev.model,
-                prompt: rev.prompt_version,
-                sha: rev.source_sha256,
-            }));
-        }"""
+            if (!r.ok) throw new Error('workspace fetch ' + r.status);
+            return await r.json();
+        }""",
+        wid,
     )
-    assert payload, "no stored revision asset"
-    for asset in payload:
-        assert 3 <= len(asset["quiz"]) <= 5
-        for item in asset["quiz"]:
+
+
+def check_asset_contract(page: Page, wid: str) -> dict:
+    snapshot = workspace_snapshot(page, wid)
+    revisions = snapshot["revisions"]
+    assert revisions, "no stored revision asset"
+    for asset in revisions:
+        quiz = asset["content"]["quiz"]
+        assert 3 <= len(quiz) <= 5, len(quiz)
+        for item in quiz:
             assert len(item["choices"]) == 4
             assert len(set(item["choices"])) == 4
             assert 0 <= item["correct_index"] <= 3
             assert item["answer"] == item["choices"][item["correct_index"]]
             assert item["question"].strip()
-        assert 3 <= len(asset["flashcards"]) <= 10
-        for card in asset["flashcards"]:
+        cards = asset["content"]["flashcards"]
+        assert 3 <= len(cards) <= 10, len(cards)
+        for card in cards:
             assert card["question"].strip() and card["answer"].strip()
             assert card["difficulty"] in DIFFICULTIES
-        assert asset["provider"] == "test-only"
-        assert asset["model"] == "deterministic-fixture"
-        assert asset["prompt"] == "notes-revision-v1"
-        assert len(asset["sha"]) == 64
-    return payload
+        assert asset["provider"] == "gemini", asset["provider"]
+        assert asset["model"].strip(), "model label missing"
+        assert asset["prompt_version"] == "notes-revision-v1"
+        assert len(asset["source_sha256"]) == 64
+    return revisions[0]
 
 
-def exercise_revision(revision):
-    expect(revision.get_by_role("heading", name="Concept summary")).to_be_visible()
+def exercise_revision(revision, content: dict):
+    expect(revision.get_by_role("heading", name="Key ideas")).to_be_visible()
     expect(revision.get_by_role("heading", name="Three-day plan")).to_be_visible()
+    expect(revision.get_by_role("heading", name="Flashcards")).to_be_visible()
     expect(
         revision.get_by_role("heading", name="Check your understanding")
     ).to_be_visible()
-    expect(revision.get_by_role("heading", name="Flashcards")).to_be_visible()
 
-    details = revision.locator("details")
-    expect(details).to_have_count(6)
+    quiz = content["quiz"]
+    groups = revision.get_by_role("group", name=re.compile(r"Answers for question \d+"))
+    expect(groups).to_have_count(len(quiz))
 
-    quiz = revision.locator("details:has(ol[type=A])")
-    expect(quiz).to_have_count(3)
-    for index in range(3):
-        item = quiz.nth(index)
-        question = (item.locator("summary").text_content() or "").strip()
-        assert question
-        item.locator("summary").click()
-        choices = item.locator("ol[type=A] li")
-        expect(choices).to_have_count(4)
-        answer = (item.locator("p").text_content() or "").strip()
-        assert answer.startswith("Answer: "), repr(answer)
-        assert answer.removeprefix("Answer: ").strip() in [
-            (choices.nth(i).text_content() or "").strip() for i in range(4)
-        ]
+    # Question 1: choosing the stored correct answer reports success.
+    first = quiz[0]
+    group = groups.nth(0)
+    group.get_by_role("button", name=first["answer"], exact=True).click()
+    item = group.locator("xpath=..")
+    expect(item.get_by_role("status")).to_contain_text("Correct.")
+    expect(item.get_by_role("status")).to_contain_text(first["answer"])
 
-    cards = revision.locator("details:not(:has(ol[type=A]))")
-    expect(cards).to_have_count(3)
-    for index in range(3):
-        card = cards.nth(index)
-        summary = card.locator("summary")
-        question = (summary.text_content() or "").strip()
-        assert question
-        assert any(tag in question for tag in DIFFICULTIES)
-        summary.click()
-        assert (card.locator("p").text_content() or "").strip()
+    # Question 2: a wrong choice is marked and the right answer is still shown.
+    second = quiz[1]
+    wrong = next(
+        choice
+        for index, choice in enumerate(second["choices"])
+        if index != second["correct_index"]
+    )
+    group = groups.nth(1)
+    group.get_by_role("button", name=wrong, exact=True).click()
+    item = group.locator("xpath=..")
+    expect(item.get_by_role("status")).to_contain_text("Not quite.")
+    expect(item.get_by_role("status")).to_contain_text(second["answer"])
+
+    # Flashcards: reveal the answer, then step through every card.
+    cards = content["flashcards"]
+    card = revision.get_by_test_id("flashcard")
+    expect(revision.get_by_text(f"Card 1 of {len(cards)}")).to_be_visible()
+    for index, stored in enumerate(cards):
+        expect(
+            revision.get_by_text(f"Card {index + 1} of {len(cards)}")
+        ).to_be_visible()
+        expect(card).to_contain_text("Question")
+        expect(card).to_contain_text(stored["difficulty"])
+        card.click()
+        expect(card).to_contain_text("Answer")
+        expect(card).to_contain_text(stored["answer"])
+        expect(card).to_contain_text("Tap to see the question")
+        card.click()
+        expect(card).to_contain_text("Tap to reveal the answer")
+        if index < len(cards) - 1:
+            revision.get_by_role("button", name="Next").click()
+    revision.get_by_role("button", name="Previous").click()
+    expect(
+        revision.get_by_text(f"Card {len(cards) - 1} of {len(cards)}")
+    ).to_be_visible()
 
 
 def main():
+    errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         learner_ctx = browser.new_context(viewport={"width": 1440, "height": 1050})
-        page = learner_ctx.new_page()
+        accept_connections(learner_ctx, [("learner-tri", "mentor-hao")])
         mentor_ctx = browser.new_context(viewport={"width": 1280, "height": 1000})
-        other = mentor_ctx.new_page()
-        errors = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        other.on("pageerror", lambda error: errors.append(str(error)))
 
-        page.goto(BASE + "/booking")
-        page.get_by_label("Local demo account").select_option("learner-tri")
-        page.locator('[data-testid="slot"][data-state="available"]').first.click()
-        page.get_by_label("Session topic", exact=True).fill(TOPIC)
-        page.get_by_role("button", name="Confirm booking").click()
-        expect(page.get_by_role("status")).to_contain_text("Booking confirmed")
-
-        page.get_by_role("link", name="Open learning workspace").last.click()
-        page.get_by_role("button", name=TOPIC, exact=False).click()
-        page.get_by_label("Shared notes", exact=True).fill(NOTES)
-        page.get_by_role("button", name="Save notes & board", exact=True).click()
-        expect(page.get_by_role("status")).to_contain_text(
-            "Notes and whiteboard saved."
+        tri = signed_in(
+            learner_ctx, "Anh Tri (demo)", "/booking?mentor=mentor-hao", errors
         )
+        tri.locator('[data-testid="slot"][data-state="available"]').first.click()
+        tri.get_by_label("Session topic", exact=True).fill(TOPIC)
+        tri.get_by_role("button", name="Confirm booking").click()
+        tri.get_by_test_id("booking-done").get_by_role(
+            "link", name="Open the study room"
+        ).click()
+        expect(tri).to_have_url(re.compile(r"/study-room\?workspace=.+"))
+        wid = tri.url.split("workspace=")[1]
 
-        other.goto(BASE + "/learn")
-        other.get_by_label("Local demo account").select_option("mentor-hao")
-        other.get_by_role("button", name=TOPIC, exact=False).click()
-        consent = "I consent to sending the saved notes for revision generation."
-        other.get_by_label(consent).check()
-        expect(other.get_by_role("status")).to_have_text("Your AI consent is saved.")
-        page.get_by_label(consent).check()
-        expect(page.get_by_role("status")).to_have_text("Your AI consent is saved.")
+        tri.get_by_label("Shared notes", exact=True).fill(NOTES)
+        tri.get_by_role("button", name="Save", exact=True).click()
+        expect(tri.get_by_role("status")).to_contain_text("Saved as version 1.")
+        tri.get_by_role("button", name="End session").click()
+        tri.get_by_test_id("confirm-complete").get_by_role(
+            "button", name="End session"
+        ).click()
+        expect(tri).to_have_url(re.compile(r"/post-session\?workspace=.+"))
 
-        page.get_by_role("button", name="Complete session", exact=True).click()
-        expect(page.get_by_role("status")).to_contain_text("Session completed")
-        page.get_by_role("button", name="Generate revision", exact=True).click()
-        revisions = page.get_by_role("region", name="Saved revision")
-        expect(revisions).to_have_count(1)
-        exercise_revision(revisions.first)
-        assets = check_asset_contract(page)
-        assert len(assets) == 1
+        tri.get_by_label(CONSENT).check()
+        expect(tri.get_by_test_id("consents")).to_contain_text("You agreed")
+        hao = signed_in(mentor_ctx, "Hao Lam (demo)", "/learn", errors)
+        hao.goto(BASE + "/post-session?workspace=" + wid)
+        hao.get_by_label(CONSENT).check()
+        expect(hao.get_by_test_id("consents")).to_contain_text("You agreed")
+        tri.reload()
+        expect(tri.get_by_test_id("consents")).to_contain_text("Hao Lam (demo) agreed")
 
-        page.screenshot(path=str(OUT / "quiz-flashcards.png"), full_page=True)
-        page.reload()
-        revisions = page.get_by_role("region", name="Saved revision")
-        expect(revisions).to_have_count(1)
-        exercise_revision(revisions.first)
-        assert len(check_asset_contract(page)) == 1
+        tri.get_by_role("button", name="Generate revision").click()
+        revision = tri.get_by_test_id("revision")
+        expect(revision).to_be_visible(timeout=60_000)
+        expect(revision).to_contain_text(re.compile(r"gemini / .+"))
+        expect(revision).to_contain_text("From saved notes v1")
 
-        page.get_by_role("button", name="Generate another revision").click()
-        expect(revisions).to_have_count(2)
-        exercise_revision(revisions.last)
-        assets = check_asset_contract(page)
-        assert len(assets) == 2
-        assert {asset["sha"] for asset in assets} == {assets[0]["sha"]}
+        latest = check_asset_contract(tri, wid)
+        exercise_revision(revision, latest["content"])
+        tri.screenshot(path=str(OUT / "quiz-flashcards.png"), full_page=True)
 
-        page.reload()
-        expect(page.get_by_role("region", name="Saved revision")).to_have_count(2)
+        # Reload keeps the saved suggestions and both interactions still work.
+        tri.reload()
+        revision = tri.get_by_test_id("revision")
+        expect(revision).to_be_visible()
+        exercise_revision(revision, latest["content"])
+
+        # Generating again stores a second set; the newest stays on top.
+        tri.get_by_role("button", name="Generate again").click()
+        expect(tri.get_by_test_id("revision")).to_have_count(2, timeout=60_000)
         expect(
-            page.get_by_text("Notes v1 · test-only / deterministic-fixture")
-        ).to_have_count(2)
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.screenshot(path=str(OUT / "quiz-flashcards-mobile.png"), full_page=True)
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            tri.get_by_text(re.compile("Earlier suggestions \\(1\\)"))
+        ).to_be_visible()
+        assert len(workspace_snapshot(tri, wid)["revisions"]) == 2
+
+        # The same source hash and prompt label describe both suggestions.
+        assets = workspace_snapshot(tri, wid)["revisions"]
+        assert {asset["source_sha256"] for asset in assets} == {
+            assets[0]["source_sha256"]
+        }
+        assert {asset["prompt_version"] for asset in assets} == {"notes-revision-v1"}
+
+        tri.reload()
+        expect(tri.get_by_test_id("revision")).to_have_count(2)
+        tri.set_viewport_size({"width": 390, "height": 844})
+        tri.screenshot(path=str(OUT / "quiz-flashcards-mobile.png"), full_page=True)
+        assert tri.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
         assert not errors, errors
         browser.close()
     print(
-        "PASS: generated revision exposes 3 quiz questions with four distinct choices "
-        "and matching answers, 3 difficulty-tagged flashcards with revealable answers, "
-        "stable source hash/provider/prompt labels, and both revisions persist after "
-        "reload on desktop and mobile. Fake provider: test-only/deterministic-fixture."
+        "PASS: live-provider revision exposes 3-5 quiz questions with four distinct "
+        "choices and matching answers, 3-10 difficulty-tagged flashcards; the UI marks "
+        "correct and wrong answers, flips and steps through every card, persists across "
+        "reload, and a second generation is kept as an earlier suggestion."
     )
 
 
