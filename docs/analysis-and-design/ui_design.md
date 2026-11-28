@@ -1,33 +1,100 @@
 # UI/UX Design System & Layout Specifications
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora - Design Tokens, Components & Screen Architecture
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
-**Author:** Tri Le
-**Review:** Hao Lam
-**Edit:** Duc Nguyen, Dat Nguyen
-**Version:** 1.1
-**Date:** 2026-10-15
+**Version:** 2.0 (PA4) · **Date:** 2026-11-28
+
+Section 0 describes the design system as built (pull request #120, "Study-Desk", SCRUM-95) and points to real screenshots. Sections 1–6 keep the PA2 design intent: the brand, the principles and the screen plans the implementation grew from. Where the two differ, section 0 and the use-case document describe the product; the differences are listed in §0.4.
+
+---
+
+## 0. Implemented design system (PA4)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+### 0.1 Study-Desk tokens
+
+The interface looks like a study desk: a dotted-paper canvas, dark ink text, a cobalt "pen" for actions and a yellow highlighter for the current item. The tokens live in `frontend/src/app/globals.css` (Tailwind CSS 4 `@theme`).
+
+| Token | Value | Use |
+| :--- | :--- | :--- |
+| `--color-canvas` | `#F7F9FC` with a dot grid | Page background |
+| `--color-surface` | `#FFFFFF` | Cards and panels |
+| `--color-text-main` | `#18223B` (ink) | Body text, borders of focused cards |
+| `--color-text-muted` | `#5B6680` | Secondary text |
+| `--color-brand-primary` | `#2346D5` (cobalt pen) | Primary buttons, links, the offset shadow of primary cards |
+| `--color-meowtor-gold` | `#FFE45C` (highlighter) | Current tab, selected slot, Meowtor accents |
+| `--color-verified` / `-bg` | `#1E6B45` / `#E3F2E8` | "Grades checked", open times, success messages |
+| `--color-danger` / `-bg` | `#B8322A` / `#FDECEA` | Errors, destructive actions such as Remove and End session |
+| Font | Be Vietnam Pro (`--font-grotesk`) | All text; Vietnamese diacritics render correctly |
+
+### 0.2 Shared components and states
+
+- **App shell:** a top bar with the Meowtor logo, role-specific links (Feed, Find a mentor, Network, Sessions, Progress, Resources; Admin for administrators), the user's name, a role tag and **Sign out**. A "Skip to content" link jumps to the single `<main id="main-content">` landmark.
+- **Cards:** square corners, a thin border and, for the primary card on a page, an offset cobalt shadow.
+- **Loading:** shaped skeletons (`StudySkeleton`) instead of spinners.
+- **Empty, error and conflict states:** every list has an empty state that says what to do next; errors show the server's message and a retry; the study room shows a conflict panel instead of overwriting.
+- **Motion:** 150 ms press feedback, disabled when the user prefers reduced motion.
+- **Mobile:** layouts are checked at 390 px wide without horizontal scrolling.
+
+### 0.3 Implemented screens
+
+| Screen | Route | Use case | Screenshot |
+| :--- | :--- | :--- | :--- |
+| Sign-in | `/login` | UC-01 | `screenshots/pa4/uc-01-main-sign-in.png` |
+| Onboarding | `/onboarding` | UC-01 | `screenshots/pa4/uc-01-3-onboarding-role.png` |
+| Discovery (Compare grid) | `/discover` | UC-02 | `screenshots/pa4/uc-02-main-results.png` |
+| Discovery (One at a time) | `/discover` | UC-02 | `screenshots/pa4/uc-02-3-one-at-a-time.png` |
+| Mentor profile | `/mentors/{id}` | UC-02 | `screenshots/pa4/uc-02-4-mentor-profile.png` |
+| Network | `/connections` | UC-12 | `screenshots/pa4/uc-12-2-learner-network.png` |
+| Booking week grid | `/booking` | UC-03 | `screenshots/pa4/uc-03-2-slot-held.png` |
+| Study room | `/study-room` | UC-04, UC-13 | `screenshots/pa4/uc-04-main-study-room.png` |
+| Wrap-up and revision | `/post-session` | UC-05, UC-14 | `screenshots/pa4/uc-14-main-revision.png` |
+| Reviews | `/reviews` | UC-08 | `screenshots/pa4/uc-08-main-review-form.png` |
+| Progress | `/progress` | UC-09 | `screenshots/pa4/uc-09-main-learner-progress.png` |
+| Profile editor | `/profile` | UC-06 | `screenshots/pa4/uc-06-main-profile-editor.png` |
+| Resources | `/resources` | UC-07 | `screenshots/pa4/uc-07-2-learner-library.png` |
+| Admin: credentials | `/admin` | UC-10 | `screenshots/pa4/uc-10-main-credential-queue.png` |
+| Admin: reports and catalogue | `/admin/resources` | UC-11 | `screenshots/pa4/uc-11-main-report-queue.png` |
+
+![Discovery in the Study-Desk style: ranked mentor cards with fit reasons.](screenshots/pa4/uc-02-main-results.png)
+
+*Figure 0-1. Discovery: cards, the credential badge and the highlighted current tab.*
+
+![Booking in the Study-Desk style: the week grid, the held time and the topic panel.](screenshots/pa4/uc-03-2-slot-held.png)
+
+*Figure 0-2. Booking: open times in green, the held time in highlighter yellow, the primary card with a cobalt shadow.*
+
+All alternative-flow screens are embedded under their flows in `docs/requirements/use_cases.md`.
+
+### 0.4 Differences from the PA2 design intent
+
+| PA2 plan (sections 1–6) | As built | Reason |
+| :--- | :--- | :--- |
+| Video sessions | Shared notes and whiteboard only; no audio or video | Privacy and scope; learners use their own call tool if needed |
+| Compatibility percentage from AI | Deterministic "Profile relevance points" with reasons | Explainable, no AI cost, never mistaken for a success probability |
+| Live co-editing | Numbered versions with a conflict panel and presence | Keeps every version; no silent overwrite |
+| Spaced-repetition loop and mastery dashboard | Quiz and flashcards per session; progress shows effort totals | Mastery would need validated measurement |
+| Social feed (screen 0) | `/feed` shows an "unavailable" state | No backend; the screen never invents posts |
+| Koban reputation tokens | Three-part review averages | No reward values were decided |
+| WCAG 2.1 AA compliance | Labelled controls, keyboard focus, 390 px checks; no full audit | Stated as a target, not a claim |
 
 ---
 
 ## 1. Design Philosophy & Brand Identity
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 Mentora's visual design bridges the gap between **rigorous learning goals** and **approachable peer-to-peer mentorship**. Learners of all ages—from high-school students preparing for exams to professionals switching careers—often feel overwhelmed by high-friction platforms or impersonal forums. Mentora replaces anxiety with clarity, empowerment, and warmth.
 
 ### 1.1 Brand Mascot: Meowtor 🐱 (The Academic Cat Companion)
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 Inspired by the charisma, resourcefulness, and sharp wit of a golden-coin cat mascot (reminiscent of Meowth with an academic graduation upgrade), **Meowtor** serves as the interactive guide across the platform. Meowtor is not an intrusive AI bot that interrupts video calls; instead, Meowtor acts as an empathetic study mentor:
 - **Pre-Session:** Computes mutual compatibility percentages, highlights goal alignment, and helps learners draft structured Study Briefs.
 - **Post-Session:** Synthesizes raw collaborative notes into executive summaries, generates a 3-day adaptive study plan, and creates active-recall flashcards.
 - **Mascot Persona:** Encouraging, witty, slightly mischievous yet academically disciplined. Meowtor's signature golden coin represents earned academic mastery and peer reputation tokens.
 
 ### 1.2 Core Design Principles
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 1. **Goal Clarity Over Clutter:** Interfaces prioritize high-density information (learning objectives, schedules, progress metrics) without visual noise. Generous whitespace and a disciplined 8pt grid prevent cognitive fatigue.
 2. **Mutual Transparency & Trust:** Profiles clearly distinguish verified credentials from unverified self-claims. Mentors explicitly state their mentoring boundaries (*Mentoring Focus*), eliminating mismatched expectations upfront.
 3. **Privacy-Preserving Assurance:** Visual cues prominently display privacy states. Learners are continuously reassured that their 1-on-1 video sessions feature **strictly zero audio/video recording or transcription eavesdropping**.
@@ -36,14 +103,11 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ## 2. Design Tokens & System Variables
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 Mentora leverages **Tailwind CSS 4** with CSS variable design tokens. The color scheme is intentionally **clean, bright, and friendly** for a broad learner audience (including high-school students and goal-driven learners), while still feeling trustworthy and academic. The system combines a fresh **Indigo** brand foundation with the **Meowtor Gold/Cream** mascot accents.
 
 ### 2.1 Color Palette & Contrast Tokens
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Token Name | Hex Code | RGB | Role / Usage | WCAG Contrast (vs Background) |
 | :--- | :---: | :---: | :--- | :---: |
@@ -66,7 +130,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 | `color-status-danger` | `#EF4444` | `239, 68, 68` | Slot locked, cancel session, validation error | 4.5:1 on white (AA) |
 
 ### 2.2 Typography Tokens
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 The system utilizes **Inter** for clean readability across desktop and mobile screens, and **JetBrains Mono** for code snippets, LaTeX equations, and technical notations.
 
@@ -82,7 +145,6 @@ Monospace Code:  12px / 18px (Regular, JetBrains Mono)  -- LaTeX, technical nota
 ```
 
 ### 2.3 Spacing, Grid & Elevation
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Base Unit:** 8pt grid (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`, `48px`, `64px`).
 - **Border Radii:**
@@ -96,7 +158,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
   - `shadow-md`: `0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)` (Hover card state).
 
 ### 2.4 Iconography System & Vector Mascot Specification
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 - **Icon Set — Reicon (`https://reicon.dev`):**
   - Mentora strictly adopts **Reicon** (`reicon-react`), an open-source, pixel-perfect SVG icon library handcrafted on an obsessive 24px grid.
@@ -122,9 +183,7 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ## 3. Responsive App Shell & Navigation Architecture
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 Mentora employs an adaptive dual-mode app shell designed for learners of all ages switching seamlessly between their role as a **Learner (Mentee)** and a **Peer Mentor**.
 
@@ -150,7 +209,6 @@ Mentora employs an adaptive dual-mode app shell designed for learners of all age
 ![Academic Social Feed Interface](screenshots/screen0_feed.png)
 
 ### 3.1 Navigation Framework
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Desktop (>= 1024px):** Fixed left navigation sidebar (240px width), sticky top app bar (64px height), flexible content canvas, and a floating Meowtor AI Quick Dock in the bottom-right corner.
 - **Mobile (< 768px):** Sticky top bar with logo, notifications, and profile avatar; full-width scrollable viewport; persistent 5-item bottom navigation bar:
   1. *Discover* (Compass)
@@ -163,14 +221,11 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ## 4. Five Core Screen Specifications & Wireframe Blueprints
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 The following 5 screens define Mentora's primary end-to-end user experience, supporting the 9 functional requirements described in the Vision Document.
 
 ### 4.1 Screen 1: Mentor Profile & Mentoring Focus (Goal-Driven Showcase)
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 **Purpose:** Provides a transparent, verifiable mentor profile where mentors can support **any clear learning goal** (school subjects, exam prep, study-abroad orientation, career switching, portfolio building, interview practice, etc.). Mentors write their mentoring intent in natural language, and **Meowtor AI structures it into a clear Mentoring Focus** so mentees immediately understand fit.
 
 ```
@@ -227,7 +282,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ![Screen 1: Mentor Scope Portfolio](screenshots/screen1_profile.png)
 
 #### Component & Interaction Details:
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Goal-Agnostic Mentoring Focus:** Mentors describe what they can help with in free text (academic, exam prep, study abroad, career, skills, etc.), and Meowtor AI converts it into structured tags and categories for fast scanning.
 - **Verified Proof:** Proof blocks are flexible (transcript, certificates, awards, portfolio links, work experience) instead of being limited to GPA.
 - **Mentor Scope Box:** Distinct dual-column card (Emerald green for "Can Support", Slate red for "Out of Scope") to prevent scope creep and mismatched expectations.
@@ -236,7 +290,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ### 4.2 Screen 2: Discovery & Match Cards (Goal-Driven Matching)
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 **Purpose:** Accelerates mentor discovery through swipeable/browsable cards driven by Meowtor's goal-based compatibility algorithm. Learners can filter by any learning goal—academic subjects, exam prep, study abroad, career skills, and more.
 
 ```
@@ -270,7 +323,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ![Screen 2: Mutual Compatibility Match Cards](screenshots/screen2_discover.png)
 
 #### Component & Interaction Details:
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Meowtor Match Ribbon:** Prominently displays the compatibility percentage with Koban gold background (`#FBBF24`), giving immediate feedback on goal alignment.
 - **Goal-Based Filters:** Learners can filter by any learning objective (academic subjects, exam prep, study abroad, career skills, etc.), not just course codes.
 - **Multi-Touch Gestures:** On touchscreen/mobile devices, users can swipe right to save/book, or swipe left to pass to the next card.
@@ -279,7 +331,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ### 4.3 Screen 3: Interactive Booking & Smart Calendar Dispatcher
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 **Purpose:** Eliminates scheduling back-and-forth through an automated slot locking matrix with integrated study brief generation.
 
 ```
@@ -317,7 +368,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ![Screen 3: Smart Booking Matrix](screenshots/screen3_booking.png)
 
 #### Component & Interaction Details:
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Conflict-Free Slot Lock:** Once a learner clicks a slot, a 10-minute pessimistic hold lock is placed on the backend database via Supabase Row-Level Security, preventing other learners from booking the same slot simultaneously.
 - **Meowtor Pre-Session Suggestion:** Analyzes the learner's selected goal/topic and suggests relevant materials to streamline preparation.
 - **Instant Meeting Link:** Upon confirmation, the backend generates a Google Meet / Zoom link and dispatches calendar invitations (`.ics`) to both parties.
@@ -325,7 +375,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ### 4.4 Screen 4: Live Private Study Room & Collaborative Workspace
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 **Purpose:** Provides a focused, privacy-first virtual workspace uniting video interaction with real-time shared markdown notes and code execution.
 
 ```
@@ -362,7 +411,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ![Screen 4: Private Study Room](screenshots/screen4_study_room.png)
 
 #### Component & Interaction Details:
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Privacy Shield Header:** Explicit green banner assuring users of complete call confidentiality. Video and audio stream peer-to-peer or via Google Meet without backend ingestion.
 - **Collaborative Markdown Editor:** Instant two-way synchronization via lightweight Operational Transformation or WebSocket events.
 - **Quick-Tagging Actions:** Learners can click "*Mark as Key Takeaway*" to instruct Meowtor which paragraphs to prioritize for the post-session flashcards.
@@ -370,7 +418,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ### 4.5 Screen 5: Post-Session Synthesis & Adaptive Study Dashboard
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 **Purpose:** Converts session notes into permanent learning assets immediately following session completion, delivering Meowtor's core post-session value.
 
 ```
@@ -412,7 +459,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ![Screen 5: Post-Session Synthesis](screenshots/screen5_post_session.png)
 
 #### Component & Interaction Details:
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Interactive Flashcard Carousel:** Clicking the card flips it with a smooth 3D CSS transition (`transform: rotateY(180deg)`), revealing the answer and algorithm diagram.
 - **Adaptive Spaced Repetition Scheduling:** Rating buttons (Hard, Good, Easy) adjust the next review date in the learner's study calendar.
 - **Multi-Dimensional Peer Review:** Learners rate specific competencies (clarity, patience, punctuality), feeding the mentor's verified reputation badges.
@@ -420,14 +466,11 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 ---
 
 ## 5. User Interaction Flows & State Transitions
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Duc Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 The following Mermaid diagrams illustrate the key state transitions and interactions across the 5 core screens.
 
 ### 5.1 Discovery to Booking Lock State Machine
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 stateDiagram-v2
@@ -452,7 +495,6 @@ stateDiagram-v2
 ```
 
 ### 5.2 Live Study Session & Post-Session Synthesis Workflow
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart TD
@@ -479,7 +521,6 @@ flowchart TD
 ```
 
 ### 5.3 Active-Recall Spaced Repetition Loop
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
@@ -496,14 +537,11 @@ flowchart LR
 ---
 
 ## 6. Accessibility (a11y) & Usability Standards
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Tri Le | Review: Hao Lam | Edit: Dat Nguyen
+Performed: Le Nguyen Anh Tri | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 Mentora is designed to ensure equitable access for all learners, regardless of age, educational background, device capabilities, or visual impairments.
 
 ### 6.1 WCAG 2.1 AA Compliance Checklist
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Color Contrast:** All body text meets or exceeds a **4.5:1** contrast ratio against backgrounds. Large headings and interactive button labels meet or exceed **3:1**.
 - **Non-Color Dependent Indicators:** Verification status is never communicated solely by color; emerald badges are paired with checkmark icons `(V)` and text labels ("Verified"). Error fields display both red borders and explicit error descriptions.
 - **Touch Target Sizing:** All interactive buttons, navigation icons, and calendar slot chips maintain a minimum clickable area of **44x44 CSS pixels** on mobile and tablet viewports.
@@ -511,7 +549,6 @@ Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: C
 - **Screen Reader Support (ARIA):** Modals, match cards, and calendar grids include explicit ARIA roles (`role="dialog"`, `aria-live="polite"` for Meowtor synthesis streaming, `aria-expanded` for accordion drawers).
 
 ### 6.2 Low-Bandwidth & Device Performance Optimization
-Performed: Tri Le (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 - **Zero Heavy Assets:** Mentora avoids resource-intensive 3D WebGL mascots or bloated animations that drain device batteries. Meowtor is rendered via lightweight vector SVGs and clean CSS transitions.
 - **Edge-First Font Loading:** `Inter` and `JetBrains Mono` are preloaded via Cloudflare Edge CDN with `font-display: swap`, ensuring instant text rendering without layout shifts (CLS < 0.05).
 - **Responsive Breakpoint Matrix:**
