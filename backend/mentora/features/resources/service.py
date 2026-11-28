@@ -130,7 +130,16 @@ class ResourceService:
                 if action == "dismiss":
                     fail(409, "report_resolved", "This report is no longer open.")
                 fail(404, "resource_not_found", "Resource not found.")
-            return result
+            if result.get("_removed"):
+                fail(
+                    409,
+                    "resource_removed",
+                    "Removed resources cannot be hidden or restored.",
+                )
+            storage_key = result.pop("_storage_key", None)
+        if storage_key:
+            self.storage.delete(storage_key)
+        return result
 
     def courses(self, user):
         with self.transaction(user) as conn:

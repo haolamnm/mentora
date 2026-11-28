@@ -62,3 +62,24 @@ def test_cancelled_booking_rejects_brief(client):
     bid = booked(client)
     assert client.post(f"/api/bookings/{bid}/cancel").status_code == 200
     assert client.put(f"/api/bookings/{bid}/brief", json=BRIEF).status_code == 409
+
+
+def test_completed_session_rejects_brief_edit(client):
+    bid = booked(client)
+    assert client.put(f"/api/bookings/{bid}/brief", json=BRIEF).status_code == 200
+    wid = client.post(f"/api/bookings/{bid}/workspace").json()["id"]
+    assert (
+        client.put(
+            f"/api/workspaces/{wid}/notes",
+            json={"expected_version": 0, "notes": "Final notes"},
+        ).status_code
+        == 200
+    )
+    assert client.post(f"/api/workspaces/{wid}/complete").status_code == 200
+
+    res = client.put(
+        f"/api/bookings/{bid}/brief", json={**BRIEF, "goal": "After completion"}
+    )
+    assert res.status_code == 409
+    assert res.json()["detail"]["code"] == "workspace_completed"
+    assert client.get(f"/api/bookings/{bid}/brief").json()["goal"] == BRIEF["goal"]

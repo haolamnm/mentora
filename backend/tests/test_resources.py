@@ -403,3 +403,43 @@ def test_download_supports_an_inline_preview_disposition(client, tmp_path: Path)
         params={"disposition": "attachment; filename=evil"},
     )
     assert invalid.status_code == 422
+
+
+def test_removed_resource_cannot_be_restored_or_hidden_by_admin(client, tmp_path: Path):
+    main.resources.storage = LocalResourceStorage(tmp_path)
+    login(client, "mentor-hao")
+    resource = upload(client).json()
+    assert client.delete(f"/api/resources/{resource['id']}").status_code == 204
+    assert list(tmp_path.iterdir()) == []
+
+    login(client, "admin-demo")
+    for action in ("restore", "hide"):
+        res = client.post(
+            f"/api/resources/{resource['id']}/moderation",
+            json={"action": action, "reason": "Attempt to resurrect removed file."},
+        )
+        assert res.status_code == 409, res.text
+        assert res.json()["detail"]["code"] == "resource_removed"
+
+    login(client)
+    assert client.get(f"/api/resources/{resource['id']}/download").status_code == 404
+
+
+def test_admin_remove_deletes_storage_object(client, tmp_path: Path):
+    main.resources.storage = LocalResourceStorage(tmp_path)
+    login(client, "mentor-hao")
+    resource = upload(client).json()
+    assert len(list(tmp_path.iterdir())) == 1
+
+    login(client, "admin-demo")
+    removed = client.post(
+        f"/api/resources/{resource['id']}/moderation",
+        json={"action": "remove", "reason": "Policy violation."},
+    )
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["status"] == "removed"
+    assert "storage_key" not in removed.json()
+    assert list(tmp_path.iterdir()) == []
+
+    login(client)
+    assert client.get(f"/api/resources/{resource['id']}/download").status_code == 404
