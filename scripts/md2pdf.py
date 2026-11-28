@@ -152,13 +152,22 @@ def format_inline(source):
         replacements.append(f'<link href="{target}" color="#0369a1">{label}</link>')
         return f"LINKTOKEN{len(replacements) - 1}END"
 
+    codes = []
+
+    def save_code(match):
+        codes.append(f'<font face="Courier" color="#0369a1">{html.escape(match.group(1))}</font>')
+        return f"CODETOKEN{len(codes) - 1}END"
+
+    # Code spans first, so '*' or '_' inside backticks is never read as emphasis.
+    source = re.sub(r'`([^`]+)`', save_code, source)
     source = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', save_link, source)
     source = re.sub(r'<br\s*/?>', 'BREAKTOKENEND', source, flags=re.IGNORECASE)
     result = html.escape(source)
     result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
     result = re.sub(r'\*(.*?)\*', r'<i>\1</i>', result)
-    result = re.sub(r'`(.*?)`', r'<font face="Courier" color="#0369a1">\1</font>', result)
     result = result.replace('BREAKTOKENEND', '<br/>')
+    for index, code in enumerate(codes):
+        result = result.replace(f'CODETOKEN{index}END', code)
     for index, link in enumerate(replacements):
         result = result.replace(f'LINKTOKEN{index}END', link)
     return result
