@@ -1,5 +1,5 @@
 # Tasks: Hao's Sprint 4 learning core
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Task | Implementation / evidence |
 | --- | --- |

@@ -1,10 +1,9 @@
 # Feature specification: Google sign-in and server-owned onboarding
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-15. Sprint 4 lane: SCRUM-57 (S4-05), FG1 / UC-01. Implements the identity policy already written in `docs/requirements/vision_document.md` and `specs/constitution.md` Rule 5 (Google OAuth SSO); it does not change that policy.
 
 ## Stories and acceptance
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 A returning person signs in with a personal or school Google account and lands in the app with a server-issued HTTP-only session. A first-time person signs in the same way, then chooses learner or mentor in a server-owned onboarding step before any account exists. The browser never sends a user id, role or provider subject.
 
@@ -21,7 +20,6 @@ Acceptance, each covered by an endpoint or database test in `backend/tests/test_
 - Demo sign-in remains available only when `MENTORA_DEMO_AUTH=1`.
 
 ## Constraints and remaining scope
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 No identity claim is read from a request body. The authorization code is exchanged server-side over TLS and the profile is read from Google's userinfo endpoint with the resulting access token, so no client-supplied token is verified or trusted. State is a single-use random value stored as a SHA256 hash. Sessions already exist in PA3; this work keeps their hashed-token storage and adds a configurable lifetime.
 
@@ -29,12 +27,12 @@ Real Google verification requires `MENTORA_GOOGLE_CLIENT_ID`, `MENTORA_GOOGLE_CL
 
 Remaining, explicitly outside this task:
 
-- A styled sign-in/onboarding screen is the connected-UI lane (Tri Le); this task ships the backend contract and a thin handoff page.
-- Administrator rights are assigned separately (`users.role='admin'` arrives with SCRUM-59) and can never be self-selected here. Credential review is SCRUM-68.
+- The styled sign-in and onboarding screens (`/login`, `/onboarding`, `/auth/callback`) are specified in `009-connected-discovery-auth-ui` (Tri Le).
+- Administrator rights are assigned separately: `users.role` allows `admin` since `backend/migrations/004_profiles_credentials.sql`, an administrator sets it in the database, and onboarding can never select it (`role` is `Literal["learner", "mentor"]`). Credential review is SCRUM-68 (`005-credential-review`).
+- Account suspension (UC-01 alternative 2c) is not implemented: there is no account status column. It is future scope.
 - Email/password authentication is not implemented because the requirement documents specify Google SSO.
 
 ## Update 2026-11-16: Supabase Auth bridge
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 The browser now owns a Supabase Auth session for real Google sign-in. It sends the access token as `Authorization: Bearer …`; the backend verifies it through Supabase's `/auth/v1/user` endpoint and maps the Supabase subject (`id`) to the app `users.id`. A first-time user is returned as `status: "pending"` by `/api/me`; `POST /api/auth/onboarding` creates the app row with the Supabase subject as its id and the chosen learner/mentor role. The Supabase `auth.users` row is the Google identity; the app keeps ownership of roles, onboarding and RLS (`mentora.user_id`).
 

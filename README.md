@@ -21,7 +21,7 @@ All nine functional groups now run end to end: a Next.js client (`frontend/`) ca
 | FG5 Meowtor | Structured session brief before the session; Gemini runs server-side only | `/study-room` |
 | FG6 Revision | Consented AI summary, quiz and flashcards generated from the session notes | `/post-session` |
 | FG7 Reviews | Three ratings and written feedback after a completed session, mentor reputation | `/reviews` |
-| FG8 Progress | Study hours, completed sessions and history per period | `/progress` |
+| FG8 Progress | All-time study hours, completed sessions and session history | `/progress` |
 | FG9 Resources | Course resource upload, preview, download, reporting and admin moderation | `/resources`, `/admin` |
 
 The two functional groups graded in PA4 are **FG1 Authentication** (`specs/003-auth-identity/`) and **FG2 Discovery** (`specs/009-connected-discovery-auth-ui/`, `specs/004-mentor-profile/`, `specs/008-mentor-connections/`). The architecture is described in [software_architecture_document.md](docs/analysis-and-design/software_architecture_document.md), and the changes since PA3 are listed in [Changes.md](Changes.md).

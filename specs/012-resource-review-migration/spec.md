@@ -1,4 +1,5 @@
 # Resource, review and moderation schema (SCRUM-79)
+Performed: Nguyen Pham Tuan Dat | Reviewed: Van Phu Duc | Edited: Lam Chi Hao (AI-assisted)
 
 ## Goal
 

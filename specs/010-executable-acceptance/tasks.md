@@ -1,5 +1,5 @@
 # Tasks: executable complete-app acceptance
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Task | Jira | Output and evidence |
 | --- | --- | --- |
@@ -13,7 +13,6 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 | S4-49 | SCRUM-101 | Independent complete-app rehearsal and acceptance report |
 
 ## Rules
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 - Tick a task only after its tests run against the intended seam and evidence is linked.
 - A blocked task keeps its test scaffolding but remains Blocked in the matrix and Jira.

@@ -1,15 +1,13 @@
 # Feature specification: executable complete-app acceptance
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-16. Sprint 4 acceptance lane: S4-09, S4-10, S4-19, S4-20, S4-29, S4-30, S4-39, S4-49. This specification does not claim that unimplemented teammate features are complete.
 
 ## Purpose
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 Provide one executable evidence trail from the nine vision functional groups and eleven use cases to named acceptance scenarios, automated tests, fixtures and recorded results. Separate PA3 booking that works today from connected PA4 slices, local prototypes and missing implementation.
 
 ## Stories and acceptance
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 - Every UC-01 to UC-11 has named main and alternative acceptance scenarios with an owner, test seam and evidence path.
 - Four fixtures are explicit: learner A, learner B/outsider, mentor and administrator. An unavailable administrator fixture is reported as blocked, not simulated as working.
@@ -22,7 +20,6 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 - The final rehearsal reports every UC as evidenced, failed or blocked. No critical unresolved defect is accepted as complete, and human peer approval remains mandatory.
 
 ## Status truth at specification time
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 | Area | Current truth on 2026-11-16 |
 | --- | --- |
@@ -39,7 +36,6 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 TA feedback: no TA review record was found in the repository on 2026-11-16. This remains an explicit gap, not an inferred pass.
 
 ## Constraints
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
 
 - Preserve the PA3 booking baseline and its tests.
 - Use the guarded disposable PostgreSQL databases; never the demo database.
