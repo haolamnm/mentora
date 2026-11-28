@@ -20,15 +20,14 @@ export type Connection = {
   created_at: string;
   responded_at: string | null;
 };
-export type Connections = { items: Connection[]; sample: boolean };
 
 /** Fired in this tab whenever a connection changes, so the navbar badge and feed stay in step. */
 export const CONNECTIONS_EVENT = "mentora:connections-changed";
 const changed = () => { try { window.dispatchEvent(new Event(CONNECTIONS_EVENT)); } catch { /* not in a browser */ } };
 
 /** Requests the signed-in person sent (learner) or received (mentor), newest first. */
-export async function listConnections(): Promise<Connections> {
-  return { items: await api<Connection[]>("/connections"), sample: false };
+export async function listConnections(): Promise<Connection[]> {
+  return api<Connection[]>("/connections");
 }
 
 export async function requestConnection(mentor: Person, message: string, course: string): Promise<Connection> {

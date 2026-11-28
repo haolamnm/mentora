@@ -1,8 +1,7 @@
 /**
  * Turns the server's explainable ranking into plain sentences for one learner:
- * why this mentor fits what *they* wrote. Every reason comes from returned data
- * (matched words, course, level, open times, track record). The track record may be
- * sample data until S4-28/S4-35 land; the card labels it.
+ * why this mentor fits what *they* wrote. Every reason comes from returned stored data
+ * (matched words, course, level, open times, completed-session track record).
  */
 import { levelText, type DiscoveryQuery } from "./discovery-api";
 import type { MentorView } from "./mentor-preview";
@@ -55,8 +54,7 @@ export function explainFit(mentor: MentorView, query: DiscoveryQuery): Fit {
     : { text: "No open times right now", points: `0/${max.availability}`, good: false });
   if (record.sessions_completed > 0) {
     const back = record.returning_learners ? `, and ${record.returning_learners} came back for more` : "";
-    const sample = mentor.sample.record ? " (sample data)" : "";
-    reasons.push({ text: `Has already helped ${record.learners_helped} learner${record.learners_helped === 1 ? "" : "s"} on Mentora${back}${sample}`, good: true });
+    reasons.push({ text: `Has already helped ${record.learners_helped} learner${record.learners_helped === 1 ? "" : "s"} on Mentora${back}`, good: true });
   }
 
   const firstName = mentor.name.replace(/\s*\(.*\)$/, "").split(" ").slice(-1)[0] || mentor.name;

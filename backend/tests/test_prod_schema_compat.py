@@ -50,6 +50,7 @@ def test_migrations_and_profile_save_on_the_data_lane_shape(client):
             assert set(saved) == {
                 "user_id", "bio", "courses", "subjects", "school_level",
                 "published", "teaching_scope", "out_of_scope",
+                "headline", "experience", "languages",
             }  # fmt: skip
             state = conn.execute(
                 "SELECT publication_state FROM mentor_profiles WHERE user_id='mentor-hao'"
@@ -88,5 +89,31 @@ def test_migrations_and_profile_save_on_the_data_lane_shape(client):
                 ).fetchone()["n"]
                 is None
             )
+        finally:
+            conn.rollback()
+
+
+def test_reconcile_drops_the_hosted_duplicate_connection_policies(client):
+    hosted = MIGRATIONS_DIR.parent / "tests" / "fixtures" / "hosted_012_connections.sql"
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        try:
+            conn.execute(hosted.read_text())
+            for path in sorted(MIGRATIONS_DIR.glob("[0-9][0-9][0-9]_*.sql")):
+                conn.execute(path.read_text())
+            policies = {
+                r["policyname"]
+                for r in conn.execute(
+                    "SELECT policyname FROM pg_policies WHERE tablename='connections'"
+                ).fetchall()
+            }
+            assert policies == {
+                "connection_participant_read",
+                "connection_learner_insert",
+                "connection_mentor_update",
+                "connection_participant_delete",
+            }
+            assert not conn.execute(
+                "SELECT 1 FROM pg_proc WHERE proname='mentor_is_published'"
+            ).fetchone()
         finally:
             conn.rollback()

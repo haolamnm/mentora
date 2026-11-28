@@ -50,7 +50,9 @@ def signed_in(context: BrowserContext, account: str, path: str, errors: list) ->
 
 
 def draw(page: Page):
-    box = page.get_by_role("img", name="Whiteboard drawing area").bounding_box()
+    board = page.get_by_role("application", name="Whiteboard drawing area")
+    board.scroll_into_view_if_needed()
+    box = board.bounding_box()
     page.mouse.move(box["x"] + 30, box["y"] + 30)
     page.mouse.down()
     page.mouse.move(box["x"] + 120, box["y"] + 110, steps=6)
@@ -106,7 +108,9 @@ def main():
         ).click()
         expect(hao.get_by_label("Shared notes", exact=True)).to_have_value(NOTES)
         expect(
-            hao.get_by_role("img", name="Whiteboard drawing area").locator("polyline")
+            hao.get_by_role("application", name="Whiteboard drawing area").locator(
+                '[data-element-kind="stroke"]'
+            )
         ).to_have_count(1)
         hao.get_by_label("Shared notes", exact=True).fill(
             NOTES + "\n- Mentor: check heights"

@@ -11,7 +11,7 @@ backend/                 FastAPI + psycopg + PostgreSQL (Python, uv)
   mentora/main.py        composition root: app, middleware, services → routers
   mentora/core/          config · db (connections, RLS act_as, migrate) · security · errors
   mentora/features/<fg>/ one package per functional group: api → service → repository (+ models)
-    auth/  booking/  learning/      ← add resources/, reviews/, progress/, admin/ the same way
+    auth/ booking/ connections/ learning/ resources/ reviews/ progress/ admin/
   mentora/ai/            AI provider Adapter (Gemini), server-only
   migrations/NNN_*.sql   idempotent SQL applied in order at startup and in tests
   tests/                 pytest (default) · e2e/ Playwright · live/ paid-provider smoke (opt-in)

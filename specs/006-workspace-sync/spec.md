@@ -12,7 +12,7 @@ Acceptance, covered by `backend/tests/test_workspace_sync.py` and the existing c
 
 - Both participants read persisted notes after a save (existing snapshot test); an outsider and an unknown workspace get 404; a cancelled booking returns 409 on every read path.
 - A stale save returns 409 `stale_notes` instead of overwriting; of two concurrent saves exactly one wins and the version advances by one.
-- `GET /api/workspaces/{id}/versions` lists snapshots newest first with author, time, note length, stroke count and an `is_current` marker, and does not duplicate note bodies.
+- `GET /api/workspaces/{id}/versions` lists snapshots newest first with author, time, note length, legacy stroke count, element count and an `is_current` marker, and does not duplicate note bodies.
 - `GET /api/workspaces/{id}/sync?since_version=N` returns `changed: true` after the other participant saves, `false` when the cursor already equals the current version, and reports `completed_at` separately because completion is not a version.
 - `since_version` is validated (`>= 0`, integer); a non-numeric or negative cursor is 422.
 
@@ -28,4 +28,4 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 
 The board is saved in the same versioned snapshot as notes. This sprint does **not** add a separate whiteboard-only save stream: a board edit and a note edit share `expected_version`, and a stale board write gets the same 409 `stale_notes` conflict as a stale note write. The decision is deliberate; it avoids a second version stream and keeps the revision-asset source unambiguous. If a later sprint needs independent board saves, it should add a separate versioned resource rather than silently changing this contract.
 
-The input limits are enforced by Pydantic and covered by 422 tests in `backend/tests/test_learning.py`: at most 100 strokes, at most 500 points per stroke, and every coordinate in [0, 1]. There is no audio or video capture path in the client or server; a workspace stores notes and vector strokes only. This is not a simultaneous co-editing claim: collaborators use versioned snapshots, conflict detection and refresh/polling.
+The whiteboard schema is v2 (`{version, background, elements}`) with stroke, shape, text and sticky-note elements. Legacy `{strokes:[{points}]}` boards are normalized on read without losing ink. The input limits are enforced by Pydantic and covered by 422 tests: at most 200 elements, 2,000 points per stroke, 20,000 board points in total, bounded text, valid colours and every coordinate in [0, 1]. Zoom/pan/selection are local view state and are deliberately not stored in the board or a version. There is no audio or video capture path in the client or server; a workspace stores notes and vector/shape content only. This is not a simultaneous co-editing claim: collaborators use versioned snapshots, conflict detection and refresh/polling.

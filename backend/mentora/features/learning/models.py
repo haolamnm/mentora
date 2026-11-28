@@ -1,7 +1,7 @@
 """Public learning contracts; bounds apply before persistence or provider calls."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -19,6 +19,24 @@ class MentorProfile(Contract):
     published: bool = False
     teaching_scope: list[str] = Field(default_factory=list, max_length=20)
     out_of_scope: list[str] = Field(default_factory=list, max_length=20)
+    # Optional on the wire: an older client that omits them preserves stored values.
+    headline: str | None = Field(default=None, max_length=120)
+    experience: str | None = Field(default=None, max_length=1000)
+    languages: list[str] | None = Field(default=None, max_length=10)
+
+    @field_validator("languages")
+    @classmethod
+    def valid_languages(cls, values):
+        if values is None:
+            return None
+        cleaned = []
+        for value in values:
+            text = value.strip()
+            if not text or len(text) > 60:
+                raise ValueError("Languages must contain 1–60 characters.")
+            if text not in cleaned:
+                cleaned.append(text)
+        return cleaned
 
     @field_validator("courses", "subjects")
     @classmethod
@@ -46,12 +64,109 @@ class Point(Contract):
     y: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
-class Stroke(Contract):
-    points: list[Point] = Field(min_length=1, max_length=500)
+HEX_COLOR = r"^#[0-9a-fA-F]{6}$"
+ELEMENT_ID = r"^[A-Za-z0-9_-]{1,64}$"
+
+
+class StrokeElement(Contract):
+    id: str = Field(pattern=ELEMENT_ID)
+    kind: Literal["stroke"] = "stroke"
+    tool: Literal["pen", "highlighter"] = "pen"
+    color: str = Field(default="#18223B", pattern=HEX_COLOR)
+    width: float = Field(default=2.6, ge=1, le=24)
+    points: list[Point] = Field(min_length=1, max_length=2000)
+
+
+class ShapeElement(Contract):
+    id: str = Field(pattern=ELEMENT_ID)
+    kind: Literal["shape"] = "shape"
+    shape: Literal["line", "arrow", "rect", "ellipse"]
+    x1: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y1: float = Field(ge=0, le=1, allow_inf_nan=False)
+    x2: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y2: float = Field(ge=0, le=1, allow_inf_nan=False)
+    color: str = Field(default="#18223B", pattern=HEX_COLOR)
+    width: float = Field(default=2.6, ge=1, le=24)
+    fill: str | None = Field(default=None, pattern=HEX_COLOR)
+
+
+class TextElement(Contract):
+    id: str = Field(pattern=ELEMENT_ID)
+    kind: Literal["text"] = "text"
+    x: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y: float = Field(ge=0, le=1, allow_inf_nan=False)
+    text: str = Field(max_length=2000)
+    color: str = Field(default="#18223B", pattern=HEX_COLOR)
+    font_size: float = Field(default=18, ge=8, le=96)
+
+
+class StickyElement(Contract):
+    id: str = Field(pattern=ELEMENT_ID)
+    kind: Literal["sticky"] = "sticky"
+    x: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y: float = Field(ge=0, le=1, allow_inf_nan=False)
+    width: float = Field(default=0.2, ge=0.05, le=1)
+    height: float = Field(default=0.14, ge=0.05, le=1)
+    text: str = Field(default="", max_length=2000)
+    color: str = Field(default="#FFE45C", pattern=HEX_COLOR)
+
+
+Element = Annotated[
+    StrokeElement | ShapeElement | TextElement | StickyElement,
+    Field(discriminator="kind"),
+]
 
 
 class Whiteboard(Contract):
-    strokes: list[Stroke] = Field(default_factory=list, max_length=100)
+    version: Literal[2] = 2
+    background: Literal["dots", "grid", "lines", "blank"] = "dots"
+    elements: list[Element] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_strokes(cls, value):
+        """Read boards saved before the v2 element model without losing ink."""
+        if not isinstance(value, dict) or "elements" in value:
+            return value
+        strokes = value.get("strokes")
+        if strokes is None:
+            return value
+        if not isinstance(strokes, list):
+            raise ValueError("Whiteboard strokes must be a list.")
+        elements = []
+        for index, stroke in enumerate(strokes):
+            points = stroke.get("points") if isinstance(stroke, dict) else None
+            if not isinstance(points, list) or not points:
+                raise ValueError("Each legacy stroke needs points.")
+            elements.append(
+                {
+                    "id": f"legacy-{index}",
+                    "kind": "stroke",
+                    "tool": "pen",
+                    "color": "#18223B",
+                    "width": 2.6,
+                    "points": points,
+                }
+            )
+        return {
+            "version": 2,
+            "background": "dots",
+            "elements": elements,
+        }
+
+    @model_validator(mode="after")
+    def bounded_board(self):
+        ids = [element.id for element in self.elements]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Element ids must be unique.")
+        points = sum(
+            len(element.points)
+            for element in self.elements
+            if isinstance(element, StrokeElement)
+        )
+        if points > 20000:
+            raise ValueError("The whiteboard contains too many points.")
+        return self
 
 
 class NotesInput(Contract):
@@ -139,16 +254,40 @@ class RelevanceSignals(Contract):
     availability_points: int
 
 
+class MaxPoints(Contract):
+    course: int
+    goal: int
+    availability: int
+
+
 class Relevance(Contract):
     strategy: str
     score: int
     label: str
     signals: RelevanceSignals
+    max_points: MaxPoints
     matched_terms: list[str]
     credential_status: str
 
 
-class MentorResult(Contract):
+class TrackRecord(Contract):
+    sessions_completed: int
+    learners_helped: int
+    returning_learners: int
+    hours_taught: float
+    bookings_last_30_days: int
+
+
+class MentorCardDetails(Contract):
+    headline: str
+    experience: str
+    languages: list[str]
+    avatar_url: str | None = None
+    member_since: datetime | None = None
+    track_record: TrackRecord
+
+
+class MentorResult(MentorCardDetails):
     user_id: str
     name: str
     bio: str
@@ -175,19 +314,8 @@ class SavedProfile(MentorProfile):
     credential_status: str
 
 
-class PublicMentorProfile(Contract):
+class PublicMentorProfile(MentorResult):
     """What any signed-in user may see. Private fields are not declared here."""
-
-    user_id: str
-    name: str
-    bio: str
-    courses: list[str]
-    subjects: list[str]
-    school_level: str
-    teaching_scope: list[str]
-    out_of_scope: list[str]
-    available_slots: int
-    credential_status: str
 
 
 class CredentialInput(Contract):
@@ -254,6 +382,7 @@ class WorkspaceVersion(Contract):
     created_at: datetime
     notes_length: int
     whiteboard_strokes: int
+    whiteboard_elements: int
     is_current: bool
 
 

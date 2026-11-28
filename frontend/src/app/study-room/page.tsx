@@ -22,7 +22,7 @@ import { grotesk } from "@/lib/fonts";
 import { joinFocusRoom, whereText, type FocusState, type Layout, type Pane, type Presence, type PresenceMode } from "@/lib/focus-presence";
 import { partnerOf, sessionWhen, useStudySession } from "@/lib/use-study-session";
 import {
-  NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, listVersions, saveWorkspace, wrapUpHref,
+  EMPTY_BOARD, NOTES_LIMIT, POLL_MS, checkForChanges, completeWorkspace, getWorkspace, isStale, listVersions, saveWorkspace, wrapUpHref,
   type Whiteboard as Board, type Workspace, type WorkspaceHistory,
 } from "@/lib/workspace-api";
 
@@ -36,7 +36,7 @@ export default function StudyRoomPage() {
   const { user, workspace: loaded, booking, status, error: loadError, setWorkspace } = useStudySession("/study-room");
   const [ws, setWs] = useState<Workspace | null>(null);
   const [notes, setNotes] = useState("");
-  const [board, setBoard] = useState<Board>({ strokes: [] });
+  const [board, setBoard] = useState<Board>(EMPTY_BOARD);
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -343,8 +343,8 @@ export default function StudyRoomPage() {
               {layout === "board" ? "Show both" : "Expand whiteboard"}
             </button>
           </div>
-          <Whiteboard board={board} readOnly={readOnly} onChange={setBoard} />
-          <p className={styles.hint}>Saved together with the notes. Sketch with a mouse, pen or finger; use the notes if you work with a keyboard.</p>
+          <Whiteboard key={ws.id} board={board} readOnly={readOnly} onChange={setBoard} viewKey={`${ws.id}:${user.id}`} />
+          <p className={styles.hint}>Saved together with the notes. Pen, highlighter, shapes, text and sticky notes work with a mouse, pen or finger. Zoom is personal to your view.</p>
         </section>}
       </main>
 
@@ -366,7 +366,7 @@ export default function StudyRoomPage() {
                 <strong>v{item.version}</strong>
                 <span>{item.author_id === user.id ? "You" : partner.name}</span>
                 <span>{when(item.created_at)}</span>
-                <span>{item.notes_length.toLocaleString()} notes characters · {item.whiteboard_strokes} strokes</span>
+                <span>{item.notes_length.toLocaleString()} notes characters · {item.whiteboard_elements} objects</span>
                 {item.is_current && <em>Current</em>}
               </li>
             ))}

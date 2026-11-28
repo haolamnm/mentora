@@ -176,7 +176,7 @@ export default function WrapUpPage() {
           <section className={styles.pane} aria-labelledby="final-notes">
             <div className={styles.paneHead}><h2 id="final-notes">Final notes</h2><span className={styles.muted}>Version {ws.current_version}</span></div>
             <div className={styles.previewBox}><NotesPreview text={ws.notes} /></div>
-            {ws.whiteboard.strokes.length > 0 && <>
+            {ws.whiteboard.elements.length > 0 && <>
               <h3 className={styles.subhead}>Whiteboard</h3>
               <Whiteboard board={ws.whiteboard} readOnly onChange={() => undefined} />
             </>}

@@ -5,8 +5,7 @@
  * professional network, not an isolated page"). Left: what is in your network. Right:
  * invitations first, then the people you are connected with as cards, then mentors you
  * could ask (learners). A learner asks a mentor to connect; the mentor accepts or
- * declines; only accepted learners can book. UI only: until the server has
- * /api/connections the requests are sample data kept in this browser (labelled).
+ * declines; only accepted learners can book. Every request is stored by the server.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +31,7 @@ export default function ConnectionsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [suggested, setSuggested] = useState<MentorView[]>([]);
-  const { items, setItems, sample, loaded, error: loadError, reload } = useConnections(user?.id);
+  const { items, setItems, loaded, error: loadError, reload } = useConnections(user?.id);
 
   useEffect(() => {
     let alive = true;
@@ -74,7 +73,6 @@ export default function ConnectionsPage() {
   const pending = items.filter(c => c.status === "pending");
   const accepted = items.filter(c => c.status === "accepted");
   const declined = items.filter(c => c.status === "declined");
-  const me = { id: user.id, name: user.name, avatar_url: null };
   const others = suggested.filter(m => !connectionWith(items, m.user_id)).sort((a, b) => b.available_slots - a.available_slots).slice(0, 6);
   const upsert = (next: Connection) => setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
 
@@ -111,7 +109,6 @@ export default function ConnectionsPage() {
             <p>{isMentor
               ? "Learners ask to connect with what they need. Accept and they can see your open times and book."
               : "Mentors share open times with learners they accept. Ask to connect, and book once they say yes."}</p>
-            {sample && <p className={styles.sampleNote}><span className={styles.sample} title="The connections service is not on the server yet">Sample</span> Saved on this device only until the connections service is ready. Switch demo accounts in this browser to try both sides.</p>}
           </header>
 
           <div aria-live="polite">
@@ -210,8 +207,8 @@ export default function ConnectionsPage() {
                     <p className={styles.personNeed}>{m.headline || [...m.courses.map(c => c.toUpperCase()), ...m.subjects].slice(0, 3).join(", ")}</p>
                     <p className={styles.since}>{m.available_slots ? `${m.available_slots} open times` : "No open times now"}</p>
                     <div className={styles.personActions}>
-                      <ConnectAction me={me} mentor={{ id: m.user_id, name: m.name, avatar_url: m.avatar_url ?? null }}
-                        connection={connectionWith(items, m.user_id)} sample={sample} message="" course={m.courses[0] ?? ""}
+                      <ConnectAction mentor={{ id: m.user_id, name: m.name, avatar_url: m.avatar_url ?? null }}
+                        connection={connectionWith(items, m.user_id)} message="" course={m.courses[0] ?? ""}
                         onChange={next => { upsert(next); setNotice(`Request sent to ${m.name}. You can book once they accept.`); }}
                         className={styles.secondary} />
                     </div>

@@ -76,6 +76,9 @@ class LearningService:
                 "published": False,
                 "teaching_scope": [],
                 "out_of_scope": [],
+                "headline": "",
+                "experience": "",
+                "languages": [],
             }
             return {**saved, "credential_status": repo.credential_status(user["id"])}
 
@@ -108,7 +111,9 @@ class LearningService:
             profile = LearningRepository(conn).public_profile(mentor_id)
         if not profile:
             fail(404, "mentor_not_found", "Mentor profile not found.")
-        return profile
+        # A profile read has no search query; ranking still supplies the neutral
+        # match envelope and the strategy's real maximum points.
+        return self.strategy.rank(profile, "", "")
 
     def open_booking(self, booking_id, user):
         with self.transaction(user) as conn:
@@ -164,7 +169,11 @@ class LearningService:
         return {
             **workspace,
             "notes": saved["notes"] if saved else "",
-            "whiteboard": saved["whiteboard"] if saved else {"strokes": []},
+            "whiteboard": (
+                saved["whiteboard"]
+                if saved
+                else {"version": 2, "background": "dots", "elements": []}
+            ),
             "consents": repo.consents(workspace),
             "revisions": repo.assets(workspace["id"]),
             "synchronization": "versioned snapshots; refresh to receive saved changes",

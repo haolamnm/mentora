@@ -5,10 +5,8 @@ import { useState } from "react";
 import { bookingHrefFor, requestConnection, type Connection, type Person } from "@/lib/connection-api";
 
 type Props = {
-  me: Person;
   mentor: Person;
   connection: Connection | undefined;
-  sample: boolean;
   /** The learner's need in their own words; sent with the request. */
   message: string;
   course: string;
