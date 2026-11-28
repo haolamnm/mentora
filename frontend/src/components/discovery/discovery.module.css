@@ -1,13 +1,14 @@
 /* Study-desk system: the learner writes a need on a flashcard; mentors are dealt as a deck. */
 .page{
   --paper:#F7F9FC;--card:#FFFFFF;--ink:#18223B;--muted:#5B6680;--rule:#DCE2EE;--pen:#2346D5;--pen-dark:#1A35A6;--mark:#FFE45C;--margin:#E58A84;--danger:#B8322A;--ok:#1E6B45;
-  min-height:calc(100vh - 64px);background:var(--paper);color:var(--ink);
+  min-height:calc(100dvh - 64px);overflow-x:clip;background-color:var(--paper);background-image:radial-gradient(#D8DFEC .9px,transparent .9px);background-size:24px 24px;color:var(--ink);
   font-size:15px;line-height:1.55;padding:40px 32px 72px;
 }
 .inner{max-width:1120px;margin:0 auto}
 
-.page button,.page .button{font:inherit;font-size:14px;font-weight:700;border-radius:5px;padding:11px 18px;cursor:pointer;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.page button,.page .button{font:inherit;font-size:14px;font-weight:700;border-radius:5px;padding:11px 18px;cursor:pointer;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
 .page button:hover:not(:disabled),.page .button:hover{background:#EEF1F7}
+.page button:active:not(:disabled),.page .button:active{transform:translateY(1px)}
 .page .primary{background:var(--pen);border-color:var(--pen);color:#fff}
 .page .primary:hover:not(:disabled){background:var(--pen-dark)}
 .page .ghost{border-color:transparent;background:transparent;color:var(--muted)}
@@ -136,7 +137,7 @@
 @keyframes shimmer{to{background-position:-200% 0}}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-@media (prefers-reduced-motion:reduce){.skeleton{animation:none}.top,.under{transition:none}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}.top,.under,.page button,.page .button{transition:none}.page button:active:not(:disabled),.page .button:active{transform:none}}
 @media(max-width:980px){.table{grid-template-columns:1fr}.pile{position:static}}
 @media(max-width:640px){
   .page{padding:24px 16px 56px}

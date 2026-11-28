@@ -7,17 +7,17 @@ const LABELS: Record<string, string> = {
 };
 
 const TONES: Record<string, string> = {
-  approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  verified: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  pending: "border-amber-200 bg-amber-50 text-amber-800",
-  rejected: "border-rose-200 bg-rose-50 text-rose-800",
-  unverified: "border-slate-200 bg-slate-50 text-slate-600",
+  approved: "border-[#1E6B45] bg-[#E3F2E8] text-[#1E6B45]",
+  verified: "border-[#1E6B45] bg-[#E3F2E8] text-[#1E6B45]",
+  pending: "border-[#18223B] bg-[#FFE45C] text-[#18223B]",
+  rejected: "border-[#B8322A] bg-[#FDECEA] text-[#B8322A]",
+  unverified: "border-[#C5CEDF] bg-[#EEF1F7] text-[#5B6680]",
 };
 
 export default function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.08em] uppercase ${
+      className={`inline-flex items-center rounded-[4px] border-[1.5px] px-2.5 py-0.5 text-xs font-bold leading-tight ${
         TONES[status] ?? TONES.unverified
       }`}
     >

@@ -1,33 +1,96 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces & Canvas - Clean Flat Social Theme */
-  --color-canvas: #f8fafc;
+  /* Typography */
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Study-Desk Surfaces & Canvas */
+  --color-canvas: #f7f9fc;
   --color-surface: #ffffff;
-  --color-surface-hover: #f1f5f9;
-  --color-surface-subtle: #f8fafc;
+  --color-surface-hover: #eef1f7;
+  --color-surface-subtle: #f3f5fa;
 
   /* Structural Borders */
-  --color-border: #e2e8f0;
-  --color-border-hover: #cbd5e1;
+  --color-border: #dce2ee;
+  --color-border-hover: #18223b;
 
   /* Typography Colors */
-  --color-text-main: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
+  --color-text-main: #18223b;
+  --color-text-muted: #5b6680;
+  --color-text-subtle: #7a8397;
 
-  /* Brand Palette - Deep Academic Blue & Solid Meowtor Gold (No Gradients) */
-  --color-brand-primary: #1e3a8a;
-  --color-brand-hover: #1e293b;
-  --color-meowtor-gold: #f59e0b;
+  /* Brand Palette - Cobalt Pen, Academic Ink, Highlighter Mark */
+  --color-brand-primary: #2346d5;
+  --color-brand-hover: #1a35a6;
+  --color-meowtor-gold: #ffe45c;
   --color-meowtor-amber: #d97706;
-  --color-meowtor-cream: #fffdf5;
+  --color-meowtor-cream: #fffbea;
 
-  /* Semantic Social Statuses */
-  --color-verified: #059669;
-  --color-verified-bg: #ecfdf5;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
+  /* Semantic Statuses */
+  --color-verified: #1e6b45;
+  --color-verified-bg: #e3f2e8;
+  --color-danger: #b8322a;
+  --color-danger-bg: #fdecea;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Subtle Study-Desk dot-grid paper backdrop */
+.study-canvas {
+  background-color: #f7f9fc;
+  background-image: radial-gradient(#d8dfec 0.9px, transparent 0.9px);
+  background-size: 24px 24px;
+}
+
+/* Shimmer utility for shaped loading skeletons */
+.study-skeleton {
+  border: 1px solid #dce2ee;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eef1f7 0%, #f8fafd 50%, #eef1f7 100%);
+  background-size: 200% 100%;
+  animation: study-shimmer 1.25s ease-in-out infinite;
+}
+
+.study-rise {
+  animation: study-rise 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes study-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes study-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .study-skeleton,
+  .study-rise {
+    animation: none;
+  }
 }
 
 /* 3D Perspective for Flashcards */

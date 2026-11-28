@@ -57,40 +57,46 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
     router.push("/login");
   }
   const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2346D5]";
+  const roleLabel = user?.role === "admin" ? "Admin" : user?.role === "mentor" ? "Mentor" : "Learner";
   return (
-    <header className={`border-b-[1.5px] border-[#18223B] bg-white text-[#18223B] ${grotesk.className}`}>
+    <header className={`sticky top-0 z-30 border-b-[1.5px] border-[#18223B] bg-white/95 backdrop-blur-sm text-[#18223B] ${grotesk.className}`}>
       <nav aria-label="Main navigation" className="max-w-[1240px] mx-auto px-4 sm:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <Link href={authScreen || !user ? "/" : user.role === "mentor" ? "/learn" : user.role === "admin" ? "/admin" : "/discover"} className={`flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em] rounded ${focus}`}>
+        <Link href={authScreen || !user ? "/" : user.role === "mentor" ? "/learn" : user.role === "admin" ? "/admin" : "/discover"} className={`flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em] rounded transition-transform duration-150 active:translate-y-px ${focus}`}>
           <Image src="/meowtor-avatar.svg" alt="" width={28} height={28} className="rounded-[4px] border border-[#18223B] bg-[#FFE45C]" />
           Mentora
         </Link>
         {!authScreen && (
-          <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm font-semibold overflow-x-auto">
+          <div className="order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm font-semibold overflow-x-auto py-0.5">
             {(user ? LINKS[user.role] : []).map(link => {
               const current = isCurrent(link, pathname);
               return (
                 <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined}
-                  className={`whitespace-nowrap px-3 py-2 rounded-[5px] ${current ? "bg-[#FFE45C] text-[#18223B]" : "text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>
+                  className={`whitespace-nowrap px-3 py-1.5 rounded-[5px] border transition-colors duration-150 active:translate-y-px ${current ? "bg-[#FFE45C] text-[#18223B] border-[#18223B] shadow-[2px_2px_0_#2346D5]" : "border-transparent text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>
                   {link.label}
                   {link.href === "/connections" && waiting > 0 && (
-                    <span data-testid="network-badge" aria-label={`, ${waiting} new request${waiting === 1 ? "" : "s"}`} className="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#2346D5] text-white text-[11px] font-bold align-[1px]">{waiting}</span>
+                    <span data-testid="network-badge" aria-label={`, ${waiting} new request${waiting === 1 ? "" : "s"}`} className="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#2346D5] text-white text-[11px] font-bold tabular-nums align-[1px]">{waiting}</span>
                   )}
                 </Link>
               );
             })}
           </div>
         )}
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2.5 text-sm">
           {user ? (
             <>
-              <span className="text-[#5B6680] hidden lg:inline max-w-[160px] truncate"><strong className="text-[#18223B] font-semibold">{user.name}</strong></span>
+              <span className="text-[#5B6680] hidden lg:inline-flex items-center gap-2 max-w-[230px]">
+                <strong className="text-[#18223B] font-semibold truncate">{user.name}</strong>
+                <span className="shrink-0 rounded-[4px] border border-[#DCE2EE] bg-[#F3F5FA] px-1.5 py-0.5 text-[11px] font-bold text-[#5B6680]">
+                  {roleLabel}
+                </span>
+              </span>
               <button type="button" onClick={() => void leave()} disabled={busy}
-                className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] font-semibold hover:bg-[#EEF1F7] disabled:opacity-50 ${focus}`}>
+                className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] bg-white font-semibold transition-colors duration-150 hover:bg-[#EEF1F7] active:translate-y-px disabled:opacity-50 ${focus}`}>
                 {busy ? "Signing out…" : "Sign out"}
               </button>
             </>
           ) : pathname !== "/login" && (
-            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] font-semibold ${focus}`}>Sign in</Link>
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`px-3 py-1.5 rounded-[5px] border-[1.5px] border-[#18223B] bg-white font-semibold transition-colors duration-150 hover:bg-[#EEF1F7] active:translate-y-px ${focus}`}>Sign in</Link>
           )}
         </div>
       </nav>

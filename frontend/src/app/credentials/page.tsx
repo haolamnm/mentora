@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import StatusBadge from "@/components/credentials/StatusBadge";
+import StudySkeleton from "@/components/StudySkeleton";
 import {
   CREDENTIAL_KINDS,
   kindLabel,
@@ -17,6 +18,7 @@ import {
   type CredentialKind,
   type CredentialList,
 } from "@/lib/credentials-api";
+import { grotesk } from "@/lib/fonts";
 import {
   isUnauthenticated,
   loadSession,
@@ -25,6 +27,9 @@ import {
 } from "@/lib/session";
 
 const KIND_OPTIONS = CREDENTIAL_KINDS;
+
+const focus =
+  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2346D5]";
 
 const stamp = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -105,131 +110,135 @@ export default function CredentialsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+    <div className={`${grotesk.className} min-h-[calc(100dvh-64px)] study-canvas overflow-x-clip px-4 py-9 text-[#18223B] sm:px-8`}>
+      <div className="mx-auto max-w-[1060px]">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2EE] pb-5">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
-              Mentor account
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight">Credentials</h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-tight">
+              Credentials
+            </h1>
+            <p className="mt-1.5 text-sm sm:text-[15px] text-[#5B6680] max-w-[60ch]">
               Submit evidence for a degree, certificate, license or work
               experience. Only an administrator can approve or reject a claim.
             </p>
           </div>
           <Link
             href="/booking"
-            className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className={`rounded-[5px] border-[1.5px] border-[#18223B] bg-white px-3.5 py-2 text-sm font-bold text-[#18223B] transition-colors duration-150 hover:bg-[#EEF1F7] active:translate-y-px ${focus}`}
           >
             Back to sessions
           </Link>
         </header>
 
         {!ready ? (
-          <p className="text-sm text-slate-500" aria-busy="true">
-            Checking your account…
-          </p>
+          <StudySkeleton variant="split" rows={2} label="Checking your account…" />
         ) : !user ? (
-          <p className="text-sm text-slate-500">Taking you to sign in…</p>
+          <p className="text-sm text-[#5B6680]">Taking you to sign in…</p>
         ) : user.role !== "mentor" ? (
           <section
             role="status"
             data-testid="credentials-unavailable"
-            className="rounded-xl border border-slate-200 bg-white p-6"
+            className="rounded-[4px] border-[1.5px] border-[#18223B] bg-white p-6 shadow-[5px_5px_0_#2346D5] max-w-2xl"
           >
-            <h2 className="text-base font-semibold">
+            <h2 className="text-lg font-extrabold tracking-[-0.015em]">
               Credential submission is for mentors
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#5B6680]">
               Your account is signed in as a {user.role}. Learners can review a
               mentor&apos;s public badge on their profile, but cannot submit
               evidence here.
             </p>
             <Link
               href="/discover"
-              className="mt-4 inline-block rounded bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              className={`mt-4 inline-block rounded-[5px] border-[1.5px] border-[#2346D5] bg-[#2346D5] px-4 py-2 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1A35A6] ${focus}`}
             >
               Back to mentor search
             </Link>
           </section>
         ) : (
-          <div className="space-y-8">
-            <section className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-semibold">Your review status</h2>
-                {data && <StatusBadge status={data.credential_status} />}
-              </div>
-              <p className="mt-2 text-sm text-slate-600">
-                A rejected kind may be submitted again with clearer evidence. A
-                second claim of the same kind stays blocked while one is pending.
-              </p>
-            </section>
-
-            <section className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-base font-semibold">Your claims</h2>
-              {error && (
-                <div
-                  role="alert"
-                  className="mt-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-                >
-                  {error}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] items-start">
+            <div className="min-w-0 space-y-6">
+              <section className="rounded-[4px] border-[1.5px] border-[#DCE2EE] bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-extrabold tracking-[-0.015em]">
+                    Your review status
+                  </h2>
+                  {data && <StatusBadge status={data.credential_status} />}
                 </div>
-              )}
-              {!data ? (
-                <p className="mt-3 text-sm text-slate-500" aria-busy="true">
-                  Loading claims…
+                <p className="mt-2 text-sm text-[#5B6680]">
+                  A rejected kind may be submitted again with clearer evidence. A
+                  second claim of the same kind stays blocked while one is pending.
                 </p>
-              ) : data.items.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500" data-testid="credentials-empty">
-                  No claims yet. Submit your first piece of evidence below.
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-3" data-testid="credentials-list">
-                  {data.items.map(item => (
-                    <li
-                      key={item.id}
-                      data-testid="credential-item"
-                      className="rounded-lg border border-slate-200 p-4"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold">
-                          {kindLabel(item.kind)}
-                        </h3>
-                        <StatusBadge status={item.status} />
-                      </div>
-                      <p className="mt-2 text-sm whitespace-pre-wrap text-slate-700">
-                        {item.evidence}
-                      </p>
-                      <p className="mt-2 text-xs text-slate-500">
-                        Submitted {stamp(item.submitted_at)}
-                      </p>
-                      {item.decision_reason && (
-                        <p
-                          className="mt-2 rounded bg-slate-50 px-3 py-2 text-xs text-slate-700"
-                          data-testid="credential-decision-reason"
-                        >
-                          Reviewer: {item.decision_reason}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+              </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-base font-semibold">Submit evidence</h2>
+              <section className="rounded-[4px] border-[1.5px] border-[#DCE2EE] bg-white p-5">
+                <h2 className="text-lg font-extrabold tracking-[-0.015em]">Your claims</h2>
+                {error && (
+                  <div
+                    role="alert"
+                    className="mt-3 rounded-[4px] border-[1.5px] border-l-[6px] border-[#B8322A] bg-[#FFF5F4] px-3.5 py-2.5 text-sm font-semibold text-[#7D1F19]"
+                  >
+                    {error}
+                  </div>
+                )}
+                {!data ? (
+                  <div className="mt-4">
+                    <StudySkeleton rows={2} label="Loading claims…" />
+                  </div>
+                ) : data.items.length === 0 ? (
+                  <p
+                    className="mt-3 rounded-[4px] border-[1.5px] border-dashed border-[#C5CEDF] bg-[#F7F9FC] p-5 text-sm text-[#5B6680]"
+                    data-testid="credentials-empty"
+                  >
+                    No claims yet. Submit your first piece of evidence on the right.
+                  </p>
+                ) : (
+                  <ul className="mt-4 space-y-3" data-testid="credentials-list">
+                    {data.items.map(item => (
+                      <li
+                        key={item.id}
+                        data-testid="credential-item"
+                        className="rounded-[4px] border-[1.5px] border-[#DCE2EE] bg-white p-4 transition-colors duration-150 hover:border-[#18223B]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-base font-extrabold tracking-[-0.01em]">
+                            {kindLabel(item.kind)}
+                          </h3>
+                          <StatusBadge status={item.status} />
+                        </div>
+                        <p className="mt-2 text-sm whitespace-pre-wrap text-[#18223B]">
+                          {item.evidence}
+                        </p>
+                        <p className="mt-2 text-xs text-[#5B6680]">
+                          Submitted {stamp(item.submitted_at)}
+                        </p>
+                        {item.decision_reason && (
+                          <p
+                            className="mt-2.5 rounded-[4px] border-l-[3px] border-[#FFE45C] bg-[#F7F9FC] px-3 py-2 text-xs text-[#18223B]"
+                            data-testid="credential-decision-reason"
+                          >
+                            <strong className="font-bold">Reviewer:</strong> {item.decision_reason}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            <section className="min-w-0 lg:sticky lg:top-20 rounded-[4px] border-[1.5px] border-[#18223B] bg-white p-5 shadow-[6px_6px_0_#2346D5]">
+              <h2 className="text-lg font-extrabold tracking-[-0.015em]">Submit evidence</h2>
               <form className="mt-4 space-y-4" onSubmit={submit} data-testid="credential-form">
                 <div>
-                  <label htmlFor="credential-kind" className="text-xs font-semibold text-slate-700">
+                  <label htmlFor="credential-kind" className="block text-xs font-bold text-[#18223B]">
                     Claim type
                   </label>
                   <select
                     id="credential-kind"
                     value={kind}
                     onChange={event => setKind(event.target.value as CredentialKind)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className={`mt-1 w-full rounded-[5px] border-[1.5px] border-[#C5CEDF] bg-white px-3 py-2 text-sm font-medium text-[#18223B] ${focus}`}
                   >
                     {KIND_OPTIONS.map(option => (
                       <option key={option.value} value={option.value}>
@@ -239,7 +248,7 @@ export default function CredentialsPage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="credential-evidence" className="text-xs font-semibold text-slate-700">
+                  <label htmlFor="credential-evidence" className="block text-xs font-bold text-[#18223B]">
                     Evidence
                   </label>
                   <textarea
@@ -249,19 +258,19 @@ export default function CredentialsPage() {
                     value={evidence}
                     onChange={event => setEvidence(event.target.value)}
                     placeholder="Describe the document or experience an administrator can check."
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className={`mt-1 w-full rounded-[5px] border-[1.5px] border-[#C5CEDF] bg-[#FCFDFF] px-3 py-2 text-sm text-[#18223B] ${focus}`}
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#5B6680] tabular-nums">
                     {evidence.trim().length}/2000 characters. At least 3.
                   </p>
                 </div>
                 {formError && (
-                  <p role="alert" className="text-sm text-rose-700">
+                  <p role="alert" className="text-sm font-semibold text-[#B8322A]">
                     {formError}
                   </p>
                 )}
                 {notice && (
-                  <p role="status" className="text-sm text-emerald-800">
+                  <p role="status" className="text-sm font-semibold text-[#1E6B45]">
                     {notice}
                   </p>
                 )}
@@ -269,7 +278,7 @@ export default function CredentialsPage() {
                   type="submit"
                   data-testid="credential-submit"
                   disabled={saving}
-                  className="rounded bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+                  className={`w-full rounded-[5px] border-[1.5px] border-[#2346D5] bg-[#2346D5] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1A35A6] active:translate-y-px disabled:opacity-50 ${focus}`}
                 >
                   {saving ? "Submitting…" : "Submit for review"}
                 </button>
@@ -278,6 +287,6 @@ export default function CredentialsPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

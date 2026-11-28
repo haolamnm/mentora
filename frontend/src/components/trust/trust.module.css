@@ -2,7 +2,9 @@
 .ladder{background:#fff;border:1.5px solid #18223B;border-radius:4px;padding:18px 20px;color:#18223B}
 .ladder h2{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 0 14px}
 .ladder ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}
-.ladder li{position:relative;border:1.5px solid #C5CEDF;border-radius:3px;padding:10px 10px 9px;background:#F7F9FC;color:#5B6680;display:flex;flex-direction:column;gap:3px;min-height:76px}
+.ladder li{position:relative;border:1.5px solid #C5CEDF;border-radius:3px;padding:10px 10px 9px;background:#F7F9FC;color:#5B6680;display:flex;flex-direction:column;gap:3px;min-height:76px;transition:transform .15s ease}
+.ladder li:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.ladder li{transition:none}.ladder li:hover{transform:none}}
 .ladder li:nth-child(2){min-height:88px}.ladder li:nth-child(3){min-height:100px}.ladder li:nth-child(4){min-height:112px}
 .ladder li strong{font-size:14px;line-height:1.2}
 .ladder li span{font-size:12px;line-height:1.35}
