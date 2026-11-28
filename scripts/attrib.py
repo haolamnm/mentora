@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.13"
+# dependencies = []
+# ///
 """Normalise section attribution lines to the form doccheck accepts.
 
     uv run scripts/attrib.py [FILE ...]          # default: every deliverable in docset
