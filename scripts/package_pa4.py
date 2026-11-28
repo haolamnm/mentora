@@ -72,6 +72,8 @@ EXCLUDED_PREFIXES = {
     "docs/analysis-and-design/ui_design.md",
     "docs/analysis-and-design/ui_design.pdf",
     "backend/backend",
+    "frontend/screenshots",
+    "frontend/README.pdf",
 }
 EXCLUDED_FILES = {"docs/assets/jira-pa3.png", "docs/assets/jira-sprint2.png"}
 REQUIRED = [
@@ -117,6 +119,9 @@ def permitted(path: Path) -> bool:
         return False
     posix = rel.as_posix()
     if posix in EXCLUDED_FILES or any(posix == prefix or posix.startswith(prefix + "/") for prefix in EXCLUDED_PREFIXES):
+        return False
+    # Keep the archive under the portal's 20 MB cap: only screenshots a submitted document cites.
+    if posix.startswith("docs/pa4-implementation/screenshots/") and not path.name.startswith(("s4-03-", "s4-04-")):
         return False
     if path.name.startswith(".env") and path.name != ".env.example":
         return False
