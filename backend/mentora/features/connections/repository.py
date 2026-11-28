@@ -2,18 +2,22 @@
 
 _CONNECTION_SELECT = """
 SELECT c.id::text AS id,
-       c.learner_id, l.name AS learner_name,
-       c.mentor_id,  m.name AS mentor_name,
+       c.learner_id, connection_party_name(c.learner_id) AS learner_name,
+       c.mentor_id,  connection_party_name(c.mentor_id) AS mentor_name,
        c.status, c.message, c.course, c.created_at, c.responded_at
 FROM connections c
-JOIN users l ON l.id = c.learner_id
-JOIN users m ON m.id = c.mentor_id
 """
 
 
 class ConnectionRepository:
     def __init__(self, conn):
         self.conn = conn
+
+    def lock_pair(self, learner_id: str, mentor_id: str) -> None:
+        self.conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s), hashtext(%s))",
+            (learner_id, mentor_id),
+        )
 
     def list_for_learner(self, learner_id: str):
         return self.conn.execute(

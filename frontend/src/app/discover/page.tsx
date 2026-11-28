@@ -178,7 +178,7 @@ export default function DiscoverPage() {
     const existing = connectionWith(connections.items, current.user_id);
     if (canBook && me && (!existing || existing.status === "declined")) {
       const mentor = { id: current.user_id, name: current.name, avatar_url: current.avatar_url ?? null };
-      requestConnection(me, mentor, query.goal, query.course, connections.sample)
+      requestConnection(mentor, query.goal, query.course)
         .then(next => { upsert(next); setAnnouncement(`Request sent to ${current.name}. You can book once they accept.`); })
         .catch(e => setError((e as Error).message));
     }

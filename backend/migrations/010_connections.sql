@@ -61,6 +61,25 @@ CREATE POLICY connection_participant_delete ON connections FOR DELETE TO mentora
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON connections TO mentora_app;
 
+-- Resolve a connection party's display name even when production Supabase RLS
+-- (users_read) hides learner/unpublished-mentor rows in public.users. Only
+-- returns a name to the user themselves or someone sharing a connection row.
+CREATE OR REPLACE FUNCTION connection_party_name(uid text) RETURNS text
+ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+ SELECT u.name FROM public.users u
+ WHERE u.id = uid
+   AND (
+    u.id = current_setting('mentora.user_id', true)
+    OR EXISTS (
+     SELECT 1 FROM public.connections c
+     WHERE (c.learner_id = u.id AND c.mentor_id = current_setting('mentora.user_id', true))
+        OR (c.mentor_id = u.id AND c.learner_id = current_setting('mentora.user_id', true))
+    )
+   )
+$$;
+REVOKE ALL ON FUNCTION connection_party_name(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION connection_party_name(text) TO mentora_app;
+
 DO $$ BEGIN
  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN
   REVOKE ALL ON connections FROM anon;

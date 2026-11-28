@@ -36,9 +36,7 @@ def sign_in(page: Page, account: str, path: str):
 
 
 def main():
-    clear_connections(
-        ["learner-tri", "learner-minh"], mentor_id="mentor-hao", base=BASE
-    )
+    clear_connections(["learner-tri", "learner-minh"], base=BASE)
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -109,9 +107,9 @@ def main():
         expect(tri.get_by_role("button", name="Confirm booking")).to_be_visible()
         tri.goto(BASE + "/connections")
         expect(tri.get_by_text("Sample", exact=True)).to_have_count(0)
-        expect(tri.get_by_test_id("my-request")).to_have_attribute(
-            "data-state", "accepted"
-        )
+        expect(
+            tri.get_by_test_id("my-request").filter(has_text="Hao Lam (demo)")
+        ).to_have_attribute("data-state", "accepted")
         if tri.get_by_test_id("suggested-mentor").count() > 0:
             expect(tri.get_by_test_id("suggested-mentor").first).to_be_visible()
         tri.screenshot(path=str(OUT / "network-learner.png"), full_page=True)

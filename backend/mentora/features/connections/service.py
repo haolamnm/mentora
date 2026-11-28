@@ -64,6 +64,7 @@ class ConnectionService:
                 body.mentor_id
             ):
                 fail(404, "mentor_not_found", "Mentor not found.")
+            repo.lock_pair(user["id"], body.mentor_id)
             if existing := repo.live_pair(user["id"], body.mentor_id):
                 return _to_record(existing), False
             repo.delete_declined_pair(user["id"], body.mentor_id)
@@ -73,10 +74,12 @@ class ConnectionService:
                         user["id"], body.mentor_id, body.message, body.course
                     )
             except psycopg.errors.UniqueViolation:
-                existing = repo.live_pair(user["id"], body.mentor_id)
-                if existing:
+                if existing := repo.live_pair(user["id"], body.mentor_id):
                     return _to_record(existing), False
-                raise
+                repo.delete_declined_pair(user["id"], body.mentor_id)
+                new_id = repo.insert(
+                    user["id"], body.mentor_id, body.message, body.course
+                )
             return _to_record(repo.get(new_id)), True
 
     def respond_connection(self, user, connection_id: str, accept: bool) -> dict:

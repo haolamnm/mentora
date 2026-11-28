@@ -13,7 +13,7 @@ export function useConnections(meId: string | null | undefined) {
   const reload = useCallback(async () => {
     if (!meId) return;
     try {
-      const result = await listConnections(meId);
+      const result = await listConnections();
       setItems(result.items); setSample(result.sample); setError("");
     } catch (e) { setError((e as Error).message); }
     finally { setLoaded(true); }

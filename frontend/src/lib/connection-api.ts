@@ -27,18 +27,18 @@ export const CONNECTIONS_EVENT = "mentora:connections-changed";
 const changed = () => { try { window.dispatchEvent(new Event(CONNECTIONS_EVENT)); } catch { /* not in a browser */ } };
 
 /** Requests the signed-in person sent (learner) or received (mentor), newest first. */
-export async function listConnections(_meId: string): Promise<Connections> {
+export async function listConnections(): Promise<Connections> {
   return { items: await api<Connection[]>("/connections"), sample: false };
 }
 
-export async function requestConnection(_me: Person, mentor: Person, message: string, course: string, _sample: boolean): Promise<Connection> {
+export async function requestConnection(mentor: Person, message: string, course: string): Promise<Connection> {
   const body = { mentor_id: mentor.id, message: message.trim().slice(0, 500), course: course.trim().slice(0, 100) };
   const made = await api<Connection>("/connections", "POST", body);
   changed();
   return made;
 }
 
-export async function respondToConnection(connection: Connection, accept: boolean, _sample: boolean): Promise<Connection> {
+export async function respondToConnection(connection: Connection, accept: boolean): Promise<Connection> {
   const action = accept ? "accept" : "decline";
   const next = await api<Connection>(`/connections/${encodeURIComponent(connection.id)}/${action}`, "POST");
   changed();
@@ -46,7 +46,7 @@ export async function respondToConnection(connection: Connection, accept: boolea
 }
 
 /** Learner withdraws a pending request, or either side ends an accepted connection. */
-export async function removeConnection(connection: Connection, _sample: boolean): Promise<void> {
+export async function removeConnection(connection: Connection): Promise<void> {
   await api(`/connections/${encodeURIComponent(connection.id)}`, "DELETE");
   changed();
 }

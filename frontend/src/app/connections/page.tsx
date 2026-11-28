@@ -125,9 +125,9 @@ export default function ConnectionsPage() {
                       </div>
                       <div className={styles.actions}>
                         <button className={styles.secondary} disabled={busy === c.id}
-                          onClick={() => void act(c, () => respondToConnection(c, false, sample), `Declined ${c.learner.name}.`)}>Decline</button>
+                          onClick={() => void act(c, () => respondToConnection(c, false), `Declined ${c.learner.name}.`)}>Decline</button>
                         <button className={styles.primary} disabled={busy === c.id}
-                          onClick={() => void act(c, () => respondToConnection(c, true, sample), `${c.learner.name} can now see your open times and book.`)}>Accept</button>
+                          onClick={() => void act(c, () => respondToConnection(c, true), `${c.learner.name} can now see your open times and book.`)}>Accept</button>
                       </div>
                     </li>
                   ))}
@@ -156,7 +156,7 @@ export default function ConnectionsPage() {
                         {isMentor ? <Link className={styles.secondaryLink} href="/booking">Open times</Link>
                           : <Link className={styles.primaryLink} href={bookingHrefFor(c)}>Book a time</Link>}
                         <button className={styles.textButton} disabled={busy === c.id} aria-label={`Remove ${other.name}`}
-                          onClick={() => void act(c, async () => { await removeConnection(c, sample); return null; },
+                          onClick={() => void act(c, async () => { await removeConnection(c); return null; },
                             isMentor ? `${first(other.name)} can no longer book new sessions with you. Booked sessions stay.` : `Removed ${other.name}.`)}>Remove</button>
                       </div>
                     </li>
@@ -179,7 +179,7 @@ export default function ConnectionsPage() {
                     </div>
                     <div className={styles.actions}>
                       {c.status === "pending" && <button className={styles.textButton} disabled={busy === c.id}
-                        onClick={() => void act(c, async () => { await removeConnection(c, sample); return null; }, `Request to ${c.mentor.name} withdrawn.`)}>Withdraw</button>}
+                        onClick={() => void act(c, async () => { await removeConnection(c); return null; }, `Request to ${c.mentor.name} withdrawn.`)}>Withdraw</button>}
                       {c.status === "declined" && <Link className={styles.link} href="/discover">Find another mentor</Link>}
                     </div>
                   </li>

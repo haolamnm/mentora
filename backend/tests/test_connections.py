@@ -267,10 +267,28 @@ def test_booking_gate_enforcement_and_rls(client):
     # Direct RLS check under participant_db.
     with participant_db({"id": "learner-minh"}) as conn:
         assert conn.execute("SELECT * FROM connections").fetchall() == []
+        assert (
+            conn.execute("SELECT connection_party_name('learner-tri') AS n").fetchone()[
+                "n"
+            ]
+            is None
+        )
     with participant_db({"id": "learner-tri"}) as conn:
         assert len(conn.execute("SELECT * FROM connections").fetchall()) == 1
+        assert (
+            conn.execute("SELECT connection_party_name('mentor-hao') AS n").fetchone()[
+                "n"
+            ]
+            == "Hao Lam (demo)"
+        )
     with participant_db({"id": "mentor-hao"}) as conn:
         assert len(conn.execute("SELECT * FROM connections").fetchall()) == 1
+        assert (
+            conn.execute("SELECT connection_party_name('learner-tri') AS n").fetchone()[
+                "n"
+            ]
+            == "Anh Tri (demo)"
+        )
 
     login(client, "learner-tri")
     slots = client.get("/api/slots").json()

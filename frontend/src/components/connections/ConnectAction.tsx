@@ -24,14 +24,14 @@ type Props = {
  * One place that decides what a learner can do with a mentor:
  * ask to connect → wait for the mentor → book once accepted.
  */
-export default function ConnectAction({ me, mentor, connection, sample, message, course, onChange, className, bookHref, short = false }: Props) {
+export default function ConnectAction({ mentor, connection, message, course, onChange, className, bookHref, short = false }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = mentor.name.replace(/\s*\(.*\)$/, "").split(" ")[0];
 
   async function ask() {
     setBusy(true); setError("");
-    try { onChange(await requestConnection(me, mentor, message, course, sample)); }
+    try { onChange(await requestConnection(mentor, message, course)); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
