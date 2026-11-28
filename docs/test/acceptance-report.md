@@ -1,11 +1,10 @@
 # Independent complete-app acceptance rehearsal
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Date: 2026-11-16 Asia/Ho_Chi_Minh. Task: S4-49 / SCRUM-101. Planning source: `docs/management/sprint4/plan.json`. Scenario source: `docs/test/acceptance-matrix.md`.
 
 ## 1. Build tested
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Local integration revision `707ef6a` on `integration/s4-acceptance-rehearsal`, composed by merging the task branches below. This is **not** `main` and no PR was merged; the task branches still require human approval.
 
@@ -23,8 +22,7 @@ Local integration revision `707ef6a` on `integration/s4-acceptance-rehearsal`, c
 Environment: Docker PostgreSQL 17 on `127.0.0.1:55440`; FastAPI via `run_learning_rehearsal.py` on `127.0.0.1:8039` using the disposable `mentora_s4_browser_test`; Next.js 16.4.1 production build on `127.0.0.1:3039`; Chromium via Playwright 1.65.2. The AI provider was the deterministic test adapter, never Gemini.
 
 ## 2. Executed checks
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Check | Command | Actual result |
 | --- | --- | --- |
@@ -41,13 +39,12 @@ The 8 skipped backend cases are the 7 resource cases blocked by S4-26/S4-27 and 
 
 ### Browser isolation finding
 
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 An initial attempt to run the three browser scripts in parallel against the same `mentora_s4_browser_test` database produced a false booking failure because another script had already taken the first slot. The run was discarded, the database was reset, and the scripts passed sequentially. Browser acceptance runs must remain sequential or use separate databases; this is a test-infrastructure risk, not a product defect.
 
 ## 3. Results by use case
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | UC | Result | Evidence | Limitation / blocker |
 | --- | --- | --- | --- |
@@ -64,8 +61,7 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 | UC-11 Moderate/catalogue | Blocked | S4-39 probe; evidence S4-39 | No moderation/catalogue implementation |
 
 ## 4. Results by functional group
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | FG | Status | Evidence |
 | --- | --- | --- |
@@ -80,8 +76,7 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 | FG9 Resources and administration | Blocked | Missing resources, credential review and moderation |
 
 ## 5. Blockers and severity
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Blocker | Severity | Owner | Next action |
 | --- | --- | --- | --- |
@@ -95,8 +90,7 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 No defect in the implemented PA3/learning slices was found by this rehearsal. That does not mean the missing groups are defect-free; they could not be executed.
 
 ## 6. Exit-criteria review
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Criterion | Status |
 | --- | --- |
@@ -105,12 +99,11 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 | No critical unresolved defect accepted as complete | Met: missing groups are not marked complete |
 | Failed/blocked cases have owners and next actions | Met |
 | Actual commands, results and revision recorded | Met |
-| Human peer PR approval | Pending |
-| Jira evidence update | Pending human owner action |
+| Human peer PR approval | Not met on 2026-11-28: PR #111 has no approval |
+| Jira evidence update | Not met on 2026-11-28: several merged items are still To Do in Jira (see `project_plan.md` §4.1) |
 
 ## 7. Recommendation
-
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Complete-app acceptance: No-Go.** FG7, FG8, FG9 and administrator access are missing; the complete application cannot be accepted as delivered. This verdict describes revision `707ef6a`; see §8 for the 2026-11-18 FG9 and administrator update.
 
@@ -118,15 +111,10 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 
 **Human sign-off remains required.** No task is marked Done by this report alone.
 
-| Reviewer | Role | Decision | Date |
-| --- | --- | --- | --- |
-| Van Phu Duc | Acceptance owner | Pending | TBD |
-| Hao Lam | Independent reviewer | Pending | TBD |
-| Different teammate | PR approver | Pending | TBD |
+Sign-off status on 2026-11-28: the rerun pull request #111 has no GitHub approval, so this report is not signed off. A row is added here when the acceptance owner (Van Phu Duc) and an independent reviewer approve the rerun on the final revision (SCRUM-101).
 
 ## 8. 2026-11-18 update — FG9 and administrator flows merged
-
-Performed: AI agent (documentation update only). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 The 2026-11-16 rehearsal above is retained as the dated record for revision `707ef6a`. After it was recorded, FG9 and the administrator credential flow merged into `main` in PR #85 (`1907e80`, 2026-11-17), so the "Blocked"/"Missing" rows for FG9 no longer describe current source:
 

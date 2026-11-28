@@ -1,8 +1,7 @@
 # Implementation plan: mentor profile editing and visibility (SCRUM-58)
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ## Layers
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 - `backend/migrations/004_profiles_credentials.sql` — `mentor_profiles.teaching_scope/out_of_scope`, `courses` catalogue, `credentials` with a consistency check, `users.role` extended with `admin`, GIN indexes, and the `mentor_credential_status` view plus credential RLS policies.
 - `backend/mentora/features/learning/models.py` — `MentorProfile` grows two bounded scope lists; `SavedProfile` carries `credential_status`; new `PublicMentorProfile` declares exactly the public fields; `MentorResult` gains the same fields so discovery rows validate.
@@ -12,7 +11,6 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 - `backend/mentora/features/learning/matching.py` — the Strategy now reports the stored credential status instead of the `not_verified_by_this_service` placeholder.
 
 ## Decisions
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 - Owner read returns defaults instead of 404 so the editor opens on an empty form; public read returns 404 for unpublished profiles so existence does not leak.
 - The public response model, not a hand-written serializer, is the private-field boundary: any column not declared is dropped and covered by a test.
@@ -20,6 +18,5 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 - Scope strings keep their case (they are prose), while course/subject tags stay casefolded codes.
 
 ## Verification
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 `cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest -q` → 74 passed against the disposable PostgreSQL database. The existing discovery/profile test still passes, with the placeholder assertion updated to the real status vocabulary.

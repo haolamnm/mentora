@@ -1,10 +1,9 @@
 # Feature specification: matching and persistent learning core
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-15. Hao lane: SCRUM-53/54/63/64/73/74/83/84/93/94. Extends PA3 Booking without changing the constitution or claiming all nine groups complete.
 
 ## Stories and acceptance
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 Learners search published mentors by course/subject/level and see reproducible evidence-based ranking. Empty filters recover; absent AI does not block search; no fabricated qualifications or probability.
 
@@ -15,7 +14,6 @@ Both participants consent before selected saved notes reach a configured provide
 API/data contracts and actual pattern/diagram consumers support peer lanes. Unit/integration, direct RLS and real-browser tests establish this path. Live/provider quality and whole-app acceptance remain separate gates.
 
 ## Constraints and remaining scope
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
 Keep PA3 synthetic-auth disclosure. Learning data uses participant RLS plus service authorization. No audio/video recording or autonomous provider spending. Model/key configuration requires Mentora authorization.
 

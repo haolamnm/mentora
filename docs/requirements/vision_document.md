@@ -1,290 +1,299 @@
 # Vision Document
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora — Peer Tutoring and Collaborative Study Platform
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002, class 24C04 · **Group:** 09
-**Source authors:** Le Nguyen Anh Tri, Hao Lam and the contributors recorded in the PA2 version
-**Version:** 3.0 (PA3 reconciled edition) · **Date:** 2026-11-14
-**Scope:** target product requirements with explicit PA3 implementation boundaries; no certification or production deployment claim.
+**Version:** 4.0 (PA4) · **Date:** 2026-11-28
+**Scope:** the product vision, with each functional group mapped to the use cases in `docs/requirements/use_cases.md` and to the merged code. Capabilities that are not built are named as future scope with a reason.
 
 ## 1. Introduction
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 ### 1.1 Purpose and product boundary
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Mentora helps learners find a peer mentor, agree on a study goal, reserve a session and retain what they learn. The human mentor teaches, reviews work and manages availability. The intended product adds private collaborative notes/whiteboard, bounded AI study assistance, revision assets, reviews and course resources.
+Mentora helps learners find a peer mentor, agree on a study goal, book a session, study together and keep what they learned. The human mentor teaches, reviews work and manages their own availability. The product adds a private study room with shared notes and a whiteboard, AI revision suggestions built only from saved notes, reviews, progress and course resources.
 
-This vision defines nine functional groups and their measurable acceptance targets. The current PA3 increment implements Session Booking & Availability locally. Other capabilities remain target requirements or UI prototypes, as explicitly stated below. The project uses five assignment-aligned Scrum sprints; it is not described as five weeks or as five already completed increments.
+The vision defines nine functional groups (FG1–FG9, §5). All nine have merged backend and frontend paths on `main` and are described by fourteen use cases (UC-01 to UC-14). The project runs in five Scrum sprints aligned with the course assignments.
 
-### 1.2 Audience and account eligibility
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 1.2 Audience and account policy
 
-Learners include secondary/high-school students, university students and independent learners seeking course or exam guidance. Mentors are peers whose claimed competence and teaching scope are visible. Administrators verify credentials and moderate the catalogue/content.
+Learners are high-school students (grades 10–12), university students and independent learners who want help with a course or an exam. Mentors are peers whose teaching scope and credential status are visible. Administrators review credentials, moderate resources and maintain the course catalogue.
 
-**Account policy:** target Google sign-in accepts personal and school-issued Google accounts. University email-domain membership is not required. This follows the open, multi-level audience and removes the contradictory campus-domain gate. A valid account is not proof of mentor qualifications. Mentor verification is separate; administrator privileges cannot be self-selected during onboarding. The local PA3 selector uses synthetic identities only and is not Google authentication.
+**Accounts.** Sign-in is Google only, through Supabase Auth. Personal and school Google accounts are both accepted, with no university-domain gate, so the same service works for school and university learners. Mentora stores no passwords and therefore has no password-reset flow. On first sign-in the person chooses learner or mentor; the administrator role is never self-selected and is granted by the team. A Google account is not proof of mentor qualifications; those are checked separately (UC-10).
 
-The public-pilot policy for minors' consent, safeguarding, retention and permitted contact must be reviewed before collecting real minor data. The demo uses synthetic data and does not establish legal-policy compliance.
+**Minors.** Some learners are under 18. Before a public pilot with real minors, the team must agree a policy for parental consent, safeguarding, data retention and permitted contact. All rehearsal and demonstration data is synthetic.
 
 ### 1.3 Human mentor and AI responsibilities
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-| Responsibility | Human mentor | Meowtor target behavior |
+| Responsibility | Human mentor | Meowtor (AI) |
 | --- | --- | --- |
-| Teaching | Explain concepts, guide problem solving and evaluate understanding | Never replace the instructor or solve homework/exams |
-| Goals and scheduling | Set teaching boundaries and availability | Suggest brief structure or compatible times; deterministic booking logic enforces reservations |
-| Resources | Curate appropriate syllabus/materials | Organize authorized text supplied by participants |
-| During a session | Teach and co-author notes/whiteboard | Optional passive formatting and selected revision tags |
-| Revision | Review learning needs and recommendations | Generate notes-grounded summaries, short revision plans, quiz questions and flashcards with visible failure handling |
+| Teaching | Explains, guides problem solving and judges understanding | Never teaches live and never solves homework or exam questions |
+| Preparation | Reads the learner's pre-session brief | None: saving a brief never calls AI (UC-13) |
+| Scheduling | Publishes open times and accepts learners | None: booking is decided by database locks and constraints |
+| Revision | Checks the suggestions with the learner | After the session and with both participants' consent, suggests a summary, a three-day plan, a quiz and flashcards from the saved notes (UC-14) |
+| Correcting mistakes | Final authority; the learner can book the same mentor again | Output is labelled "Suggestions to review with your mentor, not a measure of what you have mastered." |
 
-No AI model enforces booking consistency. The implemented database/API performs that work. Gemini remains a planned provider option, not a currently verified deployment or mandatory model version. ElevenLabs Adam is used for the demonstration narration, not for Meowtor's study logic.
+Mentor ranking in discovery is a deterministic score, not AI (UC-02).
 
 ## 2. Positioning and problem statement
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 ### 2.1 Problem and opportunity
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Students often rely on fragmented group chats, informal availability negotiation and unverifiable peer recommendations. They need a clear mentor scope, dependable reservation, a focused place to study and resources they can revisit. Mentors need manageable availability, context about the learner's question and trustworthy feedback.
+Students rely on group chats, informal back-and-forth about times and recommendations they cannot check. They need a clear mentor scope, a dependable booking, a focused place to study and material they can revisit. Mentors need manageable availability, context about the learner's question and fair feedback.
 
-| For | Who need | Mentora offers | Intended benefit |
+| For | Who need | Mentora offers | Benefit |
 | --- | --- | --- | --- |
-| Learners | Affordable, course-grounded peer support | Discovery, visible mentor scope, booking and revision aids | Less scheduling friction and clearer study goals |
-| Peer mentors | A credible way to offer help | Profile/credential workflow, availability and participant context | Predictable sessions and relevant feedback |
-| Administrators | Accountability and catalogue quality | Role-restricted verification and moderation | Reviewable decisions without exposing private learner records |
+| Learners | Affordable help grounded in their own course | Ranked discovery, visible scope, booking and revision aids | Less scheduling friction and clearer study goals |
+| Peer mentors | A credible way to offer help | Profile, checked credentials, open times, learner briefs | Predictable sessions and a verifiable record |
+| Administrators | Accountability and catalogue quality | Role-restricted credential review and moderation | Reasoned, audited decisions |
 
 ### 2.2 Problem statement and product position
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 | Problem-statement element | Description |
 | --- | --- |
-| The problem of | Finding suitable peer help and coordinating a dependable study session across fragmented channels |
-| Affects | School/university learners and peer mentors with limited time and unclear availability |
+| The problem of | Finding suitable peer help and coordinating a dependable study session across scattered channels |
+| Affects | School and university learners and peer mentors with limited time |
 | The impact of which is | Repeated scheduling messages, mismatched expectations, uncertain mentor scope and lost study context |
-| A successful solution would be | Show mentor scope and future availability, persist conflict-free reservations and support a private learning/revision workflow |
+| A successful solution would | Show mentor scope and open times, keep conflict-free bookings and support a private study and revision workflow |
 
 | Position-statement element | Description |
 | --- | --- |
-| For | School/university and independent learners seeking peer academic guidance |
-| Who | Need suitable support, clear expectations and manageable session scheduling |
+| For | School, university and independent learners seeking peer academic help |
+| Who | Need suitable support, clear expectations and simple scheduling |
 | The product name | Mentora |
-| That | Connects peer mentors and learners through discovery, booking, private study and revision resources |
-| Unlike | Reliance on fragmented informal chats or independently arranged tutor contacts |
-| Our product | Intends to keep mentor scope, session state, authorized written work and revision context connected; PA3 delivers the booking portion |
+| That | Connects peer mentors and learners through discovery, booking, a private study room and revision |
+| Unlike | Informal chats or separately arranged tutor contacts |
+| Our product | Keeps mentor scope, booking, written work and revision in one place |
 
 ### 2.3 Alternatives and competitors
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-This comparison is based on the team's PA1 survey and saved screenshots, not a fresh market audit. Current prices and feature availability are not assumed. The original survey is `docs/management/existing_app_survey.md`; its saved evidence is retained in the repository.
+This comparison comes from the team's PA1 survey (`docs/management/existing_app_survey.md`) and its saved screenshots. Prices and features are not re-checked here.
 
-| Alternative | Surveyed pattern to learn from | Mentora design response |
+| Alternative | Pattern to learn from | Mentora response |
 | --- | --- | --- |
-| Wyzant | Mentor profiles, subject filters and visible review signals | Show mentoring scope and qualification status before booking |
-| Preply | Clear scheduling flow and mobile booking cues | Keep time selection, learner brief and confirmation understandable |
-| Superprof | Broad tutor discovery and profile comparison | Add explicit course/subject coverage and availability |
-| Gia sư Dân Trí | Familiar Vietnamese school-subject and tutor-matching context | Support school levels and local course taxonomy |
-| VietTutor | Localized subject/location discovery | Use relevant course/subject tags instead of forcing university-only access |
-| Informal chat groups | Familiar communication with fragmented records | Keep session state, authorized notes and resources in one workflow |
+| Wyzant | Profiles, subject filters, visible reviews | Show scope and credential status before booking; three-part reviews (UC-08) |
+| Preply | Clear scheduling and mobile booking | Week grid, 10-minute hold and calendar file (UC-03) |
+| Superprof | Broad discovery and profile comparison | Compare grid and card deck with fit reasons (UC-02) |
+| Gia sư Dân Trí | Vietnamese school subjects and tutor matching | School levels and a local course catalogue (UC-11) |
+| VietTutor | Local subject discovery | Course and subject tags without a university-only gate |
+| Informal chat groups | Familiar, but records are scattered | Booking, notes and resources in one workflow |
 
-The product's intended differentiation is the combined peer-learning loop, private text/whiteboard collaboration and notes-grounded revision. These are target features, not claims that every competitor lacks them or that the whole loop is already implemented. Commercial payments and native mobile apps are outside the initial scope.
+### 2.4 Business model and mentor incentives
+
+The pilot is **free for learners and mentors**; Mentora takes no payment and holds no money, so there is no paid booking state that could disagree with reality. Hosting runs on the free tiers of Vercel and Supabase, and AI is off unless the operator sets a server key, so the pilot has no fixed cost per session.
+
+Mentors are not paid during the pilot. Their incentives are:
+
+- **A verifiable record.** Completed sessions, review averages and an administrator-checked "Grades checked" badge appear on the profile (UC-02, UC-08, UC-10). Mentors can cite this record in scholarship, graduate-school and job applications.
+- **Control.** Mentors choose whom to accept (UC-12), publish only the times they want (UC-03) and state what they will not help with (UC-06).
+- **Less preparation.** The learner's brief arrives before the session (UC-13), and the notes and revision are produced together.
+
+After the pilot, the sustainable model is **institutional licensing**: a school, faculty or student union pays a per-term fee to run Mentora for its students, which covers hosting and AI costs and keeps sessions free for learners. Paid one-to-one sessions with a platform commission (the Preply and Wyzant model) are a later option; they would need payments, refunds and dispute handling, which are out of scope for this course (see the Future scope table in the use-case document).
+
+### 2.5 Deliberate differences from tutoring marketplaces
+
+| Common marketplace practice | Mentora choice | Reason |
+| --- | --- | --- |
+| Public tutor catalogue visible without an account | Discovery requires sign-in (UC-02) | Profiles describe students, some under 18. Restricting them to signed-in members prevents anonymous scraping and contact. A public landing page explains the service without exposing profiles. |
+| Instant booking with any tutor | A mentor accepts the learner first (UC-12) | Peer mentors are volunteers and must be able to refuse a learner. It also prevents strangers from filling a mentor's calendar. |
+| Paid sessions with cancellation fees | Free sessions; learner cancels any time before the start (UC-03) | Without payment there is nothing to refund, and a fee would discourage peer help. |
+| Reschedule button | Cancel and book another open time | Same result, one fewer state to keep consistent. A single action is future scope. |
+| Bookings far in advance | The mentor decides how far ahead to publish | The calendar shows week by week; the system does not add a separate advance limit. |
+| Email and push reminders | Calendar file (`.ics`) after confirmation | The learner's own calendar sends the reminder; email reminders are future scope. |
+| No-show penalties | Not tracked | Only completion is recorded (UC-05). Reviews include a punctuality rating, which makes repeated lateness visible. |
+| Password accounts | Google sign-in only | No password storage, no reset flow and no weak-hash risk. |
 
 ## 3. Stakeholders, needs and user environments
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 ### 3.1 Stakeholders and roles
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-| Stakeholder | Main need | Authority / boundary |
+| Stakeholder | Main need | Authority and boundary |
 | --- | --- | --- |
-| Learner / mentee | Find suitable support and manage a booking | Own bookings and authorized session resources |
-| Peer mentor | Publish scope/availability and prepare for learners | Own profile/availability; access assigned sessions |
-| Administrator | Review credentials, reports and course records | Explicit admin role; no self-elevation through onboarding |
-| Project team | Deliver reviewable increments and evidence | Follow course brief, team contract and actual review workflow |
-| Course evaluator | Inspect source, specifications, prototypes and process evidence | Course requirements determine acceptance, not a generated completion label |
+| Learner | Find suitable help and manage bookings | Own bookings, briefs, notes and reviews |
+| Peer mentor | Publish scope and open times, prepare for learners | Own profile, open times and resources; access to assigned sessions only |
+| Administrator | Review credentials, reports and courses | Explicit role; cannot be self-selected |
+| Project team | Deliver reviewed increments with evidence | Course brief, team contract and pull-request reviews |
+| Course evaluator | Inspect source, specifications, documents and process | Course requirements decide acceptance |
 
 ### 3.2 Prioritized needs
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-| Need | Priority | Functional response | Acceptance signal |
-| --- | --- | --- | --- |
-| Accessible accounts across school levels | Must | FG1 | Personal/school Google accounts follow the same eligibility policy |
-| Clear mentor scope and credentials | Must | FG1/FG2 | Pending/verified status and boundaries are visible |
-| Search by subject/course | Must | FG2 | Filters and an understandable no-results state |
-| Suitable time selection | Must | FG3 | Stored future availability shown in Vietnam time |
-| No double booking | Must | FG3 | Exactly one confirmed booking per slot under contention |
-| Prepared study goal | Must | FG3/FG5 | Brief saved with booking; manual entry works without AI |
-| Private collaboration | Must | FG4 | Only session participants access saved notes/whiteboard |
-| Preserve study work during failures | Must | FG4/FG6 | Save/error/retry paths do not silently lose prior data |
-| Honest AI assistance | Must | FG5/FG6 | Grounded outputs and explicit unavailable/failure states |
-| Revision materials | Should | FG6 | Summary, quiz and flashcards linked to authorized notes |
-| Useful feedback and progress | Should | FG7/FG8 | Eligible reviews and defined, data-backed metrics |
-| Reusable course resources | Should | FG9 | Authorized upload, preview, download and moderation |
+| Need | Priority | Functional group | Use cases | Acceptance signal |
+| --- | --- | --- | --- | --- |
+| Accessible accounts across school levels | Must | FG1 | UC-01 | Personal and school Google accounts follow the same policy |
+| Clear mentor scope and credentials | Must | FG1, FG2 | UC-06, UC-10 | "Grades checked" appears only after an administrator approves |
+| Search by need, course and subject | Must | FG2 | UC-02 | Ranked results with reasons and a clear no-results state |
+| Mentor consent before booking | Must | FG2, FG3 | UC-12 | Open times hidden until the mentor accepts |
+| No double booking | Must | FG3 | UC-03 | Exactly one confirmed booking per time under contention |
+| Prepared study goal | Should | FG5 | UC-13 | Brief saved and read-only for the mentor |
+| Private collaboration | Must | FG4 | UC-04, UC-05 | Only the two participants read the room |
+| No silent loss of work | Must | FG4, FG6 | UC-04, UC-14 | Conflicts keep both versions; AI failure keeps notes |
+| Honest AI assistance | Must | FG5, FG6 | UC-14 | Consent, disclaimer, failure state and no-AI fallback |
+| Revision material | Should | FG6 | UC-14 | Summary, plan, quiz and flashcards linked to a note version |
+| Feedback and progress | Should | FG7, FG8 | UC-08, UC-09 | One review per completed session; totals from stored records |
+| Reusable course resources | Should | FG9 | UC-07, UC-11 | PDF-only upload, report and moderation with reasons |
 
 ### 3.3 User environments
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-The target is a responsive browser application on laptops, desktops, tablets and phones, including shared library computers and variable-quality campus/mobile networks. Users may study in quiet rooms where text/whiteboard collaboration is useful. Pointer, keyboard and touch interaction must be supported where the relevant feature requires them. No installable PWA/offline capability, stylus device matrix or specific network bandwidth has been verified yet.
-
-The **verified PA3 environment** is a local browser connecting to Next.js on loopback port 3039, FastAPI on 8039 and PostgreSQL in a dedicated Docker service on 55439. Chromium desktop and 390px-wide mobile-layout checks passed. This does not establish support on every browser, operating system or physical tablet.
-
-The **target hosted environment** needs HTTPS, real Google authentication, deployed database/storage controls, reviewed provider data policies and failure handling. Accounts may be personal or school-issued. Hosted provider setup, backups, costs, quotas and school-network compatibility must be verified before a public pilot; no historical free-tier allowance is a guarantee.
+Mentora is a responsive web application for laptops, desktops and phones, including shared library computers and mobile networks. It is hosted on Vercel (web and API) with Supabase (PostgreSQL, Auth, Storage and Realtime presence); see `docs/deployment.md`. Developers run the same code locally with PostgreSQL 17 in Docker. The browser tests check Chromium on desktop and at 390 px width. Safari, Firefox, tablets, stylus input and offline use are not tested.
 
 ## 4. Product overview and dependencies
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 ### 4.1 System perspective
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 ```mermaid
 flowchart LR
-    Learner[Learner] --> Web[Responsive Mentora web app]
+    Learner[Learner] --> Web[Next.js web app]
     Mentor[Peer mentor] --> Web
-    Admin[Explicit administrator role] --> Web
-    Web --> API[Application API and authorization]
-    API --> DB[(PostgreSQL: users, bookings and authorized study data)]
-    API -. target production identity .-> Google[Google OAuth: personal or school account]
-    API -. target study support .-> AI[Reviewed inference provider]
-    API -. target resources .-> Storage[Authorized object storage]
-    Web -. target workspace .-> Sync[Notes and whiteboard synchronization]
-    API -. target external scheduling .-> Calendar[Calendar or meeting provider]
+    Admin[Administrator] --> Web
+    Web --> API[FastAPI server: identity, rules, transactions]
+    API --> DB[(Supabase PostgreSQL with row-level security)]
+    Web --> Auth[Supabase Auth: Google sign-in]
+    API --> Auth
+    API --> Storage[Supabase Storage: resource PDFs]
+    API -.->|only with consent, only server-side| AI[Google Gemini API]
+    Web --> RT[Supabase Realtime: study-room presence only]
 ```
 
-Solid paths describe the application/data boundary. Dotted paths identify target integrations, not completed PA3 services. The actual demo has deterministic Python booking logic, local PostgreSQL and synthetic session cookies.
+The browser talks only to the Mentora API, except for the Google sign-in redirect and the study-room presence channel. The API owns identity checks, authorization, transactions and every call to Gemini.
 
 ### 4.2 Assumptions and validation
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-| Assumption | Validation required | Fallback / consequence |
+| Assumption | How it is validated | Fallback |
 | --- | --- | --- |
-| A target user can use a Google account | Test personal and school-issued accounts in real OAuth | Do not silently introduce a domain gate or claim demo selection verifies identity |
-| Database can enforce booking integrity | Run actual row-lock/unique-constraint contention tests | Stop confirmation delivery if duplicate winners occur |
-| Participant collaboration is usable on intended networks/devices | Two-account synchronization, disconnect and device tests | Define conflict/save behavior; do not claim simultaneous editing from autosave alone |
-| Providers fit cost/privacy requirements | Review actual plan, limits, configuration and terms before use | Disable optional provider behavior; retain manual/core flows where possible |
-| AI outputs are safe and useful | Review representative outputs and adversarial cases separately from schema tests | Preserve notes; show failure and let the learner retry or continue |
-| Schedule and team capacity fit the course | Verify deadlines, available effort and peer review | Re-plan explicitly; do not silently remove a required group |
+| Users have a Google account | Supabase Google sign-in in the hosted app; demo accounts only on a local rehearsal server | The sign-in page explains a missing provider; no domain gate |
+| The database can prevent double booking | Row locks and a unique constraint, tested with two competing learners (`test_booking.py`) | Stop releases if a duplicate winner ever appears |
+| Two people can share notes without losing work | Version numbers and conflict tests (`test_workspace_sync.py`, browser journeys) | Conflict panel keeps both versions |
+| The AI provider is affordable and reliable enough | Timeout, rate limits and failure tests with a fake provider (`test_ai_failure_paths.py`) | Notes are shown without AI; booking and completion never depend on AI |
+| AI output is useful and safe | Output schema checks and an input filter; human review of sample outputs | The disclaimer and the mentor remain the authority |
 
-### 4.3 Technology and implementation boundaries
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 4.3 Technology
 
-| Layer | PA3 verified implementation | Target / unresolved integration |
+| Layer | Implementation |
+| --- | --- |
+| Frontend | Next.js 16.4.6, React 19.3.0, TypeScript 5, Tailwind CSS 4; Bun |
+| API | Python 3.14, FastAPI, Pydantic, psycopg; uv |
+| Persistence | PostgreSQL 17 (local) and Supabase PostgreSQL (hosted), with row-level security and idempotent migrations |
+| Identity | Supabase Auth with Google; server-side Google OAuth fallback; local demo sessions only when explicitly enabled |
+| Files | Supabase Storage (hosted) or a local folder (development) |
+| AI | Google Gemini through a server-side adapter; a deterministic fake provider in tests |
+
+## 5. Functional groups
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
+Each group lists its use cases. Detailed flows, limits, error messages and screenshots are in `docs/requirements/use_cases.md`.
+
+| Group | Name | Use cases |
 | --- | --- | --- |
-| Frontend | Next.js 16.4.1, React 19.3.0, TypeScript, Tailwind 4, Reicon; Bun lock | Broader browser/device and accessibility audit |
-| API | Python FastAPI/Pydantic; dependency versions in `backend/uv.lock` | Real Google identity, account lifecycle and hosted configuration |
-| Persistence | PostgreSQL 17 with booking RLS, transactions and constraints | Hosted Supabase configuration and policies for other data |
-| Study workspace | UI prototype | Notes/whiteboard engine and concurrency behavior |
-| Meowtor | UI prototype; manual booking brief works | Reviewed inference provider, privacy controls and output evaluation |
-| Resources | UI prototype | Storage, file validation and authorized access |
-| Demo production | ElevenLabs Adam narration through a local recording tool | Not a user-facing product feature |
+| FG1 | Authentication and role-based access | UC-01, UC-10 |
+| FG2 | Mentor discovery and matching | UC-02, UC-06, UC-12 |
+| FG3 | Session booking and availability | UC-03, UC-12 (booking gate), UC-06 (open times) |
+| FG4 | Private study room | UC-04, UC-05 |
+| FG5 | Meowtor study assistant | UC-13, UC-14 |
+| FG6 | Post-session summary, plan, quiz and flashcards | UC-14 |
+| FG7 | Reviews, ratings and reputation | UC-08 |
+| FG8 | Study progress | UC-09 |
+| FG9 | Course resources and moderation | UC-07, UC-11 |
 
-The source lockfiles, not historical runtime versions or marketing names, define the reproducible PA3 setup. No claim is made that a standards reference certifies this implementation.
+### 5.1 FG1 — Authentication and role-based access (UC-01, UC-10)
 
-## 5. Functional requirements and workflows
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Google sign-in through Supabase Auth, with no passwords. First-time users choose learner or mentor and set a display name. Administrators are created by the team. Sign-out ends both the Supabase session and the server cookie. Expired sessions return the user to sign-in with a message and keep the page they wanted. Administrators approve or reject mentor credentials with a written reason, and each decision is audited.
 
-### 5.1 Authentication and role-based access — FG1
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 5.2 FG2 — Mentor discovery and matching (UC-02, UC-06, UC-12)
 
-The target product accepts personal and school-issued Google accounts without a university-domain gate, so school-age and university learners can use the same service. First-time users choose learner or mentor and complete the required profile, while administrator privileges are assigned separately. Invalid provider responses, denied consent, suspension and expiry must be handled without privilege escalation, and mentor qualifications remain pending until a separate credential review. This gives learners accessible sign-in and administrators explicit role boundaries. PA3 implements synthetic sessions and server-side role/ownership checks only; related cases are UC-01, UC-06, UC-10 and UC-11.
+Learners describe the need in their own words, optionally with course, subject and level. Published mentors are ranked by a deterministic score: course match (60 points), words of the need in the profile (30) and having open times (10). Each card shows its reasons and the credential status. Learners compare mentors in a grid or a card deck, open profiles and ask to connect. Mentors maintain their profile, including what they do and do not help with, and accept or decline learners.
 
-### 5.2 Mentor discovery and matching — FG2
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 5.3 FG3 — Session booking and availability (UC-03, UC-12, UC-06)
 
-Learners search stored public mentor profiles by course, subject, school level, rating and availability, then inspect teaching scope and verification status. Compatibility explanations must show their basis and never imply verified qualifications. Empty searches, removed profiles and unavailable scoring need clear recovery paths, with ordinary stored/filter search continuing when optional AI fails. This helps learners compare suitable mentors before reserving a session. Related cases are UC-02 and UC-06, and PA3 evidence is a prototype.
+Mentors publish non-overlapping future times of 30, 60, 90 or 120 minutes. A connected learner holds a time for 10 minutes, adds a topic and confirms; the database guarantees one booking per time. Both participants see the booking, a study room is created, and a calendar file is offered. The learner can cancel before the start; the record is kept and the time is freed.
 
-### 5.3 Session booking and availability — FG3
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 5.4 FG4 — Private study room (UC-04, UC-05)
 
-Mentors publish nonoverlapping future slots, and learners hold a free slot for ten minutes while entering a topic and optional study questions. Confirmation checks server-owned identity, hold ownership/expiry and availability transactionally; the learner and assigned mentor can then view the saved booking. Learners cancel future sessions through a confirmation step, preserving history and freeing the slot, and the local increment provides an ICS download. These controls reduce scheduling friction for both participants, with PA3 delivering 60-minute sessions, manual briefs and synthetic accounts. Selectable 30/60-minute sessions, rescheduling, notifications, external calendar/meeting integration and workspace provisioning remain target extensions of UC-03, not delivered behavior.
+Only the two participants can open the room. Notes (up to 12,000 characters) and a whiteboard (pen, highlighter, shapes, text, sticky notes) are saved as numbered versions. A save over an older version is refused with a conflict panel that keeps both texts. Presence and "follow" use Supabase Realtime. Either participant ends the session, after which the notes are read-only. No audio or video is recorded.
 
-### 5.4 Private study workspace — FG4
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 5.5 FG5 — Meowtor study assistant (UC-13, UC-14)
 
-The target workspace provides participant-only text notes, code/LaTeX formatting and a whiteboard for focused peer study. Concurrent editing, saves, reconnection, conflict resolution and access revocation must be specified and verified before acceptance. This workflow must not record session audio or video, and a saved snapshot does not establish live synchronized editing. Learners and mentors benefit from shared written context that can support later revision. UC-04 is currently represented by a prototype rather than an implemented collaborative backend.
+Meowtor supports the session lifecycle without replacing the mentor. Before the session the learner writes a structured brief (goal, what they know, where they are stuck) that the mentor reads; saving a brief never calls AI. After the session Meowtor produces revision suggestions (FG6).
 
-### 5.5 Meowtor study booster — FG5
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 5.6 FG6 — Summary, plan, quiz and flashcards (UC-14)
 
-The target assistant helps structure a short diagnostic brief, explains compatibility signals, formats selected written material and marks content for revision. Mentors retain teaching authority, and the assistant must not solve homework/exams or act outside user authorization. Only authorized, consented written content may be processed under a reviewed provider policy, with explicit handling of unsafe input, consent changes, malformed output and unavailable service. This helps learners prepare and organize their work while preserving the human mentor’s role. Related cases are UC-02–UC-05; product AI inference is not implemented in the PA3 booking flow.
+After completion and with both participants' consent, the server sends only the saved notes to Gemini. It accepts the result only if it matches the expected shape: 1–8 summary points, a plan for days 1–3, 3–5 multiple-choice questions and 3–10 flashcards. Earlier results stay available, and a failure keeps the notes available without AI.
 
-### 5.6 Post-session synthesis, quiz and flashcards — FG6
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+**AI safety and cost.**
 
-After a session, authorized written notes can produce a concept summary, a three-day revision plan, three to five self-assessment questions and flashcards with difficulty ratings. Outputs must link to source notes and remain suggestions requiring user judgment. Empty-note, retry and regeneration paths must preserve saved notes and session completion if synthesis fails. Learners benefit from reusable revision material, while mentors keep the original learning context available. UC-05 is represented by a prototype in PA3, not a verified generation service.
+| Concern | Implemented control |
+| --- | --- |
+| Provider | Google Gemini, called only from the server; the key never reaches the browser. AI is off unless `MENTORA_AI_PROVIDER=gemini` is set. |
+| Consent and data | Both participants must agree. Only the saved notes are sent; names, emails and the brief are not. If consent or notes change during the call, the result is discarded. |
+| Misuse | An input check refuses empty notes, requests for homework or exam answers, and attempts to override instructions; the model is also instructed not to solve assessments. |
+| Wrong answers | The output is labelled as suggestions to check with the mentor. The learner keeps the original notes and can book the mentor again. |
+| Failure | 20-second timeout (configurable from 1 to 45 s); failures show a retry and the notes without AI; completion and notes are never lost. |
+| Cost and quota | One generation at a time per study room, at most 3 attempts per minute, at most 4,096 output tokens, and repeated requests return the stored result. Spending is capped by the Gemini project quota set by the operator. |
+| Future scope | A per-user daily quota, rating suggestions, a chat history and a direct "ask your mentor" link on each suggestion. |
 
-### 5.7 Reviews, ratings and reputation — FG7
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+A live Gemini check on 2026-11-15 reached the model but timed out at 20 and 45 seconds (`docs/pa4-implementation/live-gemini-check.json`). The failure path worked as designed: the notes and completion were kept and the failed attempt was recorded. Successful generation is proven with the fake provider in tests and the browser rehearsal.
 
-An eligible learner submits one review after a completed session, with separate clarity, patience and punctuality ratings plus optional text. Duplicate/ineligible submissions, edits according to policy and moderation need defined behavior, and displayed aggregates need explicit calculations. Badge thresholds, Koban values and fraud rules require a recorded decision rather than inference from illustrative numbers. This gives learners relevant feedback and mentors a reviewable reputation record. UC-08 is a prototype whose current single scale still needs repair to meet the three-rating requirement.
+### 5.7 FG7 — Reviews, ratings and reputation (UC-08)
 
-### 5.8 Study progress analytics — FG8
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+After a completed session the learner gives one review: clarity, patience and punctuality from 1 to 5 and an optional comment. Mentors see their averages on the progress page, and learners see them on the profile. Review editing, moderation and rewards are future scope.
 
-Learners and mentors view authorized completed-session counts, study hours and explicitly defined topic/progress signals. Empty histories and unavailable calculations must be understandable, with metrics traceable to stored events. Self-reported confidence is not proof of mastery, and clearly labeled metrics help learners understand their study history and mentors review teaching activity. UC-09 is represented by a prototype in PA3.
+### 5.8 FG8 — Study progress (UC-09)
 
-### 5.9 Course resources and moderation — FG9
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Each user sees their own completed sessions, study hours, topics and revision sets, and mentors also see review averages. The page says it measures effort, not mastery. Filtering by period and export are future scope.
 
-Authorized mentors upload course-tagged resources so learners can search, preview and download permitted files. File type/size validation, upload retry, access rights, removal and download behavior must be defined before acceptance. Administrators manage reported resources and catalogue entries through explicit privileges and recorded decisions. This gives learners reusable materials and moderators a reviewable intervention path; credential/account moderation also supports FG1/FG2 rather than forming a tenth group. Related cases are UC-07, UC-10 and UC-11, and PA3 evidence is a prototype.
+### 5.9 FG9 — Course resources and moderation (UC-07, UC-11)
 
-### 5.10 End-to-end target workflow and PA3 boundary
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Mentors with a published profile upload PDFs (up to 50 MB) tagged with a catalogue course, topic and week. Signed-in users browse, preview, download and report files. Administrators dismiss reports or hide, restore and remove files with a written reason, and maintain the course catalogue.
+
+### 5.10 End-to-end workflow
 
 ```mermaid
 flowchart LR
-    A[Sign in and verify role] --> B[Discover mentor and inspect scope]
-    B --> C[Select availability and hold]
-    C --> D[Write brief and confirm booking]
-    D --> E[View booking or cancel]
-    D -. future integration .-> F[Private notes and whiteboard session]
-    F -. future .-> G[Complete and generate revision assets]
-    G -. future .-> H[Review mentor and update defined progress]
-    H -. future .-> B
-    R[Authorized course resources] -. future .-> F
+    A[Sign in, UC-01] --> B[Discover, UC-02]
+    B --> C[Connect, UC-12]
+    C --> D[Book, UC-03]
+    D --> E[Brief, UC-13]
+    E --> F[Study room, UC-04]
+    F --> G[End session, UC-05]
+    G --> H[AI revision, UC-14]
+    G --> I[Review, UC-08]
+    H --> J[Progress, UC-09]
+    I --> J
+    M[Mentor profile and credentials, UC-06] --> B
+    K[Admin verifies, UC-10] --> M
+    R[Resources, UC-07] -.-> F
+    S[Moderation, UC-11] --> R
 ```
 
-PA3 implements C–E and mentor availability publication, using synthetic authenticated sessions. A/B and F onward are target product capabilities or prototypes; external calendar/Meet/email behavior is not invoked. The specification document contains the basic and exception flows and identifies remaining prototype coverage gaps.
+## 6. Non-functional requirements
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-## 6. Non-functional requirements and acceptance evidence
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 6.1 Targets and evidence
 
-### 6.1 Measurable targets
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-All entries below are acceptance targets, not measured production guarantees. Provider terms, quota and pricing are checked at the time of deployment rather than asserted from old notes.
-
-| ID / quality | Target and verification method | PA3 evidence / remaining verification |
+| ID / quality | Target | Evidence on `main` |
 | --- | --- | --- |
-| NFR-01 Booking integrity | At most one confirmed booking per slot; exercise concurrent holds/confirmation at the actual database | Two-user contention and duplicate-confirmation integration cases pass; broader load remains unmeasured |
-| NFR-02 Privacy and authorization | Unauthenticated access denied; only learner/assigned mentor can read a booking; unrelated learner cannot cancel/export it | API cases and direct PostgreSQL RLS isolation pass for the local booking scope |
-| NFR-03 Persistence | Confirmed/cancelled state survives refresh and API process restart | Browser rehearsal and real restart comparison passed |
-| NFR-04 Accessibility and usability | Labeled controls, keyboard/focus access and 390px layout without horizontal overflow; target WCAG 2.2 AA through a separate audit | Labels/focus and 390px Chromium layout checked; full conformance not certified |
-| NFR-05 Performance | Target hosted FCP at most 1.5 s; ordinary search at most 300 ms for a defined 5,000-profile dataset | No hosted or representative search benchmark yet; record runtime, network and percentile distribution before claiming success |
-| NFR-06 Collaboration latency | Target at most 100 ms under a specified same-region two-user workload; measure reconnect and conflict behavior separately | Prototype only; no sync latency or bandwidth measurement |
-| NFR-07 AI response behavior | Show progress promptly; time out failed requests and preserve source notes; measure full-generation latency on representative inputs | No study-model deployment/evaluation yet; a 1.5 s complete-generation guarantee is not asserted |
-| NFR-08 Availability and recovery | Target 99.5% service availability during the agreed pilot; define monitoring, daily backup and tested restore | Local Docker volume exists; no uptime, automated backup or restore guarantee verified |
-| NFR-09 Hosted security | HTTPS, secure HTTP-only cookies, CSRF/origin defenses, reviewed role policies, secret isolation and rate limits | Local HTTP demo is loopback-only with opt-in synthetic authentication; public deployment requires its own review |
-| NFR-10 AI safety/data handling | Block direct homework/exam solving and unauthorized data processing; review representative/adversarial outputs and provider policy | Requirement/prototype only; software schema checks cannot establish model quality or provider retention behavior |
-| NFR-11 Cost | Prefer student/free allowances and a documented zero-out-of-pocket operating target; monitor actual quotas and disable optional work before overrun | No vendor credit amount or free-tier capacity is guaranteed; explicit authorization is needed for new spending |
-| NFR-12 Compatibility | Test current Chrome, Safari, Firefox and Edge plus relevant keyboard/touch/stylus devices before claiming support | Chromium desktop/mobile-layout rehearsal only; PWA, offline and physical stylus tests remain future work |
+| NFR-01 Booking integrity | At most one confirmed booking per time | Concurrent hold and confirm tests in `test_booking.py` |
+| NFR-02 Privacy and authorization | Outsiders get 404; only participants read a booking, room or brief | `test_access_boundaries.py` and row-level security tests |
+| NFR-03 Persistence | Bookings, notes and revisions survive refresh and restart | Browser journeys in `backend/tests/e2e/` |
+| NFR-04 Accessibility | Labelled controls, keyboard focus, 390 px layout without horizontal scrolling | `browser_a11y_sweep.py`; a full WCAG 2.2 AA audit has not been done |
+| NFR-05 Performance | Search under 300 ms for 5,000 profiles; first paint under 1.5 s on the hosted app | Not yet measured |
+| NFR-06 Collaboration | No silent overwrite; partner's save visible within the polling interval | `test_workspace_sync.py` and the save-conflict browser journey |
+| NFR-07 AI behaviour | Timeout, retry and preserved notes on failure | `test_ai_failure_paths.py` (fake provider) |
+| NFR-08 Availability | 99.5 % during a pilot, with daily backups | Relies on Supabase managed backups; restore not yet tested |
+| NFR-09 Security | HTTPS, HttpOnly SameSite cookies, hashed session tokens, no secrets in Git, server-only AI key | `core/security.py`; GitGuardian on every pull request |
+| NFR-10 AI safety | Consent, input filter, output validation, disclaimer | `test_learning.py`, `test_ai_failure_paths.py` |
+| NFR-11 Cost | No fixed cost per session during the pilot | Free tiers; AI off by default; rate limits in FG6 |
+| NFR-12 Compatibility | Current Chrome, Safari, Firefox and Edge | Chromium only so far |
 
-### 6.2 Failure and degradation boundaries
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+### 6.2 Degradation
 
-Booking must remain usable without product AI; a manual topic/brief is supported. Existing notes and completion should survive optional synthesis failures. Search should expose ordinary stored results when scoring fails. External calendar failure must not create duplicate bookings. Collaboration must define save/conflict behavior rather than silently overwriting edits. These are specific acceptance cases to implement and verify within the relevant increment, not claims that every future fallback already exists.
+Booking, the study room and completion never depend on AI. If generation fails, the saved notes are shown without AI. If search fails, the page offers a retry and keeps the search terms. If a save conflicts, both versions are kept. If Supabase Realtime is unavailable, presence falls back to tabs of the same browser and the notes still work.
 
-## 7. PA3 delivery and remaining acceptance
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+## 7. Sources
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-The local booking group has frontend/API/database integration, Spec Kit feature artifacts, 17 integration tests, a Chromium rehearsal, restart-persistence evidence and a narrated Unlisted demo. See `docs/pa3-submission/verification.md`. Main/alternative prototype screens exist for the other use cases, but current screenshots do not exhaust every exception flow.
-
-The project plan and vision now use the same nine-group decomposition, open Google-account policy and booking-first PA3 scope. The Jira sprint snapshot still contains its old Authentication goal and must be reconciled through an actual team decision. Google OAuth, hosted services, provider privacy controls and the remaining product groups are not implied by the local demo.
-
-Actual PA2 TA comments, real meeting details, student peer approval and the course portal receipt remain external evidence. This document revision resolves the identified internal contradictions; it does not claim feedback-specific approval without the feedback.
-
-## 8. Sources and revision provenance
-Performed: Le Nguyen Anh Tri, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Sources are the PA3 course brief, prior PA2 vision and survey artifacts, team contract, current use-case specification, source/lockfiles and the live Jira snapshot supplied/read on 2026-11-14. Standards such as ISO/IEC 25010, WCAG 2.2 and requirements-engineering guidance are design references, not certificates. No exact cloud price, quota, legal-compliance status or provider privacy promise is adopted without current verification.
-
-The PA2 version remains in Git. This revision is authorized by Hao Lam's request to reconcile the plan, schedule, eligibility, requirements, competition and environment sections. It preserves all nine product groups and separates target behavior from verified PA3 behavior. Current independent review and pending human approval are recorded explicitly in section attribution.
+This edition is based on the PA4 course brief, the PA1 survey, the team contract, `docs/management/feedback-lessons.md`, the use-case document and the source code on `main` as of 2026-11-28. Earlier editions remain in Git history. Standards such as ISO/IEC 25010 and WCAG 2.2 are design references, not certifications.

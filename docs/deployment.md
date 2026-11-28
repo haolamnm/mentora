@@ -1,19 +1,23 @@
 # Deployment runbook (Vercel + Supabase)
 
-Status: **procedure, not evidence.** Nothing here counts as deployed until someone
-runs it and records the URL and results in the log at the bottom.
+This is the procedure for the hosted deployment at `https://mentora-vn.vercel.app`. A run counts as evidence only when its URL and results are recorded in the log at the bottom. The deployment diagram and node descriptions are in Section 7 of [the architecture document](analysis-and-design/software_architecture_document.md).
 
 ```
 Browser ──HTTPS──▶ one Vercel project (one domain, "Services", beta)
-                     ├─ /api/*  → backend  (FastAPI, Python 3.14)
-                     └─ /*      → frontend (Next.js)
-                                   backend ──psycopg, sslmode=require──▶ Supabase (PostgreSQL)
+                     ├─ /api/...  → backend  (FastAPI, Python 3.14)
+                     └─ other     → frontend (Next.js)
+                                   backend ──psycopg, sslmode=require──▶ Supabase PostgreSQL
+                                   backend ──HTTPS──▶ Supabase Auth, Supabase Storage, Gemini
+Browser ──HTTPS redirect──▶ Supabase Auth (Google sign-in)
+Browser ──WSS──▶ Supabase Realtime (study-room presence only)
 ```
 
 `vercel.json` at the repo root defines the two services and the two rewrites. The
 backend receives the original path (`/api/health`), which is what our routes expect.
-The browser only ever calls same-origin `/api/...`, so there is no CORS and no
-service-to-service binding. The browser never talks to Supabase: the backend owns
+The browser calls same-origin `/api/...` for all application data, so there is no CORS and no
+service-to-service binding. It talks to Supabase directly for exactly two things: the Google
+sign-in redirect (Supabase Auth) and the study-room presence channel (Supabase Realtime).
+Tables are never reachable from the browser: the Data API is off and the backend owns
 identity, row-level security and transactions. Secrets live only in the Vercel and
 Supabase dashboards, never in git.
 
@@ -37,7 +41,10 @@ Supabase dashboards, never in git.
    |---|---|
    | `DATABASE_URL` | the Supabase string from step 1.4 |
    | `MENTORA_ORIGIN` | `https://mentora-vn.vercel.app`, exact, no trailing slash. If Vercel assigned a different URL, use the one shown in the dashboard. |
-   | `MENTORA_DEMO_AUTH` | `1` only while real sign-in (SCRUM-57) does not exist. Anyone can then sign in as a synthetic account, so use **no real student data**. |
+   | `MENTORA_DEMO_AUTH` | `1` enables the synthetic demo accounts next to Google sign-in. Anyone can then sign in as a demo account, so use **no real student data** while it is on. |
+   | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | the Supabase project URL and anon key; the API uses them to verify sign-in tokens |
+   | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the same two values for the browser (Google sign-in and presence) |
+   | `MENTORA_USE_SUPABASE_STORAGE`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | `1`, the service-role key and `course-resources` to keep resource PDFs in Supabase Storage. Without them the API stores files on local disk (`MENTORA_RESOURCE_DIR`, default `backend/var/resources`), which is meant for development; a serverless function's disk is not durable. |
    | `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL` | optional. Unset means AI is "unavailable", which is the safe default. |
 
 4. Deploy. **Save the variables first**: a deployment built without `DATABASE_URL` falls back to `127.0.0.1:55440`, aborts at startup and every `/api` call returns 500 `FUNCTION_INVOCATION_FAILED` (we hit this). Variables only apply to new deployments, so redeploy after changing them (`vercel redeploy <deployment-url>`).
@@ -56,10 +63,10 @@ How startup works: each cold start runs the FastAPI lifespan, which applies only
 
 ## Read-only production smoke (no writes)
 
-`backend/tests/e2e/prod_smoke.py` checks the deployed URL without touching the database or creating data:
+`backend/tests/e2e/prod_smoke.py` checks the deployed URL without touching the database or creating data. Install Chromium once, then run the smoke:
 
 ```bash
-uv run --project backend playwright install chromium   # once
+uv run --project backend playwright install chromium
 uv run --project backend python backend/tests/e2e/prod_smoke.py
 ```
 
@@ -91,12 +98,14 @@ Applied to the linked Supabase project in order, as the same additive SQL commit
 1. `010_mentor_profile_details.sql` — stored `headline`, `experience`, `languages`.
 2. `011_mentor_track_record.sql` — completed-session aggregate function and indexes.
 3. `012_connections.sql` — connections table, live-pair unique index, RLS, and the
-   server-owned `mentor_is_published` helper. This file came from PR #121 and was
-   not merged: `main` keeps PR #119's `010_connections.sql` (same table and columns,
-   different policy names). `012_connections_reconcile.sql` drops the five #121
-   policies and `mentor_is_published` on the next cold start, so only #119's
-   policies remain. The stale `012_connections.sql` row in `schema_migrations` is
-   harmless because the runner only applies files that exist.
+   server-owned `mentor_is_published` helper. This file came from PR #121. When #121
+   was integrated through PR #122, `main` kept PR #119's `010_connections.sql` instead
+   (same table and columns, different policy names) and did not include this file.
+   `012_connections_reconcile.sql` drops the five #121 policies and `mentor_is_published`
+   on the first cold start of a deployment that contains PR #122, so only #119's
+   policies remain. The test `test_reconcile_drops_the_hosted_duplicate_connection_policies`
+   replays exactly this hosted state. The stale `012_connections.sql` row in
+   `schema_migrations` is harmless because the runner only applies files that exist.
 
 The matching checksums were also written to `schema_migrations`, so the next FastAPI
 cold start sees them as applied and does not replay DDL. Read-only checks confirmed
@@ -105,8 +114,7 @@ and a real `mentor_track_record('mentor-hao')` returning zeroes (the shared proj
 no stored completed sessions). A transaction-scoped `mentora_app` insert/select was
 rolled back, proving the RLS insert policy works without leaving test data.
 
-The Vercel deployment must still be redeployed to use the new backend/frontend code;
-this section records the schema step only.
+This section records the schema step only; the code reaches production with the next Vercel deployment of `main`.
 
 Whiteboard v2 is stored in the existing `workspace_versions.whiteboard` JSONB column.
 No Supabase DDL is required: the API normalizes legacy `{strokes:[…]}` snapshots on

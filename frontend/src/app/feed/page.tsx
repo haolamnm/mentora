@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Study feed (specs/004-social-feed). Three columns like a professional network:
+ * Study feed (specs/011-social-feed). Three columns like a professional network:
  * the viewer (left), the community feed (centre) and mentors to ask (right).
  * The viewer and mentors are real API data. The feed API is not merged yet, so a
  * missing endpoint shows an unavailable state; no posts are invented.

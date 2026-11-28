@@ -1,5 +1,5 @@
 # Tasks: administrator credential review (SCRUM-68)
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Task | Implementation / evidence |
 | --- | --- |

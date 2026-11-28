@@ -27,6 +27,27 @@ from reportlab.lib.units import inch
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus.tableofcontents import TableOfContents
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import docset  # noqa: E402
+
+TOC_MIN_SECTIONS = 5
+HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*$')
+
+
+class TocDoc(SimpleDocTemplate):
+    """Feeds every level-2/3 heading into the table of contents with its page number."""
+
+    def afterFlowable(self, flowable):
+        level = getattr(flowable, 'toc_level', None)
+        if level is not None:
+            self.notify('TOCEntry', (level, flowable.getPlainText(), self.page))
+
+
+def source_digest(src):
+    with open(src, 'rb') as f:
+        return 'sha256:' + hashlib.sha256(f.read()).hexdigest()
 
 KROKI_MERMAID_URL = "https://kroki.io/mermaid/png/"
 
@@ -131,13 +152,22 @@ def format_inline(source):
         replacements.append(f'<link href="{target}" color="#0369a1">{label}</link>')
         return f"LINKTOKEN{len(replacements) - 1}END"
 
+    codes = []
+
+    def save_code(match):
+        codes.append(f'<font face="Courier" color="#0369a1">{html.escape(match.group(1))}</font>')
+        return f"CODETOKEN{len(codes) - 1}END"
+
+    # Code spans first, so '*' or '_' inside backticks is never read as emphasis.
+    source = re.sub(r'`([^`]+)`', save_code, source)
     source = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', save_link, source)
     source = re.sub(r'<br\s*/?>', 'BREAKTOKENEND', source, flags=re.IGNORECASE)
     result = html.escape(source)
     result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
     result = re.sub(r'\*(.*?)\*', r'<i>\1</i>', result)
-    result = re.sub(r'`(.*?)`', r'<font face="Courier" color="#0369a1">\1</font>', result)
     result = result.replace('BREAKTOKENEND', '<br/>')
+    for index, code in enumerate(codes):
+        result = result.replace(f'CODETOKEN{index}END', code)
     for index, link in enumerate(replacements):
         result = result.replace(f'LINKTOKEN{index}END', link)
     return result
@@ -145,11 +175,12 @@ def format_inline(source):
 def convert_file(src, dst):
     print(f"Converting: {src} -> {dst}")
     regular_font, bold_font, italic_font, _ = document_fonts()
-    doc = SimpleDocTemplate(
+    # The subject carries the Markdown digest so doccheck can prove the PDF is current.
+    doc = TocDoc(
         dst, pagesize=letter,
         leftMargin=0.75*inch, rightMargin=0.75*inch,
         topMargin=0.75*inch, bottomMargin=0.75*inch,
-        pageCompression=1
+        pageCompression=1, subject=source_digest(src), creator='scripts/md2pdf.py'
     )
     styles = getSampleStyleSheet()
 
@@ -161,9 +192,13 @@ def convert_file(src, dst):
     code_s = ParagraphStyle('C', parent=styles['Normal'], fontName='Courier', fontSize=7.5, leading=10, textColor=colors.HexColor('#0f172a'), backColor=colors.HexColor('#f8fafc'), borderPadding=4, spaceAfter=6)
     cell_s = ParagraphStyle('TC', parent=styles['Normal'], fontName=regular_font, fontSize=7.5, leading=10, textColor=colors.HexColor('#1e293b'))
     head_s = ParagraphStyle('TH', parent=styles['Normal'], fontName=bold_font, fontSize=8, leading=10.5, textColor=colors.whitesmoke)
+    h3_s = ParagraphStyle('H3', parent=h2_s, fontSize=9.5, leading=13, textColor=colors.HexColor('#0f172a'), spaceBefore=6)
+    heading_styles = {1: title_s, 2: h1_s, 3: h2_s}
 
     with open(src, 'r', encoding='utf-8') as f:
         lines = f.readlines()
+
+    sections = sum(1 for line in lines if line.startswith('## '))
 
     story, in_code, code_buf, code_lang = [], False, [], None
     in_table, tbl_buf = False, []
@@ -253,15 +288,24 @@ def convert_file(src, dst):
             story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#cbd5e1'), spaceBefore=6, spaceAfter=6))
             continue
 
-        if s.startswith('# '):
-            story.append(Paragraph(s[2:].strip(), title_s))
-        elif s.startswith('## '):
-            story.append(Paragraph(s[3:].strip(), h1_s))
-        elif s.startswith('### '):
-            story.append(Paragraph(s[4:].strip(), h2_s))
-        elif s.startswith(('Author:', '*Author:', '*Authors:', '*Performed:', '*Date:', '**Course:')):
-            txt = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
-            story.append(Paragraph(txt, meta_s))
+        heading = HEADING.match(s)
+        if heading:
+            level = len(heading.group(1))
+            # The contents go before the first section, after the title and its attribution line.
+            if level == 2 and sections >= TOC_MIN_SECTIONS and not any(isinstance(f, TableOfContents) for f in story):
+                toc = TableOfContents()
+                toc.dotsMinLevel = 0
+                toc.levelStyles = [
+                    ParagraphStyle('TOC1', parent=body_s, fontName=bold_font, leftIndent=0, spaceAfter=1),
+                    ParagraphStyle('TOC2', parent=body_s, leftIndent=14, spaceAfter=0),
+                ]
+                story.extend([Paragraph('Contents', h1_s), toc, Spacer(1, 8)])
+            para = Paragraph(format_inline(heading.group(2)), heading_styles.get(level, h3_s))
+            if level in (2, 3):
+                para.toc_level = level - 2
+            story.append(para)
+        elif s.startswith(('Performed:', 'Author:', '*Author:', '*Authors:', '*Performed:', '*Date:', '**Course:')):
+            story.append(Paragraph(format_inline(s.strip('*')), meta_s))
         else:
             prefix = ""
             content = s
@@ -276,7 +320,7 @@ def convert_file(src, dst):
             content = format_inline(content)
             story.append(Paragraph(prefix + content, body_s))
 
-    doc.build(story)
+    doc.multiBuild(story)
 
     for path in tmp_files:
         try:
@@ -285,20 +329,21 @@ def convert_file(src, dst):
             pass
 
 def main():
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if len(sys.argv) > 1:
         for arg in sys.argv[1:]:
             src = os.path.abspath(arg)
             dst = os.path.splitext(src)[0] + '.pdf'
             convert_file(src, dst)
         return
-    docs_dir = os.path.join(root, 'docs')
-    for dirpath, _, filenames in os.walk(docs_dir):
-        for f in filenames:
-            if f.endswith('.md'):
-                src = os.path.join(dirpath, f)
-                dst = os.path.splitext(src)[0] + '.pdf'
-                convert_file(src, dst)
+    failed = []
+    for doc in docset.docs():
+        try:
+            convert_file(str(doc.path), str(doc.pdf))
+        except Exception as error:  # one broken document must not stop the others
+            failed.append(f"{doc.rel}: {error}")
+    for line in failed:
+        print(f"FAILED {line}", file=sys.stderr)
+    sys.exit(1 if failed else 0)
 
 if __name__ == '__main__':
     main()

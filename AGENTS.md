@@ -50,6 +50,7 @@ Open http://127.0.0.1:3039/learn and pick a demo account (`learner-tri`, `learne
 ```bash
 cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
 cd frontend && bun run lint && bun run build
+uv run scripts/doccheck.py        # course deliverables (after editing docs: uv run --with reportlab python scripts/md2pdf.py)
 ```
 
 Tests need the DB from `compose.yaml`. They create and reset **only** `mentora_pa3_test`. Override the URL with `MENTORA_TEST_DATABASE_URL`. Never run `backend/tests/live/` without explicit human approval, because it calls the paid Gemini API.
@@ -73,8 +74,18 @@ The step-by-step recipe is the `mentora-feature` skill.
 3. Implement test-first (`tdd`), in small verifiable steps. Commit with Conventional Commits (`commit` skill).
 4. Prove it works in the real app (`mentora-verify`). For risky changes, run `blast-radius`.
 5. Open a PR with `ship-pr`. Fill in the template with real command output. CI must be green.
-6. **A different human teammate approves before merge.** Use the reviewer rotation in `docs/management/sprint4/README.md`. Reviewers can use `two-axis-review`. Nobody self-merges.
+6. **A different human teammate approves before merge.** `main` requires one approval and the `backend`, `frontend` and `docs` checks. Use the reviewer rotation in `docs/management/sprint4/README.md`. Reviewers can use `two-axis-review`. Nobody self-merges, and an agent never approves.
 7. Disclose AI assistance in the PR, as the team contract requires.
+
+## Course deliverables
+
+The PDFs, use cases, architecture and process records are graded, so they follow [`docs/management/feedback-lessons.md`](docs/management/feedback-lessons.md). That file lists what the TA marked down in PA1–PA3 for us and for other groups, and what we do instead. `scripts/doccheck.py` enforces the mechanical part in CI:
+
+- Every section of a deliverable starts with `Performed: … | Reviewed: … | Edited: …`, naming people from `docs/management/roster.toml`. AI help goes in parentheses, e.g. `Lam Chi Hao (AI-assisted)`. A named reviewer must approve the PR that adds the line.
+- Never write "not provided", "pending review" or "TBD" into a deliverable. Ask the owner for the real fact instead. Meetings, reviews and approvals are never invented.
+- Rebuild the PDF whenever its Markdown changes. Each PDF stores the Markdown digest, and a stale one fails the check.
+- Behaviour in `use_cases.md` and `specs/` is written from merged code. Anything unbuilt goes in *Future scope*.
+- New commit identities go in `.mailmap` and `roster.toml`.
 
 ## Skills (`.agents/skills/`)
 

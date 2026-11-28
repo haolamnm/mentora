@@ -1,7 +1,8 @@
 # Test Plan
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora - Verification & Quality Assurance Plan
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
 **Author:** Duc Van, Dat Nguyen
@@ -12,14 +13,14 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 
 
 ## 1. Purpose
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 This plan defines the objectives, scope, test levels, approach, responsibilities, entry/exit criteria, risks, and schedule for testing Mentora. It is aligned with `test_cases.md` (82 cases) and supports Scrum review, defect tracking, and release-readiness decisions. It replaces the earlier "Mentor Matching Platform" draft, which described a different product.
 
 Mentora is a university peer tutoring web app with three roles (Student, Tutor, Admin). Students find verified tutors by course, book sessions, receive homework and deadlines from their mentor, get reminders, and manage their study schedule. A lightweight AI supports learning with guidance only: it does not teach directly and does not solve homework or exams.
 
 ## 2. Test objectives
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 1. Verify registration, login, logout, university-email validation, and role-based access.
 2. Verify that students can find only verified tutors by course, subject, and availability.
@@ -33,10 +34,10 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 10. Detect and document defects before sprint sign-off.
 
 ## 3. Scope
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 3.1 In scope
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 - Authentication, university-domain validation, and RBAC.
 - Course-based tutor search, filters, and profiles (verified grades, rate, reviews).
@@ -50,7 +51,7 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 - AI features: Socratic guidance, pre-session brief, post-session summary, flashcards, and their guardrails.
 
 ### 3.2 Out of scope
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 - Payment processing or tutor monetization.
 - Native iOS/Android apps and real-time video conferencing infrastructure.
@@ -60,7 +61,7 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 - Verifying real transcripts outside the verification process the project implements.
 
 ## 4. Test strategy and levels
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Testing level | Focus | Example |
 |---|---|---|
@@ -73,24 +74,24 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 | User acceptance testing (UAT) | Behavior matches agreed user stories | Student completes the full learning flow without confusion |
 
 ## 5. Test environment and data
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 5.1 Environment
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
-Record actual values before execution:
+The values below come from the repository. Each execution run records its commit and date in `test_reports.md`.
 
-- Application build / Git commit: `TBD`
-- Environment: `Local / Development / Staging` (select actual value)
-- Frontend / Backend URL: `TBD`
-- Database and version: `TBD` (the architecture document and slides indicate PostgreSQL via Supabase; confirm)
-- AI model and configuration: `TBD` (LLM model with cached fallbacks; confirm)
-- Browser/device: `TBD`
-- Time zone of test server and test users: `TBD`
-- Test date: `TBD`
+- Application build / Git commit: the `main` commit under test, recorded per run in `test_reports.md`
+- Environment: local development stack (`scripts/dev.py`) and CI (`.github/workflows/ci.yml`, Ubuntu 24.04)
+- Frontend / Backend URL: `http://127.0.0.1:3039` and `http://127.0.0.1:8039` locally; `https://mentora-vn.vercel.app` when hosted (`docs/deployment.md`)
+- Database and version: PostgreSQL 17.11 (`compose.yaml`) locally and in CI; Supabase PostgreSQL in the hosted deployment
+- AI model and configuration: Gemini through the server-only adapter `backend/mentora/ai/adapter.py`, with the model set by `MENTORA_AI_MODEL` (default in `backend/.env.example`: `gemini-3.8-flash`); automated tests use a fake provider, and paid live tests run only with human approval
+- Browser/device: Chromium driven by Playwright (`backend/tests/e2e/`), at desktop and 390 px mobile widths
+- Time zone of test server and test users: session times shown in Vietnam time (UTC+7, Asia/Ho_Chi_Minh)
+- Test date: recorded per run in `test_reports.md`
 
 ### 5.2 Test data
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Prepare synthetic data covering:
 
@@ -106,7 +107,7 @@ Prepare synthetic data covering:
 Do not put real passwords, API keys, real transcripts, or real personal information in test evidence.
 
 ## 6. Entry criteria
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Testing may begin when:
 
@@ -115,22 +116,22 @@ Testing may begin when:
 - Test accounts and synthetic data are ready.
 - Test cases have been reviewed by Dat Nguyen and Duc Van.
 - Known limitations and unimplemented features are listed.
-- The open decisions in 6.1 are decided or recorded as open.
+- The open decisions in 6.1 are decided or marked not applicable.
 
 ### 6.1 Open decisions (affect expected results)
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
-| Decision | Affects |
-|---|---|
-| Is a late homework submission blocked or marked Late? | HW-006 |
-| What relationship lets a tutor assign homework to a student (any booking, or confirmed booking)? | HW-003 |
-| Reminder lead time for deadlines and sessions, and delivery channel (in-app, email) | REM-002, REM-005 |
-| Allowed university email domains | AUTH-002 |
-| Can a student edit or replace a review? | REV-003 |
-| Deletion rule for assignments that already have submissions | HW-008 |
+| Decision | Affects | Status on 2026-11-28 |
+|---|---|---|
+| Is a late homework submission blocked or marked Late? | HW-006 | Not applicable: the product has no homework feature (vision §5), so the HW cases are retired or rewritten in PA5 |
+| What relationship lets a tutor assign homework to a student (any booking, or confirmed booking)? | HW-003 | Not applicable: no homework feature |
+| Reminder lead time for deadlines and sessions, and delivery channel (in-app, email) | REM-002, REM-005 | Not applicable: reminders are not implemented; listed as future scope |
+| Allowed university email domains | AUTH-002 | Decided: any Google account is accepted, with no domain rule (`project_plan.md` §1.1) |
+| Can a student edit or replace a review? | REV-003 | Decided: one review per session; a second submission returns 409 `review_exists` (`features/reviews/service.py`) |
+| Deletion rule for assignments that already have submissions | HW-008 | Not applicable: no homework feature |
 
 ## 7. Exit criteria
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Testing can be considered complete when:
 
@@ -144,7 +145,7 @@ Testing can be considered complete when:
 A target pass percentage may be set by the team; do not claim it was achieved without execution evidence.
 
 ## 8. Defect severity and priority
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Severity | Definition | Example |
 |---|---|---|
@@ -156,7 +157,7 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 Severity describes impact; priority describes fix urgency. Record both if the tracker supports them.
 
 ## 9. Milestone schedule
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 > Proposed relative schedule (2-week sprint). Replace with actual dates.
 
@@ -173,7 +174,7 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 Time-dependent cases (reminders) need a way to advance or simulate time; confirm this with developers during M2.
 
 ## 10. Roles and responsibilities
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Role | Responsibility |
 |---|---|
@@ -187,7 +188,7 @@ Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) 
 Assign a named tester to every case in the report or issue tracker.
 
 ## 11. Risks and mitigations
-Performed: Duc Van, Dat Nguyen (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Risk | Impact | Mitigation |
 |---|---|---|

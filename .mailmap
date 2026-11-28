@@ -1,0 +1,10 @@
+# Maps every commit identity to the student's real name and ID, so `git log`
+# and `git shortlog -sn` show who is who. Keep in sync with docs/management/roster.toml.
+Lam Chi Hao (24127034) <haolamnm@gmail.com>
+Le Nguyen Anh Tri (24127567) <anhtri2407LOL@gmail.com>
+Le Nguyen Anh Tri (24127567) <anhtri2407LOL@gmail.com> <44299331+anhtri2407@users.noreply.github.com>
+Nguyen Minh Duc (24127345) <duc.061106@gmail.com>
+Nguyen Minh Duc (24127345) <duc.061106@gmail.com> <JohnZ9696@users.noreply.github.com>
+Nguyen Pham Tuan Dat (24127342) <nptdat2429@clc.fitus.edu.vn>
+Nguyen Pham Tuan Dat (24127342) <nptdat2429@clc.fitus.edu.vn> <nptdat2429clc@fitus.edu.vn>
+Van Phu Duc (24127346) <minhvan9602@gmail.com>

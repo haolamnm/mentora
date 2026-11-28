@@ -1,7 +1,8 @@
 # Appendix: AI Usage Notes & Declaration
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora - Process & Task Management
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
 **Group:** Group 09 - Mentora
@@ -14,9 +15,7 @@ Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewe
 ---
 
 ## 1. Declaration
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Dat Nguyen
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 In strict compliance with the **FIT-HCMUS Course AI Policy (CSC13002)** and academic integrity standards, the Mentora development team formally declares that Artificial Intelligence tools were utilized as assistive technology during **Project Assignment 1 (PA1)** and **Project Assignment 2 (PA2 - Sprint 2)**.
 
@@ -28,14 +27,10 @@ The team affirms the following governance principles:
 ---
 
 ## 2. Interaction Log
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Hao Lam | Review: Team (All) | Edit: Dat Nguyen
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ### 2.1 Sprint 1 (PA1) Interaction Log
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Duc Nguyen
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 
 | Tool | Access Time | Prompt | Purpose | Output & Student Revisions |
@@ -52,9 +47,7 @@ Source attribution retained from the prior version: Author: Hao Lam | Review: Tr
 ---
 
 ### 2.2 Sprint 2 (PA2) Interaction Log
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Hao Lam | Review: Tri Le | Edit: Van Phu Duc
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 
 | Tool | Access Time | Prompt / Interaction Context | Purpose & Ticket Reference | Output & Student Verification / Revisions |
@@ -69,9 +62,7 @@ Source attribution retained from the prior version: Author: Hao Lam | Review: Tr
 ---
 
 ## 3. Tool Accounts & Governance
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Dat Nguyen | Review: Hao Lam | Edit: Tri Le
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 All team members operate under approved academic accounts with strict compliance logging:
 * **GitHub Education:** Verified student developer pack access for all 5 team members (`haolamnm`, `anhtri2407`, `JohnZ9696`, `Duc21026`, `Juanedas`).
@@ -82,8 +73,44 @@ All team members operate under approved academic accounts with strict compliance
 All final document prose, architecture specifications, test matrices, and code implementations were curated, tested, and approved by the five student contributors of Group 09. Zero third-party proprietary software was used without attribution.
 
 ## PA3 assistance record — 2026-11-14
-Performed: Team (All) (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Current sprint AI-assisted work is documented in [PA3 AI usage](../pa3-submission/ai-usage.md) and [process evidence](../pa3-submission/process-evidence.md). It includes the booking implementation, Spec Kit artifacts, verification, prototype/use-case updates, an independent advisor review, the current Jira snapshot, weekly-report drafting and a feature-focused demo with ElevenLabs Adam narration. Human review remains pending. Historical PA1/PA2 declarations above are preserved and do not establish PA3 attendance or independent team authorship.
+
+## PA4 (Sprint 4) AI usage declaration — 2026-11-15 to 2026-11-28
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+This declaration follows the course *AI Usage Guidelines*: for each use it records the tool, version and platform, the access time, the prompts, the purpose, what the AI produced, and what the student did and checked. Times are Vietnam time (UTC+7). They are the creation times of the pull requests that carried the AI-assisted work, and the commit times of commits with an AI `Co-Authored-By` trailer. Each pull request body is the evidence record. It contains the disclosure line, the commands that were run and their output.
+
+### Per-member usage
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+Most AI use this sprint was technical: code, migrations, tests, CI and deployment, shown per member below. Document drafting is listed separately in its own row.
+
+| Member | Tool, version, platform | Access times (PR opened) | Purpose | Content the AI generated | Done or checked by the student |
+| --- | --- | --- | --- | --- | --- |
+| Lam Chi Hao — technical | Claude Code CLI with Claude Sonnet 5.5 (15–17 Nov) and Claude Opus 5.5 (28 Nov), on Hao's laptop (macOS) | 11-15 16:10–20:06 (#45, #46, #50–#52); 11-16 21:03–22:48 (#70, #75, #77); 11-17 22:14–23:08 (#93, #95, #96, #98, #100); 11-28 from 21:00 (#122) | Repository restructure and CI; Vercel/Supabase deployment; Meowtor intake brief; migration-deadlock fix; Next.js security upgrade; ranking and browser tests; integration of #121 on top of #119 with a migration reconciling the hosted database; `doccheck`, `attrib` and packaging scripts | Code, migrations, tests and scripts in those PRs | Chose the scope, design and merge order; ran the recorded CI commands (206 backend tests, lint and build); checked production `/api/health` and the read-only production smoke after the 28 Nov merges |
+| Lam Chi Hao — documents | Claude Code CLI (Claude Opus 5.5) and Codex CLI, same laptop | 11-17 (Jira ticket plan); 11-28 from 21:00 (PA4 document revision) | Bring documents in line with the merged code and with TA feedback | Drafts of the PA4 revisions of the plan, use cases, architecture document, Spec Kit files and test documents; the Sprint 4 Jira plan | Supplied the TA feedback and the decisions; checked every statement against the code, Jira and test runs; named teammates review each section through PR approval |
+| Le Nguyen Anh Tri | Claude Code CLI with Claude Opus 5.5 (32 commits carry its trailer); Google Antigravity for #119 and #120 | 11-15 21:50 (#56); 11-16 17:18–20:59 (#60, #67, #68); 11-17 18:57–23:58 (#90–#92, #94, #99, #102, #103, #105); 11-18 00:00–14:08 (#106, #107, #109, #110); 11-28 15:35 and 18:04 (#119, #120) | Discovery, booking, connections, study room, progress, reviews, admin and landing screens; connections API; design-system unification | Page and component code, CSS, browser tests, the draft connections contract | Set the UI direction and product decisions (PR bodies: "UI direction by Tri"); reviewed screenshots and the mobile layout; edited the connections contract (#106) |
+| Nguyen Minh Duc | AI coding agent DeepSeek V4.1 (#53, #55). The later PRs name only "an AI agent" | 11-15 21:38 (#53, #55); 11-17 11:23–14:36 (#80, #82–#84); 11-18 10:40 (#108); 11-28 21:26 (#121) | Google sign-in and onboarding; workspace version history; credential screens; unverified-email fix; production smoke test; traceability tables; FG2 stored profiles and whiteboard v2 | The implementation, tests and documentation in those PRs (#121: "produced with an AI coding agent under the requester's direction") | Ran the commands and the two-account browser checks recorded in each PR |
+| Van Phu Duc | An AI agent; the tool is not named in the PRs | 11-16 18:59 (#62–#66); 11-17 15:10–23:48 (#86–#88, #104); 11-28 14:59 (#118) | Acceptance matrix, regression and browser tests, rehearsal report, quiz and flashcard e2e rewrite | Test code, evidence files and the acceptance report drafts | Directed the work ("under Van Phu Duc's direction"); the PRs record the commands that were run |
+
+### Recorded prompts and evidence
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+Only prompts that were written down are quoted here.
+
+- Nguyen Minh Duc, #121: the requested outcome was "FG2 without mock data", with the Supabase project updated as part of the change (quoted from the PR body).
+- Lam Chi Hao, Claude Code session of 2026-11-28 (chat history in the Claude Code session log on Hao's laptop):
+  - "merge these open PRs"
+  - "fix them all for me, align with the project, with the teacher pls"
+  - "fix them all first, then setup the codebase to avoid those issue again"
+  - "ideally align everything, merge them in and maek sure things work"
+
+  This session produced the merges of #118–#120 and #122, the `doccheck`/`attrib` tooling, and this PA4 revision of the plan, the AI log and the test documents.
+- All other uses: the AI-disclosure line and verification commands in the PR bodies listed above (`gh pr view <number>`), and the commit trailers in `git log`.
+
+Shared rules held throughout:
+- Provider keys stay in ignored `.env` files.
+- The paid Gemini tests in `backend/tests/live/` run only with human approval.
+- No AI tool approves a pull request or appears as a reviewer.

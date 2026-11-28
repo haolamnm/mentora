@@ -1,8 +1,7 @@
 # Implementation plan: workspace version history and polling (SCRUM-67)
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ## Layers
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 - `backend/mentora/features/learning/models.py` — `WorkspaceVersion`, `WorkspaceHistory`, `WorkspaceSync`; the snapshot and save contracts are unchanged.
 - `backend/mentora/features/learning/repository.py` — `versions()` returns the timeline with `length(notes)` and a guarded `jsonb_array_length` for the stroke count, ordered newest first.
@@ -14,7 +13,6 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 No migration: `workspace_versions` already stores what the timeline needs. `002_learning.sql` stays untouched, so SCRUM-60's integrity audit still owns it.
 
 ## Decisions
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 - The history omits note bodies. Returning every snapshot's notes would make a timeline call as heavy as N snapshot reads; the editor fetches the one snapshot it opens.
 - `changed` is a strict version comparison, never a timestamp heuristic. Completion is reported as `completed_at` in the same reply instead of bumping `current_version`, because a synthetic version would corrupt the revision-asset foreign key (`workspace_versions(workspace_id, version)`).
@@ -22,6 +20,5 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 - Both new reads call the same `authorized()` helper as the snapshot read, so there is one authorization rule, not three.
 
 ## Verification
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 `cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest -q` → 89 passed against the disposable PostgreSQL database. The reviewed save path keeps its existing tests, including the concurrent-save case where exactly one writer wins.

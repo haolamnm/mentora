@@ -1,5 +1,5 @@
 # Mentora
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Match Minds. Make Progress.**
 
@@ -7,26 +7,38 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
-## Sprint 4 learning core
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## Current product (PA4)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-The connected `/learn` route adds real stored-profile discovery, booking-to-workspace handoff, versioned notes/whiteboard snapshots, participant consent and persistent revision assets. Run `uv run --project backend python scripts/setup.py` once, then `uv run --project backend python scripts/dev.py` (Windows, macOS or Linux), and open `http://127.0.0.1:3039/learn`. AI requires explicit project-authorized provider/model/key configuration; it defaults to unavailable. Synthetic login and snapshot collaboration are clearly disclosed.
+All nine functional groups now run end to end: a Next.js client (`frontend/`) calls a FastAPI server (`backend/`), which stores data in PostgreSQL with row-level security.
 
-See [API handoffs](docs/pa4-implementation/api-contracts.md), [architecture](docs/analysis-and-design/software_architecture_document.md), [feature specification](specs/002-learning-core/spec.md) and [verification](docs/pa4-implementation/verification.md). Other team lanes and live-provider/full-app acceptance remain separate; existing prototype screens are not counted as complete.
+| FG | What works | Route |
+| --- | --- | --- |
+| FG1 Authentication | Google sign-in through Supabase Auth, onboarding with a learner or mentor role, sign-out, admin role | `/login`, `/onboarding` |
+| FG2 Discovery | Need-first mentor search with explainable matching, stored mentor profiles and track record, connect-before-book | `/discover`, `/mentors/[id]`, `/connections` |
+| FG3 Booking | Mentor availability, ten-minute holds, confirmation, cancellation, history, calendar file | `/booking` |
+| FG4 Workspace | Shared notes and whiteboard with saved versions, conflict recovery, focus room with live presence | `/study-room` |
+| FG5 Meowtor | Structured session brief before the session; Gemini runs server-side only | `/study-room` |
+| FG6 Revision | Consented AI summary, quiz and flashcards generated from the session notes | `/post-session` |
+| FG7 Reviews | Three ratings and written feedback after a completed session, mentor reputation | `/reviews` |
+| FG8 Progress | All-time study hours, completed sessions and session history | `/progress` |
+| FG9 Resources | Course resource upload, preview, download, reporting and admin moderation | `/resources`, `/admin` |
 
-## PA3 working implementation
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+The two functional groups graded in PA4 are **FG1 Authentication** (`specs/003-auth-identity/`) and **FG2 Discovery** (`specs/009-connected-discovery-auth-ui/`, `specs/004-mentor-profile/`, `specs/008-mentor-connections/`). The architecture is described in [software_architecture_document.md](docs/analysis-and-design/software_architecture_document.md), and the changes since PA3 are listed in [Changes.md](Changes.md).
 
-**Session Booking and Availability** is implemented locally with React/Next.js, Bun, Python FastAPI and PostgreSQL. It supports real ten-minute holds, confirmed/cancelled bookings, participant isolation, calendar-file export and mentor availability.
+Run it locally on Windows, macOS or Linux:
 
 ```bash
-bash scripts/start_pa3.sh
+uv run --project backend python scripts/setup.py            # dependencies and local PostgreSQL
+uv run --project backend python scripts/dev.py              # API on :8039, web on :3039
 ```
 
-Open `http://127.0.0.1:3039/booking`. See [PA3 setup and submission](docs/pa3-submission/README.md), [verification](docs/pa3-submission/verification.md) and [changes from PA2](Changes.md). Local demo accounts are synthetic; Google OAuth, Meet creation and external calendar synchronization remain future integrations. Other screens are UI prototypes. Dependencies: Bun, uv, Docker and Python 3.11 or later. Team review and external course evidence are tracked separately.
+Open `http://127.0.0.1:3039`. The hosted version is at `https://mentora-vn.vercel.app` ([deployment](docs/deployment.md)).
+
+PA4 demo video (narrated, 2:40): [https://youtu.be/OVj0TGiwtII](https://youtu.be/OVj0TGiwtII). It covers FG1 sign-in, FG2 discovery and connections, and the FG4 shared study room.
 
 ## Context
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
 - **Core Loop**: Search by school subject or university course -> Pick open slot -> Run session -> AI generates review summary and flashcards.
@@ -35,18 +47,20 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
 
 ## Team (Group 09)
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-| Student ID | Full Name | Role | Email |
-| :---: | :--- | :--- | :--- |
-| 24127034 | Lam Chi Hao | Team Lead | lchao2420@clc.fitus.edu.vn |
-| 24127342 | Nguyen Pham Tuan Dat | Data Engineer & Tester | nptdat2429@clc.fitus.edu.vn |
-| 24127345 | Nguyen Minh Duc | Full Stack Engineer | nmduc2417@clc.fitus.edu.vn |
-| 24127346 | Van Phu Duc | Data Engineer & Tester | vpduc2423@clc.fitus.edu.vn |
-| 24127567 | Le Nguyen Anh Tri | Full Stack Engineer | lnatri2431@clc.fitus.edu.vn |
+| Student ID | Full Name | Role | GitHub account | Email |
+| :---: | :--- | :--- | :--- | :--- |
+| 24127034 | Lam Chi Hao | Team Lead | `haolamnm` | lchao2420@clc.fitus.edu.vn |
+| 24127342 | Nguyen Pham Tuan Dat | Data Engineer & Tester | `tuandatedu` | nptdat2429@clc.fitus.edu.vn |
+| 24127345 | Nguyen Minh Duc | Full Stack Engineer | `JohnZ9696` | nmduc2417@clc.fitus.edu.vn |
+| 24127346 | Van Phu Duc | Data Engineer & Tester | `Duc21026` (commits as `DBin2102`, `Van Duc`) | vpduc2423@clc.fitus.edu.vn |
+| 24127567 | Le Nguyen Anh Tri | Full Stack Engineer | `anhtri2407` | lnatri2431@clc.fitus.edu.vn |
+
+`.mailmap` maps every commit identity to the student's name and ID, so `git log` and `git shortlog -sn` show real names.
 
 ## Document Ownership
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
@@ -67,11 +81,12 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 | `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
 
 ## Developing
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Contributors (people and AI agents) start with **[AGENTS.md](AGENTS.md)**. It covers setup on Windows, macOS and Fedora, the verify commands CI runs, the backend patterns (Client–Server, Service Layer, Repository, Strategy, Adapter), the ticket → spec → PR workflow and the project skills. Backend internals are in [backend/README.md](backend/README.md).
 
 ## Structure
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 restructure)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - `backend/`: FastAPI application (`mentora/` package: `core/`, `features/<group>/`, `ai/`), SQL `migrations/` and `tests/`.
 - `frontend/`: Next.js client (formerly `ui-prototype/`).

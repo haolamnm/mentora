@@ -1,43 +1,120 @@
-# Feature specification: persistent session booking
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+# Feature Specification: Session booking and availability (FG3, UC-03)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+**Feature Branch**: `001-session-booking`
 
-Created: 2026-11-14. Status: implementation specification. Scope: PA3 functional group, UC-03.
+**Created**: 2026-11-14 · **Revised**: 2026-11-28
 
-## User stories and acceptance scenarios
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+**Status**: Implemented (PA3), extended by the connection gate (`008-mentor-connections`, PR #119)
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+**Input**: UC-03 "Book and manage a conflict-free session" in `docs/requirements/use_cases.md`.
 
-P1: As a learner, browse mentor availability, hold a slot for ten minutes, enter a study topic and confirm a booking.
-- Given a free future slot, when a learner holds it, another learner cannot hold or book it.
-- Given the learner owns an unexpired hold, confirming saves one confirmed booking with the study brief.
-- Given an expired hold or a slot taken in another browser, confirmation returns a conflict and refreshes availability.
-- Given invalid/blank input, the UI and API explain the validation error without storing a booking.
+> Retro-specified on 2026-11-28 from the PA3 implementation; the original 2026-11-14 version is in Git history. The PA3 version was free prose committed together with the code, so it did not drive the work. This version follows the Spec Kit template, maps one acceptance scenario to each UC-03 alternative flow, and describes only behaviour that the merged code has (`backend/mentora/features/booking/`, `backend/migrations/001_baseline.sql`, `frontend/src/app/booking/`).
 
-P1: As a learner, return after refresh or server restart and see my saved bookings. I cannot read or cancel another learner's booking.
+## User Scenarios & Testing *(mandatory)*
 
-P2: As a learner, cancel my future booking, release its slot, and see the cancelled record in history. Repeated cancellation is harmless.
+### User Story 1 - Learner holds and confirms a session (Priority: P1)
 
-P2: As a mentor, publish future availability and see bookings for my own sessions. Learners cannot publish slots. Overlapping availability is rejected.
+A learner who is connected with a mentor picks one of the mentor's open times. The time is held for ten minutes while the learner writes a topic and optional notes, then the learner confirms it. The booking is saved once, a study workspace is created with it, and the learner can download a calendar file.
 
-## Functional requirements
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+**Why this priority**: Booking is the product's core loop. Without it no session, workspace, revision or review can happen.
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+**Independent Test**: With one mentor slot and an accepted connection, sign in as the learner, hold, confirm and reload `/booking`. One confirmed booking appears and the slot shows as booked to everyone else. Covered by `backend/tests/test_booking.py::test_real_persistence_and_calendar` and `backend/tests/e2e/browser_booking_flow.py`.
 
-FR-01: React/Next.js calls a Python FastAPI API through a same-origin rewrite.
-FR-02: PostgreSQL persists users, sessions, slots, holds and bookings; database row locks serialize competing bookings.
-FR-03: The API authenticates an HTTP-only session cookie, derives ownership on the server and enforces PostgreSQL row-level policies for private bookings.
-FR-04: Show loading, empty, success, validation, conflict, expired-hold and network-error states with labeled controls and keyboard access.
-FR-05: Seed only synthetic demo identities. Demo account selection is explicitly local development authentication, not Google OAuth.
-FR-06: Never claim a real Meet link, email, calendar synchronization or AI-generated brief. Calendar export is a downloadable ICS file.
-FR-07: Default execution binds to loopback. Demo authentication must be disabled for any production deployment.
+**Acceptance Scenarios**:
 
-## Success criteria and limits
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+1. **Given** a future open slot of a mentor the learner is connected with, **When** the learner holds it, **Then** the slot is held for that learner for 10 minutes by database time and the hold expiry is shown.
+2. **Given** the learner's unexpired hold, **When** the learner confirms with a topic of 3–160 characters and notes of at most 2,000 characters, **Then** exactly one confirmed booking is stored, the hold is cleared and the response returns the new workspace id.
+3. **Given** a confirmed booking, **When** the learner reloads the page or the server restarts, **Then** the booking is loaded again from PostgreSQL.
+4. **Given** a confirmed booking, **When** a participant downloads the calendar file, **Then** an ICS file with the session start and end is returned. No email, Meet link or external calendar sync is created.
+5. **(UC-03 2a)** **Given** another learner holds or has booked the slot, **When** the learner tries to hold it, **Then** the request fails with 409 and a "choose another time" message, and the slot list refreshes.
+6. **(UC-03 2b)** **Given** the slot no longer exists or has started, **When** the learner tries to hold it, **Then** the request fails with 404 "This slot is unavailable."
+7. **(UC-03 2c)** **Given** the learner has no accepted connection with the slot's mentor, **When** the learner lists, holds or confirms the slot, **Then** the slot is not listed and hold/confirm fail with 404, as if the slot did not exist.
+8. **(UC-03 2d)** **Given** the learner held a slot and the connection is then removed, **When** the learner confirms, **Then** confirmation fails with 404 and no booking is stored. Bookings confirmed earlier are kept.
+9. **(UC-03 3a)** **Given** a topic that is blank, shorter than 3 or longer than 160 characters, or notes over 2,000 characters, **When** the learner confirms, **Then** the request fails with 422, the field error is shown and nothing is stored.
+10. **(UC-03 4a)** **Given** the learner's hold has expired or the hold belongs to another learner, **When** the learner confirms, **Then** the request fails with 409 "Your hold expired or is not yours. Select the slot again."
+11. **(UC-03 4b)** **Given** two confirmation requests for the same slot arrive at once, **When** both run, **Then** the row lock and the unique confirmed-booking index let one succeed and the other fails with 409.
+12. **(UC-03 4c)** **Given** the API or network fails during confirmation, **When** the learner sees the error, **Then** the topic and notes stay in the form and the booking list is reloaded before a retry.
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending | Editor: Codex
+---
 
-The verified browser flow is hold → confirm → refresh → cancel, backed by PostgreSQL. API tests cover two-user isolation, authorization, expired holds, validation, overlap, and competing reservations. Record a narrated video of real browser actions. Google OAuth, Supabase hosting/RLS integration, external calendar/Meet, and deployment remain outside this local rehearsal. The existing constitution's Supabase/Google targets remain unchanged; this uses local PostgreSQL with RLS and clearly disclosed demo sessions, not production authentication.
+### User Story 2 - Participants see and cancel their own bookings (Priority: P1)
+
+Learners and mentors see only the bookings they take part in. A learner can cancel a future booking that has not been completed. The booking stays in history as cancelled and the slot becomes bookable again.
+
+**Why this priority**: Booking data is private and cancellation is the main correction path. Leaking or losing bookings is a release blocker.
+
+**Independent Test**: Two learners and one mentor. Learner A books. Learner B cannot read, export or cancel A's booking. A cancels, and the slot is open again. Covered by `test_booking.py::test_ownership_and_cancellation`, `test_booking.py::test_rls_denies_cross_user_rows_directly` and `test_auth_booking_regression.py::test_confirmed_and_cancelled_booking_persist_with_slot_release`.
+
+**Acceptance Scenarios**:
+
+1. **(UC-03 5a)** **Given** a booking of learner A, **When** learner B requests it, its calendar file or its cancellation, **Then** B gets 404 and the row is unchanged. Row-level security hides the row even from direct SQL as B.
+2. **(UC-03 5b)** **Given** the session cookie has expired, **When** the user calls any booking endpoint, **Then** the request fails with 401, and the stored booking is unchanged.
+3. **(UC-03 5c)** **Given** a future confirmed booking, **When** its learner confirms the cancellation, **Then** the status becomes cancelled, the booking stays in history and the slot can be held again. Cancelling again returns the same result.
+4. **(UC-03 5d)** **Given** the cancel confirmation is open, **When** the learner chooses Keep, **Then** nothing changes.
+5. **(UC-03 5e)** **Given** a booking whose session has started, or whose workspace is completed, **When** the learner cancels, **Then** the request fails with 409. **Given** a mentor, **When** the mentor tries to cancel, **Then** the request fails with 403.
+6. **(UC-03 6a)** **Given** a cancelled booking, **When** a participant asks for its calendar file, **Then** the request fails with 404 "Confirmed booking not found."
+
+---
+
+### User Story 3 - Mentor publishes availability (Priority: P2)
+
+A mentor publishes future open times of 30 to 120 minutes (60 by default). Overlapping times are rejected. Only learners the mentor has accepted can see and book them.
+
+**Why this priority**: Learners can only book what mentors publish, but publishing is a smaller and less risky step than booking.
+
+**Independent Test**: As a mentor, publish a slot, then an overlapping one (409) and an adjacent one (201). Covered by `test_booking.py::test_mentor_publishes_and_overlap_rejected` and `test_auth_booking_regression.py::test_overlapping_slot_rejected_and_adjacent_slot_allowed`.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mentor, **When** the mentor publishes a future start time with a duration of 30–120 minutes, **Then** the slot is stored and returned with its id.
+2. **(UC-03 1a)** **Given** a learner, **When** the learner tries to publish a slot, **Then** the request fails with 403 and nothing is stored.
+3. **(UC-03 1b)** **Given** a start time in the past, without a timezone, or overlapping the mentor's own open time, **When** the mentor publishes, **Then** the request fails with 422 (invalid time) or 409 (overlap), and the form keeps its input.
+
+### Edge Cases
+
+- A hold reaches its expiry while the learner is typing: expiry uses database time. The page counts down and the confirmation is rejected afterwards (scenario 1.10). The slot can then be held again by anyone connected.
+- A learner re-holds a slot they already hold: the hold is renewed for another 10 minutes.
+- Two learners hold the same free slot at the same moment: the row lock serialises them, so one wins and the other gets 409 (`test_concurrent_holds_have_one_winner`).
+- A request comes from a foreign `Origin`: state-changing requests are rejected with 403 (`test_foreign_origin_rejected`).
+- The open-times list refreshes every 10 seconds; the final checks are always in the database transaction, never only in the browser.
+- No limit on how far ahead a slot can be published, and no reschedule action: a learner reschedules by cancelling and booking another time. Both are recorded as future scope in UC-03.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The system MUST let only mentors publish slots, with a future, timezone-aware start and a duration of 30–120 minutes (default 60).
+- **FR-002**: The system MUST reject a slot that overlaps another open time of the same mentor (PostgreSQL exclusion constraint).
+- **FR-003**: The system MUST show a learner only future slots of mentors with whom the learner has an accepted connection, plus slots the learner currently holds.
+- **FR-004**: The system MUST let only learners hold a slot, for 10 minutes measured by database time, and MUST reject a hold on a slot that is booked or held by another learner.
+- **FR-005**: The system MUST confirm a booking only for the learner who holds an unexpired hold and still has an accepted connection, and MUST store at most one confirmed booking per slot.
+- **FR-006**: The system MUST validate the topic (3–160 characters after trimming) and notes (at most 2,000 characters) before storing a booking.
+- **FR-007**: The system MUST create the study workspace in the same transaction as the confirmed booking.
+- **FR-008**: The system MUST restrict reading bookings to their learner and mentor with row-level security, and MUST answer other users with 404.
+- **FR-009**: The system MUST let the learner cancel a future, not completed booking, keep it as cancelled and make the slot bookable again. Repeated cancellation MUST be harmless.
+- **FR-010**: The system MUST provide an ICS calendar file for confirmed bookings only.
+- **FR-011**: The system MUST take the user's identity and role from the session cookie, never from the request body.
+- **FR-012**: The booking page MUST show loading, empty, held, conflict, expired-hold, validation and network-error states, and keep form input after an error.
+
+### Key Entities
+
+- **Slot**: a mentor's open time (start, end, mentor). Holds the current hold (learner, expiry).
+- **Booking**: a learner's reservation of one slot, with topic, notes and status (`confirmed` or `cancelled`). At most one confirmed booking per slot.
+- **Connection**: an accepted learner–mentor pair (`008-mentor-connections`). Required before holding or confirming.
+- **Workspace**: the study room created with each confirmed booking (`002-learning-core`, `006-workspace-sync`).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Under concurrent confirmation of one slot by two sessions, exactly one booking is stored in 100% of test runs (`test_two_independent_connections_race_confirm_one_booking`).
+- **SC-002**: 0 bookings are readable or changeable by a non-participant, through the API or direct SQL (`test_rls_denies_cross_user_rows_directly`, `test_denied_actions_leave_all_rows_unchanged`).
+- **SC-003**: The real-browser rehearsal completes discovery → hold → confirm → reload with the booking still shown, on desktop and at 390 px width (`browser_booking_flow.py`).
+- **SC-004**: Every denied action (role, owner, expired hold, overlap) leaves slot and booking rows unchanged (`test_role_denials_do_not_mutate_state`).
+
+## Assumptions
+
+- Identity comes from FG1 (`003-auth-identity`): Google sign-in through Supabase in production, demo sign-in only in local rehearsal.
+- Session times are shown in Vietnam time (UTC+7); the database stores UTC.
+- Payments, reminders, no-show handling and external calendar or Meet integration are out of scope for this feature.

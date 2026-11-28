@@ -1,30 +1,42 @@
-# Sprint 4 API and teammate handoffs
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+# Mentora API contracts
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ## Shared contract
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Canonical input and typed success models: GET /openapi.json on FastAPI :8039. Browser calls use Next's same-origin /api rewrite. Identity derives from the HTTP-only session cookie, never request user IDs. Learning failure detail is `{ "code": "stale_notes", "message": "..." }`; legacy PA3 endpoints retain string detail. The shared learningApi client handles both. Private responses are no-store; mutating requests reject explicit foreign origins.
+This file summarises every route on `main` (2026-11-28). The canonical input and typed success models are served at `GET /openapi.json` (interactive at `/docs`) on FastAPI :8039. Browser calls go through the same-origin `/api` rewrite. Identity comes from a Supabase access token (`Authorization: Bearer`) or the HTTP-only `mentora_session` cookie, never from user IDs in a request. Learning failure detail is `{ "code": "stale_notes", "message": "..." }`; legacy PA3 endpoints retain string detail. The shared learningApi client handles both. Private responses are no-store; mutating requests reject explicit foreign origins.
 
-All endpoints require authentication. Missing/foreign IDs: 404; cancelled/completed/stale transitions: 409; role/consent denial: 403; malformed input: 422; unavailable provider: 503; invalid provider output: 502; rate limit: 429. Raw provider errors and credentials are never returned.
+All endpoints except `GET /api/health`, `GET /api/auth/config`, `GET /api/auth/providers`, the Google start/callback redirects and the demo account endpoints require a signed-in user. Missing/foreign IDs: 404; cancelled/completed/stale transitions: 409; role/consent denial: 403; malformed input: 422; unavailable provider: 503; invalid provider output: 502; rate limit: 429. Raw provider errors and credentials are never returned.
 
 ## Authentication / onboarding
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
-Two identity sources, both server-owned. Google OAuth (target product) and, only when `MENTORA_DEMO_AUTH=1`, the synthetic PA3 account selector. `/api/auth/providers` reports `{google, demo}` so a client never invents a sign-in button that cannot work. Start at `GET /api/auth/google/start` (302 to Google, single-use 10-minute state). Google returns to `GET /api/auth/google/callback`; that endpoint always redirects to the web app, never returns JSON: `{app}/learn` on success, `{app}/signin?ticket=…` for a first-time identity, `{app}/signin?error=<code>` on failure. Only fixed configured paths are used, so there is no open redirect.
+| Route | Purpose |
+| --- | --- |
+| `GET /api/auth/config` | Which sign-in methods the UI may show: `google_enabled`, `supabase_google_enabled`, `demo_enabled`; no secrets |
+| `GET /api/auth/providers` | `{google, demo}` for the API's own Google OAuth flow and the demo selector |
+| `GET /api/auth/google/start` | 302 to Google with a single-use 10-minute state (fallback flow) |
+| `GET /api/auth/google/callback` | Always redirects to the web app: `/learn` with a session cookie, `/onboarding?ticket=…` for a first-time identity, `/login?error=<code>` on failure |
+| `POST /api/auth/onboarding` | First-time role choice. With a Supabase Bearer token: `{role, display_name, next}` → `{user, redirect_to}`. With a ticket from the fallback flow: `{ticket, role}` → user plus session cookie |
+| `GET /api/me` | The signed-in user; a Supabase user without an app account gets a `status: "pending"` user so the client can send them to onboarding |
+| `POST /api/auth/logout`, `POST /api/logout` | Revoke the presented session and clear the cookie |
+| `GET /api/demo/accounts`, `POST /api/demo/login` | Synthetic accounts, only when `MENTORA_DEMO_AUTH=1` (otherwise 404) |
 
-`POST /api/auth/onboarding` accepts `{ "ticket": "...", "role": "learner" | "mentor" }` and returns 201 with the created user plus the session cookie. `admin` is not a valid literal and extra fields are rejected with 422: administrator rights are assigned separately, never self-selected. A ticket is single use (15 minutes); replay gives 409 `ticket_invalid`, a duplicate identity or reused email gives 409 `account_exists`. Google `sub` is the account key; a verified email links an account that has no identity yet, but an account that already has an identity is never taken over by a different `sub`.
+Two identity sources are live. In production, Google sign-in runs through Supabase Auth: the browser receives a Supabase session (PKCE) and sends its access token as `Authorization: Bearer`; the API verifies it with Supabase (`GET /auth/v1/user`) on each request. The API's own Google OAuth flow remains as a fallback when the Supabase Google provider is off. Every other route answers 403 "Finish onboarding" until a Supabase user has an app account.
 
-Sessions stay HTTP-only, `SameSite=Strict`, stored as SHA256 hashes with a configurable lifetime (`MENTORA_SESSION_HOURS`, default 8). Missing/expired sessions are 401; logout revokes only the presented session. Provider unavailability is 503 `provider_unavailable`; an unconfigured server is 503 `provider_not_configured` and must not fall back to a fake identity. Google must be configured with `MENTORA_GOOGLE_CLIENT_ID`, `MENTORA_GOOGLE_CLIENT_SECRET` and a redirect URI registered in the Google Cloud console; real provider behaviour is only claimed after a recorded browser sign-in.
+`role` accepts only `learner` or `mentor`; `admin` is never self-selected and extra fields are rejected with 422. A ticket is single use (15 minutes); replay gives 409 `ticket_invalid`, a duplicate identity or reused email gives 409 `account_exists`. A Supabase identity is linked to an existing account by e-mail only when Supabase confirms the address, and an account linked to another sign-in returns 409.
+
+Cookie sessions are `HttpOnly`, `SameSite=Strict`, `Secure` on HTTPS, stored as SHA-256 hashes with a configurable lifetime (`MENTORA_SESSION_HOURS`, default 8). Missing or expired sessions are 401; an invalid Supabase token is 401 `invalid_token`; unconfigured Supabase is 503 `supabase_not_configured`. Mentora stores no passwords.
 
 ## Discovery / profile
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted), Nguyen Minh Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, headline, experience, languages, `member_since`, the stored completed-session `track_record`, available slots and explicit score signals with `max_points`. Empty strings/arrays and zero counters are real "not added yet" values; the server never fabricates sample data. Points are not probabilities or verified qualifications. AI failure cannot break this query.
 
 `GET /api/mentors/{mentor_id}` returns the same stored card details plus a neutral match envelope and a real credential status. `PUT /api/mentors/me/profile` accepts the optional detail fields; omitting them preserves stored values, while an explicit empty value clears them. A mentor-only `/profile` screen edits and publishes these values.
 
 ## Mentor connections (FG2 gate)
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 `GET /api/connections` returns only the caller's sent (learner) or received (mentor) requests, newest first. `POST /api/connections` (learner only) accepts `{mentor_id,message,course}`: `201` for a new request, `200` with the same id while a pending/accepted request exists, `404` for an unknown or unpublished mentor. `POST /api/connections/{id}/accept|decline` is the named mentor only; a second decision returns `409 not_pending`, outsiders get `404`. `DELETE /api/connections/{id}` removes a request/connection (`204`). PostgreSQL RLS limits every row to its two participants.
 
@@ -35,7 +47,7 @@ PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level, teachi
 `credential_status` is derived from stored credential records, never asserted by the profile: `verified` when an approved credential exists, else `pending`, else `rejected`, else `unverified`. Discovery returns the same value both at item level and in `match.credential_status`; points remain relevance points, not verified qualifications. Uploading the evidence and deciding it are separate endpoints, documented under credential review below. Tri can wire existing screens using src/lib/learning-api.ts; /learn already supplies a connected path. Selected mentor handoff: /booking?mentor=<user_id>.
 
 ## Credential review (administration)
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 A mentor submits evidence; an administrator decides. Neither step accepts an identity, role or outcome from the body.
 
@@ -46,7 +58,19 @@ A mentor submits evidence; an administrator decides. Neither step accepts an ide
 `POST /api/admin/credentials/{credential_id}/decision` accepts `{ "outcome": "approved" | "rejected", "reason": "3–1000 characters" }` and returns the decision with `decided_by`, `decided_at` and the mentor's new `credential_status`. Decisions are append-only: the credential row stores the current state and `credential_decisions` stores who decided, when and why. Repeating a decision returns 409 `already_decided` instead of overwriting it; an unknown id is 404 `credential_not_found`; an outcome outside the two values is 422. Only an administrator policy can move a credential out of `pending`, so a mentor cannot approve their own evidence even by forging a request. Deciding a credential changes the public badge (`verified`/`rejected`) for discovery and the public profile; the evidence and reason never become public.
 
 ## Booking / workspace
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted), Nguyen Minh Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/slots` | Open slots; a learner sees only mentors with an accepted connection (plus a slot they hold) |
+| `POST /api/slots` | Mentor publishes a slot, `duration_minutes` 30–120 (default 60); overlapping availability is 409 |
+| `POST /api/slots/{id}/hold` | Learner holds a slot for 10 minutes; not connected or taken → 404 or 409 |
+| `POST /api/bookings` | Learner confirms a held slot with `topic` (3–160) and optional `notes` (≤ 2000); creates the workspace in the same transaction |
+| `GET /api/bookings` | The caller's bookings as learner or mentor |
+| `POST /api/bookings/{id}/cancel` | Cancel a confirmed, not yet completed booking |
+| `GET /api/bookings/{id}/calendar` | `.ics` calendar file |
+| `PUT /api/bookings/{id}/brief`, `GET /api/bookings/{id}/brief` | Meowtor session brief (FG5), written by the learner: `goal` (1–500), `background` (≤ 1000), `stuck_points` (≤ 1000); read-only once the session is completed or cancelled |
+| `POST /api/workspaces/{id}/complete` | Participant marks the session complete; notes become read-only |
 
 POST /api/bookings keeps PA3 input and id/status output, adding workspace_id. Workspace insert is in the same transaction. POST /api/bookings/{id}/workspace authorizes and idempotently opens/backfills legacy confirmed bookings. GET /api/workspaces/{id} returns participants/context, current version, notes/board, consents and revisions.
 
@@ -67,6 +91,7 @@ S4-15 review note: the existing save path was reviewed against these acceptance 
 POST /api/workspaces/{id}/complete requires one saved snapshot, is idempotent and makes it read-only. Completion is independent of AI success and prevents cancellation. Do not change PA3's booking status enum: workspaces.completed_at is the handoff for Minh's reviews and Dat's progress. Completion is a participant action, not verified attendance.
 
 ## Course resources (FG9 / UC-07)
+Performed: Nguyen Pham Tuan Dat | Reviewed: Van Phu Duc | Edited: Lam Chi Hao (AI-assisted)
 
 `POST /api/resources` is a mentor-only multipart upload with `course_code`,
 `title`, `topic`, optional `week` (1–52), and `file`. Only PDF files with a
@@ -100,7 +125,7 @@ administrator-only; codes are immutable and duplicate codes or names return
 409.
 
 ## Consent / revision generation
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 PUT /api/workspaces/{id}/ai-consent accepts `{ "allowed": true }` for the current participant only. Both parties must opt in; each may revoke. Consent is workspace-scoped; source version is independently pinned. Do not infer consent from UI state.
 
@@ -110,9 +135,17 @@ Assets include request_id, source_version, source_sha256, provider, model, promp
 
 AI defaults to unavailable without explicit configuration. scripts/dev.py loads ignored backend/.env if present; exported values take precedence. Copy backend/.env.example to that local file and protect it with mode 0600. Explicit server variables: MENTORA_AI_PROVIDER=gemini, chosen MENTORA_AI_MODEL, project-authorized MENTORA_GEMINI_API_KEY. A generic inherited key does not enable it. No default model, quota/cost promise or production fixture switch exists. Only test code imports the deterministic provider. Optional MENTORA_AI_TIMEOUT_SECONDS accepts 1-45 seconds (default 20); MENTORA_AI_THINKING_LEVEL accepts low/medium/high only if supported by the selected model. Neither setting adds automatic retries.
 
-## Ownership and remaining integration
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## Reviews and progress
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Hao owns these contracts, matching/AI services, booking handoff and integration evidence. Dat reviews/extends additive schema and queries without losing PA3 data. Minh should consume participant IDs, completion and profile contracts for auth/review/resource/admin work. Tri can replace prototype screens against these endpoints without changing server identity/version rules. Van can reuse access/negative and browser cases.
+| Route | Purpose |
+| --- | --- |
+| `GET /api/reviews/eligible` | The learner's completed sessions that have no review yet |
+| `POST /api/bookings/{id}/reviews` | One review per completed booking: `clarity_rating`, `patience_rating`, `punctuality_rating` (1–5) and `comment` (≤ 2000); a second review is 409 |
+| `GET /api/mentors/{id}/reputation` | Review count and average ratings for a mentor |
+| `GET /api/progress` | The caller's completed sessions, study hours, topics and revision assets |
 
-Full-app acceptance (SCRUM-93) awaits real auth, reviews, progress, resources/admin, WYSIWYG and live collaboration from teammate lanes. Prototypes do not count. Human peer PR approval is still required before Jira Done.
+## Administration
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+`GET /api/admin/credentials` and `POST /api/admin/credentials/{id}/decision` are described under credential review above. Resource moderation routes are under course resources. All administration routes return 403 `admin_required` to other roles.

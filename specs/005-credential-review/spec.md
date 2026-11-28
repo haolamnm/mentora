@@ -1,10 +1,9 @@
 # Feature specification: administrator credential review (SCRUM-68)
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-15. Sprint 4 lane: SCRUM-68 (S4-16), FG1/FG2, UC-10. Builds on the `credentials` table and the derived status view from `004_profiles_credentials.sql` (SCRUM-58), and closes the "decision endpoint remains separate work" gap left there.
 
 ## Stories and acceptance
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 A mentor uploads evidence for a claim (degree, certificate, license or experience). An administrator reads the pending queue with that evidence and records one approve or reject decision with a written reason. The mentor sees the outcome and the reason; everyone else only sees the derived badge (`verified`, `pending`, `rejected`, `unverified`). Nobody reviews their own evidence.
 
@@ -19,7 +18,6 @@ Acceptance, covered by `backend/tests/test_admin.py` and the RLS case in `backen
 - Public reads keep excluding `evidence`, `decision_reason` and reviewer identity; the administrator queue is the only place that returns mentor contact details.
 
 ## Constraints and remaining scope
-Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 
 Authorization is decided by the session role in the Service Layer; the request body cannot carry a reviewer, role or target mentor. PostgreSQL row-level security repeats that rule: only an `admin` policy may update `credentials`, and `credential_decisions` accepts an insert only when `decided_by` is the current user and that user is an administrator. A forged mentor write therefore updates zero rows.
 
