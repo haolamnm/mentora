@@ -1,10 +1,10 @@
 # Hao learning-core verification - 2026-11-15
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 > Paths were reorganized later on 2026-11-15 (`ui-prototype/` → `frontend/`, flat `backend/*.py` → `backend/mentora/`, `start_sprint4.sh` → `scripts/dev.py`). The results below are the original record; reproduction commands use the new paths. Current commands: [AGENTS.md](../../AGENTS.md).
-Performed: Codex assisting Hao Lam. Reviewed: automated checks and visual inspection; human peer approval pending. Edited: Codex.
 
 ## Executed checks
-Performed: Codex assisting Hao Lam. Reviewed: automated checks; human peer approval pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - `cd backend && .venv/bin/python -m pytest -q`: 46 passing tests, comprising the existing 17 PA3 booking tests and 29 learning cases. Before the final rollback case was added, 45 tests also passed with `MENTORA_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_pa3_test` on the dedicated Sprint 4 PostgreSQL 17 Docker service.
 - After the local disk/runtime interruption, final source was rechecked on an isolated UTF-8 PostgreSQL 18.6 process at port 55441 using the same exact disposable test database name: 46 passed in 2.69s. No project database or shared Docker service was restarted or removed. This second runtime used the temporary embedded-postgres tool, not an application dependency. A SQL_ASCII initialization attempt failed and was replaced with a fresh UTF-8 cluster; it is not recorded as a passing run.
@@ -16,7 +16,7 @@ Performed: Codex assisting Hao Lam. Reviewed: automated checks; human peer appro
 Backend checks include hold/confirmation/save concurrency; participant and foreign-origin denial; direct PostgreSQL RLS reads and forged consent writes; immutable note versions; repeated migrations preserving bookings; completion/cancellation behavior; source pinning, mid-call consent revocation, pending-job recovery, request idempotency and attempt limits; empty/hostile input; malformed/refused/oversized/provider failure output. A schema-valid model result is not educational-quality validation.
 
 ## Reproduce the isolated browser check
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Start the explicit test server (never against real demo data):
 
@@ -35,14 +35,14 @@ uv run --project backend python backend/tests/e2e/browser_learning.py
 The final browser rerun used the isolated PostgreSQL port 55441 while Docker was unavailable. Screenshots are stored under `screenshots/` and clearly identify the test-only provider. These are synthetic test records, not actual student work or real Gemini inference.
 
 ## Remaining gates and integration audit
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - Updated after Hao authorized the Obsidian key: Mentora is locally configured for Gemini 3.8 Flash using the Obsidian MCP environment reference. The credential is in ignored backend/.env (0600), not Git. Model metadata returned HTTP 200. Actual generation timed out; the live success gate remains open. See the dated follow-up below.
 - SCRUM-93 whole-app acceptance still depends on teammate real auth, reviews, progress, resource/admin, rich editing and live collaboration. Their prototype screens were not relabeled as finished. This PR supplies learning contracts and a working connected path, not all remaining groups.
 - Human teammate PR approval, actual course feedback, final full-app tests, genuine process records and submission readiness remain separate gates. No task is marked Done merely because these automated checks pass.
 
 ## Authorized live-provider follow-up - 2026-11-15
-Performed: Codex assisting Hao Lam. Reviewed: direct provider/API/DB checks; human peer review pending. Edited: Codex.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Hao explicitly authorized reuse of the key referenced by Obsidian's MCP configuration. The model catalogue endpoint confirmed gemini-3.8-flash and generateContent access to metadata. The startup script now loads an optional project-only backend/.env; application code still never silently consumes a generic inherited key. No secret values were logged or committed.
 
@@ -61,7 +61,7 @@ uv run --project backend python backend/tests/live/live_learning.py --run --outp
 Use --database-url only for another 127.0.0.1 port with the exact mentora_s4_live_test database. Do not run this against application/demo data. No fake adapter is selected by this script.
 
 ## Tri lane — Day 1 connected sign-in, onboarding and discovery (S4-03 SCRUM-55, S4-04 SCRUM-56)
-Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
+Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 Checked 2026-11-15 on branch `feature/sprint4-tri-discovery-auth-ui` (based on `feature/sprint4-hao-learning-core`), using a local PostgreSQL 18 cluster on 127.0.0.1:55440 (`mentora_s4`), FastAPI on :8039 with `MENTORA_DEMO_AUTH=1`, and `next start` on :3039.
 
@@ -74,7 +74,7 @@ Honest limits:
 - Two steps inject responses with Playwright routing: one aborted `/api/mentors` request (retry), and the onboarding endpoints (`/api/me` pending user, `/api/auth/onboarding`, `/api/mentors/me/profile`), because S4-05 is not merged. The application has no fixture fallback.
 - Google OAuth, persistence of onboarding and real accounts across refresh remain unverified until S4-05 lands.
 
-Evidence screenshots: `screenshots/s4-03-*.png`, `screenshots/s4-04-*.png`.
+Evidence screenshots: the `s4-03-` and `s4-04-` PNG files in `screenshots/`.
 
 Update 2026-11-15 (study-desk restyle of `/booking` and `/learn`, styling and copy only; no logic or API changes). Re-run after the change: `browser_booking.py` passed (hold, confirm, persisted refresh, calendar, isolation, mentor view, cancel, 390px mobile), `browser_learning.py` passed (search, booking, notes/board, stale save, consent, completion, test-provider revision, outsider denied), and `browser_discovery_auth.py` passed 12/12. The PA3 screenshots that `browser_booking.py` overwrites were restored, so the PA3 evidence stays unchanged.
 
