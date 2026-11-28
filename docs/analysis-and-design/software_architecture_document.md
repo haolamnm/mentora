@@ -113,7 +113,8 @@ flowchart LR
 | backend/mentora/main.py | Composition root: app, origin middleware, health, service construction, router wiring, startup migrations/seed |
 | backend/mentora/core/ | config, connections and RLS identity (`act_as`), migrations runner, session identity, uniform errors |
 | backend/mentora/features/auth/ | Explicit demo sign-in/out, current user, synthetic seed data |
-| backend/mentora/features/booking/ | PA3 booking: thin routes, BookingService use-case steps with slot→booking lock order, BookingRepository SQL |
+| backend/mentora/features/booking/ | PA3 booking: thin routes, BookingService use-case steps with slot→booking lock order, BookingRepository SQL; enforces accepted connections for learner slot listing, holds and bookings |
+| backend/mentora/features/connections/ | Mentor connections (spec 008, SCRUM-107): thin routes, ConnectionService authorization/RLS/transactions, ConnectionRepository SQL |
 | backend/mentora/features/learning/api.py | Thin routes with typed OpenAPI success models |
 | backend/mentora/features/learning/models.py | Bounded schemas, three distinct plan days and MCQ answer consistency |
 | backend/mentora/features/learning/service.py | Authorization, transactions, state/version/consent rules and provider orchestration |
@@ -122,6 +123,7 @@ flowchart LR
 | backend/mentora/features/resources/ | Course-resource models, repository, service, API and local storage Adapter; database rows remain behind RLS |
 | backend/mentora/ai/adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
 | backend/migrations/001_baseline.sql, 002_learning.sql | Idempotent schema applied in order at startup: PA3 baseline; additive learning constraints, participant policies and safe availability aggregate |
+| backend/migrations/010_connections.sql | Idempotent mentor-connection schema, live-pair uniqueness index and participant RLS policies |
 
 ## 5. Design patterns and trade-offs
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.

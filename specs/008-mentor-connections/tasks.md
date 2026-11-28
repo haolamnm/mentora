@@ -9,4 +9,4 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending. Ed
 - [x] T6 Feed and profile show Book only when connected
 - [x] T7 Browser checks updated (`browser_connections.py`, booking flow, discovery, PA3 booking)
 - [x] T8 Contract v1 for the backend (SCRUM-107): endpoints, error codes, table + RLS proposal, booking gate, acceptance tests, proposed owners (`contracts/connections-api.md`)
-- [ ] T9 Backend: `/api/connections` + slot/booking enforcement (owners proposed in the contract; not Tri's lane)
+- [x] T9 Backend: `/api/connections` + slot/booking enforcement (`010_connections.sql`, `features/connections/*`, `features/booking/*`, `tests/test_connections.py`), sample fallback removed from `connection-api.ts` / `use-connections.ts`, and e2e helpers/specs updated against the real API

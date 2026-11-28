@@ -50,9 +50,19 @@ def client(database):
     main.initialize()
     with db() as conn:
         conn.execute(
-            "TRUNCATE users, slots, bookings, sessions, identities, oauth_states, "
-            "signup_tickets CASCADE"
+            "TRUNCATE users, slots, bookings, connections, sessions, identities, "
+            "oauth_states, signup_tickets CASCADE"
         )
     main.initialize()
+    # Pre-connect the seeded demo learners to mentor-hao so existing booking/learning
+    # suites keep testing their own domains; test_connections.py clears connections.
+    with db() as conn:
+        for learner_id in ("learner-tri", "learner-minh"):
+            conn.execute(
+                """INSERT INTO connections (learner_id, mentor_id, status, responded_at)
+                VALUES (%s, 'mentor-hao', 'accepted', now())
+                ON CONFLICT DO NOTHING""",
+                (learner_id,),
+            )
     with TestClient(main.app) as c:
         yield c

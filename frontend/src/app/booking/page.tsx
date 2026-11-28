@@ -114,7 +114,10 @@ export default function BookingPage() {
     catch (e) {
       if (isUnauthenticated(e)) { signIn(true); return; }
       setError((e as Error).message);
-      await refresh().catch(() => undefined);
+      await Promise.all([
+        refresh().catch(() => undefined),
+        connections.reload().catch(() => undefined),
+      ]);
     } finally { setPending(false); }
   }
 

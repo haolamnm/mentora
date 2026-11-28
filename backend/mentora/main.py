@@ -17,6 +17,8 @@ from mentora.features.auth.api import auth_router
 from mentora.features.auth.service import AuthService
 from mentora.features.booking.api import booking_router
 from mentora.features.booking.service import BookingService
+from mentora.features.connections.api import connections_router
+from mentora.features.connections.service import ConnectionService
 from mentora.features.learning.api import learning_router
 from mentora.features.learning.service import LearningService
 from mentora.features.progress.api import progress_router
@@ -67,6 +69,7 @@ def health():
 # Services are module-level singletons so tests and scripts can swap collaborators,
 # e.g. ``main.learning.provider_factory = FakeProvider``.
 booking = BookingService(db)
+connections = ConnectionService(db)
 learning = LearningService(db)
 auth = AuthService(db)
 admin = AdminService(db)
@@ -76,6 +79,7 @@ progress = ProgressService(db)
 
 app.include_router(auth_router(auth))
 app.include_router(booking_router(booking))
+app.include_router(connections_router(connections))
 app.include_router(learning_router(learning))
 app.include_router(admin_router(admin))
 app.include_router(resources_router(resources))

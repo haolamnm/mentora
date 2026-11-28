@@ -1,0 +1,97 @@
+"""Repository: connection SQL on the caller's connection. Never commits or authorizes."""
+
+_CONNECTION_SELECT = """
+SELECT c.id::text AS id,
+       c.learner_id, l.name AS learner_name,
+       c.mentor_id,  m.name AS mentor_name,
+       c.status, c.message, c.course, c.created_at, c.responded_at
+FROM connections c
+JOIN users l ON l.id = c.learner_id
+JOIN users m ON m.id = c.mentor_id
+"""
+
+
+class ConnectionRepository:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def list_for_learner(self, learner_id: str):
+        return self.conn.execute(
+            f"{_CONNECTION_SELECT} WHERE c.learner_id = %s ORDER BY c.created_at DESC",
+            (learner_id,),
+        ).fetchall()
+
+    def list_for_mentor(self, mentor_id: str):
+        return self.conn.execute(
+            f"{_CONNECTION_SELECT} WHERE c.mentor_id = %s ORDER BY c.created_at DESC",
+            (mentor_id,),
+        ).fetchall()
+
+    def published_mentor(self, mentor_id: str) -> bool:
+        return bool(
+            self.conn.execute(
+                """SELECT 1 FROM mentor_profiles p
+                JOIN users u ON u.id = p.user_id
+                WHERE p.user_id = %s AND p.published AND u.role = 'mentor'""",
+                (mentor_id,),
+            ).fetchone()
+        )
+
+    def live_pair(self, learner_id: str, mentor_id: str):
+        return self.conn.execute(
+            f"""{_CONNECTION_SELECT}
+            WHERE c.learner_id = %s AND c.mentor_id = %s
+              AND c.status IN ('pending', 'accepted')""",
+            (learner_id, mentor_id),
+        ).fetchone()
+
+    def delete_declined_pair(self, learner_id: str, mentor_id: str) -> None:
+        self.conn.execute(
+            """DELETE FROM connections
+            WHERE learner_id = %s AND mentor_id = %s AND status = 'declined'""",
+            (learner_id, mentor_id),
+        )
+
+    def insert(self, learner_id: str, mentor_id: str, message: str, course: str) -> str:
+        return self.conn.execute(
+            """INSERT INTO connections (learner_id, mentor_id, message, course)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id::text AS id""",
+            (learner_id, mentor_id, message, course),
+        ).fetchone()["id"]
+
+    def get(self, connection_id: str):
+        return self.conn.execute(
+            f"{_CONNECTION_SELECT} WHERE c.id = %s::uuid",
+            (connection_id,),
+        ).fetchone()
+
+    def lock(self, connection_id: str):
+        return self.conn.execute(
+            """SELECT id::text AS id, learner_id, mentor_id, status
+            FROM connections WHERE id = %s::uuid FOR UPDATE""",
+            (connection_id,),
+        ).fetchone()
+
+    def respond(self, connection_id: str, status: str) -> None:
+        self.conn.execute(
+            """UPDATE connections
+            SET status = %s, responded_at = now()
+            WHERE id = %s::uuid AND status = 'pending'""",
+            (status, connection_id),
+        )
+
+    def delete(self, connection_id: str) -> None:
+        self.conn.execute(
+            "DELETE FROM connections WHERE id = %s::uuid",
+            (connection_id,),
+        )
+
+    def is_accepted(self, learner_id: str, mentor_id: str) -> bool:
+        return bool(
+            self.conn.execute(
+                """SELECT 1 FROM connections
+                WHERE learner_id = %s AND mentor_id = %s AND status = 'accepted'""",
+                (learner_id, mentor_id),
+            ).fetchone()
+        )
