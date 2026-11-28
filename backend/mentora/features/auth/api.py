@@ -56,8 +56,12 @@ def auth_router(service: AuthService) -> APIRouter:
         return RedirectResponse(service.start(), status_code=302)
 
     @router.get("/auth/google/callback")
-    def google_callback(code: str = "", state: str = ""):
+    def google_callback(code: str = "", state: str = "", error: str = ""):
         """Browser-facing endpoint: always redirect back to the web app."""
+        if error == "access_denied":
+            return RedirectResponse(
+                f"{settings.app_url}/login?error=access_denied", status_code=302
+            )
         try:
             result = service.callback(code, state)
         except HTTPException as ex:

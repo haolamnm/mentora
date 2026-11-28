@@ -24,6 +24,11 @@ export default function AuthCallbackPage() {
       const params = new URLSearchParams(location.search);
       const target = safeNext(params.get("next"));
       const code = params.get("code");
+      const denied = params.get("error") ?? new URLSearchParams(location.hash.slice(1)).get("error");
+      if (denied) {
+        router.replace(`/login?error=${denied === "access_denied" ? "access_denied" : "oauth_failed"}`);
+        return;
+      }
       const supabase = getSupabase();
       if (!supabase) {
         router.replace("/login?error=oauth_failed");

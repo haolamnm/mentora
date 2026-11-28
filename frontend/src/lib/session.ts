@@ -172,6 +172,15 @@ export const LOGIN_ERRORS: Record<string, string> = {
   oauth_failed: "Google sign-in could not be completed. Please try again.",
   oauth_unavailable: "Google sign-in is not configured on this server yet.",
   suspended: "This account is suspended. Contact the Mentora team if you think this is a mistake.",
+  // Codes the API's Google callback redirects with (features/auth/service.py, provider.py).
+  invalid_state: "This sign-in attempt expired or was already used. Start again.",
+  account_exists: "This email already has an account. Sign in with the Google account you used before.",
+  email_not_verified: "Your Google email is not verified. Verify it with Google, then try again.",
+  provider_unavailable: "Google sign-in is not responding right now. Try again in a minute.",
+  provider_not_configured: "Google sign-in is not configured on this server yet.",
+  invalid_provider_response: "Google sent an unexpected answer. Try again.",
+  sign_in_failed: "Google sign-in could not be completed. Please try again.",
+  ticket_invalid: "This sign-up expired or was already used. Sign in again.",
 };
 
 /** Lets the shared navbar refresh after a screen changes the signed-in account. */
