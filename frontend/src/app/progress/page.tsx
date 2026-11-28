@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
+import StudySkeleton from "@/components/StudySkeleton";
 import styles from "@/components/study/study.module.css";
 import p from "@/components/progress/progress.module.css";
 import { listBookings, type Booking } from "@/lib/booking-api";
@@ -94,7 +95,7 @@ export default function ProgressPage() {
         <div className={styles.listInner}>
           {error
             ? <div role="alert" className={styles.error} data-testid="progress-error"><span>{error}</span><button onClick={() => { setError(""); setAttempt(a => a + 1); }}>Try again</button></div>
-            : <p className={styles.muted} aria-busy="true">Loading your progress…</p>}
+            : <StudySkeleton variant="stats" rows={2} label="Loading your progress…" />}
         </div>
       </div>
     );

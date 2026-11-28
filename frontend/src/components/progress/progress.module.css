@@ -17,9 +17,10 @@
 .scale legend span{display:block;font-weight:500;font-size:14px;color:var(--muted)}
 .marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;max-width:420px}
 .mark{position:relative}
-.mark input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.mark span{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid #C5CEDF;border-radius:5px;background:#fff;font-weight:800;font-size:16px;color:var(--muted);transition:background .12s,border-color .12s}
+.mark input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.mark span{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid #C5CEDF;border-radius:5px;background:#fff;font-weight:800;font-size:16px;color:var(--muted);transition:background .12s,border-color .12s,transform .12s;font-variant-numeric:tabular-nums;pointer-events:none}
 .mark input:hover + span{border-color:var(--ink);color:var(--ink)}
+.mark input:active + span{transform:translateY(1px)}
 .mark input:checked + span{background:var(--mark);border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .mark input:focus-visible + span{outline:3px solid var(--pen);outline-offset:2px}
 .ends{display:flex;justify-content:space-between;max-width:420px;font-size:12px;color:var(--muted);margin-top:4px}
@@ -41,7 +42,7 @@
 .ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px;background:var(--card);border:1.5px solid var(--ink);border-radius:4px}
 .ledger > div{padding:18px 20px;display:flex;flex-direction:column;gap:2px}
 .ledger > div + div{border-left:1px solid var(--rule)}
-.ledger strong{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.ledger strong{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 .ledger span{color:var(--muted);font-size:14px}
 .scope{font-size:13px;color:var(--muted);margin:8px 0 0}
 
@@ -50,13 +51,15 @@
 
 .reputation{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:12px 28px;align-items:center}
 .overall{display:flex;flex-direction:column;align-items:flex-start}
-.overall strong{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.overall strong{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .overall span{color:var(--muted);font-size:14px}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .bars li{display:grid;grid-template-columns:96px 1fr 40px;gap:10px;align-items:center;font-size:14px}
 .bar{height:10px;background:#EEF1F7;border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pen)}
-.bars b{text-align:right}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){.mark span{transition:none}.mark input:active + span{transform:none}}
 
 @media(max-width:640px){
   .ledger{grid-template-columns:1fr}

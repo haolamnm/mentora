@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConnectAction from "@/components/connections/ConnectAction";
 import Avatar from "@/components/discovery/Avatar";
+import StudySkeleton from "@/components/StudySkeleton";
 import { timeAgo } from "@/components/feed/PostCard";
 import { STATUS_TEXT, bookingHrefFor, connectionWith, removeConnection, respondToConnection, type Connection } from "@/lib/connection-api";
 import { EMPTY_QUERY, searchMentors } from "@/lib/discovery-api";
@@ -59,7 +60,15 @@ export default function ConnectionsPage() {
     finally { setBusy(""); }
   }
 
-  if (!user || !loaded) return <div className={`${styles.page} ${grotesk.className}`}><p className={styles.muted} aria-busy="true">{error || "Loading your network…"}</p></div>;
+  if (!user || !loaded) {
+    return (
+      <div className={`${styles.page} ${grotesk.className}`}>
+        {error
+          ? <div role="alert" className={styles.error}><span>{error}</span></div>
+          : <StudySkeleton variant="split" rows={3} label="Loading your network…" />}
+      </div>
+    );
+  }
 
   const isMentor = user.role === "mentor";
   const pending = items.filter(c => c.status === "pending");
@@ -96,7 +105,7 @@ export default function ConnectionsPage() {
           </section>
         </aside>
 
-        <main className={styles.main}>
+        <div className={styles.main}>
           <header className={styles.heading}>
             <h1>My network</h1>
             <p>{isMentor
@@ -211,7 +220,7 @@ export default function ConnectionsPage() {
               </ul>
             </section>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

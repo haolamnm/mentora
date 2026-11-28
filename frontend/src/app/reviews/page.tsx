@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
+import StudySkeleton from "@/components/StudySkeleton";
 import styles from "@/components/study/study.module.css";
 import p from "@/components/progress/progress.module.css";
 import { grotesk } from "@/lib/fonts";
@@ -126,7 +127,7 @@ export default function ReviewsPage() {
         <div className={styles.listInner}>
           {status === "error"
             ? <div role="alert" className={styles.error}><span>{error}</span><button onClick={() => location.reload()}>Try again</button></div>
-            : <p className={styles.muted} aria-busy="true">Loading your sessions…</p>}
+            : <StudySkeleton rows={2} label="Loading your sessions…" />}
         </div>
       </div>
     );

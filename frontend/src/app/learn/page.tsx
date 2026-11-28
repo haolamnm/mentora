@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
+import StudySkeleton from "@/components/StudySkeleton";
 import styles from "@/components/study/study.module.css";
 import { listBookings, type Booking } from "@/lib/booking-api";
 import { grotesk } from "@/lib/fonts";
@@ -65,7 +66,7 @@ export default function SessionsPage() {
         <div className={styles.listInner}>
           {status === "error"
             ? <div role="alert" className={styles.error}><span>{error}</span><button onClick={() => location.reload()}>Try again</button></div>
-            : <p className={styles.muted} aria-busy="true">Loading your sessions…</p>}
+            : <StudySkeleton rows={3} label="Loading your sessions…" />}
         </div>
       </div>
     );
