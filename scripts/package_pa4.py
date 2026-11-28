@@ -206,6 +206,70 @@ def evidence_gaps(files: list[Path]) -> list[str]:
                 continue
             if not (path.parent / target).exists():
                 gaps.append(f"Broken image reference in {path.relative_to(ROOT)}: {target}")
+    gaps.extend(brief_gaps())
+    return gaps
+
+
+def sections(path: Path) -> str:
+    """Lower-cased heading text of a Markdown file, for presence checks."""
+    if not path.is_file():
+        return ""
+    return "\n".join(line.lower() for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#"))
+
+
+def brief_gaps() -> list[str]:
+    """Each line of docs/pa4/pa4-2026.md, the Weekly Reports and the AI Usage Guidelines that a file can prove."""
+    gaps: list[str] = []
+    sad = ROOT / "docs/analysis-and-design/software_architecture_document.md"
+    heads = sections(sad)
+    text = sad.read_text(encoding="utf-8") if sad.is_file() else ""
+    for need, label in [
+        ("tech stack", "B: tech stack section"),
+        ("context", "B: C4 Level 1 System Context section"),
+        ("container", "C: C4 Level 2 Container section"),
+        ("frontend", "C: C4 Level 3 frontend component section"),
+        ("backend", "C: C4 Level 3 backend component section"),
+        ("deployment", "D: deployment section"),
+    ]:
+        if need not in heads:
+            gaps.append(f"PA4 {label} missing from the architecture document")
+    if text.count("```mermaid") < 5:
+        gaps.append("PA4 B-D: expected at least 5 Mermaid diagrams (L1, L2, L3 frontend, L3 backend, deployment)")
+
+    changes = sections(ROOT / "Changes.md")
+    if "pa4" not in changes:
+        gaps.append("PA4 A: Changes.md has no PA4 section")
+    for doc in ("use-case", "architecture", "vision"):
+        if doc not in changes:
+            gaps.append(f"PA4 A: Changes.md has no section for the revised {doc} document")
+
+    weekly = next(iter(sorted(ROOT.glob(WEEKLY + ".md"))), None)
+    if weekly:
+        heads = sections(weekly)
+        if "planning" not in heads or heads.count("scrum") < 2 or "review" not in heads:
+            gaps.append("PA4 F: weekly report needs Sprint Planning, two Scrum meetings and a Sprint Review (Weekly Reports.pdf)")
+        body = weekly.read_text(encoding="utf-8").lower()
+        for word in ("present", "absent", "went well", "went wrong", "lesson"):
+            if word not in body:
+                gaps.append(f"PA4 F: weekly report never records '{word}' (Weekly Reports.pdf)")
+
+    ai = (ROOT / "docs/management/ai_usage_appendix.md").read_text(encoding="utf-8").lower()
+    if "pa4" not in ai:
+        gaps.append("PA4 F: AI usage appendix has no PA4 section")
+    for word in ("prompt", "version", "platform"):
+        if word not in ai:
+            gaps.append(f"PA4 F: AI usage appendix never states the {word} (AI Usage Guidelines §5)")
+    for member in ("Lam Chi Hao", "Le Nguyen Anh Tri", "Nguyen Minh Duc", "Nguyen Pham Tuan Dat", "Van Phu Duc"):
+        if member.lower() not in ai:
+            gaps.append(f"PA4 F: AI usage appendix has no declaration for {member} (use or the no-AI declaration)")
+
+    tests = list((ROOT / "backend/tests").glob("test_*.py"))
+    if not tests:
+        gaps.append("PA4 E: Spec Kit generated tests missing")
+    for spec in ("003-auth-identity", "009-connected-discovery-auth-ui"):
+        tasks = ROOT / "specs" / spec / "tasks.md"
+        if tasks.is_file() and "test" not in tasks.read_text(encoding="utf-8").lower():
+            gaps.append(f"PA4 E: specs/{spec}/tasks.md has no test tasks")
     return gaps
 
 
