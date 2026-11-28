@@ -8,7 +8,7 @@ Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. 
 - `docs/test/fixtures.md` defines synthetic accounts, file payloads, AI provider doubles and database roles.
 - `backend/tests/` holds pytest acceptance through HTTP routes and direct PostgreSQL/RLS checks. `backend/tests/e2e/` holds real-browser journeys against FastAPI, Next.js and PostgreSQL.
 - `docs/test/evidence/` holds revision, command, result and screenshot evidence. A failed or blocked run stays visible.
-- `specs/003-executable-acceptance/` is the feature specification, plan and task trace for this lane.
+- `specs/010-executable-acceptance/` is the feature specification, plan and task trace for this lane.
 
 ## Sequence and dependencies
 Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.

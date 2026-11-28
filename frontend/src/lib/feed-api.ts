@@ -1,5 +1,5 @@
 /**
- * Study feed client (specs/004-social-feed, contract: contracts/feed-api.md).
+ * Study feed client (specs/011-social-feed, contract: contracts/feed-api.md).
  * The feed backend is not merged yet; there is no sample fallback. A missing
  * endpoint is shown as an unavailable service, never as invented posts.
  */

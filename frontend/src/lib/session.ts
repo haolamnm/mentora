@@ -4,7 +4,7 @@
  * Works against two backends:
  *  - today: PA3 demo auth (`/api/demo/*`, `/api/me`, `/api/logout`) when MENTORA_DEMO_AUTH=1;
  *  - S4-05 (Minh): Google sign-in + onboarding, using the endpoint shapes proposed in
- *    specs/003-connected-discovery-auth-ui/contracts/auth-ui.md.
+ *    specs/009-connected-discovery-auth-ui/contracts/auth-ui.md.
  * Missing S4-05 endpoints (404) are reported as "not available yet", never faked.
  */
 import { ApiError, api } from "./api";
