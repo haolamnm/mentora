@@ -22,3 +22,4 @@ Spec: `specs/<!-- NNN-feature -->/spec.md`
 - [ ] Spec Kit `tasks.md` checkboxes updated
 - [ ] AI-assisted work disclosed (tool + what it did) per the team contract
 - [ ] Reviewer assigned from the rotation in `docs/management/sprint4/README.md` — **a different human must approve before merge**
+- [ ] Docs: every new section has `Performed: … | Reviewed: … | Edited: …` with real team members, PDFs rebuilt, `uv run scripts/doccheck.py` passes (or "no doc change")

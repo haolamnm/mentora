@@ -36,7 +36,6 @@ def set_session_cookie(response: Response, token: str) -> None:
 def auth_router(service: AuthService) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["Authentication"])
 
-    # -- Google OAuth (target product) -------------------------------------
     @router.get("/auth/providers", response_model=Providers)
     def providers():
         return service.providers()
@@ -93,7 +92,6 @@ def auth_router(service: AuthService) -> APIRouter:
         set_session_cookie(response, result["token"])
         return result["user"]
 
-    # -- Shared session endpoints ------------------------------------------
     @router.post("/auth/logout")
     def auth_logout(
         response: Response, mentora_session: str | None = Cookie(default=None)
@@ -102,7 +100,6 @@ def auth_router(service: AuthService) -> APIRouter:
         response.delete_cookie(SESSION_COOKIE, path="/")
         return {"ok": True}
 
-    # -- Legacy demo sign-in (local rehearsal only) ------------------------
     @router.get("/demo/accounts")
     def accounts():
         if not settings.demo_auth:

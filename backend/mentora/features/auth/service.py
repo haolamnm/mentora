@@ -26,7 +26,6 @@ class AuthService:
             provider_factory or identity_provider.configured_provider
         )
 
-    # -- helpers -----------------------------------------------------------
     @staticmethod
     def public_user(user) -> dict:
         return {
@@ -43,7 +42,6 @@ class AuthService:
         repo.open_session(hash_token(token), user["id"], settings.session_hours)
         return token
 
-    # -- sign-in -----------------------------------------------------------
     def providers(self) -> dict:
         return {
             "google": self.provider_factory().configured,
@@ -200,7 +198,6 @@ class AuthService:
                 )
         return {"user": self.public_user(user)}
 
-    # -- session -----------------------------------------------------------
     def demo_login(self, user_id: str) -> str:
         """Issue a session for one server-owned synthetic account."""
         if not settings.demo_auth or user_id not in {a[0] for a in ACCOUNTS}:

@@ -1,0 +1,37 @@
+# Single source of truth for who is on Group 09. scripts/doccheck.py uses it to
+# reject non-human reviewers and unmapped commit authors; .mailmap must agree.
+
+[[member]]
+id = "24127034"
+name = "Lam Chi Hao"
+github = "haolamnm"
+aliases = ["Hao Lam", "Lam Chi Hao", "Hao"]
+emails = ["haolamnm@gmail.com"]
+
+[[member]]
+id = "24127567"
+name = "Le Nguyen Anh Tri"
+github = "anhtri2407"
+aliases = ["Le Nguyen Anh Tri", "Anh Tri Le Nguyen", "Tri Le", "Anh Tri", "Tri"]
+emails = ["anhtri2407LOL@gmail.com", "44299331+anhtri2407@users.noreply.github.com"]
+
+[[member]]
+id = "24127345"
+name = "Nguyen Minh Duc"
+github = "JohnZ9696"
+aliases = ["Nguyen Minh Duc", "Duc Nguyen", "Đức Nguyễn Minh", "M. Duc", "Minh Duc"]
+emails = ["duc.061106@gmail.com", "JohnZ9696@users.noreply.github.com", "nmduc2417@clc.fitus.edu.vn"]
+
+[[member]]
+id = "24127342"
+name = "Nguyen Pham Tuan Dat"
+github = "tuandatedu"
+aliases = ["Nguyen Pham Tuan Dat", "Dat Nguyen", "Tuan Dat", "Dat"]
+emails = ["nptdat2429@clc.fitus.edu.vn", "nptdat2429clc@fitus.edu.vn"]
+
+[[member]]
+id = "24127346"
+name = "Van Phu Duc"
+github = "Duc21026"
+aliases = ["Van Phu Duc", "Duc Van", "Van Duc", "P. Duc", "Phu Duc"]
+emails = ["minhvan9602@gmail.com"]
