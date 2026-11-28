@@ -371,3 +371,13 @@ def test_google_authorize_url_carries_state_and_scope():
 def db_user(user_id):
     with db() as conn:
         return conn.execute("SELECT * FROM users WHERE id=%s", (user_id,)).fetchone()
+
+
+def test_google_refusal_returns_to_login_with_access_denied(client):
+    response = client.get(
+        "/api/auth/google/callback",
+        params={"error": "access_denied", "state": "anything"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert location_query(response)["error"] == ["access_denied"]

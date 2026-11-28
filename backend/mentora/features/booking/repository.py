@@ -72,7 +72,9 @@ class BookingRepository:
     def visible_bookings(self):
         """Bookings visible to the current RLS identity."""
         return self.conn.execute(
-            """SELECT b.*, s.starts_at, s.ends_at, u.name AS mentor_name, l.name AS learner_name
+            """SELECT b.*, s.starts_at, s.ends_at, u.name AS mentor_name, l.name AS learner_name,
+            EXISTS(SELECT 1 FROM workspaces w WHERE w.booking_id=b.id AND w.completed_at IS NOT NULL)
+              AS completed
             FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.mentor_id
             JOIN users l ON l.id=b.learner_id ORDER BY s.starts_at, b.created_at"""
         ).fetchall()

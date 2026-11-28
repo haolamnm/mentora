@@ -197,7 +197,7 @@ export default function BookingPage() {
   const remaining = slot?.state === "held_by_you" && slot.held_until ? Math.max(0, Math.ceil((new Date(slot.held_until).getTime() - tick) / 1000)) : 0;
   const holding = !!slot && slot.state === "held_by_you" && remaining > 0;
   const now = tick;
-  const upcoming = bookings.filter(b => b.status === "confirmed" && new Date(b.ends_at).getTime() > now);
+  const upcoming = bookings.filter(b => b.status === "confirmed" && !b.completed && new Date(b.ends_at).getTime() > now);
   const history = bookings.filter(b => !upcoming.includes(b));
   const firstName = mentor?.name.replace(/\s*\(.*\)$/, "") || "This mentor";
   const backToDiscover = `/discover${(() => { const p = queryToParams({ ...EMPTY_QUERY, course: context.course, goal: context.topic }); return p ? `?${p}` : ""; })()}`;
@@ -369,7 +369,7 @@ export default function BookingPage() {
 type RowProps = { booking: Booking; isLearner: boolean; pending: boolean; past?: boolean; confirming?: boolean; onAsk?: () => void; onKeep?: () => void; onCancel?: () => void };
 
 function BookingRow({ booking: b, isLearner, pending, past, confirming, onAsk, onKeep, onCancel }: RowProps) {
-  const status = b.status === "cancelled" ? "cancelled" : past ? "past" : "confirmed";
+  const status = b.status === "cancelled" ? "cancelled" : b.completed ? "completed" : past ? "past" : "confirmed";
   return (
     <article data-testid="booking" className={styles.booking}>
       <div className={styles.bookingdate}><strong>{shortDay(b.starts_at)}</strong><span>{time(b.starts_at)} – {time(b.ends_at)}</span></div>
@@ -380,6 +380,7 @@ function BookingRow({ booking: b, isLearner, pending, past, confirming, onAsk, o
       </div>
       <div className={styles.bookingactions}>
         <span className={status === "confirmed" ? styles.confirmed : styles.cancelled}>{status}</span>
+        {status === "completed" && <Link href={`/study-room?booking=${encodeURIComponent(b.id)}`}>Open study room</Link>}
         {status === "confirmed" && <>
           <a href={calendarHref(b.id)}>Download calendar</a>
           <Link href={`/study-room?booking=${encodeURIComponent(b.id)}`}>Open study room</Link>

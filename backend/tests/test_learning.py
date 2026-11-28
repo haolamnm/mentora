@@ -596,3 +596,13 @@ def test_gemini_http_errors_are_distinguishable(monkeypatch, status, code, http)
     with pytest.raises(ProviderError) as raised:
         GeminiProvider("private-key", "configured-test-model").generate(NOTES)
     assert (raised.value.code, raised.value.status) == (code, http)
+
+
+def test_bookings_list_marks_a_completed_session(client):
+    bid, _ = ready(client)
+    for user in ("learner-tri", "mentor-hao"):
+        login(client, user)
+        row = next(b for b in client.get("/api/bookings").json() if b["id"] == bid)
+        assert row["completed"] is True
+    login(client)
+    assert client.post(f"/api/bookings/{bid}/cancel").status_code == 409

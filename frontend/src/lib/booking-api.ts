@@ -3,7 +3,7 @@ import { api } from "./api";
 
 export type SlotState = "available" | "held" | "held_by_you" | "booked";
 export type Slot = { id: string; mentor_id: string; mentor_name: string; starts_at: string; ends_at: string; state: SlotState; held_until: string | null };
-export type Booking = { id: string; mentor_id: string; mentor_name: string; learner_name: string; starts_at: string; ends_at: string; topic: string; notes: string; status: "confirmed" | "cancelled" };
+export type Booking = { id: string; mentor_id: string; mentor_name: string; learner_name: string; starts_at: string; ends_at: string; topic: string; notes: string; status: "confirmed" | "cancelled"; completed: boolean };
 
 /** Session lengths a mentor can publish. The server accepts 30–120 minutes (SlotInput). */
 export const DURATIONS = [30, 60, 90, 120] as const;
