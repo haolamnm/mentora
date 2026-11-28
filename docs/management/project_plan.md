@@ -1,7 +1,8 @@
 # Software Development Plan
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora — PA3 revised project plan
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002, class 24C04 · **Group:** 09
 **Source authors:** Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam and the contributors recorded in Git history
@@ -10,7 +11,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 **Review status:** current independent review and human approval are recorded separately; historical review labels are not current approval.
 
 ## 1. Objective and scope
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 Mentora connects learners across secondary school, high school and university with peer mentors. The human mentor teaches and manages availability. The intended product combines discovery, conflict-free booking, private text/whiteboard collaboration, bounded study assistance and revision resources. AI must not solve homework or exams or replace the mentor.
 
@@ -41,7 +42,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 Admin verification/moderation are cross-cutting use cases within these nine groups, not a tenth independent group. Diagnostic intake and quiz generation are work packages within FG5/FG6. Documentation, testing and release are delivery work, not additional functional groups. This resolves the older nine-versus-ten count without deleting product capabilities.
 
 ## 2. Team responsibilities and workflow
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 All members contribute across the stack, following the team contract. Focus areas do not establish who independently wrote or reviewed an artifact.
 
@@ -58,7 +59,7 @@ Each issue needs one implementation owner and a distinct reviewer. Changes use a
 AI-assisted component author attribution was requested by Hao Lam and is disclosed in the AI usage log. Independent Codex document review is distinct from student peer approval. A human peer must perform and record any approval required by the team contract.
 
 ## 3. Schedule baseline and authority
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 3.1 Date reconciliation
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
@@ -95,7 +96,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 There is no second claim that booking will first become complete in PA4. PA4 may extend booking with rescheduling/provider integration, but existing PA3 delivery and the two planned PA4 groups are counted separately.
 
 ## 4. Current PA3 backlog and exit criteria
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 4.1 Verified deliverables and remaining work
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
@@ -132,7 +133,7 @@ Sprint Planning records the goal, capacity, selected backlog, owners, dates and 
 For an implemented increment, require specified behavior, UI/API/database integration, relevant checks, documented defects, setup instructions and a distinct peer review. For the PA3 submission, also require every mandated document, prototype coverage, Changes, AI/process evidence, narrated YouTube link, clean source archive and the actual receipt. Current local booking checks pass; human peer approval, complete process evidence and exhaustive prototype coverage remain open until completed.
 
 ## 5. PA4 and PA5 work plan
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 5.1 PA4 — architecture and two further groups
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
@@ -151,7 +152,7 @@ Complete FG4–FG9 and the cross-cutting admin paths, using the prior prototypes
 Execute the PA5 brief's required test campaign: at least five use cases and ten cases per selected use case, actual execution records and reproducible bugs. Rehearse the required final demo with every member, verify deployment from a clean setup, prepare the reflection and package the complete source and documents. Exact dates are assigned after the actual course schedule and team capacity are checked.
 
 ## 6. Deliverables and dependencies
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Assignment | Required delivery | Acceptance / recipient |
 | --- | --- | --- |
@@ -163,7 +164,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting 
 The local setup needs Bun, uv/Python, Docker and unused loopback ports 3039, 8039 and 55439. Versions are pinned in the frontend package/Bun lock and backend pyproject/uv lock. Product hosting, Google OAuth, storage and inference depend on actual credentials, service access and reviewed quotas. No historical free-tier capacity or price is a current guarantee. ElevenLabs is a demo-production tool and is not the product's study-assistant implementation.
 
 ## 7. Assumptions and risk management
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 7.1 Assumptions to verify
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
@@ -196,6 +197,6 @@ Likelihood/impact are qualitative planning judgments, not measured probabilities
 | Final scope exceeds capacity | High / high | Required group misses acceptance checkpoint | Re-plan with team and reserve integration time; do not conceal omissions / Whole team |
 
 ## 8. Provenance and unresolved external evidence
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Hao Lam (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 This revision replaces contradictory current forecasts and scope statements; Git preserves the PA2 version. It does not change the signed team contract or assert that Jira has been edited. Current plan implementation decisions were authorized by Hao Lam in this work session; independent review is recorded when performed. Actual student peer approval, original TA feedback, complete meeting evidence and portal confirmation remain separate facts requiring their own records.

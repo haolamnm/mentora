@@ -127,11 +127,11 @@ def check_attribution(members: list[Member]) -> Iterator[Finding]:
                             where,
                             f"{role} '{person}' is not a team member in roster.toml (AI help goes in parentheses)",
                         )
-            performers = {m.id for p in item.performed if (m := member_for(p, members))}
+            authors = {m.id for p in (*item.performed, *item.edited) if (m := member_for(p, members))}
             for person in item.reviewed:
                 reviewer = member_for(person, members)
-                if reviewer and reviewer.id in performers:
-                    yield Finding("attribution", where, f"'{person}' reviewed their own work")
+                if reviewer and reviewer.id in authors:
+                    yield Finding("attribution", where, f"'{person}' reviewed work they performed or edited")
 
 
 def check_placeholders() -> Iterator[Finding]:

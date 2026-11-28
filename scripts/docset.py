@@ -50,6 +50,7 @@ class Member:
     id: str
     name: str
     github: str
+    reviewer: str
     aliases: tuple[str, ...]
     emails: tuple[str, ...]
 
@@ -65,7 +66,9 @@ def docs() -> list[Doc]:
 
 def roster() -> list[Member]:
     data = tomllib.loads(ROSTER.read_text(encoding="utf-8"))
-    return [Member(m["id"], m["name"], m["github"], tuple(m["aliases"]), tuple(m["emails"])) for m in data["member"]]
+    return [
+        Member(m["id"], m["name"], m["github"], m["reviewer"], tuple(m["aliases"]), tuple(m["emails"])) for m in data["member"]
+    ]
 
 
 def norm(name: str) -> str:
