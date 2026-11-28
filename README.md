@@ -18,7 +18,7 @@ All nine functional groups now run end to end: a Next.js client (`frontend/`) ca
 | FG2 Discovery | Need-first mentor search with explainable matching, stored mentor profiles and track record, connect-before-book | `/discover`, `/mentors/[id]`, `/connections` |
 | FG3 Booking | Mentor availability, ten-minute holds, confirmation, cancellation, history, calendar file | `/booking` |
 | FG4 Workspace | Shared notes and whiteboard with saved versions, conflict recovery, focus room with live presence | `/study-room` |
-| FG5 Meowtor | Structured session brief before the session; Gemini runs server-side only | `/booking` |
+| FG5 Meowtor | Structured session brief before the session; Gemini runs server-side only | `/study-room` |
 | FG6 Revision | Consented AI summary, quiz and flashcards generated from the session notes | `/post-session` |
 | FG7 Reviews | Three ratings and written feedback after a completed session, mentor reputation | `/reviews` |
 | FG8 Progress | Study hours, completed sessions and history per period | `/progress` |
