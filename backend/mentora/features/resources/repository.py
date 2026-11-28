@@ -115,6 +115,15 @@ class ResourceRepository:
     def moderate(
         self, resource_id: UUID, report_id, admin_id: str, action: str, reason: str
     ):
+        current = self.conn.execute(
+            "SELECT id,status,storage_key FROM resources WHERE id=%s FOR UPDATE",
+            (resource_id,),
+        ).fetchone()
+        if not current:
+            return None
+        if action in ("hide", "restore") and current["status"] == "removed":
+            return {"_removed": True}
+
         if action == "dismiss":
             if not report_id:
                 return None
@@ -132,12 +141,7 @@ class ResourceRepository:
                 RETURNING action,reason,decided_by,decided_at""",
                 (resource_id, report_id, admin_id, action, reason),
             ).fetchone()
-            resource = self.conn.execute(
-                "SELECT status FROM resources WHERE id=%s", (resource_id,)
-            ).fetchone()
-            if not resource:
-                return None
-            return {"resource_id": resource_id, "status": resource["status"], **audit}
+            return {"resource_id": resource_id, "status": current["status"], **audit}
 
         status = {"hide": "hidden", "restore": "active", "remove": "removed"}[action]
         row = self.conn.execute(
@@ -160,7 +164,8 @@ class ResourceRepository:
                 "UPDATE resource_reports SET status='actioned',resolved_at=now() WHERE id=%s",
                 (report_id,),
             )
-        return {**row, **audit}
+        extra = {"_storage_key": current["storage_key"]} if action == "remove" else {}
+        return {**row, **audit, **extra}
 
     def courses(self):
         return self.conn.execute(

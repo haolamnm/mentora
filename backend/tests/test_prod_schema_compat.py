@@ -28,7 +28,8 @@ def reshape_like_production(conn):
           id = current_setting('mentora.user_id', true)
           OR EXISTS (SELECT 1 FROM mentor_profiles p WHERE p.user_id = users.id
                      AND p.published AND p.publication_state = 'published'
-                     AND p.review_state = 'approved'))"""
+                     AND p.review_state = 'approved'));
+        ALTER TABLE users ENABLE ROW LEVEL SECURITY"""
     )
 
 
@@ -57,5 +58,35 @@ def test_migrations_and_profile_save_on_the_data_lane_shape(client):
 
             act_as(conn, "learner-tri")
             assert [m["user_id"] for m in repo.mentors("cs162")] == ["mentor-hao"]
+
+            # Under users_read RLS, learner rows are hidden from mentors in public.users,
+            # so connections must still resolve real party names via connection_party_name.
+            from mentora.features.connections.repository import ConnectionRepository
+
+            conn.execute("RESET ROLE")
+            conn.execute("DELETE FROM connections")
+            act_as(conn, "learner-tri")
+            crepo = ConnectionRepository(conn)
+            cid = crepo.insert("learner-tri", "mentor-hao", "AVL help", "CS162")
+            learner_view = crepo.list_for_learner("learner-tri")
+            assert learner_view[0]["mentor_name"] == "Hao Lam (demo)"
+
+            act_as(conn, "mentor-hao")
+            inbox = crepo.list_for_mentor("mentor-hao")
+            assert len(inbox) == 1
+            assert inbox[0]["id"] == cid
+            assert inbox[0]["learner_name"] == "Anh Tri (demo)"
+            crepo.respond(cid, "accepted")
+            accepted = crepo.get(cid)
+            assert accepted["status"] == "accepted"
+            assert accepted["learner_name"] == "Anh Tri (demo)"
+
+            act_as(conn, "learner-minh")
+            assert (
+                conn.execute(
+                    "SELECT connection_party_name('learner-tri') AS n"
+                ).fetchone()["n"]
+                is None
+            )
         finally:
             conn.rollback()

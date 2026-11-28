@@ -10,6 +10,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from connections_seed import accept_connections
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -66,6 +67,7 @@ def probe_routes():
 
 
 def run_review_progress(page):
+    accept_connections(None, [("learner-tri", "mentor-hao")], base=BASE)
     assert (
         api(page, "/api/demo/login", "POST", {"user_id": "learner-tri"})["status"]
         == 200

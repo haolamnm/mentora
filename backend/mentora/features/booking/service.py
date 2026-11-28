@@ -13,6 +13,7 @@ from fastapi import HTTPException
 from mentora.core.db import act_as
 from mentora.core.security import require_role
 from mentora.features.booking.repository import BookingRepository
+from mentora.features.connections.repository import ConnectionRepository
 from mentora.features.learning.repository import LearningRepository
 
 
@@ -26,7 +27,7 @@ class BookingService:
 
     def list_slots(self, user):
         with self.db() as conn:
-            return BookingRepository(conn).slots_for(user["id"])
+            return BookingRepository(conn).slots_for(user["id"], user["role"])
 
     def publish_slot(self, user, body):
         require_role(user, "mentor")
@@ -50,7 +51,13 @@ class BookingService:
         with self.db() as conn:
             repo = BookingRepository(conn)
             slot = repo.lock_slot(slot_id)
-            if not slot or slot["starts_at"] <= slot["db_now"]:
+            if (
+                not slot
+                or slot["starts_at"] <= slot["db_now"]
+                or not ConnectionRepository(conn).is_accepted(
+                    user["id"], slot["mentor_id"]
+                )
+            ):
                 raise HTTPException(404, "This slot is unavailable.")
             if repo.is_booked(slot_id):
                 raise HTTPException(
@@ -72,7 +79,9 @@ class BookingService:
         with self.db() as conn:
             repo = BookingRepository(conn)
             slot = repo.lock_slot(body.slot_id)
-            if not slot:
+            if not slot or not ConnectionRepository(conn).is_accepted(
+                user["id"], slot["mentor_id"]
+            ):
                 raise HTTPException(404, "Slot not found.")
             if (
                 slot["starts_at"] <= slot["db_now"]

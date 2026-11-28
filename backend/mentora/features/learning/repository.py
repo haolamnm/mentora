@@ -102,6 +102,13 @@ class LearningRepository:
             "SELECT * FROM session_briefs WHERE booking_id=%s", (booking_id,)
         ).fetchone()
 
+    def workspace_completed(self, booking_id) -> bool:
+        row = self.conn.execute(
+            "SELECT completed_at FROM workspaces WHERE booking_id=%s FOR UPDATE",
+            (booking_id,),
+        ).fetchone()
+        return bool(row and row["completed_at"] is not None)
+
     def save_brief(self, booking_id, user_id, brief):
         return self.conn.execute(
             """INSERT INTO session_briefs(booking_id,goal,background,stuck_points,updated_by)

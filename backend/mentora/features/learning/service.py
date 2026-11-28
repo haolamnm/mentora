@@ -140,6 +140,12 @@ class LearningService:
                 fail(
                     409, "booking_cancelled", "A cancelled booking cannot take a brief."
                 )
+            if repo.workspace_completed(booking_id):
+                fail(
+                    409,
+                    "workspace_completed",
+                    "Completed sessions cannot update the pre-session brief.",
+                )
             return repo.save_brief(booking_id, user["id"], body)
 
     def read_brief(self, booking_id, user):
