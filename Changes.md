@@ -1,84 +1,131 @@
-# PA3 changes from PA2
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+# PA4 changes from PA3
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Date: 2026-11-14. Baseline: repository PA2 documents and application prototype before this PA3 implementation. This file records actual changes; no TA feedback or team meeting evidence is invented.
+This file lists every change made to the PA3 documents for PA4, one section per revised document. The PA3 versions remain in Git history and in `docs/pa3-submission/`. The first section maps each comment from the PA3 TA feedback to the change that addresses it.
 
-## Project plan
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+## TA feedback from PA3 and how it was addressed
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Added a dated PA3 implementation update to the project plan with actual delivered scope, requested component owners, acceptance evidence, execution order, dependencies and outstanding risks. Historical planning evidence is retained. The new PA3 implementation plan and task checklist in `src/specs/001-session-booking/` identify the bounded functional group, dependencies and acceptance checks. PA3 submission readiness and missing evidence are listed in `docs/pa3-submission/requirements-audit.md`. Official deadline, current Jira schedule and PA2 TA feedback require team confirmation; this package does not claim the revised project-plan grading requirement is complete merely because a technical plan exists.
+| PA3 feedback | Change in PA4 | Where |
+| --- | --- | --- |
+| Plan PDF shows raw Markdown (`**`, `####`) in most headings | The PDF builder now renders every heading level with inline formatting and adds a contents page to long documents. A CI check fails if a PDF contains raw Markdown, misses a heading, or is older than its Markdown. | `scripts/md2pdf.py`, `scripts/doccheck.py` |
+| Vision PDF is broken and lost the page with sections 5.1–5.10 | The vision document was rewritten and rebuilt. The same check proves every section, including all of §5, is present in the PDF. | `docs/requirements/vision_document.pdf` |
+| No Sprint Planning, Scrum or Review minutes; placeholders instead of meeting details | The PA4 weekly report records all four meetings in the course format: present and absent members; done, to-do and obstacles per member; actions, summary and retrospective. Placeholder wording now fails the check. | `docs/management/weekly_reports/2026-11-28_PA4.md` |
+| Prototype differs from the spec | The PA3 prototypes are replaced by 73 screenshots of the real application, each placed under the flow it shows, with a caption. | `use_cases.md`, `docs/analysis-and-design/screenshots/pa4/` |
+| Number of alternative flows does not match the spec | Every alternative flow is now written from the implemented behaviour. The booking spec has one scenario per UC-03 alternative flow. Unbuilt behaviour moved to a *Future scope* table. | `use_cases.md`, `specs/001-session-booking/spec.md` |
+| Reviewer is not human | Every section names a human performer, reviewer and editor from the team roster. The reviewer is never the author. A CI check fails unless each named reviewer has approved the pull request on GitHub, and `main` now requires an approval. | `docs/management/roster.toml`, `.github/workflows/docs.yml` |
+| One feature does not really match Spec Kit | The PA3 booking spec was rewritten in the Spec Kit template (prioritised stories, Given/When/Then, edge cases, FR/SC). It is marked as retro-specified from the PA3 code. Every spec folder now has a unique number and its spec, plan and tasks. | `specs/` |
 
-## Vision document
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+## Use-case model and specifications (`docs/requirements/use_cases.md`)
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-Added a dated PA3 delivered-increment and environment clarification to the vision document. It preserves the full product target with nine functional groups and distinguishes local demonstration requirements from planned production capabilities. PA3 implements session booking and mentor availability locally. Local HTTP-only demo sessions, PostgreSQL RLS and ICS export do not constitute Google OAuth, Supabase hosting, Google Meet generation, calendar sync or deployed production functionality. Product-scope contradictions and outstanding decisions are identified in the revised use-case document. No final-product feature is silently removed to fit the deadline. TA feedback has not been supplied, so feedback-driven vision revision is not claimed complete.
+- The model grows from 11 to 14 use cases. UC-12 *Request and answer a mentor connection* covers the server-enforced connect-before-book rule. UC-13 *Write a pre-session brief* covers the Meowtor brief. UC-14 *Generate and use AI revision* was split out of the old UC-05. The diagram, the index and the traceability table use the same IDs.
+- The old UC-05 is now *End the session*. Its revision steps moved to UC-14.
+- Every step, field, limit and error is written from the merged code. Examples: slot length is 30–120 minutes rather than a fixed 60; discovery filters are course, subject, level and goal; the brief has goal, background and stuck-points fields with their length limits.
+- Removed flows that were never built: rating and verified filters, AI match percentage, AI note formatting and `#quiz` tags, Koban rewards. They are listed in a new *Future scope* table (§3.3), each with a reason. The table also covers sign-out, account suspension, reschedule, reminders, no-show, favourites, user reports and data export.
+- UC-01 states that sign-in is Google-only through Supabase Auth, so the app stores no passwords and has no reset flow.
 
-## Use-case model and specifications
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+| Use case | Alternative flows in PA3 | Alternative flows in PA4 | Main changes |
+| --- | --- | --- | --- |
+| UC-01 Sign in, onboard and sign out | 7 | 9 | Added sign-out, consent denied, expired sign-in attempt, expired session; Google-only note |
+| UC-02 Discover and compare mentors | 6 | 7 | Real filters; compare; "Ask to connect" alternative |
+| UC-03 Book and manage a session | 14 | 17 | Connection precondition; not connected; connection removed after a hold; 30–120-minute slots |
+| UC-04 Collaborate in the study room | 7 | 8 | Version conflict recovery, read-only after completion, whiteboard v2, live presence |
+| UC-05 End the session | 8 | 5 | Revision steps moved to UC-14 |
+| UC-06 Publish profile, credentials and open times | 7 | 5 | Stored profile editor (`/profile`); flows match the implemented profile, credential and open-time screens |
+| UC-07 Share and access course resources | 8 | 7 | Matches the FG9 implementation |
+| UC-08 Rate and review the mentor | 6 | 6 | Moderation and rewards moved to *Future scope* |
+| UC-09 Track study progress | 5 | 3 | All-time totals and history as implemented; period filter moved to *Future scope* |
+| UC-10 Verify mentor credentials | 7 | 4 | Matches the admin review screens |
+| UC-11 Moderate resources and the catalogue | 10 | 6 | Matches the FG9 moderation code |
+| UC-12 Request and answer a connection | — | 6 | New |
+| UC-13 Write a pre-session brief | — | 5 | New |
+| UC-14 Generate and use AI revision | — | 11 | New; consent, revocation, retry, quota and provider failure |
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+## Vision document (`docs/requirements/vision_document.md`)
 
-The PA3 update checks the 11 use cases against the nine functional groups, repairs specification completeness, distinguishes target product behavior from this local implementation, and embeds prototype evidence alongside the use cases. Added screens include basic and alternative states for learner, mentor and administrator workflows. The booking evidence captures the actual running implementation; other new screens are explicitly UI prototypes.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-## Functional implementation and Spec Kit
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+- Every functional group in §5 lists its use-case IDs and its implementation state.
+- New §2.4 *Business model and mentor incentives*. New §2.5 explains why discovery requires sign-in (privacy of young learners and mentors) and how booking compares with real tutoring marketplaces.
+- New §5.6 *AI safety and cost*:
+  - Gemini is called from the server only, with a 20-second timeout and a 4,096-token output cap.
+  - Each workspace has at most one request in flight and three per minute.
+  - Both participants must consent; input is filtered; the output carries a disclaimer and a hand-off to the human mentor.
+  - The app keeps working when the AI is unavailable.
+- The audience is widened from university students, as in our October registration, to secondary and high-school learners as well. This matches the onboarding levels in the product.
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+## Software architecture document (`docs/analysis-and-design/software_architecture_document.md`)
 
-Replaced the simulated React booking page with a Next.js frontend using Bun, Python FastAPI REST endpoints and persistent PostgreSQL data. Added server-owned ten-minute holds, transactional confirmation, confirmed/cancelled history, cancellation, ICS download, mentor availability publication, overlap protection and participant RLS. Added specification, plan and tasks before code; ran the installed Spec Kit prerequisite checker against the feature directory. No automated Spec Kit slash-command execution is claimed.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-## Verification, demo and packaging
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+The document was rewritten for PA4 sections B–D and derived from the source code. It contains:
+- a tech stack with versions from the lockfiles
+- C4 Level 1 (system context)
+- C4 Level 2 (containers, with the protocol on every connection)
+- C4 Level 3 component diagrams for the backend and the frontend
+- a deployment diagram covering Vercel, Supabase, Gemini, GitHub Actions and the local Docker setup
+- design patterns mapped to files, a security section and an entity diagram
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Corrections against the PA3 version:
+- Google sign-in through Supabase Auth is live, not planned.
+- The browser talks to Supabase Auth and Realtime directly.
+- Row-level security is listed table by table.
 
-Added real PostgreSQL integration tests, a Playwright browser rehearsal, real implementation screenshots, a reproducible recording script and English synthetic narration. Added local setup and packaging scripts, fresh packaged Git history and submission instructions. Current Jira evidence, real sprint meeting records, team review, course-portal submission remain external completion steps unless separately verified in the submission audit.
+## Project plan (`docs/management/project_plan.md`)
 
-## Attribution and AI use
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Version 4.0 is rebuilt from Jira and Git. It adds:
+- the state of all nine functional groups
+- a calendar of every sprint with Jira dates
+- the Sprint 4 task table (owner, reviewer, due date, estimate, status, pull request)
+- the Sprint 5 plan
+- the build plan, deliverables mapped to PA4 sections A–F, capacity, a burndown chart and an updated risk register
 
-Implementation, documentation, tests and narration were generated with Codex at Hao Lam's request. Git author identities are taken from existing repository history and used for user-requested component ownership attribution. This is not evidence that each member independently wrote or reviewed the corresponding changes. Pending human reviews are explicitly marked pending; historical report records are preserved.
+## UI design (`docs/analysis-and-design/ui_design.md`)
 
-The narrated 1:47 Adam demonstration was uploaded as Unlisted to YouTube and Studio confirmed publication: https://youtu.be/tdtqLa71HCs .
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-## Plan, vision and attribution reconciliation
-Performed: Codex assisting Hao Lam | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+- Documents the shipped design system.
+- Links a screen table to real screenshots.
+- Lists where the product departed from the PA2 design and why.
 
-Replaced contradictory current-plan forecasts with a nine-group booking-first baseline and a current 2026-11-14 delivery target, separate from the stale Jira configuration and unverified portal cutoff. Authentication and Discovery are planned as the two further PA4 groups; the remaining six groups follow in PA5 subject to verified capacity/dates. Current tasks have one owner, a distinct assigned reviewer and a target date; no future meeting attendance is fabricated.
+## Spec Kit artifacts (`specs/`)
 
-The vision now has unique section numbering, PA2 problem/position tables, preserved stakeholder needs and historical competitor context, three-to-five-sentence feature paragraphs and measurable NFR targets separated from verified behavior. Personal and school-issued Google accounts are eligible without a university-domain gate; use-case consumers are aligned and production Google OAuth remains unimplemented.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Immediate section attribution is standardized across the 26 submitted student-authored Markdown documents. Prior attribution is retained as source history, while the actual independent Codex review and pending human peer approval are separately labeled. The signed team contract, shared agent instructions and source constitution were not amended.
+- Duplicate numbers are removed: `003-connected-discovery-auth-ui` → `009`, `003-executable-acceptance` → `010`, `004-social-feed` → `011`, `008-resource-review-migration` → `012`.
+- `001-session-booking` is rewritten in the template and marked retro-specified on 2026-11-28; the 2026-11-14 version is in Git history.
+- `008-mentor-connections` describes the server-enforced gate and gains its `plan.md`.
+- `011-social-feed` is marked Deferred, because it has no backend.
+- New `013-reviews-reputation` (FG7) and `014-progress-analytics` (FG8) are retro-specified from the merged code.
+- The PA4 groups are FG1 Authentication (`003`, `009`) and FG2 Discovery (`004`, `008`, `009`). Their specs were checked against the code. The remaining gaps are listed in each spec.
 
-## Sprint 4 learning-core revision - 2026-11-15
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## Test documents (`docs/test/`)
 
-- Extend PA3 confirmation with atomic, idempotent participant workspace creation; retain booking/RLS regression behavior.
-- Add stored-profile ranking, versioned notes/board snapshots, completion, two-party AI consent and source-linked revision generation/persistence with failure/retry bounds.
-- Add the connected /learn path and selected-mentor booking handoff, plus typed API contracts and additive RLS migration.
-- Replace the historical architecture's unverified cloud/free-tier claims with C4 L1-L3, actual pattern/source consumers and the local logical deployment diagram.
-- Keep real auth, other team groups, rich/live collaboration, real-provider validation and human peer approval explicit; this is no claim of full-app or submission readiness.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Van Phu Duc | Edited: Lam Chi Hao (AI-assisted)
 
-## Sprint 4 complete-app revision - 2026-11-17
-Performed: Nguyen Minh Duc (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
+- The test environment is filled in from the repository: ports, PostgreSQL 17.11, the AI model and Playwright.
+- Every open decision is marked as either decided or not applicable.
+- Cases for features that do not exist are marked as such.
+- The test report states the real execution status.
 
-Traced against `origin/main` at `6b9767f` (refreshed 2026-11-18 after the UI merges), with the per-group evidence table in `docs/requirements/use_cases.md` §5. Open pull requests are listed as pending and are never counted as merged work.
+## AI usage and weekly reports (`docs/management/`)
 
-- **FG1 Authentication and role access (UC-01, UC-10):** Supabase/Google sign-in, three-step server-owned onboarding, learner/mentor roles, HTTP-only sessions with expiry and logout, and administrator credential review with RLS and an append-only audit. Account linking requires a confirmed email. UI: `/login`, `/onboarding`, `/credentials`, `/admin`. Tests: `backend/tests/test_auth.py`, `backend/tests/test_supabase_auth.py`, `backend/tests/test_admin.py`.
-- **FG2 Discovery and mentor profile (UC-02, UC-06):** need-first mentor search with stored-profile ranking, public credential badge, mentor profile read/write, `/discover` compare grid and `/mentors/{id}` public profile. There is no mentor **editing** screen (the profile is set during onboarding). `/feed` and `/connections` are UI-only sample prototypes with no backend. Tests: `backend/tests/test_learning.py`, `backend/tests/test_profiles.py`.
-- **FG3 Booking and calendar (UC-03):** PA3 hold/confirm/cancel baseline preserved, conflict-free slots, foreign-hold privacy and ICS export; the booking page carries discovery context and a week grid. Tests: `backend/tests/test_booking.py`.
-- **FG4 Workspace (UC-04):** one workspace per confirmed booking, versioned notes and whiteboard, cheap sync, participant RLS, completion and read-only behavior; `/study-room` (including focus-room presence/follow), `/post-session` and the saved version-history list. Tests: `backend/tests/test_learning.py`, `backend/tests/test_workspace_sync.py`.
-- **FG5 Brief and FG6 revision assets (UC-05):** pre-session brief, two-party AI consent, persisted revision generation with retry and consent bounds, and the wrap-up screen. Tests use the fake provider: `backend/tests/test_brief.py`, `backend/tests/test_learning.py`. No paid live-provider call was made.
-- **FG7 Reviews and reputation (UC-08):** learners review a completed session on three bounded ratings plus a comment; eligible-session list, one review per booking, participant-only RLS and an aggregate reputation function that does not expose individual rows; `/reviews` UI. Tests: `backend/tests/test_reviews_progress.py` (review cases).
-- **FG8 Progress analytics (UC-09):** authenticated progress summary over completed sessions, cancelled bookings excluded, and the `/progress` screen. Tests: `backend/tests/test_reviews_progress.py` (progress cases).
-- **FG9 Resources and moderation (UC-07, UC-11):** validated PDF upload/download/removal, course catalogue, reports and hide/restore/remove moderation with audit rows, plus `/resources`, `/admin/resources` and the shared admin area. Tests: `backend/tests/test_resources.py`; frontend calls go through `lib/resource-api.ts`.
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Pending and deliberately not claimed: a mentor profile editing screen, the feed and connections backends (their screens label sample data), real Google consent, hosted object storage and a real AI provider. Human peer review and SCRUM-92/93 reconciliation remain open.
+- The AI usage appendix has a PA4 section in the format of the course *AI Usage Guidelines*: per member, the tool and version, platform, access times, purpose, what the AI produced and what the student checked, plus the recorded prompts.
+- `weekly_reports/2026-11-28_PA4.md` is new.
+- `.mailmap` maps every Git identity to the student's name and ID, so the Git log shows who is who.
+
+## README and repository rules
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+- `README.md` describes the PA4 product, the graded functional groups and how to run the app. The team table now includes each member's GitHub account.
+- `AGENTS.md` and `docs/management/feedback-lessons.md` record the rules that come from PA1–PA3 feedback.
+- `scripts/package_pa4.py` builds `PA4-Group09.zip` only when every item of the PA4 brief that a file can prove is present.

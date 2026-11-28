@@ -1,11 +1,12 @@
 # Executable use-case acceptance matrix
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-16 for S4-09 / SCRUM-61. Planning source: `docs/management/sprint4/plan.json`. Use-case source: `docs/requirements/use_cases.md`. Roadmap: `deliverables/mentora-roadmap.html`.
 
 This matrix is the trace from the nine vision functional groups and eleven use cases to named acceptance scenarios, executable seams, fixtures and evidence. It records **implementation truth**, not a claim that every case has passed.
 
 ## 1. Status and evidence conventions
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Value | Meaning |
 | --- | --- |
@@ -21,6 +22,7 @@ Evidence convention: `docs/test/evidence/<S4-task>/<scenario-id>/README.md` reco
 Fixture IDs are defined in `docs/test/fixtures.md`.
 
 ## 2. Functional-group summary
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | FG | Scope | Use cases | Implementation truth (FG9 rows updated 2026-11-18) |
 | --- | --- | --- | --- |
@@ -35,6 +37,7 @@ Fixture IDs are defined in `docs/test/fixtures.md`.
 | FG9 | Course resources and moderation | UC-07, UC-10, UC-11 | `CONNECTED`: validated PDF upload/download/removal, catalogue, reports and hide/restore/remove moderation with audit rows, plus `/resources` and `/admin/resources`; merged in PR #85. Re-run of the HTTP suite remains pending |
 
 ## 3. Scenario matrix
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ### UC-01 Sign in and onboard (FG1)
 
@@ -157,6 +160,7 @@ Dependency: S4-16 delivered; admin role is seeded, not self-selected. Owner: fea
 Dependency: S4-36/S4-27 delivered in PR #85. Catalogue codes are immutable and deletion is not offered, so linked-data removal cannot dangle. Owner: feature Minh/Dat; acceptance Van. Jira: SCRUM-61 / SCRUM-91.
 
 ## 4. Coverage and honest gaps
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Check | Result on 2026-11-18 (FG9 rows updated; FG7/FG8 not re-assessed) |
 | --- | --- |
@@ -170,5 +174,6 @@ Dependency: S4-36/S4-27 delivered in PR #85. Catalogue codes are immutable and d
 | Human peer approval | Pending; required before Done |
 
 ## 5. Update rule
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 After each S4 task, update the scenario status only from an executed run. Link the evidence directory, the exact revision and the command. If a case did not run, leave `BLOCKED` or `MISSING` and state the dependency owner and next action.

@@ -1,9 +1,10 @@
 # Acceptance fixtures
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Created 2026-11-16 for S4-09. All data is synthetic. No real password, token, transcript, provider output or personal data is stored in evidence.
 
 ## 1. Accounts
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Fixture ID | Account | Role | Used for |
 | --- | --- | --- | --- |
@@ -20,6 +21,7 @@ Created 2026-11-16 for S4-09. All data is synthetic. No real password, token, tr
 The demo accounts are seeded by `backend/mentora/features/auth/demo.py` only when `MENTORA_DEMO_AUTH=1`. Demo authentication is a local substitute, not production OAuth.
 
 ## 2. Database fixtures
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Fixture | Value |
 | --- | --- |
@@ -39,6 +41,7 @@ MENTORA_BROWSER_DATABASE_URL=postgresql://postgres@127.0.0.1:55440/mentora_s4_br
 The runner uses an explicit test-only provider. No environment flag enables a fake provider in the application.
 
 ## 3. Notes and AI fixtures
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Fixture ID | Value |
 | --- | --- |
@@ -53,6 +56,7 @@ The runner uses an explicit test-only provider. No environment flag enables a fa
 No live provider call is part of the regression suite. `backend/tests/live/` remains opt-in and requires explicit human approval.
 
 ## 4. Resource fixtures
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Resource tests run against the merged S4-26/S4-27 API and schema (`backend/tests/test_resources.py`).
 
@@ -68,6 +72,7 @@ Resource tests run against the merged S4-26/S4-27 API and schema (`backend/tests
 Assertions must check both the HTTP status and the stored row/file bytes. A failed upload must leave neither a usable row nor an orphan file.
 
 ## 5. Browser fixtures
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Context | Account | Purpose |
 | --- | --- | --- |
@@ -79,6 +84,7 @@ Assertions must check both the HTTP status and the stored row/file bytes. A fail
 Every browser run uses a unique topic (`uuid4`) so repeated runs cannot pass on stale data. The test database is truncated before the run; the demo database is never touched.
 
 ## 6. Isolation rules
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - Run pytest sequentially; no test may depend on another test's leftover booking.
 - `client` truncates users/bookings/slots/sessions and re-seeds before each API test; `connections` cascades from users and is explicitly reset by connection tests. Browser scripts seed accepted connections through `backend/tests/e2e/connections_seed.py` into the disposable browser database.

@@ -1,5 +1,5 @@
 # Mentora
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Match Minds. Make Progress.**
 
@@ -36,7 +36,7 @@ uv run --project backend python scripts/dev.py              # API on :8039, web 
 Open `http://127.0.0.1:3039`. The hosted version is at `https://mentora-vn.vercel.app` ([deployment](docs/deployment.md)).
 
 ## Context
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - **Actors**: Student (Mentee), Peer Tutor (Mentor), Admin.
 - **Core Loop**: Search by school subject or university course -> Pick open slot -> Run session -> AI generates review summary and flashcards.
@@ -45,7 +45,7 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 - **Communication**: Google Meet (sync meetings) and Facebook Messenger (daily async chat).
 
 ## Team (Group 09)
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Student ID | Full Name | Role | GitHub account | Email |
 | :---: | :--- | :--- | :--- | :--- |
@@ -58,7 +58,7 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 `.mailmap` maps every commit identity to the student's name and ID, so `git log` and `git shortlog -sn` show real names.
 
 ## Document Ownership
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 | Document | Location | Author | Reviewer | Scope |
 | :--- | :--- | :--- | :--- | :--- |
@@ -79,11 +79,12 @@ Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Revie
 | `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
 
 ## Developing
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Contributors (people and AI agents) start with **[AGENTS.md](AGENTS.md)**. It covers setup on Windows, macOS and Fedora, the verify commands CI runs, the backend patterns (Client–Server, Service Layer, Repository, Strategy, Adapter), the ticket → spec → PR workflow and the project skills. Backend internals are in [backend/README.md](backend/README.md).
 
 ## Structure
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 restructure)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - `backend/`: FastAPI application (`mentora/` package: `core/`, `features/<group>/`, `ai/`), SQL `migrations/` and `tests/`.
 - `frontend/`: Next.js client (formerly `ui-prototype/`).
