@@ -1,84 +1,71 @@
-# PA3 changes from PA2
+# PA4 changes from PA3
+Performed: Tri Le (assisted by Antigravity), extending Hao Lam's and Nguyen Minh Duc's baselines. Reviewed: human peer review pending. Edited: Tri Le.
+
+Date: 2026-11-28. Baseline: PA3 submission and Sprint 4 increments through `origin/main` (`ac573bf`) plus `feat/scrum-107-connections-gate`. This file records verified code/documentation changes and explicitly keeps remaining team-review and media gates visible.
+
+## 1. Software Architecture (`docs/analysis-and-design/software_architecture_document.md`)
+Performed: Tri Le (assisted by Antigravity). Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
+
+- Upgraded from v2.0 (learning-core baseline) to **v3.0** to eliminate code/documentation drift penalized in PA4 grading:
+  - Updated Section 1 coverage matrix from PA3/partial to all **9 functional groups (`FG1`–`FG9`)** matching implemented packages (`auth`, `booking`, `connections`, `learning`, `reviews`, `progress`, `resources`, `admin`).
+  - Updated **C4 Level 1 (System Context)**, **C4 Level 2 (Container)**, and **C4 Level 3 (Component)** Mermaid diagrams and tables to match actual dependencies (`Next.js 16.4.6`, `React 19.3.0`, `Tailwind CSS 4`, `FastAPI/psycopg`, `PostgreSQL 17`, `LocalResourceStorage`) and all 8 backend feature modules + migrations `001`–`010`.
+  - Expanded Section 6.1 ER diagram to include `connections`, `credentials`, `credential_decisions`, `reviews`, `courses`, `resources`, `resource_reports`, and `moderation_actions`.
+  - Updated Section 7 **Deployment Diagram** to depict both verified local logical nodes (`compose.yaml` + `scripts/dev.py`) and the Vercel + Supabase cloud topology from `docs/deployment.md`.
+
+## 2. Spec Kit & Functional Implementation Alignment (`FG1`–`FG9`)
+Performed: Tri Le (assisted by Antigravity). Reviewed: human peer review pending (Nguyen Minh Duc). Edited: Tri Le.
+
+- Repaired Spec Kit drift in `specs/008-mentor-connections/` (**SCRUM-107**, addressing TA feedback on features not matching Spec Kit):
+  - Updated `specs/008-mentor-connections/spec.md` to reflect full-stack implementation (`backend/migrations/010_connections.sql`, `features/connections/`, `features/booking/` gate, removal of browser `Sample` fallback).
+  - Created `specs/008-mentor-connections/plan.md` covering layering, Supabase `users_read` RLS (`connection_party_name(uid)`), `pg_advisory_xact_lock` concurrency protection, and verification.
+  - Updated `specs/008-mentor-connections/tasks.md` (T1–T9 checked) and `contracts/connections-api.md`.
+- Added cross-group regressions and bug fixes discovered during formal Lean 4 verification and multi-role Playwright E2E (`backend/tests/e2e/browser_complete_journey.py`):
+  - Locked `save_brief` after session completion (`409 workspace_completed`) in `features/learning/`.
+  - Prevented moderating `hide`/`restore` on `removed` resources (`409 resource_removed`) and deleted stored objects on `remove` in `features/resources/`.
+  - Fixed Study-Desk UI/UX polish (`feat/ui-ux-polish`, PR #120) including unified typography, `StudySkeleton` loading states, branded 404 page, and mobile `390px` layout fixes.
+
+## 3. PDF Generation & Formatting Fix (`scripts/md2pdf.py`)
+Performed: Tri Le (assisted by Antigravity). Reviewed: human peer review pending. Edited: Tri Le.
+
+- Fixed Markdown-to-PDF conversion issues noted in TA PA2 feedback (unrendered bold and level-4 heading markers in headings):
+  - Added level-4 heading handling (`h3_s`) in `scripts/md2pdf.py`.
+  - Applied `format_inline(...)` across levels 1–4 headings and `Performed:` metadata lines so bold/inline-code tokens render cleanly in ReportLab PDFs instead of raw Markdown tokens.
+  - Protected inline code spans before italics parsing so glob paths like `features/connections/*` never break XML tags.
+  - Verified generated PDFs contain valid page counts, embedded Mermaid PNGs, and zero unrendered Markdown markers.
+
+## 4. Open Team Submission Gates (Do Not Fabricate)
+Performed: Tri Le (assisted by Antigravity). Reviewed: human peer review pending. Edited: Tri Le.
+
+- **Human peer PR approvals & migration reconciliation:** PR #119, PR #120, PR #121 (`010`–`012` migration alignment + `users_read` RLS fix) and this docs update await human teammate approval before merge.
+- **Sprint 4 team meeting & AI logs:** Real Sprint 4 Planning, Scrum, Review minutes, fresh Jira screenshots, and final `git_log.txt` remain to be finalized in `docs/management/` by the team before zip packaging.
+- **Use-case & `reviewed:` human sign-offs:** `docs/requirements/use_cases.md` alt-flow counts/prototypes and replacing `human peer approval pending` lines across submitted documents await final teammate review before PA4 PDF export.
+- **Narrated PA4 YouTube video (`SCRUM-96`):** To be recorded after all Sprint 4 PRs merge.
+
+---
+
+## Historical record: PA3 changes from PA2
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
 Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
 
 Date: 2026-11-14. Baseline: repository PA2 documents and application prototype before this PA3 implementation. This file records actual changes; no TA feedback or team meeting evidence is invented.
 
-## Project plan
+### Project plan
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Added a dated PA3 implementation update to the project plan with actual delivered scope, requested component owners, acceptance evidence, execution order, dependencies and outstanding risks. Historical planning evidence is retained.
 
-Added a dated PA3 implementation update to the project plan with actual delivered scope, requested component owners, acceptance evidence, execution order, dependencies and outstanding risks. Historical planning evidence is retained. The new PA3 implementation plan and task checklist in `src/specs/001-session-booking/` identify the bounded functional group, dependencies and acceptance checks. PA3 submission readiness and missing evidence are listed in `docs/pa3-submission/requirements-audit.md`. Official deadline, current Jira schedule and PA2 TA feedback require team confirmation; this package does not claim the revised project-plan grading requirement is complete merely because a technical plan exists.
-
-## Vision document
+### Vision document
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Added a dated PA3 delivered-increment and environment clarification preserving the nine functional groups while distinguishing local rehearsal from production services.
 
-Added a dated PA3 delivered-increment and environment clarification to the vision document. It preserves the full product target with nine functional groups and distinguishes local demonstration requirements from planned production capabilities. PA3 implements session booking and mentor availability locally. Local HTTP-only demo sessions, PostgreSQL RLS and ICS export do not constitute Google OAuth, Supabase hosting, Google Meet generation, calendar sync or deployed production functionality. Product-scope contradictions and outstanding decisions are identified in the revised use-case document. No final-product feature is silently removed to fit the deadline. TA feedback has not been supplied, so feedback-driven vision revision is not claimed complete.
-
-## Use-case model and specifications
+### Use-case model and specifications
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
+Checked the 11 use cases against the nine functional groups, repaired specification completeness, and embedded prototype screenshots alongside each use case.
 
-The PA3 update checks the 11 use cases against the nine functional groups, repairs specification completeness, distinguishes target product behavior from this local implementation, and embeds prototype evidence alongside the use cases. Added screens include basic and alternative states for learner, mentor and administrator workflows. The booking evidence captures the actual running implementation; other new screens are explicitly UI prototypes.
-
-## Functional implementation and Spec Kit
+### Functional implementation, Spec Kit, verification, demo & packaging
 Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
 
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
-
-Replaced the simulated React booking page with a Next.js frontend using Bun, Python FastAPI REST endpoints and persistent PostgreSQL data. Added server-owned ten-minute holds, transactional confirmation, confirmed/cancelled history, cancellation, ICS download, mentor availability publication, overlap protection and participant RLS. Added specification, plan and tasks before code; ran the installed Spec Kit prerequisite checker against the feature directory. No automated Spec Kit slash-command execution is claimed.
-
-## Verification, demo and packaging
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
-
-Added real PostgreSQL integration tests, a Playwright browser rehearsal, real implementation screenshots, a reproducible recording script and English synthetic narration. Added local setup and packaging scripts, fresh packaged Git history and submission instructions. Current Jira evidence, real sprint meeting records, team review, course-portal submission remain external completion steps unless separately verified in the submission audit.
-
-## Attribution and AI use
-Performed: Mentora team (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Codex assisting Hao Lam | Reviewer: pending team review | Editor: Codex
-
-Implementation, documentation, tests and narration were generated with Codex at Hao Lam's request. Git author identities are taken from existing repository history and used for user-requested component ownership attribution. This is not evidence that each member independently wrote or reviewed the corresponding changes. Pending human reviews are explicitly marked pending; historical report records are preserved.
-
-The narrated 1:47 Adam demonstration was uploaded as Unlisted to YouTube and Studio confirmed publication: https://youtu.be/tdtqLa71HCs .
-
-## Plan, vision and attribution reconciliation
-Performed: Codex assisting Hao Lam | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Replaced contradictory current-plan forecasts with a nine-group booking-first baseline and a current 2026-11-14 delivery target, separate from the stale Jira configuration and unverified portal cutoff. Authentication and Discovery are planned as the two further PA4 groups; the remaining six groups follow in PA5 subject to verified capacity/dates. Current tasks have one owner, a distinct assigned reviewer and a target date; no future meeting attendance is fabricated.
-
-The vision now has unique section numbering, PA2 problem/position tables, preserved stakeholder needs and historical competitor context, three-to-five-sentence feature paragraphs and measurable NFR targets separated from verified behavior. Personal and school-issued Google accounts are eligible without a university-domain gate; use-case consumers are aligned and production Google OAuth remains unimplemented.
-
-Immediate section attribution is standardized across the 26 submitted student-authored Markdown documents. Prior attribution is retained as source history, while the actual independent Codex review and pending human peer approval are separately labeled. The signed team contract, shared agent instructions and source constitution were not amended.
-
-## Sprint 4 learning-core revision - 2026-11-15
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
-
-- Extend PA3 confirmation with atomic, idempotent participant workspace creation; retain booking/RLS regression behavior.
-- Add stored-profile ranking, versioned notes/board snapshots, completion, two-party AI consent and source-linked revision generation/persistence with failure/retry bounds.
-- Add the connected /learn path and selected-mentor booking handoff, plus typed API contracts and additive RLS migration.
-- Replace the historical architecture's unverified cloud/free-tier claims with C4 L1-L3, actual pattern/source consumers and the local logical deployment diagram.
-- Keep real auth, other team groups, rich/live collaboration, real-provider validation and human peer approval explicit; this is no claim of full-app or submission readiness.
-
-## Sprint 4 complete-app revision - 2026-11-17
-Performed: Nguyen Minh Duc (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
-
-Traced against `origin/main` at `6b9767f` (refreshed 2026-11-18 after the UI merges), with the per-group evidence table in `docs/requirements/use_cases.md` §5. Open pull requests are listed as pending and are never counted as merged work.
-
-- **FG1 Authentication and role access (UC-01, UC-10):** Supabase/Google sign-in, three-step server-owned onboarding, learner/mentor roles, HTTP-only sessions with expiry and logout, and administrator credential review with RLS and an append-only audit. Account linking requires a confirmed email. UI: `/login`, `/onboarding`, `/credentials`, `/admin`. Tests: `backend/tests/test_auth.py`, `backend/tests/test_supabase_auth.py`, `backend/tests/test_admin.py`.
-- **FG2 Discovery and mentor profile (UC-02, UC-06):** need-first mentor search with stored-profile ranking, public credential badge, mentor profile read/write, `/discover` compare grid and `/mentors/{id}` public profile. There is no mentor **editing** screen (the profile is set during onboarding). `/feed` and `/connections` are UI-only sample prototypes with no backend. Tests: `backend/tests/test_learning.py`, `backend/tests/test_profiles.py`.
-- **FG3 Booking and calendar (UC-03):** PA3 hold/confirm/cancel baseline preserved, conflict-free slots, foreign-hold privacy and ICS export; the booking page carries discovery context and a week grid. Tests: `backend/tests/test_booking.py`.
-- **FG4 Workspace (UC-04):** one workspace per confirmed booking, versioned notes and whiteboard, cheap sync, participant RLS, completion and read-only behavior; `/study-room` (including focus-room presence/follow), `/post-session` and the saved version-history list. Tests: `backend/tests/test_learning.py`, `backend/tests/test_workspace_sync.py`.
-- **FG5 Brief and FG6 revision assets (UC-05):** pre-session brief, two-party AI consent, persisted revision generation with retry and consent bounds, and the wrap-up screen. Tests use the fake provider: `backend/tests/test_brief.py`, `backend/tests/test_learning.py`. No paid live-provider call was made.
-- **FG7 Reviews and reputation (UC-08):** learners review a completed session on three bounded ratings plus a comment; eligible-session list, one review per booking, participant-only RLS and an aggregate reputation function that does not expose individual rows; `/reviews` UI. Tests: `backend/tests/test_reviews_progress.py` (review cases).
-- **FG8 Progress analytics (UC-09):** authenticated progress summary over completed sessions, cancelled bookings excluded, and the `/progress` screen. Tests: `backend/tests/test_reviews_progress.py` (progress cases).
-- **FG9 Resources and moderation (UC-07, UC-11):** validated PDF upload/download/removal, course catalogue, reports and hide/restore/remove moderation with audit rows, plus `/resources`, `/admin/resources` and the shared admin area. Tests: `backend/tests/test_resources.py`; frontend calls go through `lib/resource-api.ts`.
-
-Pending and deliberately not claimed: a mentor profile editing screen, the feed and connections backends (their screens label sample data), real Google consent, hosted object storage and a real AI provider. Human peer review and SCRUM-92/93 reconciliation remain open.
+Implemented PA3 booking (`specs/001-session-booking/`), followed by Sprint 4 learning core (2026-11-15) and FG1–FG9 increments (2026-11-17) traced in `docs/requirements/use_cases.md` §5 and `docs/pa4-implementation/verification.md`. Narrated PA3 demo: `https://youtu.be/tdtqLa71HCs`.

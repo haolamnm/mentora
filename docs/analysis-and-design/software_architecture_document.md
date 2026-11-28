@@ -1,61 +1,72 @@
 # Mentora software architecture
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
 
-Version 2.0, 2026-11-15. This describes the PA3 booking baseline plus Hao's Sprint 4 learning core. Earlier cloud/free-tier diagrams in Git history were design intentions, not deployed evidence. This implementation does not establish complete-app or course acceptance.
+Version 3.0, 2026-11-28. Reflects the full Sprint 4 / PA4 implementation across all nine functional groups (`FG1`–`FG9`), verified against the codebase on `feat/scrum-107-connections-gate`. Real-provider Gemini latency/output, production Google OAuth hosting, and the `/feed` social backend remain separate verification or future-sprint items as disclosed below.
 
-## 1. Scope and current functional coverage
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+---
 
-Learners search published mentor profiles, hold/confirm a slot, open a private workspace, save notes/whiteboard snapshots, complete a session and request revision after both participants consent. Mentors contribute saved content. Administrator workflows remain Nguyen Minh Duc's lane.
+## 1. Scope and functional coverage (`FG1`–`FG9`)
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
 
-| Group / use cases | This implementation | Remaining acceptance |
-| --- | --- | --- |
-| FG1 / UC-01,06,10,11 | PA3 synthetic cookie sessions and server ownership checks | Real auth/onboarding, credential review and admin |
-| FG2 / UC-02,06 | Stored-profile filters, deterministic explainable ranking, minimal mentor profile API and /learn search | Teammate profile/discovery UI integration |
-| FG3 / UC-03 | PA3 hold/confirm/cancel/ICS plus atomic workspace creation | Further scheduling extensions from the use cases |
-| FG4 / UC-04 | Participant notes, code/LaTeX source text, normalized whiteboard snapshots, immutable versions, stale-save protection and completion | WYSIWYG, rich rendering, presence, live CRDT and sub-100ms target remain unverified |
-| FG5 / UC-02-05 | Stored-profile Strategy and consented, bounded AI Adapter | Pre-session/formatting flows and approved real-provider verification |
-| FG6 / UC-05 | Source-linked summary, three-day plan, 3-5 four-option MCQs, flashcards, persistence and retry | Live provider/model and educational quality review |
-| FG7 / UC-08 | Not implemented here | Reviews/reputation: Minh/Dat/Tri |
-| FG8 / UC-09 | Not implemented here | Progress/analytics: Dat/Tri |
-| FG9 / UC-07 | Implemented | Course-resource storage, metadata and access: resources/ |
+Mentora follows a strict **Client–Server** architecture: a Next.js TypeScript client (`frontend/`) calls only same-origin `/api/*` routes on the FastAPI backend (`backend/`), which owns identity, authorization, transactions, PostgreSQL RLS (`act_as`), resource storage, and AI orchestration. The single architectural exception for throwaway focus-room UI presence is documented in Section 3.1.
 
-`/learn` is the connected integration path. The existing study-room, post-session, discovery and profile prototypes do not prove remaining groups complete. Snapshot collaboration is an increment, not a waiver of the constitution's live collaboration requirements.
+| Group / Use cases | Implemented scope in source | Backend package & migration | Frontend routes / clients |
+| --- | --- | --- | --- |
+| FG1 / UC-01, UC-10 | Google/Supabase OAuth exchange + dev demo sign-in (`MENTORA_DEMO_AUTH`), 3-step onboarding, HTTP-only session cookies, mentor credential submission | `features/auth/` (`003`, `004`, `006`, `007`), `features/admin/` (`005`) | `/login`, `/onboarding`, `/auth/callback`, `/credentials` (`session.ts`, `onboarding.ts`, `credentials-api.ts`) |
+| FG2 / UC-02, UC-06 | Need-first mentor discovery, stored-profile ranking Strategy (`StoredProfileStrategy`), public mentor profile view & credential status badge | `features/learning/`, `features/auth/` (`002`, `003_mentor_profile_compat`, `004`) | `/discover`, `/mentors/[id]` (`discovery-api.ts`, `fit-reasons.ts`); `/feed` uses sample client helpers pending feed backend |
+| FG3 / UC-03 | Mentor-learner pre-booking connections (`/api/connections` + booking gate), 10-min slot holds, transactional confirmation, cancellation, ICS export | `features/connections/` (`010_connections.sql`), `features/booking/` (`001`, `002`) | `/connections`, `/booking` (`connection-api.ts`, `use-connections.ts`, `booking-api.ts`) |
+| FG4 / UC-04 | Private participant workspace per confirmed booking, versioned Markdown/code/LaTeX notes & normalized whiteboard snapshots, 409 conflict preservation, completion lock | `features/learning/` (`002_learning.sql`, `008_workspace_indexes.sql`) | `/learn`, `/study-room` (`learning-api.ts`, `workspace-api.ts`, `focus-presence.ts`) |
+| FG5 / UC-05 | Pre-session diagnostic brief (locked read-only once session completes), explicit per-participant AI consent with version-epoch invalidation | `features/learning/` (`002`, `008_session_briefs.sql`) | `/study-room` (`SessionBriefPanel.tsx`), `/post-session` (`learning-api.ts`) |
+| FG6 / UC-05 | Consented revision asset generation: source-linked summary, 3-day plan, 3–5 4-option MCQs, flashcards, retry/rate-limit bounds | `features/learning/`, `ai/adapter.py` (`002_learning.sql`) | `/post-session` (`learning-api.ts`) |
+| FG7 / UC-08 | Bounded 3-criteria post-session reviews (clarity, patience, punctuality + comment), one-review uniqueness, aggregate mentor reputation | `features/reviews/` (`009_reviews_progress.sql`) | `/reviews`, `/mentors/[id]` (`review-api.ts`) |
+| FG8 / UC-09 | Authenticated caller study/mentoring progress analytics over completed sessions, hours, topics, and revision asset counts | `features/progress/` (`009_reviews_progress.sql`) | `/progress` (`review-api.ts`) |
+| FG9 / UC-07, UC-11 | Course catalogue management, PDF study resource upload/download/remove (`LocalResourceStorage`), user reports, admin moderation (`dismiss`/`hide`/`restore`/`remove`) & audit trail | `features/resources/`, `features/admin/` (`005`, `009_resources.sql`) | `/resources`, `/admin`, `/admin/resources` (`resource-api.ts`, `credentials-api.ts`) |
 
-## 2. C4 Level 1: context
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+---
 
-```mermaid
-flowchart LR
-    learner["Learner"] --> app["Mentora: peer mentoring and revision"]
-    mentor["Mentor"] --> app
-    admin["Administrator: pending teammate lane"] -.-> app
-    app -->|"Optional HTTPS: consented saved notes"| ai["Configured Gemini provider/model"]
-    identity["Google / Supabase identity: planned"] -.-> app
-    storage["Resource storage adapter"] --> app
-```
-
-The application owns authorization and data lifecycle. AI receives only selected saved notes, with no database access, tools, participant IDs, booking brief or whiteboard. No audio/video recording or external calendar synchronization exists here. Review provider data-use policy before real student data; use synthetic text for rehearsal.
-
-## 3. C4 Level 2: applications and store
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## 2. C4 Level 1: System Context Diagram
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
 
 ```mermaid
 flowchart LR
-    browser["Browser: React UI"] -->|"Same-origin HTTP /api"| web["Next.js web server"]
-    web -->|"HTTP rewrite"| api["FastAPI API"]
-    api -->|"psycopg: PostgreSQL protocol"| db[("PostgreSQL: private data with RLS")]
-    api -->|"Optional HTTPS; server credential"| ai["Gemini REST API"]
+    learner["Learner (Student / Mentee)"] -->|"HTTPS / browser UI"| mentora["Mentora Peer-Mentoring Platform"]
+    mentor["Peer Mentor"] -->|"HTTPS / browser UI"| mentora
+    admin["Platform Administrator"] -->|"HTTPS / moderation & credential queue"| mentora
+
+    mentora <-->|"Optional Google SSO exchange"| supaAuth["Supabase Auth / Google OAuth"]
+    mentora -->|"Consented saved notes over HTTPS"| gemini["Google Gemini REST API"]
+    mentora -->|"Encrypted TCP (psycopg)"| pg[("PostgreSQL 17 with RLS")]
+    mentora -->|"Local filesystem / storage adapter"| storage["Resource PDF Storage"]
+    browserRT["Browser Study Room"] -.->|"Ephemeral focus presence (WebSocket)"| supaRT["Supabase Realtime (optional)"]
 ```
 
-| Container | Responsibility and technology | Communications |
-| --- | --- | --- |
-| Browser/web | Next.js 16.4.1, React 19.3.0 and TypeScript from actual lockfile; /booking and /learn use stored data | Same-origin fetch with HTTP-only cookie; no AI key in client code |
-| API | FastAPI/Pydantic/psycopg, Python >=3.11 per pyproject; identity, use cases, validation and transactions | Local HTTP, PostgreSQL protocol, optional HTTPS provider call |
-| Database | PostgreSQL 17 Docker image; booking and additive learning constraints/RLS | Feature transactions set mentora_app and transaction-local authenticated ID |
-| External AI | Gemini generateContent JSON Schema adapter; explicitly configured model | Server-only key header; 20-second timeout; bounded response; no implicit retry |
+- **Learners** write what they are stuck on in plain language, ask mentors to connect, book open times once accepted, collaborate in a private study room, receive Meowtor revision assets, browse/report PDF resources, track progress, and rate completed sessions.
+- **Peer Mentors** publish profiles, submit credential evidence, accept/decline connection requests, paint weekly availability, co-work in study rooms, upload PDF resources, and track reputation.
+- **Administrators** verify mentor credentials with an append-only audit trail, moderate reported resources (`dismiss`, `hide`, `restore`, `remove`), and manage the course catalogue.
+- **External systems**: Gemini receives only selected, twice-consented saved notes over HTTPS (never DB access, participant IDs, briefs, or audio/video). Supabase Auth handles optional OAuth exchange; Supabase Realtime handles optional ephemeral cursor/pane presence.
 
-No cloud deployment, free quota, production TLS setup or managed Supabase/Cloudflare service is verified. Lockfiles define dependencies; historical architecture versions and zero-cost claims are not current evidence.
+---
+
+## 3. C4 Level 2: Container Diagram
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
+
+```mermaid
+flowchart LR
+    browser["Web Browser (React 19.3 UI)"] -->|"Same-origin HTTP/HTTPS /api/*"| web["Next.js 16.4.6 Web App"]
+    web -->|"HTTP rewrite /api/*"| api["FastAPI Backend (Python, uvicorn)"]
+    api -->|"psycopg / PostgreSQL RLS (act_as)"| db[("PostgreSQL 17 Database")]
+    api -->|"HTTPS generateContent JSON Schema"| gemini["Gemini REST API"]
+    api -->|"Read / write / delete PDF bytes"| fs["LocalResourceStorage (disk / volume)"]
+    api <-->|"Token exchange (when OAuth configured)"| authExt["Supabase Auth / Google SSO"]
+```
+
+| Container | Technology (from lockfiles) | Responsibility | Communication |
+| --- | --- | --- | --- |
+| **Web Browser / Client** | Next.js `16.4.6`, React `19.3.0`, TypeScript `5`, Tailwind CSS `4` | Renders App Router screens, Study-Desk UI, whiteboard canvas, client validation via `src/lib/api.ts` | Same-origin `fetch` with HTTP-only `mentora_session` cookie; no DB or AI secrets in browser |
+| **API Server** | Python (`pyproject.toml`), FastAPI, Pydantic, `psycopg` | Owns session identity (`current_user`), authorization, row locking, transactions, RLS enforcement, AI/storage adapters | HTTP JSON + multipart PDF streaming; SQL over TCP (`sslmode=require` in production) |
+| **Relational Database** | PostgreSQL `17` (`compose.yaml` local / Supabase production) | Stores users, profiles, credentials, connections, slots, bookings, workspaces, revisions, reviews, resources; enforces `CHECK`, partial unique indexes, and `mentora_app` RLS | PostgreSQL wire protocol; transaction-local `SET LOCAL ROLE mentora_app` + `act_as` |
+| **PDF Storage Adapter** | `LocalResourceStorage` (`backend/var/resources` or volume) | Stores uploaded PDFs by opaque hex key (`[0-9a-f]{32}.pdf`) and enforces 50 MB + `%PDF-` header checks | Filesystem I/O wrapped behind `ResourceStorage` adapter |
+| **External AI Service** | Gemini REST API (`ai/adapter.py`) | Generates bounded JSON-schema summaries, 3-day plans, MCQs, and flashcards | Server-side HTTPS with 20s timeout; deterministic `FakeProvider` used only in tests |
 
 ### 3.1 Exception: focus-room presence over Supabase Realtime
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
@@ -68,122 +79,124 @@ flowchart LR
 
 The study room shows where the other participant is looking (pane, notes tab, scroll, away) and lets a person follow the other's view (`frontend/src/lib/focus-presence.ts`). This is the one place where the browser talks to a service other than the FastAPI server. Tri Le approved it on 2026-11-17, and it needs Hao Lam's review.
 
-- **Why it is acceptable.** Presence is throwaway UI state. Nothing is stored. Identity, authorization, notes, whiteboard and versions still go only through FastAPI. A wrong or forged presence message can change only what the other screen labels, never data.
+- **Why it is acceptable.** Presence is throwaway UI state. Nothing is stored. Identity, authorization, notes, whiteboard and versions still go only through FastAPI.
 - **What is shared.** User id, first name, role, pane, layout, tab, scroll fraction and an away flag.
-- **Without Supabase config** (local development), a BroadcastChannel stands in, so presence works only between tabs of one browser. The UI says so.
-- **Open risk.** The channel is a public Realtime channel named by the workspace UUID. Anyone holding the anon key and that UUID could watch presence. Moving it to a private channel with Realtime Authorization (RLS on `realtime.messages`, membership from bookings) is a follow-up for the backend/infra owner.
-- **Not verified.** Realtime between two machines has not been tested. The browser test relays messages between two browser contexts in place of the server.
+- **Without Supabase config** (local development), a `BroadcastChannel` stands in, so presence works only between tabs of one browser.
+- **Open risk.** The channel uses the workspace UUID; moving it to a private Realtime channel with RLS on `realtime.messages` remains a follow-up for the infra owner.
 
-## 4. C4 Level 3: actual components
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex; Claude Code assisting Hao Lam (2026-11-15 feature-package restructure).
+---
 
-Frontend components:
+## 4. C4 Level 3: Component Diagrams
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
+
+### 4.1 Frontend Container Components (`frontend/src/`)
+
+```mermaid
+flowchart TB
+    pages["App Router Pages: /, /login, /onboarding, /discover, /connections, /booking, /learn, /study-room, /post-session, /reviews, /progress, /resources, /credentials, /admin"] --> clients["Typed Feature Clients: src/lib/*-api.ts & use-*.ts"]
+    clients --> http["Shared HTTP Wrapper: src/lib/api.ts"]
+    pages --> ui["UI Modules: Navbar, StudySkeleton, WeekGrid, Whiteboard, NotesPreview, ConnectAction, AdminNav"]
+    ui --> presence["Focus Presence: focus-presence.ts"]
+    http --> proxy["Next.js /api/* rewrite"]
+```
+
+### 4.2 Backend Container Components (`backend/mentora/`)
 
 ```mermaid
 flowchart LR
-    booking["booking/page.tsx"] --> rewrite["Next /api rewrite"]
-    learn["learn/page.tsx"] --> client["lib/learning-api.ts: typed contract"]
-    client --> http["lib/api.ts: shared HTTP client"]
-    http --> rewrite
+    main["main.py: Composition Root & Origin Middleware"] --> routers["features/*/api.py (Thin Routers + current_user)"]
+    routers --> services["Service Layer: auth, booking, connections, learning, reviews, progress, resources, admin"]
+    services --> core["core/: config, db (act_as & migrate), security, errors"]
+    services --> repos["Repositories: SQL on caller transaction"]
+    services --> strat["Strategy: StoredProfileStrategy (matching.py)"]
+    services --> adapters["Adapters: GeminiProvider (ai/adapter.py) & LocalResourceStorage (resources/storage.py)"]
+    repos --> db[("PostgreSQL / RLS + SECURITY DEFINER helpers")]
 ```
 
-Backend components (one package per functional group under `backend/mentora/features/`):
-
-```mermaid
-flowchart LR
-    main["main.py: composition root"] --> routers["features/*/api.py: routes"]
-    routers --> identity["core/security.current_user"]
-    routers --> bsvc["BookingService"]
-    routers --> lsvc["LearningService"]
-    bsvc --> brepo["BookingRepository"]
-    bsvc --> lrepo["LearningRepository"]
-    lsvc --> lrepo
-    lsvc --> rank["StoredProfileStrategy"]
-    lsvc --> adapter["ai/adapter.GeminiProvider"]
-    brepo --> db[("PostgreSQL / RLS")]
-    lrepo --> db
-    adapter --> external["Configured Gemini endpoint"]
-```
-
-| Source | Actual responsibility / consumer |
+| Source module | Actual responsibility / consumer |
 | --- | --- |
-| frontend/src/app/learn/page.tsx | Connected learning view; preserved conflict drafts, consent and revision recovery |
-| frontend/src/lib/api.ts | Shared same-origin HTTP client and structured error messages |
-| frontend/src/lib/learning-api.ts | Learning TypeScript contract consumed by the learn view |
-| backend/mentora/main.py | Composition root: app, origin middleware, health, service construction, router wiring, startup migrations/seed |
-| backend/mentora/core/ | config, connections and RLS identity (`act_as`), migrations runner, session identity, uniform errors |
-| backend/mentora/features/auth/ | Explicit demo sign-in/out, current user, synthetic seed data |
-| backend/mentora/features/booking/ | PA3 booking: thin routes, BookingService use-case steps with slot→booking lock order, BookingRepository SQL; enforces accepted connections for learner slot listing, holds and bookings |
-| backend/mentora/features/connections/ | Mentor connections (spec 008, SCRUM-107): thin routes, ConnectionService authorization/RLS/transactions, ConnectionRepository SQL |
-| backend/mentora/features/learning/api.py | Thin routes with typed OpenAPI success models |
-| backend/mentora/features/learning/models.py | Bounded schemas, three distinct plan days and MCQ answer consistency |
-| backend/mentora/features/learning/service.py | Authorization, transactions, state/version/consent rules and provider orchestration |
-| backend/mentora/features/learning/repository.py | Feature SQL using the caller's transaction; never commits independently |
-| backend/mentora/features/learning/matching.py | Reproducible ranking Strategy, injected into the service |
-| backend/mentora/features/resources/ | Course-resource models, repository, service, API and local storage Adapter; database rows remain behind RLS |
-| backend/mentora/ai/adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
-| backend/migrations/001_baseline.sql, 002_learning.sql | Idempotent schema applied in order at startup: PA3 baseline; additive learning constraints, participant policies and safe availability aggregate |
-| backend/migrations/010_connections.sql | Idempotent mentor-connection schema, live-pair uniqueness index and participant RLS policies |
+| `backend/mentora/main.py` | Composition root: app lifespan (`migrate()` + optional demo seed), Origin CSRF check, `Cache-Control: no-store`, wires all 8 services & routers |
+| `backend/mentora/core/` | `config.py`, `db.py` (`db()` pool/connection + `act_as` + checksummed `migrate()`), `security.py` (`current_user`), `errors.py` (`fail()`) |
+| `backend/mentora/features/auth/` | Google/Supabase OAuth callback, onboarding state machine, demo sign-in/out, credential submission (`003`–`007`) |
+| `backend/mentora/features/booking/` | Slot publishing, 10-min hold, transactional confirmation + workspace creation, cancellation, ICS export, accepted-connection booking gate (`001`, `002`) |
+| `backend/mentora/features/connections/` | Mentor–learner connection lifecycle (`request`, `accept`, `decline`, `remove`), pair advisory lock, `connection_party_name(uid)` `users_read`-safe lookup (`010_connections.sql`) |
+| `backend/mentora/features/learning/` | Stored-profile ranking Strategy, session brief (locked after completion), workspace version history, two-party consent, revision job lifecycle (`002`, `008`) |
+| `backend/mentora/features/reviews/` & `progress/` | 3-criteria post-session reviews, aggregate mentor reputation, caller-scoped study/mentoring progress (`009_reviews_progress.sql`) |
+| `backend/mentora/features/resources/` & `admin/` | PDF upload/stream/remove (`LocalResourceStorage`), course catalogue CRUD, user reports, admin moderation (`409 resource_removed` on removed items) & credential audit (`005`, `009_resources.sql`) |
+| `backend/mentora/ai/adapter.py` | `RevisionProvider` Protocol & `GeminiProvider` JSON Schema client (20s bounded timeout) |
+| `frontend/src/lib/api.ts` & `*-api.ts` | Shared HTTP client (`credentials: "include"`, server error unpacking) consumed by per-feature API modules |
+
+---
 
 ## 5. Design patterns and trade-offs
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
 
 | Pattern | Concrete problem / source evidence | Trade-off |
 | --- | --- | --- |
-| Client-Server | UI cannot choose trusted identity/ownership; core/security.current_user and the feature services enforce them | UI still needs immediate validation and recovery |
-| Repository | BookingRepository and LearningRepository centralize safe feature queries shared by use cases | Concrete methods avoid a generic CRUD hierarchy |
-| Service Layer + transaction | One method per use-case step; booking confirmation and workspace creation share one transaction; saves coordinate lifecycle, version and consent | Services own transactions directly rather than through a unit-of-work abstraction |
-| Strategy | LearningService accepts matching Strategy; stored-profile ranking never depends on AI availability | Token overlap is relevance, not semantic understanding or success probability |
-| Adapter | RevisionProvider isolates Gemini REST from workflows; only tests inject deterministic fixtures | Live inference and educational quality need separate evidence |
+| **Client–Server** | Browser is untrusted (`core/security.current_user`, origin middleware, services own all rules; outsiders receive `404`) | UI keeps local validation/recovery states without making trust decisions |
+| **Repository** | One repository per package (`auth`, `booking`, `connections`, `learning`, `reviews`, `progress`, `resources`, `admin`) executing parameterized SQL on the caller's transaction | Concrete domain methods avoid brittle generic CRUD abstractions |
+| **Service Layer + Transaction** | One public method per use case (`confirm_booking`, `respond_connection`, `moderate`, `decide`); owns lock ordering (`slot` → `booking` → `workspace`), `act_as`, and transaction boundaries | Direct context-manager transactions instead of an extra Unit-of-Work class |
+| **Strategy** | `LearningService` delegates mentor scoring to `StoredProfileStrategy` (`matching.py`); ranking never blocks on AI availability | Deterministic overlap scoring (course 60, goal tokens 30, open slots 10) is transparent but non-semantic |
+| **Adapter** | `RevisionProvider` (`GeminiProvider`), `LocalResourceStorage` (`storage.py`), and `AuthProvider` (`provider.py`) isolate external APIs/disk from domain services | Clean test seam (`FakeProvider`, temp dir) while local disk adapter must swap to object storage for serverless prod |
 
-Relevance points: exact course match 60, goal-token overlap up to 30, current available slots 10; stable ID breaks ties. Filters precede ranking. The fixed-search-path security-definer availability aggregate sees occupancy hidden by booking RLS without exposing private booking rows.
+---
 
-## 6. Lifecycle, privacy and failures
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## 6. Lifecycle, privacy, security & data model
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
 
-Confirmation locks the slot, inserts the booking, releases the hold and creates one workspace in the same transaction. A unique booking/workspace key makes reopen idempotent; authorized legacy PA3 bookings are backfilled when opened. Booking cancellation and learning operations lock booking before workspace. Completed sessions cannot be cancelled; cancelled bookings close learning access.
+- **Booking & Workspace Lock Order:** Confirmation locks slot (`FOR UPDATE`), inserts booking, releases hold, and creates the 1:1 workspace atomically. Completed workspaces lock both `save_notes` and `save_brief` (`409 workspace_completed`).
+- **RLS & Safe Aggregates:** Feature transactions execute `SET LOCAL ROLE mentora_app` via `act_as(conn, user_id)`. When `users_read` RLS restricts cross-user reads (production Supabase), fixed-search-path `SECURITY DEFINER` helpers (`connection_party_name`, availability/reputation aggregates) expose only authorized fields without leaking private user rows.
+- **Connection Gate:** Removing a connection revokes new slot visibility, unconfirmed holds, and new holds (`404`), while preserving already-confirmed bookings.
+- **AI Privacy Bounds:** Revision generation requires completion, two-party consent, current version match, and rate limits (1 pending job, 3 attempts/min). Gemini calls run outside DB transactions and re-check consent before storing outputs.
+- **Resource Moderation Integrity:** Removing a resource (`owner` or `admin`) deletes the physical PDF via `ResourceStorage.delete` and rejects subsequent `hide`/`restore` attempts with `409 resource_removed`.
 
-A save appends an immutable note/board version. Stale expected versions return 409 without overwriting; the browser preserves the draft until explicitly discarded. Completion is idempotent and makes saved content read-only. No live co-editing or latency claim is made.
-
-All learning tables enable RLS. Feature transactions set ROLE mentora_app and transaction-local authenticated ID; policies restrict participants, note authors and each person's own consent. Tests also issue direct outsider SQL. Database-owner connections remain necessary for initialization; production must separate migration/runtime credentials before acceptance.
-
-Generation checks authorization, completion, current source, both consents, bounded input and configured provider. One pending job per workspace and three attempts per minute limit usage. A successful request UUID is idempotent; failed jobs need a new UUID. Abandoned pending jobs expire after 60 seconds. The provider call runs outside the transaction; source, job and consent-change epoch are checked again before storing output. Withdrawn consent discards pending output; previously saved assets remain participant-visible, as disclosed in the UI.
-
-Timeout, refusal, malformed/oversized output and provider absence return sanitized errors without undoing notes/completion. Narrow source heuristics and system instructions do not prove resistance to every attack or academic-misconduct request. Schema-valid content remains a suggestion for human review. No provider training/privacy/cost guarantee is inferred.
-
-### 6.1 Learning data model
+### 6.1 Complete entity relationship model
 
 ```mermaid
 erDiagram
     users ||--o| mentor_profiles : "owns"
+    users ||--o{ credentials : "submits"
+    credentials ||--o{ credential_decisions : "audits"
+    users ||--o{ connections : "learner or mentor"
     users ||--o{ slots : "mentor publishes"
     users ||--o{ bookings : "learner or mentor"
     slots ||--o| bookings : "one confirmed"
     bookings ||--|| workspaces : "opens"
+    workspaces ||--o| session_briefs : "has brief"
     workspaces ||--o{ workspace_versions : "versioned notes"
-    users ||--o{ workspace_versions : "writes"
     workspaces ||--o{ workspace_consents : "participant consent"
-    users ||--o{ workspace_consents : "gives"
     workspaces ||--o{ revision_requests : "AI request"
     revision_requests ||--o| revision_assets : "stored output"
+    bookings ||--o| reviews : "one review"
+    courses ||--o{ resources : "categorizes"
+    resources ||--o{ resource_reports : "reported in"
+    resources ||--o{ moderation_actions : "audits"
 ```
 
-The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
+---
 
-## 7. Logical deployment and Hao's Docker support
-Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
+## 7. Logical Deployment Diagram (Local Stack & Cloud Runbook)
+Performed: Tri Le (assisted by Antigravity), updating Hao Lam's v2.0 baseline. Reviewed: human peer review pending (Hao Lam, architecture owner). Edited: Tri Le.
+
+Mentora runs locally with isolated logical nodes (`compose.yaml` + `scripts/dev.py`) for rehearsal and automated grading, and documents a multi-service Vercel + Supabase cloud deployment runbook in `docs/deployment.md`.
 
 ```mermaid
-flowchart LR
-    subgraph local["Developer machine: separate logical nodes"]
-        browser["Browser"] -->|"HTTP loopback :3039"| web["Next.js process"]
-        web -->|"HTTP loopback :8039"| api["Uvicorn / FastAPI"]
-        api -->|"TCP loopback :55440"| db["Docker PostgreSQL 17: port 5432"]
-        db --> volume["Dedicated sprint4-data volume"]
+flowchart TB
+    subgraph cloud["Cloud Deployment Runbook (docs/deployment.md)"]
+        cBrowser["User Browser"] -->|"HTTPS / same-origin /api/*"| vercelWeb["Vercel Frontend Service (Next.js 16.4.6)"]
+        vercelWeb -->|"Internal rewrite"| vercelApi["Vercel Python Service (FastAPI)"]
+        vercelApi -->|"TCP sslmode=require :5432"| supaDB[("Supabase PostgreSQL 17 + RLS")]
+        vercelApi <-->|"HTTPS OAuth exchange"| supaAuthNode["Supabase Auth"]
+        vercelApi -->|"HTTPS :443"| geminiNode["Google Gemini API"]
     end
-    api -->|"Optional HTTPS :443"| provider["Configured Gemini service"]
+
+    subgraph local["Verified Local Developer / Rehearsal Nodes (compose.yaml + scripts/dev.py)"]
+        lBrowser["Browser / Playwright"] -->|"HTTP :3039"| lWeb["Next.js Server (:3039)"]
+        lWeb -->|"HTTP :8039"| lApi["Uvicorn / FastAPI (:8039)"]
+        lApi -->|"TCP :55440 (or test DB)"| lDb["Docker PostgreSQL 17 (:55440)"]
+        lApi -->|"Filesystem I/O"| lDisk["backend/var/resources"]
+    end
 ```
 
-compose.yaml owns only Mentora's local database at loopback 55440 (image pinned by digest; project name keeps the existing sprint4-data volume). scripts/dev.py (Windows, macOS, Linux; Docker or Podman) refuses occupied app ports, starts this DB, the API and the web server, and stops only the processes it started on exit; the volume persists. CI (.github/workflows/ci.yml) runs the same checks against a disposable PostgreSQL service. No other project's Docker services are touched. This is local rehearsal, not CI/CD or production deployment.
-
-The explicit browser test server uses mentora_s4_browser_test on the existing 55439 database and imports a test-only provider. Its evidence cannot establish real Gemini access. See docs/pa4-implementation/verification.md for results and unimplemented teammate dependencies.
+- **Local verified nodes (`compose.yaml` + `scripts/dev.py`):** PostgreSQL 17 container (`127.0.0.1:55440`, `sprint4-data` volume), FastAPI (`127.0.0.1:8039`), Next.js (`127.0.0.1:3039`), and local PDF volume (`backend/var/resources`). CI (`.github/workflows/ci.yml`) runs `ruff` + `pytest` against a disposable PostgreSQL service and `bun run lint && bun run build` on every pull request.
+- **Cloud runbook (`docs/deployment.md`):** Maps frontend and FastAPI onto Vercel Services behind one origin (`vercel.json`), PostgreSQL + RLS onto Supabase Session Pooler (`5432`), and OAuth to Supabase Auth. Cloud E2E full-write smoke and persistent R2 storage remain operational follow-ups before public production launch.

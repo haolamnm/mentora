@@ -124,6 +124,7 @@ def escape_code(lines):
 def format_inline(source):
     """Convert the small Markdown subset used by the documents to ReportLab XML."""
     replacements = []
+    code_tokens = []
 
     def save_link(match):
         label = html.escape(match.group(1))
@@ -131,15 +132,22 @@ def format_inline(source):
         replacements.append(f'<link href="{target}" color="#0369a1">{label}</link>')
         return f"LINKTOKEN{len(replacements) - 1}END"
 
+    def save_code(match):
+        body = html.escape(match.group(1))
+        code_tokens.append(f'<font face="Courier" color="#0369a1">{body}</font>')
+        return f"CODETOKEN{len(code_tokens) - 1}END"
+
+    source = re.sub(r'`([^`]+)`', save_code, source)
     source = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', save_link, source)
     source = re.sub(r'<br\s*/?>', 'BREAKTOKENEND', source, flags=re.IGNORECASE)
     result = html.escape(source)
     result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
     result = re.sub(r'\*(.*?)\*', r'<i>\1</i>', result)
-    result = re.sub(r'`(.*?)`', r'<font face="Courier" color="#0369a1">\1</font>', result)
     result = result.replace('BREAKTOKENEND', '<br/>')
     for index, link in enumerate(replacements):
         result = result.replace(f'LINKTOKEN{index}END', link)
+    for index, code in enumerate(code_tokens):
+        result = result.replace(f'CODETOKEN{index}END', code)
     return result
 
 def convert_file(src, dst):
@@ -156,6 +164,7 @@ def convert_file(src, dst):
     title_s = ParagraphStyle('T', parent=styles['Normal'], fontName=bold_font, fontSize=20, leading=24, textColor=colors.HexColor('#0f172a'), spaceAfter=8)
     h1_s = ParagraphStyle('H1', parent=styles['Heading1'], fontName=bold_font, fontSize=14, leading=18, textColor=colors.HexColor('#1e3a8a'), spaceBefore=12, spaceAfter=4, keepWithNext=True)
     h2_s = ParagraphStyle('H2', parent=styles['Heading2'], fontName=bold_font, fontSize=11, leading=15, textColor=colors.HexColor('#0369a1'), spaceBefore=8, spaceAfter=3, keepWithNext=True)
+    h3_s = ParagraphStyle('H3', parent=styles['Heading3'], fontName=bold_font, fontSize=10, leading=14, textColor=colors.HexColor('#1e293b'), spaceBefore=6, spaceAfter=2, keepWithNext=True)
     body_s = ParagraphStyle('B', parent=styles['Normal'], fontName=regular_font, fontSize=9, leading=13, textColor=colors.HexColor('#1e293b'), spaceAfter=5)
     meta_s = ParagraphStyle('M', parent=styles['Normal'], fontName=italic_font, fontSize=8, leading=11, textColor=colors.HexColor('#64748b'), spaceAfter=4, keepWithNext=True)
     code_s = ParagraphStyle('C', parent=styles['Normal'], fontName='Courier', fontSize=7.5, leading=10, textColor=colors.HexColor('#0f172a'), backColor=colors.HexColor('#f8fafc'), borderPadding=4, spaceAfter=6)
@@ -254,14 +263,15 @@ def convert_file(src, dst):
             continue
 
         if s.startswith('# '):
-            story.append(Paragraph(s[2:].strip(), title_s))
+            story.append(Paragraph(format_inline(s[2:].strip()), title_s))
         elif s.startswith('## '):
-            story.append(Paragraph(s[3:].strip(), h1_s))
+            story.append(Paragraph(format_inline(s[3:].strip()), h1_s))
         elif s.startswith('### '):
-            story.append(Paragraph(s[4:].strip(), h2_s))
-        elif s.startswith(('Author:', '*Author:', '*Authors:', '*Performed:', '*Date:', '**Course:')):
-            txt = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
-            story.append(Paragraph(txt, meta_s))
+            story.append(Paragraph(format_inline(s[4:].strip()), h2_s))
+        elif s.startswith('#### '):
+            story.append(Paragraph(format_inline(s[5:].strip()), h3_s))
+        elif s.startswith(('Author:', '*Author:', '*Authors:', 'Performed:', '*Performed:', '*Date:', '**Course:')):
+            story.append(Paragraph(format_inline(s), meta_s))
         else:
             prefix = ""
             content = s
