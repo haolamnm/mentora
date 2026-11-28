@@ -35,6 +35,8 @@ uv run --project backend python scripts/dev.py              # API on :8039, web 
 
 Open `http://127.0.0.1:3039`. The hosted version is at `https://mentora-vn.vercel.app` ([deployment](docs/deployment.md)).
 
+PA4 demo video (narrated, 2:40): [https://youtu.be/OVj0TGiwtII](https://youtu.be/OVj0TGiwtII). It covers FG1 sign-in, FG2 discovery and connections, and the FG4 shared study room.
+
 ## Context
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
