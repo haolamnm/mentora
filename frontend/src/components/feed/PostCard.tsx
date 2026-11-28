@@ -24,15 +24,15 @@ function slotText(starts: string, ends: string) {
 }
 
 export function AuthorLink({ author, children }: { author: Author; children: React.ReactNode }) {
-  return author.role === "mentor" && !author.id.startsWith("sample-")
+  return author.role === "mentor"
     ? <Link href={`/mentors/${author.id}`} className={styles.authorLink}>{children}</Link>
     : <span>{children}</span>;
 }
 
-type Props = { post: Post; sample: boolean; me: Author; canBook: boolean; connect?: React.ReactNode; onChange: (post: Post) => void; onDelete: (post: Post) => void };
+type Props = { post: Post; me: Author; canBook: boolean; connect?: React.ReactNode; onChange: (post: Post) => void; onDelete: (post: Post) => void };
 
 /** One post: who wrote it, what kind it is, and Helpful / Reply / Book actions. */
-export default function PostCard({ post, sample, me, canBook, connect, onChange, onDelete }: Props) {
+export default function PostCard({ post, me, canBook, connect, onChange, onDelete }: Props) {
   const [open, setOpen] = useState(false);
   const [replies, setReplies] = useState<Reply[] | null>(null);
   const [draft, setDraft] = useState("");
@@ -41,7 +41,7 @@ export default function PostCard({ post, sample, me, canBook, connect, onChange,
 
   async function toggleHelpful() {
     setError("");
-    try { onChange({ ...post, ...(await setHelpful(post, !post.helped_by_me, sample)) }); }
+    try { onChange({ ...post, ...(await setHelpful(post, !post.helped_by_me)) }); }
     catch (e) { setError((e as Error).message); }
   }
 
@@ -49,7 +49,7 @@ export default function PostCard({ post, sample, me, canBook, connect, onChange,
     const next = !open;
     setOpen(next);
     if (next && replies === null) {
-      try { setReplies(await getReplies(post, sample)); }
+      try { setReplies(await getReplies(post)); }
       catch (e) { setError((e as Error).message); }
     }
   }
@@ -60,7 +60,7 @@ export default function PostCard({ post, sample, me, canBook, connect, onChange,
     if (!body) return;
     setBusy(true); setError("");
     try {
-      const list = await addReply(post, body, me, sample, replies ?? []);
+      const list = await addReply(post, body);
       setReplies(list); setDraft("");
       onChange({ ...post, reply_count: list.length });
     } catch (e) { setError((e as Error).message); }
@@ -69,7 +69,7 @@ export default function PostCard({ post, sample, me, canBook, connect, onChange,
 
   async function remove() {
     setError("");
-    try { await deletePost(post, sample); onDelete(post); }
+    try { await deletePost(post); onDelete(post); }
     catch (e) { setError((e as Error).message); }
   }
 
@@ -95,7 +95,7 @@ export default function PostCard({ post, sample, me, canBook, connect, onChange,
               <div><small>Next open time</small><strong>{slotText(post.next_open.starts_at, post.next_open.ends_at)}</strong></div>
               {canBook
                 ? <Link className={styles.bookButton} href={`/booking?mentor=${encodeURIComponent(post.author.id)}`}>Book this mentor</Link>
-                : me.role === "learner" && !post.author.id.startsWith("sample-") && (connect ?? <Link className={styles.bookButton} href={`/mentors/${encodeURIComponent(post.author.id)}`}>Ask to connect first</Link>)}
+                : connect ?? <Link className={styles.bookButton} href={`/mentors/${encodeURIComponent(post.author.id)}`}>Ask to connect first</Link>}
             </>
           ) : <div><small>Next open time</small><strong>All booked for now</strong></div>}
         </div>

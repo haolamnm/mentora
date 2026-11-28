@@ -24,6 +24,7 @@ const LINKS: Record<Role, NavLink[]> = {
     { label: "Network", href: "/connections" },
     SESSIONS,
     { label: "Open times", href: "/booking" },
+    { label: "Profile", href: "/profile" },
     { label: "Progress", href: "/progress", also: ["/credentials"] },
     { label: "Resources", href: "/resources" },
   ],

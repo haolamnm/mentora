@@ -8,7 +8,19 @@
 import { ApiError, api } from "./api";
 import type { Revision, Whiteboard } from "./learning-api";
 
-export type { Point, Revision, Stroke, Whiteboard } from "./learning-api";
+export type {
+  BoardBackground,
+  Point,
+  Revision,
+  ShapeElement,
+  ShapeKind,
+  StickyElement,
+  StrokeElement,
+  StrokeTool,
+  TextElement,
+  Whiteboard,
+  WhiteboardElement,
+} from "./learning-api";
 
 export type Workspace = {
   id: string;
@@ -34,12 +46,15 @@ export type VersionSummary = {
   created_at: string;
   notes_length: number;
   whiteboard_strokes: number;
+  whiteboard_elements: number;
   is_current: boolean;
 };
 export type WorkspaceHistory = { items: VersionSummary[]; current_version: number; total: number };
 
 export const NOTES_LIMIT = 12000;
-export const STROKE_LIMIT = 100;
+export const ELEMENT_LIMIT = 200;
+export const POINTS_LIMIT = 20000;
+export const EMPTY_BOARD: Whiteboard = { version: 2, background: "dots", elements: [] };
 export const POLL_MS = 8000;
 
 export const roomHref = (workspaceId: string) => `/study-room?workspace=${encodeURIComponent(workspaceId)}`;

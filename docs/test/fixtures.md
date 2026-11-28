@@ -10,6 +10,7 @@ Created 2026-11-16 for S4-09. All data is synthetic. No real password, token, tr
 | F-LA | `learner-tri` | learner | Primary learner; booking owner; review author |
 | F-LB | `learner-minh` | learner | Second learner; competing booking; privacy checks |
 | F-M | `mentor-hao` | mentor | Published mentor with seeded slots |
+| F-CON | `learner-tri` + `mentor-hao` accepted connection | pair | Booking gate; API tests seed it; connection tests start empty |
 | F-OUT | `learner-minh` when not a participant; a separate `learner-outsider` if a later migration adds it | learner | Outsider read/write denial |
 | F-ADM | `admin-demo` (seeded) | administrator | Credential review and moderation |
 | F-PEND | `mentor-hao` with a pending credential claim | mentor | Mentor awaiting an administrator decision |
@@ -80,7 +81,7 @@ Every browser run uses a unique topic (`uuid4`) so repeated runs cannot pass on 
 ## 6. Isolation rules
 
 - Run pytest sequentially; no test may depend on another test's leftover booking.
-- `client` truncates `bookings, slots, sessions` and re-seeds before each API test. New tables must be added to cleanup when their migrations land.
+- `client` truncates users/bookings/slots/sessions and re-seeds before each API test; `connections` cascades from users and is explicitly reset by connection tests. Browser scripts seed accepted connections through `backend/tests/e2e/connections_seed.py` into the disposable browser database.
 - A negative case asserts both the response status and a before/after database snapshot.
 - Browser contexts use separate cookie jars. A shared cookie jar would invalidate outsider checks.
 - Evidence files must not include real secrets, provider keys or personal data.

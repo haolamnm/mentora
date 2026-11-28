@@ -59,7 +59,8 @@ def test_history_lists_saved_versions_newest_first(client):
         "learner-tri",
     ]
     assert body["items"][1]["notes_length"] == len(LEARNER_NOTES)
-    assert body["items"][0]["whiteboard_strokes"] == 2
+    assert body["items"][0]["whiteboard_strokes"] == 0
+    assert body["items"][0]["whiteboard_elements"] == 2
     # History stays cheap and does not duplicate note bodies.
     assert "notes" not in body["items"][0]
     assert "whiteboard" not in body["items"][0]

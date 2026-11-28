@@ -3,7 +3,7 @@ Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending. Ed
 
 Created 2026-11-16. Tri lane, Sprint 4. **Not in the Sprint 4 plan yet:** this file is also the ticket proposal for Hao Lam (planner). No Jira key exists; do not mark any Jira item Done from this work until Hao adds the ticket and a human peer approves the PR.
 
-**Scope of Tri's lane: UI/UX only.** The screens are built against [contracts/connections-api.md](contracts/connections-api.md). Until a teammate implements it, requests are labelled *Sample* and kept in the browser (`frontend/src/lib/connection-api.ts`). The UI hides open times of mentors who have not accepted, but **only the server can enforce it**: today `GET /api/slots` and `POST /api/bookings` still accept any learner.
+**Implemented across the stack.** The screens use [contracts/connections-api.md](contracts/connections-api.md); requests and decisions are stored in PostgreSQL via `/api/connections`. The server gates `GET /api/slots`, `POST /api/slots/{id}/hold` and `POST /api/bookings`, and RLS limits each row to its learner and mentor. There is no browser-local fallback.
 
 ## Why
 PA3 booking lets any learner book any published slot. On 2026-11-16 Tri rejected that ("tự nhiên không có gì ai lạ quắc muốn vào bấm cũng được à?"): like LinkedIn, both sides must agree first. The learner swipes right (asks to connect), the mentor accepts, and only then can the learner see the mentor's open times and book.

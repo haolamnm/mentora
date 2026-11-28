@@ -20,8 +20,15 @@ PUBLIC_FIELDS = {
     "school_level",
     "teaching_scope",
     "out_of_scope",
+    "headline",
+    "experience",
+    "languages",
+    "avatar_url",
+    "member_since",
+    "track_record",
     "available_slots",
     "credential_status",
+    "match",
 }
 
 PROFILE = {
@@ -32,6 +39,9 @@ PROFILE = {
     "published": True,
     "teaching_scope": ["AVL trees", "Recursion"],
     "out_of_scope": ["Exam answers"],
+    "headline": "Third-year computer science student",
+    "experience": "Passed CS162 and helped classmates review trees.",
+    "languages": ["Vietnamese", "English"],
 }
 
 
@@ -76,6 +86,9 @@ def test_owner_read_returns_unpublished_profile_fields(client):
     assert body["teaching_scope"] == ["Graphs"]
     assert body["out_of_scope"] == ["Exam answers"]
     assert body["courses"] == ["cs162"]  # tags are normalized once
+    assert body["headline"] == "Third-year computer science student"
+    assert body["experience"].startswith("Passed CS162")
+    assert body["languages"] == ["Vietnamese", "English"]
 
 
 def test_owner_read_returns_defaults_before_the_first_save(client):
@@ -85,6 +98,9 @@ def test_owner_read_returns_defaults_before_the_first_save(client):
     assert body["user_id"] == "mentor-new"
     assert body["published"] is False
     assert body["bio"] == ""
+    assert body["headline"] == ""
+    assert body["experience"] == ""
+    assert body["languages"] == []
     assert body["credential_status"] == "unverified"
 
 
@@ -125,6 +141,20 @@ def test_public_read_is_public_safe_and_published_only(client):
     assert "email" not in body
     assert "evidence" not in body and "decision_reason" not in body
     assert body["teaching_scope"] == ["AVL trees", "Recursion"]
+    assert body["headline"] == PROFILE["headline"]
+    assert body["languages"] == ["Vietnamese", "English"]
+    assert body["match"]["max_points"] == {
+        "course": 60,
+        "goal": 30,
+        "availability": 10,
+    }
+    assert body["track_record"] == {
+        "sessions_completed": 0,
+        "learners_helped": 0,
+        "returning_learners": 0,
+        "hours_taught": 0,
+        "bookings_last_30_days": 0,
+    }
 
     login(client, "mentor-hao")
     save(client, published=False)
@@ -228,3 +258,65 @@ def test_scope_validation_is_bounded(client):
     )
     deduped = save(client, teaching_scope=["Graphs", "Graphs ", "Trees"])
     assert deduped["teaching_scope"] == ["Graphs", "Trees"]
+
+
+def test_detail_fields_are_bounded(client):
+    login(client, "mentor-hao")
+    assert (
+        client.put(
+            "/api/mentors/me/profile", json={**PROFILE, "headline": "x" * 121}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            "/api/mentors/me/profile", json={**PROFILE, "experience": "x" * 1001}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            "/api/mentors/me/profile", json={**PROFILE, "languages": [""]}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            "/api/mentors/me/profile", json={**PROFILE, "languages": ["x" * 61]}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            "/api/mentors/me/profile",
+            json={**PROFILE, "languages": [f"Language {n}" for n in range(11)]},
+        ).status_code
+        == 422
+    )
+
+
+def test_an_older_client_omitting_details_preserves_them(client):
+    login(client, "mentor-hao")
+    save(client)
+    legacy = {
+        key: PROFILE[key]
+        for key in (
+            "bio",
+            "courses",
+            "subjects",
+            "school_level",
+            "published",
+            "teaching_scope",
+            "out_of_scope",
+        )
+    }
+    response = client.put("/api/mentors/me/profile", json=legacy)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["headline"] == PROFILE["headline"]
+    assert body["experience"] == PROFILE["experience"]
+    assert body["languages"] == PROFILE["languages"]
+    # Explicit empty values still clear a field.
+    cleared = save(client, headline="", languages=[])
+    assert cleared["headline"] == ""
+    assert cleared["languages"] == []

@@ -13,7 +13,7 @@ Learners search published mentor profiles, hold/confirm a slot, open a private w
 | FG1 / UC-01,06,10,11 | PA3 synthetic cookie sessions and server ownership checks | Real auth/onboarding, credential review and admin |
 | FG2 / UC-02,06 | Stored-profile filters, deterministic explainable ranking, minimal mentor profile API and /learn search | Teammate profile/discovery UI integration |
 | FG3 / UC-03 | PA3 hold/confirm/cancel/ICS plus atomic workspace creation | Further scheduling extensions from the use cases |
-| FG4 / UC-04 | Participant notes, code/LaTeX source text, normalized whiteboard snapshots, immutable versions, stale-save protection and completion | WYSIWYG, rich rendering, presence, live CRDT and sub-100ms target remain unverified |
+| FG4 / UC-04 | Participant notes, code/LaTeX source text, whiteboard v2 elements (pen/highlighter/shape/text/sticky), immutable versions, stale-save protection and completion | Local zoom/pan, no live CRDT, presence and sub-100ms target remain unverified |
 | FG5 / UC-02-05 | Stored-profile Strategy and consented, bounded AI Adapter | Pre-session/formatting flows and approved real-provider verification |
 | FG6 / UC-05 | Source-linked summary, three-day plan, 3-5 four-option MCQs, flashcards, persistence and retry | Live provider/model and educational quality review |
 | FG7 / UC-08 | Not implemented here | Reviews/reputation: Minh/Dat/Tri |
@@ -124,6 +124,8 @@ flowchart LR
 | backend/mentora/ai/adapter.py | RevisionProvider Protocol and Gemini implementation; versioned system instruction |
 | backend/migrations/001_baseline.sql, 002_learning.sql | Idempotent schema applied in order at startup: PA3 baseline; additive learning constraints, participant policies and safe availability aggregate |
 | backend/migrations/010_connections.sql | Idempotent mentor-connection schema, live-pair uniqueness index and participant RLS policies |
+| backend/migrations/010_mentor_profile_details.sql, 011_mentor_track_record.sql | Stored mentor card details (headline, experience, languages) and the completed-session track record |
+| backend/migrations/012_connections_reconcile.sql | Drops the duplicate connection policies an earlier branch applied to the hosted database |
 
 ## 5. Design patterns and trade-offs
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
@@ -168,7 +170,7 @@ erDiagram
     revision_requests ||--o| revision_assets : "stored output"
 ```
 
-The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and vector strokes under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
+The PA3 `users`/`slots`/`bookings` tables stay intact. `workspaces` has one row per confirmed booking; `workspace_versions` stores notes and whiteboard v2 element JSON under `(workspace_id, version)`; `workspace_consents` is per participant; `revision_requests`/`revision_assets` keep the source version, provider metadata and generated content. RLS is enabled on every learning table and the service sets `mentora_app` plus the authenticated user id per transaction. `workspace_versions_author_idx` supports author lookups and `revision_requests_workspace_created_idx` supports the recent-request rate limit (S4-17).
 
 ## 7. Logical deployment and Hao's Docker support
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.

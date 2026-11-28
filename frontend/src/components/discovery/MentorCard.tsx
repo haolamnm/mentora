@@ -19,11 +19,9 @@ function Verification({ status }: { status: string }) {
 
 /**
  * One mentor on a flashcard: who they are, what they have done on Mentora, and why
- * Mentora put them here. Self-reported text is labelled; the track record comes only
+ * Mentora put them here. Text is stored profile data; the track record comes only
  * from stored completed sessions.
  */
-const Sample = () => <span className={styles.sample} title="Sample data: the profile service does not return this yet">Sample</span>;
-
 export default function MentorCard({ mentor, query }: { mentor: MentorView; query: DiscoveryQuery }) {
   const terms = mentor.match.matched_terms;
   const fit = explainFit(mentor, query);
@@ -38,7 +36,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorView; quer
         <div className={styles.identity}>
           <h2 id={`mentor-${mentor.user_id}`}>{mentor.name}</h2>
           <Link className={styles.profileLink} href={`/mentors/${mentor.user_id}`} onPointerDown={event => event.stopPropagation()}>View full profile</Link>
-          {mentor.headline && <p className={styles.headline}>{mentor.headline} {mentor.sample.profile && <Sample />}</p>}
+          {mentor.headline && <p className={styles.headline}>{mentor.headline}</p>}
           <p className={styles.mentorMeta}>
             <Verification status={mentor.match.credential_status} />
             <span>{facts}</span>
@@ -61,7 +59,6 @@ export default function MentorCard({ mentor, query }: { mentor: MentorView; quer
       </section>
 
       <section className={styles.record} aria-label="Track record on Mentora" data-testid="track-record">
-        {mentor.sample.record && <p className={styles.sampleNote}><Sample /> Numbers below are placeholders until reputation and progress data (S4-28, S4-35) are available.</p>}
         {record.sessions_completed > 0 ? (
           <dl className={styles.stats}>
             <div><dt>Sessions completed</dt><dd>{record.sessions_completed}</dd></div>
@@ -89,7 +86,7 @@ export default function MentorCard({ mentor, query }: { mentor: MentorView; quer
         </section>
         {mentor.experience && (
           <section>
-            <h3>Experience <span className={styles.byline}>in {firstName}&rsquo;s words</span> {mentor.sample.profile && <Sample />}</h3>
+            <h3>Experience <span className={styles.byline}>in {firstName}&rsquo;s words</span></h3>
             <p><Highlight text={mentor.experience} terms={terms} /></p>
           </section>
         )}

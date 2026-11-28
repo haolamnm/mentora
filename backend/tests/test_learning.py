@@ -90,7 +90,8 @@ def test_workspace_participants_versions_and_snapshots(client):
     snapshot = saved(client, wid, "  indented code\n  remains indented")
     assert snapshot["notes"].startswith("  ")
     assert (
-        snapshot["current_version"] == 1 and len(snapshot["whiteboard"]["strokes"]) == 1
+        snapshot["current_version"] == 1
+        and len(snapshot["whiteboard"]["elements"]) == 1
     )
     for user in ("learner-tri", "mentor-hao"):
         login(client, user)
@@ -385,7 +386,7 @@ def test_mutations_reject_foreign_origin_and_invalid_board(client):
             json={
                 "expected_version": 0,
                 "notes": "x",
-                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}]}] * 101},
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}]}] * 201},
             },
         ).status_code
         == 422
@@ -396,7 +397,7 @@ def test_mutations_reject_foreign_origin_and_invalid_board(client):
             json={
                 "expected_version": 0,
                 "notes": "x",
-                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}] * 501}]},
+                "whiteboard": {"strokes": [{"points": [{"x": 0.1, "y": 0.1}] * 2001}]},
             },
         ).status_code
         == 422
