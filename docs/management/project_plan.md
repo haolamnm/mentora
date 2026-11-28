@@ -101,15 +101,15 @@ xychart-beta
     title "Sprint 4: Jira issues not Done"
     x-axis ["11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-22", "11-24", "11-26", "11-28"]
     y-axis "Issues" 0 --> 70
-    line [60, 52, 58, 57, 57, 57, 57, 57, 57, 57]
+    line [60, 52, 58, 57, 57, 57, 57, 57, 57, 49]
 ```
 
-| Jira status on 2026-11-28 | Issues |
+| Jira status on 2026-11-28 (evening, after the ten Sprint 4 stories were closed) | Issues |
 | --- | ---: |
-| Done | 12 |
+| Done | 20 |
 | In Review | 24 |
-| In Progress | 8 |
-| To Do | 25 |
+| In Progress | 2 |
+| To Do | 23 |
 
 Jira lags the code. Several issues still marked To Do have merged pull requests, for example SCRUM-85 and #90, SCRUM-86 and #109, SCRUM-88 and #114, and SCRUM-91 and #100. Their owners move these issues once the reviewer approves. Tickets go to Done only after a human review.
 

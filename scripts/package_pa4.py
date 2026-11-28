@@ -182,8 +182,8 @@ def evidence_gaps(files: list[Path]) -> list[str]:
         url,
     ):
         gaps.append("Narrated demo watch URL missing or invalid (docs/pa4/youtube-url.txt)")
-    if not (ROOT / "docs/assets/jira-pa4.png").is_file():
-        gaps.append("Current PA4 Jira screenshot missing: docs/assets/jira-pa4.png")
+    if not (ROOT / "docs/assets/jira-sprint4-board.png").is_file():
+        gaps.append("Current PA4 Jira screenshot missing: docs/assets/jira-sprint4-board.png")
 
     for name in PDF_DOCS:
         if (ROOT / f"{name}.md").is_file() and not (ROOT / f"{name}.pdf").is_file():

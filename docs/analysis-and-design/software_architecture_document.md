@@ -22,7 +22,7 @@ Mentora connects learners (secondary school, high school and university) with pe
 
 The `/feed` screen (spec `specs/011-social-feed/`) calls `/api/posts`, which has no backend route yet. The screen shows an "unavailable" state and never invents posts, so no feed container or component appears in the diagrams.
 
-## 2. Technology stack
+## 2. Tech stack
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Versions are the resolved versions in `frontend/bun.lock`, `backend/uv.lock`, `backend/.python-version` and `compose.yaml`.
@@ -114,7 +114,7 @@ flowchart TB
 
 The shared fields are user id, first name, role, pane, layout, tab, scroll fraction and an away flag. Without Supabase configuration (local development), a `BroadcastChannel` replaces Realtime, so presence works only between tabs of one browser. The channel `focus:<workspace id>` is a public Realtime channel; moving it to a private channel with Realtime Authorization is a recorded follow-up.
 
-## 5. C4 Level 3: API server components
+## 5. C4 Level 3: backend components (API server)
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Two diagrams keep the view readable: FG1 identity first, then FG2 discovery and connections with the booking gate. Both show the shared `core/` modules they use.
@@ -193,7 +193,7 @@ flowchart LR
 | `booking/` | Slots, ten-minute holds, confirmation, cancellation, history, `.ics` export. Learners see and hold only slots of mentors with an accepted connection. Confirmation creates the workspace in the same transaction | Uses `BookingRepository`, `ConnectionRepository`, `LearningRepository` |
 | `ai/adapter.py` (`GeminiProvider`) | Adapter behind the `RevisionProvider` Protocol: one `generateContent` call with a JSON schema, versioned system instruction `notes-revision-v1`, no automatic retry | Created by `configured_provider()` only when `MENTORA_AI_PROVIDER=gemini` |
 
-## 6. C4 Level 3: web application components
+## 6. C4 Level 3: frontend components (web application)
 Performed: Lam Chi Hao (AI-assisted), Le Nguyen Anh Tri | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Frontend, FG1 sign-in and onboarding:**
