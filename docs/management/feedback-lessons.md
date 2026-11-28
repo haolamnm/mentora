@@ -51,12 +51,27 @@ Our scores were PA1 30/30, PA2 46/60 and PA3 71/90. In every PA, part of the ded
    - "No Sprint Planning/Scrum/Review minutes" and "team absent from the Friday meeting" were penalised.
    - Every report must state date, channel, attendees, decisions and Jira screenshots.
    - The words "not provided", "pending review" and "TBD" fail the check.
+   - The course's *Weekly Reports* instructions require four meetings per sprint:
+     - a Sprint Planning at the end of the sprint, for the next sprint
+     - two weekly Scrum meetings in one document, recording who was present and absent, and for each member what they did, what they will do and any obstacles
+     - a Sprint Review/Retrospective covering what went well, what went wrong, the problems and their causes, what to change and lessons learned
+   - `scripts/package_pa4.py` refuses to build the zip until all four exist.
 10. **The plan covers all sprints and details the next one.** "Sprints without dates", "Sprint 3–5 is one line", "no build plan or deliverables", "no task table with person/due/reviewer" and "Jira dates differ from the plan" were all penalised. Rule: each PA updates `project_plan.md` with a table for the next sprint (task, owner, reviewer, due date, estimate) that matches Jira.
 11. **Contribution must be visible.**
     - Penalised: "Quoc, Loc, Tien, Hieu: too few commits" and "cannot tell which user is which student".
     - **[checked]** `.mailmap` maps every commit identity to the student's name and ID, so `git shortlog -sn` reads correctly.
     - Everyone commits their own work from their own account.
-12. **AI usage is per member.** "Does not say which members used AI and which did not" was penalised. Rule: `ai_usage_appendix.md` has a row per member per PA, covering tool, purpose and what the human verified.
+12. **AI usage is per member and follows the course's *AI Usage Guidelines*.** "Does not say which members used AI and which did not" was penalised.
+    - Each use records:
+      - tool, version and platform
+      - date and hour
+      - prompt
+      - purpose
+      - what the AI produced
+      - what the student did and how they validated it
+      - screenshots or chat history
+    - A member who used none writes the exact no-AI declaration. A report with neither is not graded.
+    - The guidelines prohibit using AI to write an entire report, even if it is edited afterwards, and falsifying the notes. So each document needs a named human who wrote or substantially rewrote it and can explain it orally.
 13. **Spec Kit artifacts are submitted, complete and spec-first.**
     - Penalised: "did not submit constitution.md and the Spec Kit files", "no Spec Kit artifacts", and "a feature does not really match Spec Kit" (our PA3 booking spec was written after the code).
     - **[checked]** Every `specs/NNN-*` folder has a unique number plus `spec.md`, `plan.md` and `tasks.md`, and `constitution.md` exists.
