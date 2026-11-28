@@ -6,15 +6,13 @@ import { CONNECTIONS_EVENT, listConnections, type Connection } from "./connectio
 /** The signed-in person's connections from /api/connections, refreshed on local mutations. */
 export function useConnections(meId: string | null | undefined) {
   const [items, setItems] = useState<Connection[]>([]);
-  const [sample, setSample] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
   const reload = useCallback(async () => {
     if (!meId) return;
     try {
-      const result = await listConnections();
-      setItems(result.items); setSample(result.sample); setError("");
+      setItems(await listConnections()); setError("");
     } catch (e) { setError((e as Error).message); }
     finally { setLoaded(true); }
   }, [meId]);
@@ -27,5 +25,5 @@ export function useConnections(meId: string | null | undefined) {
     return () => { clearTimeout(first); window.removeEventListener(CONNECTIONS_EVENT, onChange); };
   }, [reload]);
 
-  return { items, setItems, sample, loaded, error, reload };
+  return { items, setItems, loaded, error, reload };
 }

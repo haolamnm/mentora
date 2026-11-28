@@ -44,10 +44,11 @@ HTTP request
 | `mentora/core/db.py` | `db()`, `act_as()`, `participant_db()`, `migrate()` |
 | `mentora/core/security.py` | `current_user` dependency, `require_role`, session token hashing |
 | `mentora/features/auth/` | Demo sign-in (explicit opt-in). Real auth (SCRUM-57) replaces these routes; keep `current_user` as the single identity dependency |
-| `mentora/features/booking/` | FG3 / UC-03 availability, holds, confirmation, cancellation, ICS |
-| `mentora/features/learning/` | FG2/4/5: discovery + matching, workspace notes/whiteboard versions, consent, AI revision assets |
+| `mentora/features/booking/` | FG3 / UC-03 availability, holds, confirmation, cancellation, ICS; enforces accepted connections |
+| `mentora/features/connections/` | FG2: learner requests, mentor accept/decline, remove; the booking gate's source of truth |
+| `mentora/features/learning/` | FG2/4/5: discovery + stored profile details, workspace notes/whiteboard versions, consent, AI revision assets |
 | `mentora/ai/adapter.py` | `RevisionProvider` Protocol, `GeminiProvider`, `configured_provider()` (needs `MENTORA_AI_PROVIDER=gemini`) |
-| `migrations/` | `001_baseline.sql` (PA3), `002_learning.sql`. Add `003_…` next |
+| `migrations/` | `001_baseline.sql` (PA3), then additive `NNN_*.sql`; FG2 additions are `010`–`012` |
 
 ## Adding a functional group
 

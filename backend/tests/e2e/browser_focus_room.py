@@ -149,7 +149,9 @@ def main():
                 0, timeout=600
             )
         )
-        expect(tri.get_by_role("img", name="Whiteboard drawing area")).to_be_visible()
+        expect(
+            tri.get_by_role("application", name="Whiteboard drawing area")
+        ).to_be_visible()
         hao.get_by_role("button", name="Show both").click()
         hao.get_by_role("tab", name="Preview").click()
         relay.until(

@@ -20,7 +20,15 @@ Sessions stay HTTP-only, `SameSite=Strict`, stored as SHA256 hashes with a confi
 ## Discovery / profile
 Performed: Codex assisting Hao Lam. Reviewed: human peer review pending. Edited: Codex.
 
-GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, available slots and explicit score signals. Points are not probabilities or verified qualifications. AI failure cannot break this query.
+GET /api/mentors accepts course, subject, level, goal, limit (1-50) and offset (0-10000). Returns items/total/limit/offset/strategy. Course/subject normalize case, level is case-insensitive. Each item includes stored profile, headline, experience, languages, `member_since`, the stored completed-session `track_record`, available slots and explicit score signals with `max_points`. Empty strings/arrays and zero counters are real "not added yet" values; the server never fabricates sample data. Points are not probabilities or verified qualifications. AI failure cannot break this query.
+
+`GET /api/mentors/{mentor_id}` returns the same stored card details plus a neutral match envelope and a real credential status. `PUT /api/mentors/me/profile` accepts the optional detail fields; omitting them preserves stored values, while an explicit empty value clears them. A mentor-only `/profile` screen edits and publishes these values.
+
+## Mentor connections (FG2 gate)
+
+`GET /api/connections` returns only the caller's sent (learner) or received (mentor) requests, newest first. `POST /api/connections` (learner only) accepts `{mentor_id,message,course}`: `201` for a new request, `200` with the same id while a pending/accepted request exists, `404` for an unknown or unpublished mentor. `POST /api/connections/{id}/accept|decline` is the named mentor only; a second decision returns `409 not_pending`, outsiders get `404`. `DELETE /api/connections/{id}` removes a request/connection (`204`). PostgreSQL RLS limits every row to its two participants.
+
+The booking gate is server-owned: a learner without an accepted connection does not see that mentor in `GET /api/slots` (except a slot they already hold), and both `POST /api/slots/{id}/hold` and `POST /api/bookings` return `404`. Removing a connection blocks new holds but does not cancel confirmed bookings.
 
 PUT /api/mentors/me/profile accepts bio, courses, subjects, school_level, teaching_scope, out_of_scope and published; only the current mentor can write. Courses/subjects are normalized codes; scope lists are bounded prose (1–200 characters, at most 20 unique items). `GET /api/mentors/me/profile` is the owner read: unpublished values included, defaults returned for a mentor who has never saved. `GET /api/mentors/{mentor_id}` is the public-safe read: published and mentor-role only (otherwise 404) and limited to user_id, name, bio, courses, subjects, school_level, teaching_scope, out_of_scope, available_slots and credential_status. `published`, email and every credential evidence/decision field stay private; the response model, not a hand-written filter, enforces that.
 
@@ -45,12 +53,12 @@ POST /api/bookings keeps PA3 input and id/status output, adding workspace_id. Wo
 PUT /api/workspaces/{id}/notes input:
 
 ```json
-{"expected_version":0,"notes":"Saved notes","whiteboard":{"strokes":[{"points":[{"x":0.2,"y":0.3},{"x":0.7,"y":0.6}]}]}}
+{"expected_version":0,"notes":"Saved notes","whiteboard":{"version":2,"background":"dots","elements":[{"id":"pen-1","kind":"stroke","tool":"pen","color":"#2346D5","width":3,"points":[{"x":0.2,"y":0.3},{"x":0.7,"y":0.6}]}]}}
 ```
 
-Notes preserve whitespace, maximum 12,000 characters. Board coordinates are finite 0-1; maximum 100 strokes / 500 points each. Success returns the full current snapshot. A stale version returns 409 and never overwrites another save: keep the draft and ask before discarding it. Snapshot synchronization is not live CRDT state.
+Notes preserve whitespace, maximum 12,000 characters. Whiteboard v2 supports stroke (pen/highlighter), shape (line/arrow/rect/ellipse), text and sticky-note elements; legacy `{strokes:[...]}` payloads are converted to pen strokes. Limits: 200 elements, 2,000 points per stroke, 20,000 board points, bounded text and `#RRGGBB` colours. Every coordinate is finite in [0, 1]. Zoom, pan and selection are per-user view state and are not part of this payload. Success returns the full current snapshot. A stale version returns 409 and never overwrites another save: keep the draft and ask before discarding it. Snapshot synchronization is not live CRDT state.
 
-`GET /api/workspaces/{id}/versions` lists saved snapshots newest first: `{items,total,current_version}`, each item carrying `version`, `author_id`, `created_at`, `notes_length`, `whiteboard_strokes` and `is_current`. Note bodies and board content are deliberately not repeated — the history is a timeline, and the snapshot remains the place to read content.
+`GET /api/workspaces/{id}/versions` lists saved snapshots newest first: `{items,total,current_version}`, each item carrying `version`, `author_id`, `created_at`, `notes_length`, `whiteboard_strokes`, `whiteboard_elements` and `is_current`. Note bodies and board content are deliberately not repeated — the history is a timeline, and the snapshot remains the place to read content.
 
 `GET /api/workspaces/{id}/sync?since_version=N` is the polling contract for collaborators: `{since_version,current_version,changed,completed_at}`. `changed` is a plain version comparison, so a waiting participant can poll cheaply and refetch the snapshot only when it is true. Completion does not create a version, so `completed_at` must be read from the same reply: a session can be completed with `changed: false`. Both endpoints answer only the two participants (outsider or unknown workspace → 404, cancelled booking → 409) and never send notes, board or consent data on the polling path.
 

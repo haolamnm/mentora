@@ -25,8 +25,8 @@ Fixture IDs are defined in `docs/test/fixtures.md`.
 | FG | Scope | Use cases | Implementation truth (FG9 rows updated 2026-11-18) |
 | --- | --- | --- | --- |
 | FG1 | Authentication and role access | UC-01, UC-06, UC-10, UC-11 | `PARTIAL`: server-owned onboarding, role checks, seeded admin role and credential review with audit; real Google OAuth consent still pending |
-| FG2 | Mentor discovery and matching | UC-02, UC-06 | `CONNECTED`: stored-profile search/ranking API and `/learn`; profile editing UI remains prototype |
-| FG3 | Booking and availability | UC-03 | `WORKING`: PA3 hold/confirm/cancel/ICS baseline |
+| FG2 | Mentor discovery and matching | UC-02, UC-06 | `CONNECTED`: stored-profile search/ranking, real card details and completed-session track record, mentor `/profile` editor, and server-owned connections. Rating/verified filters remain out of scope. |
+| FG3 | Booking and availability | UC-03 | `WORKING`: PA3 hold/confirm/cancel/ICS baseline, now with server-enforced accepted-connection gate |
 | FG4 | Private study workspace | UC-04, UC-05 | `CONNECTED`: participant-only versioned notes, whiteboard snapshots and completion; live co-editing not delivered |
 | FG5 | AI learning assistance | UC-02–UC-05 | `CONNECTED`: consented, bounded adapter and deterministic test provider; live inference unverified |
 | FG6 | Revision assets | UC-05 | `CONNECTED`: source-linked generation, retry and persistence with deterministic provider |
@@ -68,6 +68,8 @@ Owner: feature Hao/Minh (S4-06/S4-11); acceptance Van. Jira: SCRUM-61 / SCRUM-71
 | ACC-03-A3 Two independent database connections race the same slot | Alt | Exactly one hold/confirmation succeeds | `backend/tests/test_auth_booking_regression.py` (planned S4-10) | F-LA, F-LB, F-DB | `docs/test/evidence/S4-10/ACC-03-A3/` | `WORKING` |
 | ACC-03-A4 Second learner cannot take a held or booked slot | Alt | Slot state is not available; hold/confirm returns 409 | `backend/tests/e2e/browser_discovery_booking.py` (planned S4-19) | F-LA, F-LB | `docs/test/evidence/S4-19/ACC-03-A4/` | `WORKING` |
 | ACC-03-A5 Outsider cannot read or cancel another user's booking | Alt | 404 for outsider; stored booking unchanged | `backend/tests/test_booking.py::test_ownership_and_cancellation` | F-OUT | `docs/test/evidence/S4-10/ACC-03-A5/` | `WORKING` |
+| ACC-03-A6 Learner without an accepted connection cannot see, hold or book a mentor's slot | Alt | Slots omitted; hold/confirm 404; accepted connection unlocks both; removal blocks new holds | `backend/tests/test_connections.py::test_gate_hides_slots_and_blocks_hold_and_confirm` | F-LA, F-M | `docs/test/evidence/S4-19/ACC-03-A6/` | `CONNECTED` |
+| ACC-03-A7 Requests and decisions persist beyond the browser | Main | Both sides read the same stored rows after reload and from another browser | `backend/tests/test_connections.py::test_list_and_row_level_security_isolate_connections`; `browser_connections.py` | F-LA, F-M | `docs/test/evidence/S4-19/ACC-03-A7/` | `CONNECTED` |
 
 Owner: feature Tri/Hao (S4-13/S4-14); acceptance Van. Jira: SCRUM-61 / SCRUM-62 / SCRUM-71.
 
@@ -75,10 +77,11 @@ Owner: feature Tri/Hao (S4-13/S4-14); acceptance Van. Jira: SCRUM-61 / SCRUM-62 
 
 | Scenario | Type | Expected result | Test seam | Fixtures | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| ACC-04-M1 Participants save notes/whiteboard and reload the saved version | Main | Version increments; notes and strokes persist | `backend/tests/test_learning.py::test_workspace_participants_versions_and_snapshots`; `browser_learning.py` | F-LA, F-M | `docs/test/evidence/S4-20/ACC-04-M1/` | `CONNECTED` |
+| ACC-04-M1 Participants save notes/whiteboard and reload the saved version | Main | Version increments; notes and stroke/shape/text/sticky elements persist; legacy strokes migrate | `backend/tests/test_learning.py::test_workspace_participants_versions_and_snapshots`; `test_whiteboard.py`; `browser_learning.py` | F-LA, F-M | `docs/test/evidence/S4-20/ACC-04-M1/` | `CONNECTED` |
 | ACC-04-A1 Stale save returns 409 and preserves the latest version | Alt | Latest snapshot unchanged; client draft retained | `backend/tests/test_learning.py::test_concurrent_saves_have_one_winner` | F-LA, F-M | `docs/test/evidence/S4-20/ACC-04-A1/` | `CONNECTED` |
 | ACC-04-A2 Outsider cannot read or write the workspace | Alt | 404 for read, save, consent, complete and revision | `backend/tests/test_learning.py::test_workspace_participants_versions_and_snapshots` | F-OUT | `docs/test/evidence/S4-20/ACC-04-A2/` | `CONNECTED` |
 | ACC-04-A3 Cancellation revokes workspace access | Alt | 409 on read/reopen; stored notes remain | `backend/tests/test_learning.py::test_cancel_revokes_workspace_and_prevents_reopen` | F-LA, F-M | `docs/test/evidence/S4-20/ACC-04-A3/` | `CONNECTED` |
+| ACC-04-A4 Whiteboard tools and personal viewport | Main | Pen/highlighter/shape/text/sticky persist as v2; select/eraser/undo/redo work; each participant keeps an independent zoom, stored only in that tab | `backend/tests/test_whiteboard.py`; `browser_learning.py`; manual Playwright tool/selection/zoom check | F-LA, F-M | `docs/test/evidence/S4-20/ACC-04-A4/` | `CONNECTED` |
 
 Owner: feature Minh (S4-15/S4-25); acceptance Van. Jira: SCRUM-61 / SCRUM-72.
 
@@ -97,9 +100,9 @@ Owner: feature Hao (S4-21/S4-22); acceptance Van. Jira: SCRUM-61 / SCRUM-81.
 
 | Scenario | Type | Expected result | Test seam | Fixtures | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| ACC-06-M1 Mentor saves a published profile; learners can discover it | Main | Profile row updated; discovery includes it | `backend/tests/test_learning.py::test_profile_ownership_discovery_filters_and_relevance` | F-M, F-LA | `docs/test/evidence/S4-19/ACC-06-M1/` | `PARTIAL` |
+| ACC-06-M1 Mentor saves a published profile; learners can discover it | Main | Profile row updated; discovery includes stored headline, experience, languages and track record | `backend/tests/test_profiles.py`; `test_learning.py::test_profile_ownership_discovery_filters_and_relevance`; `/profile` UI | F-M, F-LA | `docs/test/evidence/S4-19/ACC-06-M1/` | `CONNECTED` |
 | ACC-06-A1 Learner cannot publish a mentor profile | Alt | 403 | `backend/tests/test_learning.py::test_profile_ownership_discovery_filters_and_relevance` | F-LA | `docs/test/evidence/S4-20/ACC-06-A1/` | `CONNECTED` |
-| ACC-06-A2 New mentor remains unlisted until credential approval | Alt | Hidden before approval; visible after admin decision | `backend/tests/test_admin.py::test_administrator_approval_verifies_the_mentor_and_records_the_audit`; publication still requires a published profile | F-PEND, F-ADM | `docs/test/evidence/S4-39/admin-credentials.png` | `PARTIAL` |
+| ACC-06-A2 New mentor remains unlisted until credential approval | Alt | Hidden before approval; visible after admin decision | `backend/tests/test_admin.py::test_administrator_approval_verifies_the_mentor_and_records_the_audit`; publication still requires a published profile | F-PEND, F-ADM | `docs/test/evidence/S4-39/admin-credentials.png` | `CONNECTED` |
 
 Owner: feature Minh (S4-06/S4-16); acceptance Van. Jira: SCRUM-61 / SCRUM-72.
 
