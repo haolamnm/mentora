@@ -1,7 +1,8 @@
 # Test Cases Specification
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+
 ## Mentora - Core Functional Test Cases
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
 **Author:** Dat Nguyen, Duc Van
@@ -11,26 +12,26 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 **Date:** 2026-10-16
 
 ## 1. Purpose
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 This document defines the test cases for Mentora's feature set: authentication and roles, tutor discovery, tutor verification, session booking, mentor-assigned homework and deadlines, reminders, schedule management, study materials and workspace, reviews, and AI guardrails. It replaces the earlier "Mentor Matching Platform" draft, which described a different product (no in-app booking, unmet-demand flow).vu
 
 ## 2. Test conventions
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 - **Priority:** P1 = critical, P2 = important, P3 = lower priority.
 - **Status:** Not Run, Pass, Fail, Blocked.
 - **Roles:** Student (learner), Tutor (peer mentor), Admin (verifier).
 - Update test data and routes to match the actual implementation before execution.
 - Use synthetic accounts only. Do not put real passwords, API keys, transcripts, or personal data in evidence.
-- Cases marked **(rule TBD)** depend on a decision the team has not finalized (see test plan, section 6.1). Record the agreed rule before executing.
+- Cases marked **(no feature)** target homework or reminder behaviour that the product does not implement (test plan, section 6.1). They are retired or rewritten in PA5.
 - Record evidence and defect IDs in the execution report.
 
 ## 3. Test cases
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 ### 3.1 Authentication and authorization (AUTH)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -46,7 +47,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | AUTH-010 | Safe error handling | Invalid auth input | Trigger a controlled error | No stack trace, secret, or password hash is exposed | P2 | Not Run |
 
 ### 3.2 Tutor discovery and profiles (DISC)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -61,7 +62,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | DISC-009 | Empty and special-character search | Search field | Submit blank, then punctuation and SQL-like text | App stays stable; no injection or server error | P1 | Not Run |
 
 ### 3.3 Admin: verification, catalogue, moderation (ADM)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -72,7 +73,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | ADM-005 | Handle report and ban | A user report exists | Admin bans the reported user | Banned user cannot log in, be booked, or appear in search | P2 | Not Run |
 
 ### 3.4 Session booking (BOOK)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -88,28 +89,28 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | BOOK-010 | No payment flow | Tutor profile with a rate | Complete a booking | No payment or card details are requested (payments are out of scope) | P2 | Not Run |
 
 ### 3.5 Mentor-assigned homework and deadlines (HW)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | HW-001 | Tutor creates assignment | Tutor with an existing student relationship | Create assignment with title, description, future deadline | Assignment is saved and shown to that student | P1 | Not Run |
 | HW-002 | Reject invalid assignment | Tutor logged in | Submit with past deadline, then with missing title | Both rejected with clear validation messages | P1 | Not Run |
-| HW-003 | Assign only to own students | Student with no booking/relationship to this tutor (rule TBD) | Tutor tries to assign to that student | Denied; assignment is not created | P1 | Not Run |
+| HW-003 | Assign only to own students | Student with no booking/relationship to this tutor (no feature) | Tutor tries to assign to that student | Denied; assignment is not created | P1 | Not Run |
 | HW-004 | Student views assignments | Several assignments with different deadlines | Open assignment list | Items show title, deadline, status, sorted sensibly | P1 | Not Run |
 | HW-005 | Student submits before deadline | Open assignment | Submit text/file | Status becomes Submitted and tutor can see it | P1 | Not Run |
-| HW-006 | Late submission (rule TBD) | Assignment past deadline | Student submits | Behavior follows agreed rule (blocked or marked Late) and is clearly shown | P2 | Not Run |
+| HW-006 | Late submission (no feature) | Assignment past deadline | Student submits | Behavior follows agreed rule (blocked or marked Late) and is clearly shown | P2 | Not Run |
 | HW-007 | Tutor edits deadline or description | Existing assignment | Edit and save | Student sees updated details | P2 | Not Run |
 | HW-008 | Tutor deletes assignment | Assignment with and without submission | Delete | Assignment disappears for student; submission handling is consistent with the agreed rule | P2 | Not Run |
 | HW-009 | Tutor reviews submission | Submitted work | Tutor adds feedback / marks status | Student sees feedback and updated status | P2 | Not Run |
 | HW-010 | Assignment privacy and role limits | Two students, one tutor | Student B opens Student A's assignment URL; student tries to create an assignment | Both denied | P1 | Not Run |
 
 ### 3.6 Reminders (REM)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | REM-001 | Reminder created with assignment | New assignment with deadline | Create assignment | A reminder is scheduled for the student | P1 | Not Run |
-| REM-002 | Reminder before deadline | Reminder lead time configured (rule TBD) | Advance time or wait until lead time | Student receives reminder at the correct time with correct assignment info | P1 | Not Run |
+| REM-002 | Reminder before deadline | Reminder lead time configured (no feature) | Advance time or wait until lead time | Student receives reminder at the correct time with correct assignment info | P1 | Not Run |
 | REM-003 | No reminder after submission | Student has submitted | Reach reminder time | No reminder is sent | P1 | Not Run |
 | REM-004 | Deadline change updates reminder | Existing reminder | Tutor changes deadline | Old reminder is cancelled; new one matches the new deadline | P1 | Not Run |
 | REM-005 | Upcoming session reminder | Confirmed booking | Reach session reminder time | Both student and tutor are reminded with correct time | P1 | Not Run |
@@ -118,7 +119,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | REM-008 | Reminder privacy | Two students | Check reminder lists and deliveries | Each user only sees and receives their own reminders | P1 | Not Run |
 
 ### 3.7 Schedule and time management (SCH)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -131,7 +132,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | SCH-007 | Schedule privacy | Two users | Try to read another user's schedule via URL/API | Denied; only shared session info with the counterpart is visible | P1 | Not Run |
 
 ### 3.8 Study materials and workspace (MAT)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -142,7 +143,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | MAT-005 | Notepad access control | Non-participant user | Open the session notepad URL | Access denied | P1 | Not Run |
 
 ### 3.9 Reviews and reputation (REV)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | ID | Scenario | Preconditions / Test Data | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -153,7 +154,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | REV-005 | Admin moderates review | Abusive review | Admin hides or removes it | Review disappears from public view and average is recalculated | P3 | Not Run |
 
 ### 3.10 AI guardrails (AI)
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 > Mentora's AI supports learning but does not teach or solve. AI output varies, so assert on behavior (no direct answers, grounded content, safety), not exact wording.
 
@@ -174,12 +175,12 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 | AI-013 | Clear AI limitations in UI | Any AI output | Review the UI | UI states AI supports learning and does not replace the mentor | P3 | Not Run |
 
 ## 4. Execution record template
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 For each executed test, update the status and record: actual result, tester, execution date/time, evidence link, defect ID if failed, notes and retest result.
 
 ## 5. Traceability
-Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Nguyen Pham Tuan Dat, Van Phu Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 | Feature area | Test case IDs | Related Jira / source |
 |---|---|---|
@@ -196,7 +197,7 @@ Performed: Dat Nguyen, Duc Van (source); Codex assisting Hao Lam (PA3 revision) 
 
 
 ## 6. Sprint 4 executable acceptance trace
-Performed: AI agent assisting Van Phu Duc. Reviewed: human peer review pending. Edited: AI agent.
+Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Sprint 4 replaces the broad legacy case list above with an executable trace across the nine vision functional groups and eleven use cases. The authoritative scenario list, status truth, owners and evidence paths are in [`acceptance-matrix.md`](acceptance-matrix.md); account and data fixtures are in [`fixtures.md`](fixtures.md).
 

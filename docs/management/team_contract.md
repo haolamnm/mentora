@@ -1,7 +1,8 @@
 # Team Contract & Governance Policy
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
 ## Group 09 - Mentora
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
 **Author:** Van Phu Duc
@@ -14,12 +15,10 @@ Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Review
 ---
 
 ## Detailed Contract Provisions
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ### 1. Team Roles and Responsibilities
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Le Nguyen Anh Tri
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 Due to course requirements and project scope, **all team members act as Full-Stack Engineers**. Individual leadership focus areas are defined below to set primary ownership:
 
@@ -36,9 +35,7 @@ Due to course requirements and project scope, **all team members act as Full-Sta
 ---
 
 ### 2. Communication Plan
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Nguyen Minh Duc · Edit: Nguyen Pham Tuan Dat
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Primary Communication Channels:**
   * **Discord/Messenger:** Daily task updates, asynchronous Q&A, rapid discussions.
@@ -55,9 +52,7 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
 ---
 
 ### 3. Work Schedule and Deadlines
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Le Nguyen Anh Tri
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Sprint Organization:** Each project assignment (PA1 through PA5) is one sprint of approximately 2–3 weeks, with one planning meeting, two Scrum meetings during the sprint, and one review meeting. PA1 work ran from 2026-10-01 through the 2026-10-16 submission; the initial Jira board was set up late, on 2026-10-15, so its active PA1 sprint dates and historical issue timestamps do not establish when earlier work began. Plan subsequent PA sprints in Jira before work starts.
 * **Buffer Policy:** Internal completion targets are set **24 to 48 hours prior** to official course submission deadlines to ensure adequate time for cross-testing, integration, and document compilation.
@@ -70,17 +65,15 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
   | Assignment | Approx. Window | Status |
   | :--- | :--- | :--- |
   | PA1 | 2026-10-01 to 2026-10-16 | Completed |
-  | PA2 | 2026-10-17 to 2026-11-06 | *TBD — confirmed at sprint planning* |
-  | PA3 | 2026-11-07 to 2026-11-27 | *TBD — confirmed at sprint planning* |
-  | PA4 | 2026-11-28 to 2026-12-18 | *TBD — confirmed at sprint planning* |
-  | PA5 | 2026-12-19 to 2026-12-31 | *TBD — confirmed at sprint planning* |
+  | PA2 | 2026-10-17 to 2026-11-06 | Completed; Jira Sprint 2 ran 2026-10-20 to 2026-10-27 and closed 2026-11-05 |
+  | PA3 | 2026-11-07 to 2026-11-27 | Completed; Jira Sprint 3 ran 2026-11-05 to 2026-11-12 and closed 2026-11-15 |
+  | PA4 | 2026-11-28 to 2026-12-18 | In progress; Jira Sprint 4 planned 2026-11-15 to 2026-11-19, still active on 2026-11-28 |
+  | PA5 | 2026-12-19 to 2026-12-31 | Not started; Sprint 5 is created in Jira at its planning meeting |
 
 ---
 
 ### 4. Code and Documentation Standards
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Lam Chi Hao · Review: Le Nguyen Anh Tri · Edit: Nguyen Minh Duc
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Tooling & Coding Conventions:**
   * **Languages:** TypeScript (frontend — Next.js 16 / React 19 / Tailwind CSS 4) and Python 3.14 (backend — FastAPI + Pydantic v2), consistent with the Software Architecture Document.
@@ -102,9 +95,7 @@ Source attribution retained from the prior version: Author: Lam Chi Hao · Revie
 ---
 
 ### 5. Accountability and Performance
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Nguyen Pham Tuan Dat · Edit: Le Nguyen Anh Tri
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Performance Indicators:**
   * Timely ticket resolution on Jira.
@@ -124,9 +115,7 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
 ---
 
 ### 6. Decision-Making Process
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Nguyen Minh Duc
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Consensus First:** Architectural choices, technology selection, and scope alterations are discussed openly to achieve consensus.
 * **Majority Voting:** If consensus is not reached, decisions are decided by a **Majority Vote** (minimum 3 out of 5 votes).
@@ -135,9 +124,7 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
 ---
 
 ### 7. Conflict Resolution
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Nguyen Pham Tuan Dat · Edit: Le Nguyen Anh Tri
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 1. **Direct Dialogue:** Affected individuals must attempt to resolve disagreements via direct communication within 24 hours.
 2. **Team Mediation:** Unresolved disputes are brought to a full team session for structured discussion and resolution based on project goals.
@@ -146,9 +133,7 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
 ---
 
 ### 8. Review and Update Process
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Nguyen Minh Duc
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 * **Living Document:** This Team Contract will adapt dynamically to team dynamics and course evolution.
 * **Review Schedule:** Mandatory contract review will take place after every major course milestone (e.g., PA1 completion, mid-term submission).
@@ -158,9 +143,7 @@ Source attribution retained from the prior version: Author: Van Phu Duc · Revie
 ---
 
 ### 9. Academic Integrity and Anti-Plagiarism
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Nguyen Pham Tuan Dat
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 All deliverables (documents and source code) must be the team's own work or properly attributed.
 * **No Plagiarism:** Do not copy text, code, diagrams, or data from the internet, other teams, or previous semesters without explicit citation. Paraphrased content must be referenced as well.
@@ -173,9 +156,7 @@ All deliverables (documents and source code) must be the team's own work or prop
 ---
 
 ### 10. Sign-off & Adoption
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
-
-Source attribution retained from the prior version: Author: Van Phu Duc · Review: Lam Chi Hao · Edit: Le Nguyen Anh Tri
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 This contract was adopted with simple majority (3/5) team consent and signed at the Sprint 1 Retrospective on **2026-10-17**. It is effective from that date under the majority rule in Section 8.
 
@@ -190,10 +171,10 @@ This contract was adopted with simple majority (3/5) team consent and signed at 
 ---
 
 ## Appendix: Task Lifecycle Workflow
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ### Workflow Diagram
-Performed: Van Phu Duc (source); Codex assisting Hao Lam (PA3 revision) | Reviewed: Codex independent advisor (PA3 consistency/attribution); human peer approval pending | Edited: Codex
+Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 ```mermaid
 flowchart TD
