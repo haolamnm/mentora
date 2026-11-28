@@ -5,16 +5,30 @@ class BookingRepository:
     def __init__(self, conn):
         self.conn = conn
 
-    def slots_for(self, user_id):
+    def slots_for(self, role, user_id):
         return self.conn.execute(
             """SELECT s.id, s.mentor_id, u.name AS mentor_name, s.starts_at, s.ends_at,
             CASE WHEN EXISTS(SELECT 1 FROM bookings b WHERE b.slot_id=s.id AND b.status='confirmed') THEN 'booked'
             WHEN s.held_until>now() AND s.held_by=%s THEN 'held_by_you'
             WHEN s.held_until>now() THEN 'held' ELSE 'available' END AS state,
             CASE WHEN s.held_by=%s AND s.held_until>now() THEN s.held_until ELSE NULL END AS held_until
-            FROM slots s JOIN users u ON u.id=s.mentor_id WHERE s.starts_at>now() ORDER BY s.starts_at""",
-            (user_id, user_id),
+            FROM slots s JOIN users u ON u.id=s.mentor_id
+            WHERE s.starts_at>now()
+              AND (%s <> 'learner' OR s.held_by=%s
+                   OR EXISTS(SELECT 1 FROM connections c
+                     WHERE c.learner_id=%s AND c.mentor_id=s.mentor_id AND c.status='accepted'))
+            ORDER BY s.starts_at""",
+            (user_id, user_id, role, user_id, user_id),
         ).fetchall()
+
+    def has_accepted_connection(self, learner_id, mentor_id):
+        return bool(
+            self.conn.execute(
+                """SELECT 1 FROM connections
+                WHERE learner_id=%s AND mentor_id=%s AND status='accepted'""",
+                (learner_id, mentor_id),
+            ).fetchone()
+        )
 
     def add_slot(self, slot_id, mentor_id, starts_at, ends_at):
         self.conn.execute(

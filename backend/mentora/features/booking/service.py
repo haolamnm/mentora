@@ -26,7 +26,7 @@ class BookingService:
 
     def list_slots(self, user):
         with self.db() as conn:
-            return BookingRepository(conn).slots_for(user["id"])
+            return BookingRepository(conn).slots_for(user["role"], user["id"])
 
     def publish_slot(self, user, body):
         require_role(user, "mentor")
@@ -52,6 +52,8 @@ class BookingService:
             slot = repo.lock_slot(slot_id)
             if not slot or slot["starts_at"] <= slot["db_now"]:
                 raise HTTPException(404, "This slot is unavailable.")
+            if not repo.has_accepted_connection(user["id"], slot["mentor_id"]):
+                raise HTTPException(404, "This slot is unavailable.")
             if repo.is_booked(slot_id):
                 raise HTTPException(
                     409, "This slot was just booked. Choose another time."
@@ -73,6 +75,8 @@ class BookingService:
             repo = BookingRepository(conn)
             slot = repo.lock_slot(body.slot_id)
             if not slot:
+                raise HTTPException(404, "Slot not found.")
+            if not repo.has_accepted_connection(user["id"], slot["mentor_id"]):
                 raise HTTPException(404, "Slot not found.")
             if (
                 slot["starts_at"] <= slot["db_now"]

@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
+from connections_seed import accept_connections
 from playwright.sync_api import Page, expect, sync_playwright
 
 BASE = os.getenv("MENTORA_E2E_BASE", "http://127.0.0.1:3039")
@@ -193,14 +194,9 @@ def main():
         expect(page.get_by_test_id("connect-action")).to_have_attribute(
             "data-state", "pending"
         )
-        # The mentor accepts (sample store until /api/connections exists; the
-        # mentor side is covered by browser_connections.py). Booking then opens.
-        page.evaluate(
-            """() => { const k = 'mentora:sample-connections';
-            const all = JSON.parse(localStorage.getItem(k) || '[]');
-            localStorage.setItem(k, JSON.stringify(all.map(c =>
-              c.mentor.id === 'mentor-hao' ? { ...c, status: 'accepted' } : c))); }"""
-        )
+        # The mentor side is covered by browser_connections.py; seed the stored
+        # accepted row so this discovery-only script can continue to booking.
+        accept_connections(page.context, [("learner-tri", "mentor-hao")])
         page.reload()
         expect(position).to_have_text("1 of 7")
         page.get_by_role("link", name="Book a time with Hao Lam (demo)").click()

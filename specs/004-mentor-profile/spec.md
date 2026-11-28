@@ -3,6 +3,8 @@ Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer 
 
 Created 2026-11-15. Sprint 4 lane: SCRUM-58 (S4-06), FG1/FG2, UC-06. Extends the profile endpoint already on main (`PUT /api/mentors/me/profile`) instead of replacing it.
 
+Follow-up 2026-11-28: stored `headline`, `experience`, `languages`, `member_since` and completed-session `track_record` replace the UI sample layer; mentor `/profile` edits them. `011_mentor_track_record.sql` derives all counters from confirmed bookings with completed workspaces.
+
 ## Stories and acceptance
 Performed: Đức Nguyễn Minh (assisted by an AI agent). Reviewed: human peer review pending. Edited: AI agent.
 

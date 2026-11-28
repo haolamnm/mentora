@@ -3,8 +3,8 @@
 /**
  * Study feed (specs/004-social-feed). Three columns like a professional network:
  * the viewer (left), the community feed (centre) and mentors to ask (right).
- * The viewer and mentors are real API data; the feed is labelled sample data until
- * the feed API in contracts/feed-api.md exists.
+ * The viewer and mentors are real API data. The feed API is not merged yet, so a
+ * missing endpoint shows an unavailable state; no posts are invented.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,23 +26,29 @@ export default function FeedPage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [sample, setSample] = useState(false);
   const [mentors, setMentors] = useState<MentorView[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
-  const connections = useConnections(user?.id);
+  const [feedError, setFeedError] = useState("");
+  const connections = useConnections();
   const connected = acceptedMentorIds(connections.items);
 
   async function load() {
-    setStatus("loading"); setError("");
+    setStatus("loading"); setError(""); setFeedError("");
     try {
       const session = await loadSession();
       if (!session.user) { router.replace(loginHref("/feed", session.expired ? "expired" : "signin")); return; }
       if (needsOnboarding(session.user)) { router.replace("/onboarding?next=%2Ffeed"); return; }
       setUser(session.user);
-      const [feed, found] = await Promise.all([getFeed(), searchMentors(EMPTY_QUERY, 0, 4)]);
-      setPosts(feed.items); setSample(feed.sample);
+      const found = await searchMentors(EMPTY_QUERY, 0, 4);
       setMentors(found.items.map(toMentorView));
+      try {
+        const feed = await getFeed();
+        setPosts(feed.items);
+      } catch {
+        // The rest of the page (identity, network, mentors) still works.
+        setFeedError("The study feed service is not available yet.");
+      }
       setStatus("ready");
     } catch (e) {
       setError((e as Error).message); setStatus("error");
@@ -54,18 +60,17 @@ export default function FeedPage() {
   const me: Author | null = user && { id: user.id, name: user.name, role: user.role === "mentor" ? "mentor" : "learner", headline: "", avatar_url: null };
 
   const learner = user?.role === "learner";
-  const person = user ? { id: user.id, name: user.name, avatar_url: null } : null;
   const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
   const network = connections.items.filter(c => c.status === "accepted");
   const waiting = connections.items.filter(c => c.status === "pending");
-  const connectTo = (mentor: { id: string; name: string; avatar_url: string | null }, course: string, className: string, short = false) => person && (
-    <ConnectAction me={person} mentor={mentor} connection={connectionWith(connections.items, mentor.id)} sample={connections.sample}
+  const connectTo = (mentor: { id: string; name: string; avatar_url: string | null }, course: string, className: string, short = false) => (
+    <ConnectAction mentor={mentor} connection={connectionWith(connections.items, mentor.id)}
       message="" course={course} onChange={upsert} className={className} short={short} />
   );
 
   async function post(input: PostInput) {
     if (!me) return;
-    const created = await createPost(input, me, sample);
+    const created = await createPost(input);
     setPosts(previous => [created, ...previous]);
   }
 
@@ -106,20 +111,24 @@ export default function FeedPage() {
 
           <main className={styles.center} aria-label="Study feed">
             <h1 className="sr-only">Study feed</h1>
-            {sample && (
-              <p className={styles.sampleBanner} data-testid="sample-feed">
-                <strong>Sample feed.</strong> The feed service is not built yet, so these posts are examples and anything you post, mark or reply is not saved.
-              </p>
-            )}
-            <Composer me={me} onPost={post} />
-            {posts.length === 0 ? (
-              <div className={styles.empty}><h2>No posts yet</h2><p>Be the first to ask a question or share a tip.</p></div>
-            ) : posts.map(item => (
-              <PostCard key={item.id} post={item} sample={sample} me={me} canBook={user.role === "learner" && connected.has(item.author.id)}
+            {feedError ? (
+              <div role="alert" className={styles.error}>
+                <span>{feedError}</span>
+                <button onClick={() => void load()}>Try again</button>
+              </div>
+            ) : (
+              <>
+                <Composer me={me} onPost={post} />
+                {posts.length === 0 ? (
+                  <div className={styles.empty}><h2>No posts yet</h2><p>Be the first to ask a question or share a tip.</p></div>
+                ) : posts.map(item => (
+              <PostCard key={item.id} post={item} me={me} canBook={user.role === "learner" && connected.has(item.author.id)}
                 connect={learner && item.author.role === "mentor" ? connectTo({ id: item.author.id, name: item.author.name, avatar_url: item.author.avatar_url }, item.tags[0] ?? "", styles.bookButton) : undefined}
                 onChange={next => setPosts(list => list.map(p => p.id === next.id ? next : p))}
                 onDelete={gone => setPosts(list => list.filter(p => p.id !== gone.id))} />
-            ))}
+                ))}
+              </>
+            )}
           </main>
 
           <aside className={styles.right} aria-label="Mentors you could ask">
@@ -132,7 +141,7 @@ export default function FeedPage() {
                       <Avatar id={mentor.user_id} name={mentor.name} url={mentor.avatar_url} size={44} />
                       <div>
                         <Link href={`/mentors/${mentor.user_id}`}><strong>{mentor.name}</strong></Link>
-                        <small>{mentor.headline}{mentor.sample.profile ? " (sample)" : ""}</small>
+                        <small>{mentor.headline || "Profile not filled in yet"}</small>
                         <small>{mentor.available_slots ? `${mentor.available_slots} open times` : "No open times"}</small>
                         {learner && <div className={styles.miniConnect}>{connectTo({ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }, mentor.courses[0] ?? "", styles.connectPill, true)}</div>}
                       </div>

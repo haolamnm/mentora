@@ -13,7 +13,9 @@ class LearningRepository:
         return self.conn.execute(
             """
             SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              p.teaching_scope, p.out_of_scope,
+              p.teaching_scope, p.out_of_scope, p.headline, p.experience, p.languages,
+              NULL::text AS avatar_url, u.onboarded_at AS member_since,
+              mentor_track_record(p.user_id) AS track_record,
               mentor_open_slot_count(p.user_id) AS available_slots,
               coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
@@ -28,7 +30,8 @@ class LearningRepository:
     def owner_profile(self, user_id):
         """The mentor's own row, published or not (RLS: own row only)."""
         return self.conn.execute(
-            """SELECT user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope
+            """SELECT user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope,
+            headline,experience,languages
             FROM mentor_profiles WHERE user_id=%s""",
             (user_id,),
         ).fetchone()
@@ -37,7 +40,9 @@ class LearningRepository:
         """Published mentor only; unpublished rows are invisible to everyone else."""
         return self.conn.execute(
             """SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              p.teaching_scope, p.out_of_scope,
+              p.teaching_scope, p.out_of_scope, p.headline, p.experience, p.languages,
+              NULL::text AS avatar_url, u.onboarded_at AS member_since,
+              mentor_track_record(p.user_id) AS track_record,
               mentor_open_slot_count(p.user_id) AS available_slots,
               coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
@@ -72,12 +77,17 @@ class LearningRepository:
 
     def save_profile(self, user_id, profile):
         return self.conn.execute(
-            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
+            """INSERT INTO mentor_profiles(user_id,bio,courses,subjects,school_level,published,
+            teaching_scope,out_of_scope,headline,experience,languages)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET
             bio=excluded.bio,courses=excluded.courses,subjects=excluded.subjects,
             school_level=excluded.school_level,published=excluded.published,
-            teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope
-            RETURNING user_id,bio,courses,subjects,school_level,published,teaching_scope,out_of_scope""",
+            teaching_scope=excluded.teaching_scope,out_of_scope=excluded.out_of_scope,
+            headline=COALESCE(%s, mentor_profiles.headline),
+            experience=COALESCE(%s, mentor_profiles.experience),
+            languages=COALESCE(%s, mentor_profiles.languages)
+            RETURNING user_id,bio,courses,subjects,school_level,published,teaching_scope,
+            out_of_scope,headline,experience,languages""",
             (
                 user_id,
                 profile.bio,
@@ -87,6 +97,12 @@ class LearningRepository:
                 profile.published,
                 profile.teaching_scope,
                 profile.out_of_scope,
+                profile.headline or "",
+                profile.experience or "",
+                profile.languages or [],
+                profile.headline,
+                profile.experience,
+                profile.languages,
             ),
         ).fetchone()
 
@@ -155,7 +171,11 @@ class LearningRepository:
         return self.conn.execute(
             """SELECT version,author_id,created_at,length(notes) AS notes_length,
               coalesce(case when jsonb_typeof(whiteboard->'strokes')='array'
-                then jsonb_array_length(whiteboard->'strokes') else 0 end,0) AS whiteboard_strokes
+                then jsonb_array_length(whiteboard->'strokes') else 0 end,0) AS whiteboard_strokes,
+              coalesce(case when jsonb_typeof(whiteboard->'elements')='array'
+                then jsonb_array_length(whiteboard->'elements')
+                when jsonb_typeof(whiteboard->'strokes')='array'
+                then jsonb_array_length(whiteboard->'strokes') else 0 end,0) AS whiteboard_elements
             FROM workspace_versions WHERE workspace_id=%s ORDER BY version DESC""",
             (workspace_id,),
         ).fetchall()

@@ -5,10 +5,8 @@ import { useState } from "react";
 import { bookingHrefFor, requestConnection, type Connection, type Person } from "@/lib/connection-api";
 
 type Props = {
-  me: Person;
   mentor: Person;
   connection: Connection | undefined;
-  sample: boolean;
   /** The learner's need in their own words; sent with the request. */
   message: string;
   course: string;
@@ -24,14 +22,14 @@ type Props = {
  * One place that decides what a learner can do with a mentor:
  * ask to connect → wait for the mentor → book once accepted.
  */
-export default function ConnectAction({ me, mentor, connection, sample, message, course, onChange, className, bookHref, short = false }: Props) {
+export default function ConnectAction({ mentor, connection, message, course, onChange, className, bookHref, short = false }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = mentor.name.replace(/\s*\(.*\)$/, "").split(" ")[0];
 
   async function ask() {
     setBusy(true); setError("");
-    try { onChange(await requestConnection(me, mentor, message, course, sample)); }
+    try { onChange(await requestConnection(mentor.id, message, course)); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }

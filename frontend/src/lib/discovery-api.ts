@@ -11,18 +11,13 @@ export type MentorResult = {
   courses: string[];
   subjects: string[];
   school_level: string;
-  /**
-   * Fields below are requested from the profile/reputation owners (see
-   * specs/003-connected-discovery-auth-ui/contracts/mentor-card.md). They are optional
-   * because GET /api/mentors does not return them yet; the UI fills gaps with
-   * clearly labelled sample data (src/lib/mentor-preview.ts).
-   */
-  headline?: string;
-  experience?: string;
-  languages?: string[];
-  avatar_url?: string | null;
-  member_since?: string;
-  track_record?: TrackRecord;
+  /** Stored profile details; empty strings and empty arrays mean "not added yet". */
+  headline: string;
+  experience: string;
+  languages: string[];
+  avatar_url: string | null;
+  member_since: string | null;
+  track_record: TrackRecord;
   available_slots: number;
   match: {
     strategy: string;
@@ -31,8 +26,8 @@ export type MentorResult = {
     matched_terms: string[];
     credential_status: string;
     signals: { course_points: number; goal_points: number; availability_points: number };
-    /** Requested from S4-11; absent today, so the client uses the stored-profile-v1 weights. */
-    max_points?: { goal: number; course: number; availability: number };
+    /** Maximum points each signal can earn; returned by the server strategy. */
+    max_points: { goal: number; course: number; availability: number };
   };
 };
 

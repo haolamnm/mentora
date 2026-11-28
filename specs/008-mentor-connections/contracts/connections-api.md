@@ -1,7 +1,7 @@
 # Contract v1: mentor connections API (SCRUM-107)
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending. Edited: Tri Le.
 
-Status 2026-11-17: **v1, ready to implement.** It replaces the earlier proposal in this file. The UI is finished against it: `frontend/src/lib/connection-api.ts`, `lib/use-connections.ts`, `/connections`, `/discover`, `/feed`, `/mentors/{id}` and `/booking`. While `GET /api/connections` answers `404`/`405`, the UI stores requests in the browser and shows them as **Sample**. When the endpoint returns `200`, the UI uses the server automatically, with no frontend change. Only the server can enforce the gate, and today any learner can still hold and book any slot.
+Status 2026-11-28: **implemented.** `features/connections/` stores requests and decisions in PostgreSQL behind RLS; migration `012_connections.sql` creates the table, live-pair index and policies. `frontend/src/lib/connection-api.ts` has no browser-storage fallback. `GET /api/slots`, hold and confirm enforce the accepted connection in the service layer, so any learner can no longer hold or book an unaccepted mentor's slot.
 
 ## Proposed owners (to confirm with Hao, planner)
 

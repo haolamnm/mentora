@@ -3,8 +3,7 @@
 /**
  * Booking (UC-03) reached from discovery (S4-13) with server-backed hold, conflict,
  * confirmation and cancellation states (S4-14). Uses only the PA3 booking API; the
- * mentor header uses the published profile from discovery (labelled Sample where the
- * profile service does not return a field yet).
+ * mentor header uses the stored published profile from discovery.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,7 +57,7 @@ export default function BookingPage() {
   const [duration, setDuration] = useState<number>(60);
   const [cancelId, setCancelId] = useState("");
   const [focusAt, setFocusAt] = useState("");
-  const connections = useConnections(user?.id);
+  const connections = useConnections();
 
   const signIn = useCallback((expired: boolean) => {
     router.replace(loginHref(`${location.pathname}${location.search}`, expired ? "expired" : "signin"));
@@ -221,7 +220,7 @@ export default function BookingPage() {
           <Avatar id={mentor.user_id} name={mentor.name} url={mentor.avatar_url} size={64} />
           <div>
             <h2>{mentor.name}</h2>
-            {mentor.headline && <p>{mentor.headline} {mentor.sample.profile && <span className={styles.sample} title="Sample data: the profile service does not return this yet">Sample</span>}</p>}
+            {mentor.headline && <p>{mentor.headline}</p>}
             <p className={styles.contextMeta}><span>{credentialText(mentor.match.credential_status)}</span>{context.course && <span>For {context.course.toUpperCase()}</span>}</p>
           </div>
           <nav className={styles.contextLinks} aria-label="Mentor links">
@@ -239,11 +238,10 @@ export default function BookingPage() {
               : connection?.status === "declined"
                 ? "You can ask again later, or find another mentor who fits."
                 : `Mentors share their open times only with learners they have accepted. Send ${firstName} what you need, and you can book once they say yes.`}</p>
-            {connections.sample && <p className={styles.gateNote}><span className={styles.sample} title="The connections service is not on the server yet">Sample</span> Requests are saved on this device until the connections service is ready.</p>}
           </div>
           <div className={styles.gateActions}>
-            <ConnectAction me={{ id: user.id, name: user.name, avatar_url: null }} mentor={{ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }}
-              connection={connection} sample={connections.sample} message={topic || context.topic} course={context.course}
+            <ConnectAction mentor={{ id: mentor.user_id, name: mentor.name, avatar_url: mentor.avatar_url ?? null }}
+              connection={connection} message={topic || context.topic} course={context.course}
               onChange={next => connections.setItems(list => [next, ...list.filter(c => c.mentor.id !== next.mentor.id)])}
               className={styles.primary} />
             <Link className={styles.secondary} href={backToDiscover}>Find another mentor</Link>

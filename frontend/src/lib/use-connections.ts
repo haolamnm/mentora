@@ -2,32 +2,36 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CONNECTIONS_EVENT, listConnections, type Connection } from "./connection-api";
+import { SESSION_EVENT } from "./session";
 
-/** The signed-in person's connections, re-read when another tab changes the sample store. */
-export function useConnections(meId: string | null | undefined) {
+/** The signed-in person's connections from the server, re-read after any mutation. */
+export function useConnections() {
   const [items, setItems] = useState<Connection[]>([]);
-  const [sample, setSample] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
   const reload = useCallback(async () => {
-    if (!meId) return;
     try {
-      const result = await listConnections(meId);
-      setItems(result.items); setSample(result.sample); setError("");
-    } catch (e) { setError((e as Error).message); }
-    finally { setLoaded(true); }
-  }, [meId]);
+      setItems(await listConnections());
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoaded(true);
+    }
+  }, []);
 
   useEffect(() => {
-    // Async load; state is set after the request resolves, not synchronously in the effect.
     const first = setTimeout(() => void reload(), 0);
-    const onStorage = (event: StorageEvent) => { if (event.key?.startsWith("mentora:sample-connections")) void reload(); };
     const onChange = () => void reload();
-    window.addEventListener("storage", onStorage);
     window.addEventListener(CONNECTIONS_EVENT, onChange);
-    return () => { clearTimeout(first); window.removeEventListener("storage", onStorage); window.removeEventListener(CONNECTIONS_EVENT, onChange); };
+    window.addEventListener(SESSION_EVENT, onChange);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener(CONNECTIONS_EVENT, onChange);
+      window.removeEventListener(SESSION_EVENT, onChange);
+    };
   }, [reload]);
 
-  return { items, setItems, sample, loaded, error, reload };
+  return { items, setItems, loaded, error, reload };
 }

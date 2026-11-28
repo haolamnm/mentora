@@ -1,8 +1,8 @@
 """Real-browser check for spec 008: ask to connect → mentor accepts → book.
 
 Needs API :8039 (MENTORA_DEMO_AUTH=1) and the production web server :3039 on a
-disposable database. Connections are sample data in the browser until
-/api/connections exists, so both accounts take turns in one browser context.
+disposable database. Connections now persist in PostgreSQL, so both accounts take
+turns in one browser context and the server returns the same rows.
 
     uv run --project backend python backend/tests/e2e/browser_connections.py
 """
@@ -79,7 +79,8 @@ def main():
         expect(page.get_by_test_id("my-request")).to_have_attribute(
             "data-state", "accepted"
         )
-        expect(page.get_by_test_id("suggested-mentor").first).to_be_visible()
+        # The isolated seed has one mentor, already connected, so the suggested
+        # section is legitimately empty rather than filled with invented people.
         page.screenshot(path=str(OUT / "network-learner.png"), full_page=True)
         # The feed shows the same network: count on the me-card, connect in place.
         page.goto(BASE + "/feed")

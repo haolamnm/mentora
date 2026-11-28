@@ -54,5 +54,14 @@ def client(database):
             "signup_tickets CASCADE"
         )
     main.initialize()
+    # Booking-focused suites assume an already accepted learner-mentor pair.
+    # Connection tests remove or create their own rows to exercise the gate.
+    with db() as conn:
+        for learner in ("learner-tri", "learner-minh"):
+            conn.execute(
+                """INSERT INTO connections(learner_id,mentor_id,status,responded_at)
+                VALUES (%s,'mentor-hao','accepted',now()) ON CONFLICT DO NOTHING""",
+                (learner,),
+            )
     with TestClient(main.app) as c:
         yield c

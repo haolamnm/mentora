@@ -83,6 +83,31 @@ The app does not expose its deployment SHA. Check the Vercel deployment before t
 | 2026-11-15 | Hao Lam, Claude Code assisting | https://mentora-vn.vercel.app | Steps 1, 3 and the RLS read path passed; booking and note saving in the browser not yet done | `/api/health` 200 (`demo_auth: true`); login cookie is `HttpOnly; Secure; SameSite=strict`; `/api/me`, `/api/mentors` (1 mentor, 9 slots), `/api/slots`, `/api/bookings` (empty, via `SET ROLE mentora_app`) return 200; a write with a foreign `Origin` returns 403; `/learn` 200. First deploy failed until the env vars were saved (see step 2.4) and the role grant was applied. |
 | 2026-11-18 | Duc Nguyen (AI agent assisting) | https://mentora-vn.vercel.app | Read-only smoke passed; write smoke deliberately not run on the shared demo DB | `/api/health` 200 (`demo_auth: true`); demo login lands on `/discover`; cookie `HttpOnly; Secure; Strict`; `/api/me` role `learner`; mentors/slots/bookings reads 200; non-admin queue 403; foreign-Origin login 403; learner `/credentials` and `/admin` safe panels; no page errors. Local write smoke on `main`: booking → workspace → note → complete; save/cancel after complete 409; mentor read 200; outsider 404; credential submit → approve → public badge `verified`. Deployment SHA not exposed by the app. |
 
+## FG2 schema update on the shared Supabase database (2026-11-28)
+
+Applied to the linked Supabase project in order, as the same additive SQL committed in
+`backend/migrations/`:
+
+1. `010_mentor_profile_details.sql` — stored `headline`, `experience`, `languages`.
+2. `011_mentor_track_record.sql` — completed-session aggregate function and indexes.
+3. `012_connections.sql` — connections table, live-pair unique index, RLS, and the
+   server-owned `mentor_is_published` helper.
+
+The matching checksums were also written to `schema_migrations`, so the next FastAPI
+cold start sees them as applied and does not replay DDL. Read-only checks confirmed
+three new profile columns, the connections table with five policies, both functions,
+and a real `mentor_track_record('mentor-hao')` returning zeroes (the shared project has
+no stored completed sessions). A transaction-scoped `mentora_app` insert/select was
+rolled back, proving the RLS insert policy works without leaving test data.
+
+The Vercel deployment must still be redeployed to use the new backend/frontend code;
+this section records the schema step only.
+
+Whiteboard v2 is stored in the existing `workspace_versions.whiteboard` JSONB column.
+No Supabase DDL is required: the API normalizes legacy `{strokes:[…]}` snapshots on
+read and persists `{version:2, background, elements}` on the next save. Zoom/pan are
+per-user tab state and are never sent to Supabase.
+
 ## Schema drift on the shared Supabase database (found 2026-11-16)
 
 The first deploy of `main` after the data lane's import crashed at startup (`column "subjects" does not exist`, then `infinite recursion detected in policy`, then a strict response model rejecting extra columns). Cause: Supabase held a `mentor_profiles` shape that no repo migration creates (uuid `id`, `publication_state`/`review_state`, subjects in a join table, 420 imported rows, plus a `users_read` policy that reads `mentor_profiles`).

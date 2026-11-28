@@ -49,6 +49,7 @@ def test_migrations_and_profile_save_on_the_data_lane_shape(client):
             assert set(saved) == {
                 "user_id", "bio", "courses", "subjects", "school_level",
                 "published", "teaching_scope", "out_of_scope",
+                "headline", "experience", "languages",
             }  # fmt: skip
             state = conn.execute(
                 "SELECT publication_state FROM mentor_profiles WHERE user_id='mentor-hao'"

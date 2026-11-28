@@ -135,7 +135,7 @@ export default function DiscoverPage() {
   }
 
   const current = items[index] ?? null;
-  const connections = useConnections(user?.id);
+  const connections = useConnections();
   const me = user ? { id: user.id, name: user.name, avatar_url: null } : null;
   const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
 
@@ -177,8 +177,7 @@ export default function DiscoverPage() {
     if (!current || !query || leaving) return;
     const existing = connectionWith(connections.items, current.user_id);
     if (canBook && me && (!existing || existing.status === "declined")) {
-      const mentor = { id: current.user_id, name: current.name, avatar_url: current.avatar_url ?? null };
-      requestConnection(me, mentor, query.goal, query.course, connections.sample)
+      requestConnection(current.user_id, query.goal, query.course)
         .then(next => { upsert(next); setAnnouncement(`Request sent to ${current.name}. You can book once they accept.`); })
         .catch(e => setError((e as Error).message));
     }
@@ -294,10 +293,8 @@ export default function DiscoverPage() {
                       <li key={item.user_id}>
                         <MentorTile mentor={toMentorView(item)} query={query} rank={i + 1} action={canBook && me ? (
                           <ConnectAction
-                            me={me}
                             mentor={{ id: item.user_id, name: item.name, avatar_url: item.avatar_url ?? null }}
                             connection={connectionWith(connections.items, item.user_id)}
-                            sample={connections.sample}
                             message={query.goal}
                             course={query.course}
                             onChange={next => { upsert(next); setAnnouncement(`Request sent to ${item.name}. You can book once they accept.`); }}
@@ -357,10 +354,8 @@ export default function DiscoverPage() {
                         <button type="button" onClick={() => connect()} disabled={leaving}>{connectionWith(connections.items, current.user_id)?.status === "pending" || connectionWith(connections.items, current.user_id)?.status === "accepted" ? "Next" : "Connect"} <kbd aria-hidden="true">→</kbd></button>
                         <ConnectAction
                           key={current.user_id}
-                          me={me}
                           mentor={{ id: current.user_id, name: current.name, avatar_url: current.avatar_url ?? null }}
                           connection={connectionWith(connections.items, current.user_id)}
-                          sample={connections.sample}
                           message={query.goal}
                           course={query.course}
                           onChange={next => { upsert(next); setAnnouncement(`Request sent to ${current.name}. You can book once they accept.`); }}
@@ -384,7 +379,7 @@ export default function DiscoverPage() {
               )}
             </section>
 
-            {canBook && <RequestsPile items={connections.items} sample={connections.sample} onRemoved={gone => connections.setItems(list => list.filter(c => c.id !== gone.id))} />}
+            {canBook && <RequestsPile items={connections.items} onRemoved={gone => connections.setItems(list => list.filter(c => c.id !== gone.id))} />}
           </div>
         ))}
       </div>

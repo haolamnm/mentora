@@ -2,12 +2,12 @@ import Link from "next/link";
 import { STATUS_TEXT, bookingHrefFor, removeConnection, type Connection } from "@/lib/connection-api";
 import styles from "./discovery.module.css";
 
-type Props = { items: Connection[]; sample: boolean; onRemoved: (connection: Connection) => void };
+type Props = { items: Connection[]; onRemoved: (connection: Connection) => void };
 
 /** Mentors the learner asked to connect with. Booking opens only after the mentor accepts. */
-export default function RequestsPile({ items, sample, onRemoved }: Props) {
+export default function RequestsPile({ items, onRemoved }: Props) {
   async function remove(connection: Connection) {
-    await removeConnection(connection, sample);
+    await removeConnection(connection);
     onRemoved(connection);
   }
   return (
@@ -35,7 +35,6 @@ export default function RequestsPile({ items, sample, onRemoved }: Props) {
       )}
       <p className={styles.pileNote}>
         <Link href="/connections">See all requests</Link>
-        {sample && <> · <span className={styles.sample} title="The connections service is not on the server yet">Sample</span> saved on this device only</>}
       </p>
     </aside>
   );

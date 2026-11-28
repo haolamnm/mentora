@@ -52,6 +52,11 @@ export type MentorProfileInput = {
   subjects: string[];
   school_level: string;
   published: boolean;
+  headline?: string;
+  experience?: string;
+  languages?: string[];
+  teaching_scope?: string[];
+  out_of_scope?: string[];
 };
 
 const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/" };

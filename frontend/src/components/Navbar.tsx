@@ -24,6 +24,7 @@ const LINKS: Record<Role, NavLink[]> = {
     { label: "Network", href: "/connections" },
     SESSIONS,
     { label: "Open times", href: "/booking" },
+    { label: "Profile", href: "/profile" },
     { label: "Progress", href: "/progress", also: ["/credentials"] },
     { label: "Resources", href: "/resources" },
   ],
@@ -40,7 +41,7 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [busy, setBusy] = useState(false);
   // Mentors see how many learners are waiting for an answer, like a network inbox.
-  const inbox = useConnections(user?.role === "mentor" ? user.id : null);
+  const inbox = useConnections();
   const waiting = inbox.items.filter(c => c.status === "pending").length;
   useEffect(() => {
     let alive = true;
