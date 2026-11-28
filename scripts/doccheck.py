@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import docset
-from docset import ROOT, Doc, Member, member_for, norm
+from docset import ROOT, Doc, Member, member_for
 from pypdf import PdfReader
 
 AI_WORDS = re.compile(r"\b(codex|claude|copilot|chatgpt|gpt|gemini|cursor|ai|agent|assistant|advisor|bot)\b", re.I)
@@ -38,7 +38,7 @@ ATTRIBUTION = re.compile(
 )
 DIVIDER = re.compile(r"^\s*(#|//|--|/\*|\*|;)\s*([-=*#~_]{4,}|[-=*#~_]{2,}\s.+\s[-=*#~_]{2,})")
 CODE_SUFFIXES = {".py", ".ts", ".tsx", ".js", ".mjs", ".sql", ".css", ".sh", ".ps1", ".yml", ".yaml", ".toml"}
-RAW_MARKDOWN = re.compile(r"^\s*#{1,6}\s|\*\*|```|^\s*\|\s*:?-{3,}")
+RAW_MARKDOWN = re.compile(r"^\s*#{1,6}\s|\*\*\S|```|^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$")
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)[^)]*\)|<img[^>]+src=\"([^\"]+)\"")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
 SPEC_FILES = ("spec.md", "plan.md", "tasks.md")
@@ -71,8 +71,13 @@ def names(field: str) -> tuple[str, ...]:
 
 def plain(text: str) -> str:
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = re.sub(r"[*_`]", "", text)
+    text = re.sub(r"[*`]", "", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def words(text: str) -> str:
+    """Letters and digits only, so fonts that drop emoji or reflow punctuation still compare equal."""
+    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
 
 
 def lines_outside_code(path: Path) -> Iterator[tuple[int, str]]:
@@ -168,7 +173,7 @@ def check_pdfs() -> Iterator[Finding]:
             )
             continue
         text = "\n".join(page.extract_text() or "" for page in reader.pages)
-        flat = norm(re.sub(r"\s+", " ", text))
+        flat = words(text)
         for number, line in enumerate(text.splitlines(), 1):
             if RAW_MARKDOWN.search(line):
                 yield Finding(
@@ -178,7 +183,7 @@ def check_pdfs() -> Iterator[Finding]:
                 )
                 break
         for number, line in lines_outside_code(doc.path):
-            if (heading := HEADING.match(line)) and norm(plain(heading.group(2)))[:40] not in flat:
+            if (heading := HEADING.match(line)) and words(plain(heading.group(2)))[:40] not in flat:
                 yield Finding(
                     "pdf",
                     doc.pdf.relative_to(ROOT).as_posix(),

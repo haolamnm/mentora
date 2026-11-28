@@ -576,7 +576,7 @@ Each specification lists every alternative and exception flow that the code hand
 
 *Figure UC-04-5. Alternative 3a: the mentor saved version 2 while the learner was typing.*
 
-- **3b. The user saves on top of an older version.** HTTP 409 `stale_notes`. The conflict panel keeps the draft and offers **Load their version** or **Save mine as v*n + 1***; both versions stay in history.
+- **3b. The user saves on top of an older version.** HTTP 409 `stale_notes`. The conflict panel keeps the draft and offers **Load their version** or **Save mine as the next version**; both versions stay in history.
 
 ![UC-04 alternative 3b: the save conflict panel.](../analysis-and-design/screenshots/pa4/uc-04-3b-save-conflict.png)
 

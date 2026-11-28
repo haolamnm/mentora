@@ -10,7 +10,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 
 | PA3 feedback | Change in PA4 | Where |
 | --- | --- | --- |
-| Plan PDF shows raw Markdown (`**`, `####`) in most headings | The PDF builder now renders every heading level with inline formatting and adds a contents page to long documents. A CI check fails if a PDF contains raw Markdown, misses a heading, or is older than its Markdown. | `scripts/md2pdf.py`, `scripts/doccheck.py` |
+| Plan PDF shows raw Markdown bold and heading markers in most headings | The PDF builder now renders every heading level with inline formatting and adds a contents page to long documents. A CI check fails if a PDF contains raw Markdown, misses a heading, or is older than its Markdown. | `scripts/md2pdf.py`, `scripts/doccheck.py` |
 | Vision PDF is broken and lost the page with sections 5.1–5.10 | The vision document was rewritten and rebuilt. The same check proves every section, including all of §5, is present in the PDF. | `docs/requirements/vision_document.pdf` |
 | No Sprint Planning, Scrum or Review minutes; placeholders instead of meeting details | The PA4 weekly report records all four meetings in the course format: present and absent members; done, to-do and obstacles per member; actions, summary and retrospective. Placeholder wording now fails the check. | `docs/management/weekly_reports/2026-11-28_PA4.md` |
 | Prototype differs from the spec | The PA3 prototypes are replaced by 73 screenshots of the real application, each placed under the flow it shows, with a caption. | `use_cases.md`, `docs/analysis-and-design/screenshots/pa4/` |

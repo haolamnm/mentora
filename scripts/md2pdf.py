@@ -335,8 +335,15 @@ def main():
             dst = os.path.splitext(src)[0] + '.pdf'
             convert_file(src, dst)
         return
+    failed = []
     for doc in docset.docs():
-        convert_file(str(doc.path), str(doc.pdf))
+        try:
+            convert_file(str(doc.path), str(doc.pdf))
+        except Exception as error:  # one broken document must not stop the others
+            failed.append(f"{doc.rel}: {error}")
+    for line in failed:
+        print(f"FAILED {line}", file=sys.stderr)
+    sys.exit(1 if failed else 0)
 
 if __name__ == '__main__':
     main()

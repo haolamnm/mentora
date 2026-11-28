@@ -393,14 +393,14 @@ The following 5 screens define Mentora's primary end-to-end user experience, sup
 | +-------------------------------------+ |   1. Rotate left on child node          |
 | +-------------------------------------+ |   2. Rotate right on parent node        |
 | |                                     | |                                         |
-| |        [Learner Video Feed]         | | ```cpp                                  |
+| |        [Learner Video Feed]         | | [C++ code block]                        |
 | |        Anh Tri (Mic: ON, Cam: ON)   | | Node* rotateRight(Node* y) {            |
 | |                                     | |     Node* x = y->left;                  |
 | +-------------------------------------+ |     y->left = x->right;                 |
 |                                         | |     x->right = y;                       |
 | [Mic Mute] [Cam Off] [Share Screen]     | |     return x;                           |
 | [Google Meet Mirror / Popout External]  | | }                                       |
-|                                         | | ```                                   |
+|                                         | |                                       |
 +-----------------------------------------+-----------------------------------------+
 | 🐱 MEOWTOR SESSION ASSISTANT (Bottom Dock)                                        |
 | [ * Mark as Key Takeaway ]  [ $ Insert LaTeX Formula ]  [ ? Flag Unresolved Item ]|
