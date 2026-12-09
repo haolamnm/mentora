@@ -20,7 +20,7 @@ Mentora connects learners (secondary school, high school and university) with pe
 | FG8 Progress | `features/progress/` | `/progress` | computed from `bookings` and `workspaces` |
 | FG9 Resources and moderation | `features/resources/`, `features/admin/` | `/resources`, `/admin`, `/admin/resources`, `/credentials` | `courses`, `resources`, `resource_reports`, `moderation_actions`, `credential_decisions` |
 
-The `/feed` screen (spec `specs/011-social-feed/`) calls `/api/posts`, which has no backend route yet. The screen shows an "unavailable" state and never invents posts, so no feed container or component appears in the diagrams.
+The `/feed` screen (spec `specs/011-social-feed/`) is backed by `features/feed/`: `GET /api/feed`, `POST/DELETE /api/posts`, the Helpful toggle and replies, over the `posts`, `replies` and `post_helpfuls` tables. Content is visible to every signed-in user, while writes are owner-only under RLS; Helpful totals come from an aggregate function so individual reactions stay private.
 
 ## 2. Tech stack
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
@@ -154,25 +154,29 @@ flowchart LR
 flowchart LR
     lapi["learning/api.py<br/>/api/mentors"]
     capi["connections/api.py<br/>/api/connections"]
+    fapi["feed/api.py<br/>/api/feed, /api/posts"]
     bapi["booking/api.py<br/>/api/slots, /api/bookings"]
     sec["core/security.py<br/>current_user"]
     lsvc["learning/service.py<br/>LearningService"]
     strat["learning/matching.py<br/>StoredProfileStrategy"]
     csvc["connections/service.py<br/>ConnectionService"]
+    fsvc["feed/service.py<br/>FeedService"]
     bsvc["booking/service.py<br/>BookingService"]
     lrepo["learning/repository.py<br/>LearningRepository"]
     crepo["connections/repository.py<br/>ConnectionRepository"]
+    frepo["feed/repository.py<br/>FeedRepository"]
     brepo["booking/repository.py<br/>BookingRepository"]
     pg[("PostgreSQL with RLS")]
-    lapi & capi & bapi -->|"Depends"| sec
+    lapi & capi & fapi & bapi -->|"Depends"| sec
     lapi --> lsvc
     lsvc -->|"rank"| strat
     lsvc --> lrepo
     capi --> csvc --> crepo
+    fapi --> fsvc --> frepo
     bapi --> bsvc --> brepo
     bsvc -->|"is_accepted gate"| crepo
     bsvc -->|"open workspace"| lrepo
-    lrepo & crepo & brepo -->|"SQL, act_as"| pg
+    lrepo & crepo & frepo & brepo -->|"SQL, act_as"| pg
 ```
 
 | Component | Responsibility | Relationships |
@@ -190,6 +194,7 @@ flowchart LR
 | `learning/matching.py` (`StoredProfileStrategy`) | Strategy: explainable relevance points, course match 60, goal-word overlap up to 30, open slots 10; labelled "not a success probability" | Injected into `LearningService`; replaceable by another `MatchingStrategy` |
 | `learning/repository.py` | SQL for profiles, search with stored card fields and `mentor_track_record()`, workspaces, versions, briefs, consents, revisions | Called by `LearningService` and `BookingService` |
 | `connections/api.py`, `service.py`, `repository.py` | `GET/POST /api/connections`, `POST /api/connections/{id}/accept`, `POST /api/connections/{id}/decline`, `DELETE /api/connections/{id}`. A learner asks, the named mentor decides, either side removes. Requests for the same learner–mentor pair are serialised by a PostgreSQL advisory transaction lock; outsiders get 404 | `ConnectionRepository.is_accepted` is also called by `BookingService` |
+| `feed/api.py`, `service.py`, `repository.py` | `GET /api/feed`, `POST/DELETE /api/posts`, `PUT /api/posts/{id}/helpful`, `GET/POST /api/posts/{id}/replies`, `DELETE /api/replies/{id}`. Signed-in users read all non-removed posts; authors only write and soft-delete their own. Author cards and Helpful totals resolve through `SECURITY DEFINER` functions so production `users_read` RLS cannot hide a learner's name | Uses `FeedRepository`; `mentor_next_open()` supplies a live next free slot for mentor offers |
 | `booking/` | Slots, ten-minute holds, confirmation, cancellation, history, `.ics` export. Learners see and hold only slots of mentors with an accepted connection. Confirmation creates the workspace in the same transaction | Uses `BookingRepository`, `ConnectionRepository`, `LearningRepository` |
 | `ai/adapter.py` (`GeminiProvider`) | Adapter behind the `RevisionProvider` Protocol: one `generateContent` call with a JSON schema, versioned system instruction `notes-revision-v1`, no automatic retry | Created by `configured_provider()` only when `MENTORA_AI_PROVIDER=gemini` |
 
@@ -259,11 +264,12 @@ flowchart LR
 | `discover/page.tsx` | Need-first search: query from the URL, paged results, compare grid, fit reasons, connect or book actions | `discovery-api.ts.searchMentors`, discovery components, `ConnectAction`, `use-connections.ts` |
 | `mentors/[id]/page.tsx` | Public mentor profile: stored headline, experience, languages, track record, credential badge, reputation | `discovery-api.ts`, `mentor-lookup.ts`, `TrustLadder`, `review-api.ts` |
 | `connections/page.tsx` | Learner's sent requests and mentor's inbox: accept, decline, remove | `connection-api.ts`, `use-connections.ts` |
+| `feed/page.tsx` | Three-column study feed: the viewer's card, community posts, and suggested mentors; composer, Helpful, replies, author delete, and an "unavailable" state if the feed call fails | `feed-api.ts`, `Composer`, `PostCard`, `discovery-api.ts`, `use-connections.ts` |
 | `profile/page.tsx` | Mentor edits and publishes their stored profile | `profile-api.ts` (`/api/mentors/me/profile`) |
 | `booking/page.tsx` | Week grid of a connected mentor's open times; hold and confirm; shows the connect action when not connected | `WeekGrid`, `ConnectAction`, `use-connections.ts` |
 | `ConnectAction.tsx` | One button that shows the current connection state (none, pending, accepted, declined) and performs the next step | `connection-api.ts` |
 | `session.ts` | Session and auth client: `loadSession`, `getAuthConfig`, `demoLogin`, `signOut` (Supabase sign-out plus `POST /api/logout`), `completeOnboarding`, safe `next` redirects | `api.ts`, `supabase.ts` |
-| `discovery-api.ts`, `connection-api.ts`, `profile-api.ts`, `learning-api.ts`, `credentials-api.ts` | Typed request and response shapes per feature; no business rules | All go through `api.ts` |
+| `discovery-api.ts`, `connection-api.ts`, `profile-api.ts`, `feed-api.ts`, `learning-api.ts`, `credentials-api.ts` | Typed request and response shapes per feature; no business rules | All go through `api.ts` |
 | `use-connections.ts` | React hook that loads the caller's connections once and shares them with pages and components | `connection-api.ts` |
 | `mentor-preview.ts`, `mentor-lookup.ts`, `fit-reasons.ts` | Turn API results into card view models and plain-language fit reasons; no sample data | Used by discovery pages |
 | `supabase.ts` | Creates the browser Supabase client from `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, or returns null | Used by `api.ts`, login, callback, presence |
