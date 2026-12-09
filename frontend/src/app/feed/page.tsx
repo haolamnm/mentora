@@ -57,7 +57,7 @@ export default function FeedPage() {
 
   useEffect(() => { void Promise.resolve().then(load); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const me: Author | null = user && { id: user.id, name: user.name, role: user.role === "mentor" ? "mentor" : "learner", headline: "", avatar_url: null };
+  const me: Author | null = user && { id: user.id, name: user.name, role: user.role, headline: "", avatar_url: null };
 
     const learner = user?.role === "learner";
   const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
@@ -89,7 +89,7 @@ export default function FeedPage() {
               <div className={styles.meBody}>
                 <Avatar id={user.id} name={user.name} url={null} size={72} />
                 <h2>{user.name}</h2>
-                <p>{user.role === "mentor" ? "Mentor" : "Learner"} on Mentora</p>
+                <p>{user.role === "mentor" ? "Mentor" : user.role === "admin" ? "Administrator" : "Learner"} on Mentora</p>
               </div>
               <Link className={styles.netStats} href="/connections" data-testid="feed-network">
                 <span><b>{network.length}</b> connection{network.length === 1 ? "" : "s"}</span>

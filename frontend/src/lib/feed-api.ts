@@ -6,7 +6,7 @@
 import { api } from "./api";
 
 export type PostKind = "question" | "offer" | "tip";
-export type Author = { id: string; name: string; role: "learner" | "mentor"; headline: string; avatar_url: string | null };
+export type Author = { id: string; name: string; role: "learner" | "mentor" | "admin"; headline: string; avatar_url: string | null };
 export type Post = {
   id: string;
   kind: PostKind;

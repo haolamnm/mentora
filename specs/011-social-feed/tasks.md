@@ -1,9 +1,9 @@
-# Tasks: Study feed (Deferred)
+# Tasks: Study feed
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Input**: `specs/011-social-feed/spec.md`, `plan.md`, `contracts/feed-api.md`
 
-**Status**: Deferred. Only the screen tasks are done. The backend tasks are not scheduled; scheduling them is a team decision for PA5.
+**Status**: Implemented. All tasks are done; the screens and the backend are wired end to end.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -15,10 +15,10 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 - [x] T004 [US1] Unavailable state instead of sample posts when the API is missing (PR #122)
 - [x] T005 [US4] Mentor profile page with stored data (`004-mentor-profile`)
 
-## Phase 2: Backend (not scheduled)
+## Phase 2: Backend (done)
 
-- [ ] T006 [US1] Migration for posts, replies and helpful marks, with RLS
-- [ ] T007 [US1] `features/feed/` repository, service and `GET /api/feed`
-- [ ] T008 [US2] Create and delete posts with role-based kinds and length limits
-- [ ] T009 [US3] Helpful toggle and replies
-- [ ] T010 API tests for limits, author-only delete and RLS
+- [x] T006 [US1] Migration for posts, replies and helpful marks, with RLS (`backend/migrations/013_feed.sql`)
+- [x] T007 [US1] `features/feed/` repository, service and `GET /api/feed`
+- [x] T008 [US2] Create and delete posts with role-based kinds and length limits
+- [x] T009 [US3] Helpful toggle and replies
+- [x] T010 API tests for limits, author-only delete and RLS (`backend/tests/test_feed.py`)

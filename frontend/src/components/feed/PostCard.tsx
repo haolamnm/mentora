@@ -79,7 +79,7 @@ export default function PostCard({ post, me, canBook, connect, onChange, onDelet
         <Avatar id={post.author.id} name={post.author.name} url={post.author.avatar_url} size={48} />
         <div className={styles.who}>
           <h3 id={`post-${post.id}`}><AuthorLink author={post.author}>{post.author.name}</AuthorLink></h3>
-          <p>{post.author.headline || (post.author.role === "mentor" ? "Mentor" : "Learner")}</p>
+          <p>{post.author.headline || (post.author.role === "mentor" ? "Mentor" : post.author.role === "admin" ? "Administrator" : "Learner")}</p>
           <p><time dateTime={post.created_at}>{timeAgo(post.created_at)}</time></p>
         </div>
         <span className={`${styles.kind} ${styles[post.kind]}`}>{KIND_TEXT[post.kind]}</span>
