@@ -40,13 +40,18 @@ class LearningService:
 
     def discover(self, user, course, subject, level, goal, limit, offset):
         with self.transaction(user) as conn:
-            rows = LearningRepository(conn).mentors(
-                course.casefold(), subject.casefold(), level
-            )
-        ranked = [self.strategy.rank(row, course, goal) for row in rows]
-        ranked.sort(key=lambda row: (-row["match"]["score"], row["user_id"]))
+            repo = LearningRepository(conn)
+            rows = repo.mentors(course.casefold(), subject.casefold(), level)
+            ranked = [self.strategy.rank(row, course, goal) for row in rows]
+            ranked.sort(key=lambda row: (-row["match"]["score"], row["user_id"]))
+            page = [row["user_id"] for row in ranked[offset : offset + limit]]
+            cards = repo.mentor_cards(page)
         return {
-            "items": ranked[offset : offset + limit],
+            "items": [
+                self.strategy.rank(cards[mentor_id], course, goal)
+                for mentor_id in page
+                if mentor_id in cards
+            ],
             "total": len(ranked),
             "limit": limit,
             "offset": offset,

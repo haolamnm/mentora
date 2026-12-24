@@ -79,7 +79,7 @@ The app does not expose its deployment SHA. Check the Vercel deployment before t
 ## Known risks
 
 - **Services is beta** on Vercel. If the build rejects the config, check the build log first; the fallback is a container host (see PR #50's Dockerfile in git history).
-- **Connections:** the API opens one short-lived connection per request. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load.
+- **Connections:** on Vercel the API opens one short-lived connection per transaction. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load. A long-running server sets `MENTORA_DB_POOL` instead: without it, constant use used up the local ports of the test computer (BUG-13).
 - **Cold starts:** the first request after idle took about 8 s (connect to Supabase plus the migration check). Functions ran in `hkg1` (Hong Kong) against a Tokyo database, so no region change was needed.
 - **Uploads:** Vercel limits a request to a function to 4.5 MB by default ([limits](https://vercel.com/docs/functions/limitations)), while Mentora accepts course files up to 50 MB. Larger files are expected to fail on the hosted address; this was not tested.
 - Re-check free-tier limits (Vercel Hobby is non-commercial; Supabase Free pauses) before relying on them.

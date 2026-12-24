@@ -63,7 +63,8 @@ const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/bookin
 
 /** Only same-site absolute paths are allowed as return targets (no open redirects). */
 export function safeNext(value: string | null | undefined, fallback = "/discover"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
+  // Browsers drop control characters from addresses, so "/<tab>/evil.example" means "//evil.example".
+  if (!value || !/^\/(?![/\\])[^\p{Cc}]*$/u.test(value)) return fallback;
   if (value.startsWith("/login") || value.startsWith("/onboarding") || value.startsWith("/api/")) return fallback;
   return value;
 }

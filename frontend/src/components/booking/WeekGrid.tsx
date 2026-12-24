@@ -148,13 +148,14 @@ export default function WeekGrid({ slots, bookings = [], selectedId, mode, disab
               {slots.filter(s => vn(s.starts_at).key === key).map(s => {
                 const a = vn(s.starts_at);
                 const taken = s.state === "booked" || s.state === "held";
+                const caption = `${isMine(s) ? (mode === "mentor" ? "Booked" : "Yours") : `${minutesOf(s)}m`}${showMentor ? ` · ${s.mentor_name.replace(/\s*\(.*\)$/, "")}` : ""}`;
                 return (
                   <button key={s.id} type="button" data-testid="slot" data-state={s.state} aria-pressed={selectedId === s.id}
-                    aria-label={isMine(s) ? `${slotLabel(s)}, ${mode === "mentor" ? "booked with you" : "your session"}` : slotLabel(s)} disabled={disabled || mode !== "learner" || taken} onClick={() => onPick?.(s)}
+                    aria-label={`${hhmm(a.minute)} ${caption}, ${slotLabel(s)}${isMine(s) ? (mode === "mentor" ? ", booked with you" : ", your session") : ""}`} disabled={disabled || mode !== "learner" || taken} onClick={() => onPick?.(s)}
                     className={`${styles.block} ${styles[s.state]} ${isMine(s) ? styles.mine : ""} ${selectedId === s.id ? styles.selected : ""}`}
                     style={{ top: (a.minute - top) / 30 * ROW, height: minutesOf(s) / 30 * ROW - 2 }}>
-                    <strong>{hhmm(a.minute)}</strong>
-                    <span>{isMine(s) ? (mode === "mentor" ? "Booked" : "Yours") : `${minutesOf(s)}m`}{showMentor ? ` · ${s.mentor_name.replace(/\s*\(.*\)$/, "")}` : ""}</span>
+                    <strong>{hhmm(a.minute)}</strong>{" "}
+                    <span>{caption}</span>
                   </button>
                 );
               })}

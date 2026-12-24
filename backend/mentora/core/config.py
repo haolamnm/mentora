@@ -13,6 +13,7 @@ SESSION_HOURS = 8
 @dataclass
 class Settings:
     database_url: str
+    db_pool: int
     demo_auth: bool
     allowed_origin: str
     app_url: str
@@ -33,6 +34,7 @@ def load() -> Settings:
         database_url=os.getenv(
             "DATABASE_URL", "postgresql://postgres@127.0.0.1:55440/mentora_s4"
         ),
+        db_pool=int(os.getenv("MENTORA_DB_POOL", "0")),
         demo_auth=os.getenv("MENTORA_DEMO_AUTH", "0") == "1",
         allowed_origin=os.getenv("MENTORA_ORIGIN", "http://127.0.0.1:3039"),
         app_url=os.getenv("MENTORA_APP_URL", "http://127.0.0.1:3039"),
