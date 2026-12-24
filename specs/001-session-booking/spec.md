@@ -118,3 +118,30 @@ A mentor publishes future open times of 30 to 120 minutes (60 by default). Overl
 - Identity comes from FG1 (`003-auth-identity`): Google sign-in through Supabase in production, demo sign-in only in local rehearsal.
 - Session times are shown in Vietnam time (UTC+7); the database stores UTC.
 - Payments, reminders, no-show handling and external calendar or Meet integration are out of scope for this feature.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-03
+
+<!-- generated: scenarios UC-03 -->
+
+| Case | Given | When | Then | Run 6 |
+| --- | --- | --- | --- | --- |
+| TC-03-01 | A connected learner; the mentor has one open time. | 1. Pick the time. 2. Enter a topic. 3. Confirm booking. 4. Reload. | 'You're booked' appears with a study-room link and a calendar file; the booking is still listed after reload. | Pass |
+| TC-03-02 | A connected learner and an open time. | 1. Hold the time. 2. Compare the end of the hold with the database clock. | HTTP 200; between 9 and 10 minutes remain. | Pass |
+| TC-03-03 | Learner A holds the time. | 1. Learner B lists the times. 2. Learner B holds the same time. | Listed as held without A's name; HTTP 409 "Another learner is holding this slot." | Pass |
+| TC-03-04 | Two connected learners and one open time. | 1. Both hold it in the same instant; repeat for five times. | Exactly one hold succeeds each time; the other gets HTTP 409. | Pass |
+| TC-03-05 | A hold whose ten minutes passed (the end time is moved back in the test database). | 1. Confirm. 2. Hold the same time again. 3. Confirm. | HTTP 409 "Your hold expired", then the booking succeeds. | Pass |
+| TC-03-06 | Held times. | 1. Confirm with topics of 2, 3, 160 and 161 characters, and with spaces only. | Only 3 and 160 characters are accepted. | Pass |
+| TC-03-07 | A mentor with an open time from 48 h to 49 h ahead. | 1. Publish a time one hour ago. 2. Publish 48.5 h ahead. 3. Publish exactly at the end, 49 h ahead. | HTTP 422, HTTP 409, then HTTP 201 for the adjacent time. | Pass |
+| TC-03-08 | A connected learner and mentor. | 1. The learner publishes a time. 2. The mentor holds their own time. | HTTP 403 both times. | Pass |
+| TC-03-09 | A mentor with an open time; the learner is not connected. | 1. List times. 2. Hold the time by its ID. 3. Open the booking page. | The time is not listed, HTTP 404, and the page shows the connect gate. | Pass |
+| TC-03-10 | A confirmed booking. | 1. Cancel booking, then Yes, cancel. 2. Another connected learner holds the time. | The booking moves to History as cancelled and the other learner's hold succeeds. | Pass |
+| TC-03-11 | A session that was ended before its start time. | 1. Open Sessions as the learner. | The session is in History without a Cancel booking button. | Pass |
+| TC-03-12 | A booking whose start time passed (moved back in the test database). | 1. Send the cancel request. | HTTP 409 "Past sessions cannot be cancelled." | Pass |
+| TC-03-13 | A booking of another learner. | 1. List bookings. 2. Cancel it. 3. Download its calendar file. | Not listed; HTTP 404 twice. | Pass |
+| TC-03-14 | A confirmed booking. | 1. Download the calendar file. 2. Compare its start with the booked time. 3. Cancel and download again. | The start is the booked time in UTC; after cancelling HTTP 404. | Pass |
+
+<!-- /generated -->

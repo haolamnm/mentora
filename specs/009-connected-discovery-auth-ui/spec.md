@@ -33,3 +33,41 @@ Created 2026-11-15, revised 2026-11-28 to match merged code (connections #119, s
 - Google sign-in runs through Supabase Auth (`003-auth-identity`, update 2026-11-16) whenever the Supabase project has the Google provider enabled. When the server reports Google as not configured, the login page says so; nothing is faked.
 - The server returns the onboarding `next` value unchanged; the browser keeps return targets same-site with `safeNext` in `frontend/src/lib/session.ts`.
 - Booking-side use of the `course` parameter belongs to `001-session-booking`.
+
+## Detailed specification of the final product
+
+Written on 2026-12-24 from the merged code and the PA5 test cases. The text above is the original specification and is kept as it was, so this part documents the behaviour; it did not guide the first implementation.
+
+### User stories
+
+| ID | Story | Priority |
+| --- | --- | --- |
+| US1 | A signed-out person returns to the page they wanted. | P1 |
+| US2 | A new person needs at most three short steps before the first search. | P1 |
+| US3 | A learner searches in their own words and can judge a mentor before asking. | P1 |
+
+### Functional requirements
+
+- **FR-001**: The screens decide nothing about identity, role or ranking. They show what the server returned.
+- **FR-002**: Every error from sign-in has a message that says what happened and what to do next.
+- **FR-003**: Every list has four states: loading, empty with a next step, error with retry, and content.
+- **FR-004**: Every action works with mouse, touch and keyboard. The focus is visible.
+- **FR-005**: A layout of 390 px has no sideways scrolling.
+- **FR-006**: The accessible name of a control contains its visible text.
+
+### Edge cases
+
+- The server is down: the page says so and offers a retry; the search text stays.
+- Sign-in expires while a form is open: the person signs in and returns to the same address.
+
+### Data
+
+Tables: none of its own; it uses the contracts in `contracts/`.
+
+### Success criteria
+
+| ID | Criterion | Checked by |
+| --- | --- | --- |
+| SC-001 | 0 serious axe-core violations on 14 pages | NT-09 |
+| SC-002 | 14 pages work in Chromium, Firefox and WebKit | NT-08 |
+| SC-003 | First paint under 1.5 s on the test computer | NT-10 |

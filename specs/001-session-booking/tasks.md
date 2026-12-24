@@ -70,3 +70,9 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 ## Dependencies
 
 Phase 2 blocks all stories. US1 and US3 share the slot table but can be built in parallel. US2 needs a confirmed booking from US1.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Offer no cancellation for a completed session (BUG-05)
+- [x] P5-2 Random sequences of actions against the database (`test_properties.py`); 50 learners at once (NT-04)
+- [x] P5-3 Alternative flows of UC-03 executed as system tests
