@@ -16,6 +16,7 @@ import json
 import os
 import platform
 import random
+import re
 import signal
 import statistics
 import subprocess
@@ -24,10 +25,11 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import httpx
+import psycopg
 import run  # sets the environment for the disposable database, before the app is imported
 from harness import WEB, World
 
-from mentora.core.db import db
+from mentora.core.db import act_as, db
 from mentora.core.security import SESSION_COOKIE
 
 API = "http://127.0.0.1:8039"
@@ -439,12 +441,162 @@ def part_browsers(w: World, api) -> None:
     )
 
 
+def part_backup(w: World, api) -> None:
+    """Dump the database, restore it under another name, compare, and use the copy."""
+    copy = "mentora_s4_restore_test"
+    base = run.DB_URL.rsplit("/", 1)[0]
+    inside = ["docker", "compose", "exec", "-T", "db"]
+
+    def pg(*command, data=None) -> bytes:
+        done = subprocess.run(
+            [*inside, *command], cwd=run.ROOT, input=data, capture_output=True
+        )
+        assert done.returncode == 0, done.stderr.decode()[-300:]
+        return done.stdout
+
+    def state(url) -> dict:
+        with psycopg.connect(url) as conn:
+            tables = [
+                r[0]
+                for r in conn.execute(
+                    "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1"
+                )
+            ]
+            rows = {
+                t: conn.execute(
+                    f"SELECT count(*), md5(coalesce(string_agg(x::text, '|' ORDER BY x::text), '')) FROM \"{t}\" x"
+                ).fetchone()
+                for t in tables
+            }
+            rules = conn.execute(
+                "SELECT (SELECT count(*) FROM pg_policies), (SELECT count(*) FROM pg_indexes WHERE schemaname='public')"
+            ).fetchone()
+        return {"tables": rows, "rules": rules}
+
+    learner, mentor, _, room = w.booked()
+    w.save(learner, room, 0, "Phép quay LR cần hai bước.")
+    before = state(run.DB_URL)
+    began = time.monotonic()
+    dump = pg("pg_dump", "-U", "postgres", "-Fc", run.DB_URL.rsplit("/", 1)[1])
+    try:
+        pg("dropdb", "-U", "postgres", "--if-exists", "--force", copy)
+        pg("createdb", "-U", "postgres", copy)
+        pg("pg_restore", "-U", "postgres", "--exit-on-error", "-d", copy, data=dump)
+        seconds = time.monotonic() - began
+        after = state(f"{base}/{copy}")
+        # The restored rules still separate people: an outsider sees no notes.
+        with psycopg.connect(f"{base}/{copy}") as conn:
+            seen = []
+            for person in (learner, w.user()):
+                act_as(conn, person.id)
+                seen.append(
+                    conn.execute(
+                        "SELECT count(*) FROM workspace_versions WHERE workspace_id=%s",
+                        (room,),
+                    ).fetchone()[0]
+                )
+                conn.rollback()
+    finally:
+        pg("dropdb", "-U", "postgres", "--if-exists", "--force", copy)
+    rows = sum(n for n, _ in before["tables"].values())
+    record(
+        "NT-11",
+        "Recovery",
+        "Backup with pg_dump, restore as a new database",
+        "Every table, index and access rule is the same; only participants read the room",
+        f"{len(before['tables'])} tables, {rows} rows, {before['rules'][0]} access rules; {'identical' if before == after else 'different'} after {seconds:.1f} s; saved notes visible to participant and outsider: {seen}",
+        before == after and seen == [1, 0],
+        dump_bytes=len(dump),
+    )
+
+
+# Notes a real learner could save: subject, language, length, and words that must survive.
+NOTES = {
+    "calculus": (
+        "The derivative of x^2 is 2x. The integral of 2x is x^2 + C. The product rule: (uv)' = u'v + uv'.",
+        r"derivative|integral|product rule",
+    ),
+    "vietnamese": (
+        "Quang hợp diễn ra ở lục lạp. Cây dùng ánh sáng, nước và CO2 để tạo glucose và O2.",
+        r"quang hợp|lục lạp|photosynthesis|chloroplast",
+    ),
+    "ielts": (
+        "IELTS Speaking part 2: one minute to prepare, up to two minutes to talk. Use linking words. Give one real example.",
+        r"part 2|minute|linking|example",
+    ),
+    "wrong fact": (
+        "Our notes say: bubble sort is O(n log n) in the worst case. It swaps neighbours that are in the wrong order.",
+        r"bubble sort|swap|neighbo",
+    ),
+    "very short": ("Stack: last in, first out.", r"stack|last in|lifo"),
+    "long": (
+        "Heap sort builds a max heap, then moves the root to the end and repairs the heap. "
+        * 60,
+        r"heap",
+    ),
+}
+
+
+def part_ai(w: World, api) -> None:
+    """Real answers for different notes. The texts are kept for a person to read."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from dotenv import load_dotenv
+    from harness import HERE_ENV
+
+    load_dotenv(HERE_ENV, override=False)
+    from mentora.ai.adapter import ProviderError, configured_provider
+
+    def ask(item):
+        name, (notes, words) = item
+        provider = configured_provider()
+        for _ in range(3):
+            began = time.monotonic()
+            try:
+                answer = provider.generate(notes)
+                break
+            except ProviderError as ex:
+                answer = ex.code
+                time.sleep(5)
+        seconds = round(time.monotonic() - began, 1)
+        if isinstance(answer, str):
+            return name, {"ok": False, "error": answer, "seconds": seconds}
+        off = [s for s in answer.summary if not re.search(words, s, re.I)]
+        return name, {
+            "ok": len(off) < len(answer.summary),
+            "seconds": seconds,
+            "points_without_a_key_word": off,
+            "content": answer.model_dump(),
+        }
+
+    with ThreadPoolExecutor(2) as pool:
+        answers = dict(pool.map(ask, NOTES.items()))
+    good = [n for n, a in answers.items() if a["ok"]]
+    record(
+        "NT-12",
+        "AI quality",
+        "Real Gemini revision for six different notes",
+        "Every answer has the full form and a summary about the notes",
+        f"{len(good)} of {len(answers)} with {os.environ['MENTORA_AI_MODEL']}; slowest {max(a['seconds'] for a in answers.values())} s"
+        + "".join(
+            f"; {n}: {a.get('error', 'off topic')}"
+            for n, a in answers.items()
+            if not a["ok"]
+        ),
+        len(good) == len(answers),
+        model=os.environ["MENTORA_AI_MODEL"],
+        answers=answers,
+    )
+
+
 PARTS = {
     "load": part_load,
     "race": part_race,
     "browsers": part_browsers,
     "search": part_search,
     "recovery": part_recovery,
+    "backup": part_backup,
+    "ai": part_ai,
     "endurance": part_endurance,
 }
 
@@ -452,9 +604,14 @@ PARTS = {
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", default="", help="comma-separated parts")
+    parser.add_argument(
+        "--live-ai", action="store_true", help="also the real Gemini service"
+    )
     parser.add_argument("--record", type=int, help="write quality-<n>.json")
     args = parser.parse_args()
     chosen = args.only.split(",") if args.only else list(PARTS)
+    if not args.live_ai:  # needs approval: it uses the key in backend/.env
+        chosen = [name for name in chosen if name != "ai"]
 
     began = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")
     run.reset_database()

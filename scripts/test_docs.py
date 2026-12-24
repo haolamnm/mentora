@@ -111,7 +111,7 @@ def quality() -> str:
     head = ["ID", "Kind", "Test", "Target", *(f"Run {q['run']}" for q in QUALITY)]
     rows = []
     for id, last in CHECKS[-1].items():
-        cells = [f"{r[id]['status']}. {r[id]['result']}" for r in CHECKS]
+        cells = [f"{r[id]['status']}. {r[id]['result']}" if id in r else "—" for r in CHECKS]
         rows.append([id, last["kind"], last["name"], last["target"], *cells])
     return table(head, rows)
 
