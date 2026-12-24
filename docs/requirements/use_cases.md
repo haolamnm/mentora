@@ -100,7 +100,7 @@ flowchart LR
 | **Accounts** | Google sign-in only; personal and school accounts are both accepted; Mentora stores no passwords |
 | **Sessions** | Two-person study room with shared notes and a whiteboard; no audio or video is recorded |
 | **AI** | Gemini is called only by the server, only after a completed session and only when both participants agree |
-| **Accessibility** | Labelled controls, keyboard operation and visible focus; a WCAG 2.2 AA audit has not been done |
+| **Accessibility** | Labelled controls, keyboard operation and visible focus; an axe-core scan of 14 pages finds no serious problem; a full WCAG 2.2 AA audit has not been done |
 
 ### 1.7 User Tasks Summary
 
@@ -271,6 +271,194 @@ These capabilities are expected of a tutoring marketplace but are not built. Eac
 | Progress by period, mastery and export | Not built | The progress page shows all-time totals for the signed-in user only. |
 | Meowtor chat, conversation history and rating AI answers | Not built | Meowtor is not a chatbot. It produces revision suggestions from saved notes (UC-14). |
 
+### 3.4 Use-case diagrams per functional group
+
+There are nine functional groups. The diagrams use two relationships:
+
+- **include** is mandatory. The dashed arrow goes from the base use case to the included one.
+- **extend** is optional or depends on a condition. The dashed arrow goes from the extension to the base use case.
+
+Nodes with a UC number are specified in section 4. The other nodes are parts of them.
+
+#### FG1 Authentication and roles
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    A["Administrator"]
+    S & T & A --- U1(["UC-01 Sign in"])
+    A --- U10(["UC-10 Verify credentials"])
+    A --- U16(["UC-16 Suspend an account"])
+    U1 -.->|include| V(["Verify the Google identity"])
+    O(["Create the account and choose a role"]) -.->|"extend: first sign-in"| U1
+    U10 -.->|include| R(["Write a reason and record the decision"])
+    U16 -.->|include| R
+```
+
+Checking the identity always happens. Creating an account happens only once, so it extends signing in. No administrator decision exists without a reason.
+
+#### FG2 Discovery, profiles and feed
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    S --- U2(["UC-02 Discover mentors"])
+    T --- U6(["UC-06 Publish a profile"])
+    S & T --- U15(["UC-15 Study feed"])
+    S & T --- U12(["UC-12 Connection"])
+    U2 -.->|include| K(["Rank with reasons"])
+    C(["Compare mentors"]) -.->|"extend: two or more chosen"| U2
+    U12 -.->|"extend: Ask to connect"| U2
+    Y(["Reply or mark as helpful"]) -.->|"extend: a post is open"| U15
+```
+
+A search is always ranked. Comparing and asking are the learner's choice.
+
+#### FG3 Booking
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    S & T --- U3(["UC-03 Book a session"])
+    T --- P(["Publish open times, part of UC-06"])
+    U3 -.->|include| U12(["UC-12 Accepted connection"])
+    U3 -.->|include| H(["Hold the time for ten minutes"])
+    X(["Cancel the session"]) -.->|"extend: before the start"| U3
+    I(["Add to a calendar"]) -.->|"extend: after booking"| U3
+```
+
+There is no booking without a connection and a hold. Cancelling and the calendar file are optional.
+
+#### FG4 Study room
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    S & T --- U4(["UC-04 Work in the study room"])
+    S & T --- U5(["UC-05 End the session"])
+    U4 -.->|include| V(["Save a numbered version"])
+    C(["Resolve a save conflict"]) -.->|"extend: the partner saved first"| U4
+    H(["Look at an earlier version"]) -.->|"extend: on request"| U4
+    U5 -.->|include| L(["Lock notes and booking"])
+```
+
+Every save makes a version. A conflict is an exception, so it extends the work in the room.
+
+#### FG5 Meowtor before and after the session
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    S --- U13(["UC-13 Write a brief"])
+    T --- D(["Read the brief"])
+    S & T --- U14(["UC-14 AI revision"])
+    U13 -.->|"extend: optional"| U3(["UC-03 Book a session"])
+    U14 -.->|include| K(["Agree, both people"])
+    U14 -.->|include| Q(["Check the notes for unsafe requests"])
+```
+
+The brief is optional. Consent and the check of the notes are never skipped.
+
+#### FG6 Revision material
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    G["Gemini"]
+    S & T --- U14(["UC-14 AI revision"])
+    G --- U14
+    U14 -.->|include| O(["Check the answer and store it with the note version"])
+    U14 -.->|"extend: optional"| U5(["UC-05 End the session"])
+    Z(["Practise the quiz and flashcards"]) -.->|"extend: revision exists"| U14
+    N(["Study without AI"]) -.->|"extend: no consent or provider down"| U14
+```
+
+A learner can always study from the notes, with or without AI.
+
+#### FG7 Reviews
+
+```mermaid
+flowchart LR
+    S["Student"]
+    S --- U8(["UC-08 Rate the mentor"])
+    U8 -.->|include| E(["Check the completed session"])
+    U8 -.->|include| M(["Update the averages"])
+    U8 -.->|"extend: from the wrap-up"| U5(["UC-05 End the session"])
+    C(["Add a comment"]) -.->|"extend: optional"| U8
+```
+
+Only a completed session can be rated, once.
+
+#### FG8 Progress
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    S & T --- U9(["UC-09 Track progress"])
+    U9 -.->|include| C(["Count own completed sessions"])
+    R(["Show review averages"]) -.->|"extend: the person is a mentor"| U9
+    N(["Suggest a next step"]) -.->|"extend: no session yet"| U9
+```
+
+The numbers come from stored sessions of the signed-in person only.
+
+#### FG9 Course resources
+
+```mermaid
+flowchart LR
+    S["Student"]
+    T["Mentor"]
+    A["Administrator"]
+    S & T --- U7(["UC-07 Share and use resources"])
+    A --- U11(["UC-11 Moderate"])
+    F(["Upload a file"]) -.->|"extend: the person is a mentor"| U7
+    F -.->|include| K(["Check type and size"])
+    P(["Report a file"]) -.->|"extend: a problem was found"| U7
+    U11 -.->|include| R(["Write a reason and record the action"])
+    C(["Add or rename a course"]) -.->|"extend: catalogue changes"| U11
+```
+
+Every upload is checked. Reporting is optional and starts the work of the administrator.
+
+### 3.5 User stories
+
+Each story says who wants what and why, and how we know that it works. Stories that are not built are in the product backlog in Jira (label `product-backlog`).
+
+| ID | Group | As a … | I want to … | so that … | Accepted when | Use case |
+| --- | --- | --- | --- | --- | --- | --- |
+| US-01 | FG1 | learner | sign in with the Google account I already have | I do not need another password | A new account asks for the role once; the next sign-in goes straight to my start page | UC-01 |
+| US-02 | FG1 | learner | come back to the page I opened | signing in does not lose my place | The address inside Mentora is kept; an outside address is refused | UC-01 |
+| US-03 | FG1 | mentor | send evidence of my grades | learners can trust my profile | One waiting claim per kind; I see the decision with its reason | UC-06, UC-10 |
+| US-04 | FG1 | administrator | stop an account with a written reason | people are safe | It works at the next click of that person; future sessions are cancelled; finished work stays | UC-16 |
+| US-05 | FG2 | learner | describe my problem in my own words | I do not need to know the right course code | Results show which of my words matched | UC-02 |
+| US-06 | FG2 | learner | compare mentors side by side | I can choose by facts | Level, courses, checked grades and completed sessions are shown for each | UC-02 |
+| US-07 | FG2 | mentor | decide when my profile is visible | I can prepare it first | A hidden profile is not found by search or by address | UC-06 |
+| US-08 | FG2 | mentor | accept or decline each learner | I help with topics I know | Only after accepting are my times visible to that learner | UC-12 |
+| US-09 | FG2 | learner | ask a small question to everyone | I get help without a session | Others can reply and mark the post as helpful; I can delete my post | UC-15 |
+| US-10 | FG3 | mentor | offer several times in one step | my week is ready quickly | Times in the past and overlapping times are refused | UC-06 |
+| US-11 | FG3 | learner | hold a time while I write my topic | nobody takes it from me | The hold lasts ten minutes; others see that somebody is booking | UC-03 |
+| US-12 | FG3 | learner | cancel before the start | the mentor can help someone else | The time is open again; the record stays in the history | UC-03 |
+| US-13 | FG4 | learner | write and draw together with my mentor | we see the same solution | My partner sees a save without reloading | UC-04 |
+| US-14 | FG4 | mentor | keep my text when my partner saved first | no work is lost | I see both versions and choose | UC-04 |
+| US-15 | FG4 | learner | end the session | the notes stay as we left them | Nobody can change them afterwards | UC-05 |
+| US-16 | FG5 | learner | tell my mentor where I am stuck | we use the hour well | The mentor reads it before the session; no AI is involved | UC-13 |
+| US-17 | FG5 | learner | decide whether my notes go to an AI | I stay in control | Nothing is sent before both of us agree; I can take it back | UC-14 |
+| US-18 | FG6 | learner | get a plan and a quiz from our notes | I can revise the next days | A three-day plan, three to five questions, flashcards, marked as suggestions | UC-14 |
+| US-19 | FG6 | learner | study when the AI does not work | my evening is not lost | The notes stay readable and I can try again | UC-14 |
+| US-20 | FG7 | learner | rate clarity, patience and punctuality | others can choose better | Once per finished session, 1 to 5 | UC-08 |
+| US-21 | FG7 | mentor | see my averages | I know what to improve | Averages of all reviews, two decimals | UC-08, UC-09 |
+| US-22 | FG8 | learner | see my sessions, hours and topics | I notice that I am moving | Only finished sessions count; nobody else sees them | UC-09 |
+| US-23 | FG9 | mentor | share a PDF for a course and week | my learners find it | PDF up to 50 MB; a Vietnamese file name works | UC-07 |
+| US-24 | FG9 | learner | report a wrong or copied file | others are not misled | One report per person and file, with a reason | UC-07 |
+| US-25 | FG9 | administrator | hide, restore or remove a reported file | the library stays useful | Every action needs a reason and is recorded; a removal is final | UC-11 |
+
 ## 4. Detailed Use-Case Specifications
 Performed: Nguyen Minh Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
@@ -287,6 +475,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | Authenticate with Google, create the Mentora account on first sign-in with the role the person chooses, open the right home page, and end the session on request. |
 | **Preconditions** | The person has a personal or school Google account. The server has Google sign-in configured. |
 | **Trigger** | The person opens Mentora and chooses **Continue with Google**, or opens any protected page while signed out. |
+| **Related use cases** | Precondition of every other use case. UC-16 can end the access. |
 | **Postconditions — success** | The server knows the user and the role; learners land on `/discover` and mentors on `/booking`, or on the page they first asked for. After sign-out no session remains. |
 | **Postconditions — failure** | No account, role or session is created; the sign-in page explains what happened and offers to try again. |
 
@@ -382,6 +571,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | The learner describes what they are stuck on in their own words, sees published mentors ranked by fit with the reasons shown, compares them and opens a profile. |
 | **Preconditions** | The learner is signed in. At least one mentor has a published profile. |
 | **Trigger** | The learner opens **Find a mentor** or arrives from the landing page with a need. |
+| **Related use cases** | Extended by UC-12 (**Ask to connect**). Uses what UC-06 publishes and the state decided in UC-10. |
 | **Postconditions — success** | Ranked mentor cards are shown; the learner can open a profile or ask a mentor to connect (UC-12). |
 | **Postconditions — failure** | The search terms stay on screen; no unpublished profile and no unchecked "verified" claim is shown. |
 
@@ -456,6 +646,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | A mentor publishes open times. A connected learner holds one for ten minutes, adds a topic and confirms; both participants then see the session and its private study room. The learner can cancel before it starts. |
 | **Preconditions** | The learner is signed in and has an accepted connection with the mentor (UC-12, included). The mentor has published at least one future time. |
 | **Trigger** | The mentor publishes availability, or the learner opens **Sessions** for a mentor. |
+| **Related use cases** | Includes UC-12: an accepted connection is always needed. Extended by UC-13. Followed by UC-04. |
 | **Postconditions — success** | Exactly one confirmed booking exists for the time; it has one study room; only its learner and mentor can see it. A cancellation keeps the record and frees the time. |
 | **Postconditions — failure** | No double booking and no booking for an outsider is saved; the learner's topic text is kept for another attempt. |
 
@@ -545,6 +736,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | The two participants of a confirmed booking write shared notes and draw on a whiteboard. Each save creates a numbered version; nothing is overwritten silently. |
 | **Preconditions** | The user is the learner or the mentor of a confirmed booking. |
 | **Trigger** | A participant chooses **Open the study room**. |
+| **Related use cases** | Follows UC-03. Followed by UC-05. |
 | **Postconditions — success** | Notes and board are saved as version *n*, visible to both participants and kept for UC-05 and UC-14. |
 | **Postconditions — failure** | Outsiders see nothing; a participant's unsaved draft is never discarded by the other participant's save. |
 
@@ -618,6 +810,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | Either participant ends the session. The saved notes become read-only and both participants move to the wrap-up page, where they can generate revision (UC-14) and the learner can rate the mentor (UC-08). |
 | **Preconditions** | A participant of a confirmed booking whose room has at least one saved version and no unsaved changes. |
 | **Trigger** | A participant chooses **End session** in the study room. |
+| **Related use cases** | Follows UC-04. Extended by UC-14 and UC-08. |
 | **Postconditions — success** | The session has a completion time; the notes are final. |
 | **Postconditions — failure** | The session stays open and no notes are lost. |
 
@@ -665,6 +858,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | A mentor writes a teaching profile, publishes it so learners can find it, submits evidence of grades or qualifications for review, and publishes open times (UC-03 step 1). |
 | **Preconditions** | The user is signed in with the mentor role. |
 | **Trigger** | The mentor opens **Profile**, **Credentials** or **Sessions**. |
+| **Related use cases** | Its credential claim is decided in UC-10. Its open times are booked in UC-03. |
 | **Postconditions — success** | A published profile appears in discovery (UC-02); submitted credentials wait for review; open times can be booked by connected learners. |
 | **Postconditions — failure** | Unpublished profiles stay hidden; no credential status changes without an administrator. |
 
@@ -713,6 +907,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | A mentor uploads a PDF study resource for a catalogue course and week. Signed-in users browse by course, preview, download and report a problem file. |
 | **Preconditions** | The uploader is a mentor with a published profile; the course exists in the catalogue (UC-11). |
 | **Trigger** | The user opens **Resources**. |
+| **Related use cases** | A report is decided in UC-11. |
 | **Postconditions — success** | The file is stored under an opaque name; its metadata is listed for every signed-in user until it is hidden or removed. |
 | **Postconditions — failure** | No partial file or orphan record is kept; the form keeps its values. |
 
@@ -773,6 +968,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | After a completed session, the learner rates clarity, patience and punctuality from 1 to 5 and may add a comment. The averages appear on the mentor's profile and progress page. |
 | **Preconditions** | The learner owns a completed, not cancelled booking without a review. |
 | **Trigger** | The learner chooses **Rate this session** on the wrap-up or opens **Reviews**. |
+| **Related use cases** | Extends UC-05. Its averages are shown in UC-02 and UC-09. |
 | **Postconditions — success** | One review per booking is saved; the mentor's averages include it. |
 | **Postconditions — failure** | No review is saved; the ratings stay in the form. |
 
@@ -831,6 +1027,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | Show the signed-in user's own completed sessions, study hours, topics covered and revision sets; mentors also see their review averages. |
 | **Preconditions** | The user is signed in. |
 | **Trigger** | The user opens **Progress**. |
+| **Related use cases** | Reads the results of UC-05, UC-08 and UC-14. |
 | **Postconditions — success** | Totals computed from the user's own records are shown. |
 | **Postconditions — failure** | Nothing from other users is shown. |
 
@@ -875,6 +1072,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | The administrator reads each pending credential claim and approves or rejects it with a written reason. Approval is what turns a mentor's card into "Grades checked". |
 | **Preconditions** | The user has the administrator role. |
 | **Trigger** | The administrator opens **Admin**. |
+| **Related use cases** | Decides a claim from UC-06. Its result is shown in UC-02. |
 | **Postconditions — success** | The claim is approved or rejected once; the decision, the reason, the administrator and the time are stored as an audit record. |
 | **Postconditions — failure** | The claim stays pending; decisions are never overwritten. |
 
@@ -930,6 +1128,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | The administrator acts on reported resources (dismiss the report, hide, restore or remove the file), each with a written reason, and adds or renames catalogue courses. |
 | **Preconditions** | The user has the administrator role. |
 | **Trigger** | The administrator opens **Admin → Resources**. |
+| **Related use cases** | Decides a report from UC-07. |
 | **Postconditions — success** | The report is resolved and the resource state changes as chosen; catalogue changes appear in upload and search forms. |
 | **Postconditions — failure** | Nothing changes; the reason stays in the form. |
 
@@ -983,6 +1182,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | A learner asks a mentor to connect, with an optional message and course. The mentor accepts or declines. Only an accepted connection unlocks the mentor's open times (UC-03). Either side can end the connection. |
 | **Preconditions** | The learner is signed in; the mentor's profile is published. |
 | **Trigger** | The learner chooses **Ask to connect** on a mentor card or profile, or on the connect gate of `/booking`. |
+| **Related use cases** | Included by UC-03. Extends UC-02. |
 | **Postconditions — success** | One live connection exists for the pair with status *pending* or *accepted*; an accepted connection lets the learner book. |
 | **Postconditions — failure** | No duplicate request is created and no open times are revealed. |
 
@@ -1044,6 +1244,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | Before the session, the learner tells the mentor the goal, what they already know and where they get stuck, so the mentor can prepare. The brief is the first part of the Meowtor lifecycle (FG5). |
 | **Preconditions** | A confirmed booking that is not completed. |
 | **Trigger** | The learner opens the study room and fills in **Pre-session brief**. |
+| **Related use cases** | Extends UC-03: optional, after booking. |
 | **Postconditions — success** | The brief is saved for the booking; the mentor sees it read-only. |
 | **Postconditions — failure** | The draft stays in the form. |
 
@@ -1086,6 +1287,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | After the session ends and both participants agree, Meowtor turns the saved notes into a short summary, a three-day plan, a quiz and flashcards. The output is labelled as suggestions to review with the mentor. |
 | **Preconditions** | The session is completed (UC-05) with saved notes. |
 | **Trigger** | A participant opens the wrap-up page. |
+| **Related use cases** | Extends UC-05: optional, needs the consent of both people. |
 | **Postconditions — success** | A revision set is stored for the workspace, linked to the note version it came from. Earlier sets stay available. |
 | **Postconditions — failure** | Notes and completion are unchanged; the failed attempt is recorded; the saved notes remain available without AI. |
 
@@ -1154,6 +1356,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | Signed-in people ask questions, share study tips, reply and mark posts as helpful. A mentor can also announce open times. |
 | **Preconditions** | The user is signed in and onboarded. |
 | **Trigger** | The user opens **Feed**. |
+| **Related use cases** | Mentors in the feed open UC-02. UC-16 hides the posts of a suspended person. |
 | **Postconditions — success** | The post, reply or Helpful mark is stored and visible to every signed-in user. |
 | **Postconditions — failure** | Nothing is stored; the text stays in the form. |
 
@@ -1197,6 +1400,7 @@ Each specification lists every alternative and exception flow that the code hand
 | **Description** | The administrator stops a learner or mentor from using Mentora, with a written reason, and can restore the account later. |
 | **Preconditions** | The user has the administrator role. |
 | **Trigger** | The administrator opens **Admin → Accounts**. |
+| **Related use cases** | Ends the access given in UC-01 and hides the person in UC-02, UC-03, UC-12 and UC-15. |
 | **Postconditions — success** | The account state changed, and the action, the reason, the administrator and the time are stored as an audit record. |
 | **Postconditions — failure** | Nothing changes. |
 

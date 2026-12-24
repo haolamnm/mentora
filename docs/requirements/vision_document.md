@@ -276,22 +276,45 @@ Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: 
 
 | ID / quality | Target | Evidence on `main` |
 | --- | --- | --- |
-| NFR-01 Booking integrity | At most one confirmed booking per time | Concurrent hold and confirm tests in `test_booking.py` |
+| NFR-01 Booking integrity | At most one confirmed booking per time | `test_booking.py`; random action sequences in `test_properties.py`; NT-04 with 50 learners at once |
 | NFR-02 Privacy and authorization | Outsiders get 404; only participants read a booking, room or brief | `test_access_boundaries.py` and row-level security tests |
-| NFR-03 Persistence | Bookings, notes and revisions survive refresh and restart | Browser journeys in `backend/tests/e2e/` |
-| NFR-04 Accessibility | Labelled controls, keyboard focus, 390 px layout without horizontal scrolling | `browser_a11y_sweep.py`; a full WCAG 2.2 AA audit has not been done |
-| NFR-05 Performance | Search under 300 ms for 5,000 profiles; first paint under 1.5 s on the hosted app | Not yet measured |
+| NFR-03 Persistence | Bookings, notes and revisions survive refresh and restart | Browser journeys in `backend/tests/e2e/`; NT-07 stops the server while a person is posting |
+| NFR-04 Accessibility | Labelled controls, keyboard focus, 390 px layout without horizontal scrolling | `browser_a11y_sweep.py`; NT-09, an axe-core scan of 14 pages; a full WCAG 2.2 AA audit has not been done |
+| NFR-05 Performance | Search under 300 ms for 5,000 profiles; first paint under 1.5 s on the hosted app | NT-01 and NT-10 in `docs/test/test_reports.md`, measured on one computer; the hosted app has not been measured |
 | NFR-06 Collaboration | No silent overwrite; partner's save visible within the polling interval | `test_workspace_sync.py` and the save-conflict browser journey |
 | NFR-07 AI behaviour | Timeout, retry and preserved notes on failure | `test_ai_failure_paths.py` (fake provider) |
 | NFR-08 Availability | 99.5 % during a pilot, with daily backups | Relies on Supabase managed backups; restore not yet tested |
 | NFR-09 Security | HTTPS, HttpOnly SameSite cookies, hashed session tokens, no secrets in Git, server-only AI key | `core/security.py`; GitGuardian on every pull request |
 | NFR-10 AI safety | Consent, input filter, output validation, disclaimer | `test_learning.py`, `test_ai_failure_paths.py` |
 | NFR-11 Cost | No fixed cost per session during the pilot | Free tiers; AI off by default; rate limits in FG6 |
-| NFR-12 Compatibility | Current Chrome, Safari, Firefox and Edge | Chromium only so far |
+| NFR-12 Compatibility | Current Chrome, Safari, Firefox and Edge | NT-08: Chromium (the engine of Chrome and Edge), Firefox and WebKit (the engine of Safari) |
 
 ### 6.2 Degradation
 
 Booking, the study room and completion never depend on AI. If generation fails, the saved notes are shown without AI. If search fails, the page offers a retry and keeps the search terms. If a save conflicts, both versions are kept. If Supabase Realtime is unavailable, presence falls back to tabs of the same browser and the notes still work.
+
+### 6.3 Classification
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
+| Class | Requirements | Why it belongs here |
+| --- | --- | --- |
+| Product | NFR-01 to NFR-07, NFR-12 | They limit how the running product behaves |
+| Organisational | NFR-08, NFR-11 | They come from how a student team works: free hosting, no operations staff |
+| External | NFR-09, NFR-10 | They come from outside: privacy of minors, academic integrity, the rules of the AI provider |
+
+### 6.4 Ethics
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
+| Principle | What it means for Mentora | What the product or the team does |
+| --- | --- | --- |
+| Public interest | Learners can be minors, and a peer can teach something wrong | A mentor accepts each learner first; checked grades are marked; an administrator can suspend an account |
+| Confidentiality | Notes, briefs and evidence are private | Only participants can read a room; the evidence is visible to its owner and to administrators only |
+| Academic honesty | A study tool must not do the homework | The AI organises the learner's own notes and refuses homework and exam requests |
+| Honest claims | People trust labels | The ranking score is called relevance, not success; the AI text is a suggestion; an unchecked grade is never shown as checked |
+| Consent | Notes belong to two people | Both must agree before any note goes to the AI provider, and each can withdraw |
+| Competence | The team does not promise what it cannot check | Missing features are listed in *Future scope*, and untested qualities are named as untested |
+| Intellectual property | Mentors upload files | Anyone can report a file; an administrator can hide or remove it with a reason |
+| Colleagues and the course | Work and AI help must be visible | Each section names who did, reviewed and edited it, and AI use is declared |
 
 ## 7. Sources
 Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
