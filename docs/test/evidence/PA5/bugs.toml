@@ -1,0 +1,102 @@
+# Defects found by run 1 of the PA5 campaign. scripts/test_docs.py renders this file
+# into test_reports.md and fails when a failed case has no entry here.
+
+[[bug]]
+id = "BUG-01"
+case = "TC-01-01"
+title = "Onboarding ignores the display name the person typed"
+severity = "Medium"
+steps = "Sign in with a new Google account named 'Nguyễn Văn An'; on onboarding step 2 change the name to 'An Pham'; finish."
+expected = "The account is named 'An Pham'."
+cause = "The ticket route of `POST /api/auth/onboarding` accepted `display_name` but created the user with the Google name."
+fix = "`features/auth/{api,service}.py`; `test_onboarding_keeps_the_name_the_person_typed`"
+
+[[bug]]
+id = "BUG-02"
+case = "TC-01-05"
+title = "Refusing consent at Google shows a general failure"
+severity = "Low"
+steps = "Continue with Google; refuse consent."
+expected = "The page says the person cancelled and nothing was saved (UC-01 2a)."
+cause = "The callback ignored Google's `error=access_denied` and tried to exchange an empty code."
+fix = "PR #127, included in this branch; `test_google_refusal_returns_to_login_with_access_denied`"
+
+[[bug]]
+id = "BUG-03"
+case = "TC-01-14"
+title = "An administrator who opens Mentora stays on the public landing page"
+severity = "Medium"
+steps = "Sign in as an administrator; open `/`."
+expected = "`/admin` opens."
+cause = "The administrator's home was set to `/`, which redirects signed-in people to their home, so it redirected to itself."
+fix = "`frontend/src/lib/session.ts`, `app/login/page.tsx`"
+
+[[bug]]
+id = "BUG-04"
+case = "TC-02-07"
+title = "A NUL character in any text causes HTTP 500"
+severity = "Low"
+steps = "Request `/api/mentors?course=cs%00162`, or post a feed text that contains the character."
+expected = "HTTP 422."
+cause = "PostgreSQL text cannot store the character, and the driver's error was not handled."
+fix = "Handler in `mentora/main.py`; `test_nul_characters_are_refused_not_a_server_error`"
+
+[[bug]]
+id = "BUG-05"
+case = "TC-03-11"
+title = "A completed session still offers 'Cancel booking'"
+severity = "Medium"
+steps = "End a session before its scheduled end; open Sessions."
+expected = "The session is in History and has no Cancel booking button."
+cause = "The booking list did not say whether the session was completed; the server refused the action only after the click."
+fix = "PR #127, included in this branch; `test_bookings_list_marks_a_completed_session`"
+
+[[bug]]
+id = "BUG-06"
+case = "TC-06-05"
+title = "Credential evidence accepts twice the documented length"
+severity = "Low"
+steps = "Submit credential evidence of 1,001 characters."
+expected = "HTTP 422 (UC-06 step 2: 3–1,000 characters)."
+cause = "The API, the form and the generated test all used 2,000. The generated test repeated the code's value instead of the requirement."
+fix = "`features/learning/models.py`, both forms, and the corrected `test_evidence_is_validated_before_it_is_stored`"
+
+[[bug]]
+id = "BUG-07"
+case = "TC-07-02"
+title = "A resource with a Vietnamese file name cannot be downloaded or previewed"
+severity = "High"
+steps = "Upload 'Đề cương ôn tập.pdf' as a mentor; download it as a learner."
+expected = "HTTP 200 and the original file name."
+cause = "The name was put in the `Content-Disposition` header unencoded, and headers allow only Latin-1. Every generated test used an English file name."
+fix = "RFC 6266 header in `features/resources/api.py`; `test_download_keeps_a_vietnamese_filename`"
+
+[[bug]]
+id = "BUG-08"
+case = "TC-07-04"
+title = "Uploads over 10 MB fail through the web address"
+severity = "High"
+steps = "Upload a PDF of 11–50 MB from the Resources page."
+expected = "HTTP 201 up to 50 MB, and 'The file exceeds 50 MB.' above it."
+cause = "The Next.js proxy keeps only the first 10 MB of a request body by default. The generated test called the API directly and never crossed the proxy."
+fix = "`proxyClientMaxBodySize` in `frontend/next.config.ts` (self-hosted web server; see the hosting limit in section 6)"
+
+[[bug]]
+id = "BUG-09"
+case = "TC-14-07"
+title = "Homework, exam and injection requests in Vietnamese reach the AI provider"
+severity = "High"
+steps = "Save the notes 'Giải giúp em bài tập về nhà số 3'; end the session; agree on both sides; generate revision."
+expected = "HTTP 422, and nothing is sent to the provider (UC-14)."
+cause = "The input check had English patterns only, although the users write Vietnamese."
+fix = "Accent-insensitive Vietnamese patterns in `ai/adapter.py`; `test_ai_source.py` also proves that ordinary Vietnamese notes still pass"
+
+[[bug]]
+id = "BUG-10"
+case = "TC-15-06"
+title = "Feed posts older than the newest 20 cannot be reached"
+severity = "Medium"
+steps = "Create 25 posts; open the feed; look for the first one."
+expected = "A way to load older posts (spec 011, US1)."
+cause = "The API returned a cursor for the next page, but the screen ignored it."
+fix = "'Show older posts' in `frontend/src/app/feed/page.tsx`"
