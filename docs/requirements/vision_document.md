@@ -235,7 +235,7 @@ After completion and with both participants' consent, the server sends only the 
 | Cost and quota | One generation at a time per study room, at most 3 attempts per minute, at most 4,096 output tokens, and repeated requests return the stored result. Spending is capped by the Gemini project quota set by the operator. |
 | Future scope | A per-user daily quota, rating suggestions, a chat history and a direct "ask your mentor" link on each suggestion. |
 
-A live Gemini check on 2026-11-15 reached the model but timed out at 20 and 45 seconds (`docs/pa4-implementation/live-gemini-check.json`). The failure path worked as designed: the notes and completion were kept and the failed attempt was recorded. Successful generation is proven with the fake provider in tests and the browser rehearsal.
+A live Gemini check on 2026-11-15 reached the model but timed out at 20 and 45 seconds (`docs/pa4-implementation/live-gemini-check.json`). The failure path worked as designed: the notes and completion were kept and the failed attempt was recorded. Successful generation is proven with the fake provider in tests and the browser rehearsal. On 2026-12-24 the lighter model `gemini-3.5-flash-lite` answered, and both live test cases passed (`docs/test/test_reports.md`, run 8).
 
 ### 5.7 FG7 — Reviews, ratings and reputation (UC-08)
 

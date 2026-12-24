@@ -80,7 +80,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | `ui_design.md` | `docs/analysis-and-design/` | Tri Le | Hao Lam | Design tokens, WCAG 2.1 AA palette, 5 screen layout wireframes |
 | `test_plan.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Scope, approach, environment, test data, entry and exit criteria |
 | `test_cases.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Dat Nguyen, Duc Van | Dat Nguyen | 130 system test cases for the 16 use cases; review of the generated tests |
-| `test_reports.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Six runs, two quality runs, 15 bug reports, earlier defects, remaining risks |
+| `test_reports.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Eight runs, two quality runs, 16 bug reports, earlier defects, remaining risks |
 
 ## Developing
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

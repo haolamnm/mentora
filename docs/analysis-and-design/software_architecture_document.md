@@ -418,14 +418,14 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Limit | Value in code |
 | --- | --- |
 | Provider | Google Gemini only, enabled only when `MENTORA_AI_PROVIDER=gemini`; otherwise every AI request returns 503 `provider_not_configured` |
-| Model | `MENTORA_AI_MODEL`; no default model (the example file uses `gemini-3.8-flash`) |
+| Model | `MENTORA_AI_MODEL`; no default model (the example file uses `gemini-3.5-flash-lite`, which the free tier can use) |
 | Key | `MENTORA_GEMINI_API_KEY`, server only, sent in the `x-goog-api-key` header |
 | Timeout | `MENTORA_AI_TIMEOUT_SECONDS`, 1–45 s, default 20 s; no automatic retry |
 | Output | JSON schema enforced; at most 4096 output tokens; responses over 64 KiB, refusals and malformed JSON are rejected (502 or 422) |
 | Quota | Per workspace: one pending request at a time (409), at most three requests in 60 s (429 `revision_rate_limit`); abandoned requests expire after 60 s |
 | Input | Only the selected saved notes of a completed session, after both participants consent; no names, profile, brief or whiteboard |
 | Safety | Versioned system instruction treats notes as data and refuses homework or exam solutions; a narrow input check rejects obvious injection or homework requests (422 `unsafe_source`) |
-| Cost | Not measured: the only recorded live call (2026-11-15) timed out, see `docs/pa4-implementation/live-gemini-check.json` |
+| Cost | Not measured in money. On the free tier, `gemini-3.5-flash-lite` answered the PA5 test cases on 2026-12-24 at no charge; the PA4 call (2026-11-15) had timed out |
 
 ## 11. Data model for the PA4 groups
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

@@ -15,7 +15,7 @@ uv run --project backend python scripts/demo_day.py     # fresh demo data, produ
 
 - Open four separate browser profiles: `learner-tri`, `mentor-hao`, `admin-demo` and `learner-minh`. Zoom 110 %.
 - Prepare a small PDF with a Vietnamese file name.
-- Try the real Gemini service on the same day. On 24 December it answered "high demand". If it fails, show the message and **Study without AI**, and say that this is the designed behaviour.
+- Try the real Gemini service on the same day. `gemini-3.5-flash-lite` answered in a few seconds on 24 December; `gemini-3.8-flash` was overloaded. Set `MENTORA_AI_MODEL` in `backend/.env`. If it fails, show the message and **Study without AI**, and say that this is the designed behaviour.
 - Keep the hosted address open in a tab, already loaded: the first request after a pause takes about eight seconds.
 - If a step fails, reload the page. Everything is stored.
 
@@ -40,7 +40,7 @@ The live part is 11 minutes (1:30–12:30), inside the 10–12 minutes of the br
 | Architecture | Client–server. Next.js in the browser, one FastAPI server, one PostgreSQL database that all groups share. The server has three layers: route, service, repository | Section 4 and 8.1 of the architecture document |
 | Hosting | One Vercel project runs both the website and the API under one address. Supabase gives the database, Google sign-in and files. A merge to `main` is deployed automatically | Section 7, then the hosted address |
 | Spec Kit | One folder per feature: specification, plan, tasks. The final scenarios in each specification are the tests we ran | `specs/006-workspace-sync/spec.md` |
-| Quality | 130 test cases over 16 use cases, plus load, stress, recovery and accessibility tests. They found 15 defects, for example Vietnamese file names | `docs/test/test_reports.md` |
+| Quality | 130 test cases over 16 use cases, plus load, stress, recovery and accessibility tests. They found 16 defects, for example Vietnamese file names | `docs/test/test_reports.md` |
 
 ## Rehearsal
 

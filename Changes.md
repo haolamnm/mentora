@@ -12,7 +12,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | --- | --- |
 | New: an administrator can suspend and restore an account (UC-16). PA4 had promised it for PA5 | `specs/015-account-suspension/`, `/admin/accounts`, `014_account_status.sql` |
 | New since the PA4 package: the study feed works end to end (UC-15, PR #129). PA5 added a way to reach older posts | `specs/011-social-feed/`, `/feed` |
-| 15 defects found by the PA5 tests and fixed, among them an unsafe return address after sign-in, slow search with 5,000 mentors and lost connections under constant load | `docs/test/test_reports.md` §4 |
+| 16 defects found by the PA5 tests and fixed, among them real AI answers that were always refused, an unsafe return address after sign-in, slow search with 5,000 mentors and lost connections under constant load | `docs/test/test_reports.md` §4 |
 | A file whose deletion failed once is now deleted when the removal is repeated (SCRUM-108) | `features/resources/service.py` |
 
 ## Test documents (`docs/test/`)

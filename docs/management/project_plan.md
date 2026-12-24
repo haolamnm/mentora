@@ -362,7 +362,7 @@ We manage risk in four steps. **Identify:** at sprint planning, from the list of
 | R1 | Came true in weeks 2 and 3 of Sprint 5 | One member did the test work; the others get short, dated tasks |
 | R2 | Came true in Sprint 4: the end moved from 19 to 28 November | Sprint 5 has fewer and larger packages, and a free day before the package |
 | R4 | Came true in Sprint 5: the Jira sprint was created on 24 December | Backfilled tickets are labelled, and the plan says so |
-| R5 | Came true on 24 December: Gemini answered 503 in the test runs | The failure message and retry worked; the web server's wait was too short (BUG-12, fixed) |
+| R5 | Came true on 24 December: Gemini answered 503 in the test runs | The failure message and retry worked; the web server's wait was too short (BUG-12, fixed). A lighter model answered and showed BUG-16, also fixed |
 | R6 | Came true: a generated test had the wrong limit (BUG-06), and generated tests never used Vietnamese text (BUG-07, BUG-09) | Property tests and a review of all generated tests |
 | R9 | Came true in Sprint 4 (PR #75) | `012_connections_reconcile.sql` brought both back together |
 

@@ -42,7 +42,7 @@ Lam Chi Hao: "I admit that we could not have built this app fully without AI age
 | Expected | Result |
 | --- | --- |
 | More features in less time | Yes. Nine functional groups were connected in two weeks |
-| Fewer defects | No. The code came fast, and the defects came with it: 15 were found by the PA5 tests |
+| Fewer defects | No. The code came fast, and the defects came with it: 16 were found by the PA5 tests |
 | Good tests without effort | Partly. Many tests, but they repeated the assumptions of the code (BUG-06) and used only English data (BUG-07, BUG-09) |
 | Non-functional requirements included | Rarely, unless we asked for each one with a number |
 | Documents for free | They are quick to write, but long, and each one has to be checked against the code |
@@ -57,6 +57,8 @@ From 1 (poor) to 5 (very good). **Claude Code proposed these numbers** from what
 | Claude Code with Claude Opus and Sonnet | Architecture, integration, UI, tests (commit trailers; PRs #45–#122, #130) | 5 | 4 | 3 | 4 | 4 |
 | Codex CLI | Jira plan and documents in Sprints 3 and 4 | 3 | 3 | 2 | 3 | 3 |
 | OpenCode with DeepSeek | Features in Sprint 4 | 2 | 3 | 1 | 2 | 2 |
+
+**Gemini 4 Neon.** Lam Chi Hao names it, next to Opus, as a model that matched what we expected. It still needs scores, and the tool and tasks it was used for. Our own API key cannot call it: the free tier has a limit of zero.
 
 One more tool, Google Antigravity (PRs #119, #120), needs a score from the member who used it.
 
@@ -73,7 +75,7 @@ One more tool, Google Antigravity (PRs #119, #120), needs a score from the membe
 | It forgets who the users are | No generated test had a Vietnamese file name. Real files could not be downloaded |
 | It does not see the running system | An AI answer after 30 seconds ended as a bare server error. Only a run with the real service showed it |
 | It makes work look finished | Tickets, minutes and reviews still need people |
-| The product's own AI depends on an outside service | Gemini was overloaded on the day of the test |
+| The product's own AI depends on an outside service | `gemini-3.8-flash` was overloaded on the day of the test. A lighter model answered, and then showed that our own check refused every real answer (BUG-16) |
 
 **From the team:** question 3.
 

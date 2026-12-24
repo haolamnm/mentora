@@ -16,7 +16,7 @@ Done by Lam Chi Hao with Claude Code on 2026-12-24. For each topic: what the cou
 | UI and UX | `ui_design.md`; NT-08, NT-09 | One new defect found and fixed (BUG-15) | No test with people outside the team |
 | Specifications (Spec Kit) | 15 folders in `specs/` | User stories, requirements, edge cases, data and executed scenarios added to the thin ones | Several were completed after the code, and they say so |
 | Development testing | Test plan §3.1 | Unit, component, integration and property tests; in CI | — |
-| Release testing | Test report §2 and §3 | System, performance, load, stress, endurance, recovery, browsers, accessibility | The answer quality of the real Gemini service |
+| Release testing | Test report §2 and §3 | System, performance, load, stress, endurance, recovery, browsers, accessibility | Real Gemini answers were checked with two sets of notes only |
 | User testing | Test plan §9 | Protocol only | Alpha, beta and acceptance need people |
 | Project management | Plan §2, §3.3, §3.4, §7 | Staffing, Gantt chart, milestones, risks with monitoring | — |
 | Reproducibility | README, `compose.yaml`, lock files, pinned CI | One command starts the product; one command repeats the tests | — |
