@@ -286,7 +286,7 @@ flowchart TB
     subgraph device["User device"]
         browser["Web browser<br/>runs the Next.js client bundle"]
     end
-    subgraph vercel["Vercel project mentora-vn (functions observed in region hkg1)"]
+    subgraph vercel["Vercel project mentora-vn (functions in Tokyo, hnd1)"]
         edge["Vercel routing<br/>vercel.json rewrites"]
         fe["Service frontend<br/>Next.js 16 server and static assets"]
         be["Service backend<br/>Python 3.14 function, FastAPI app mentora.main:app"]
