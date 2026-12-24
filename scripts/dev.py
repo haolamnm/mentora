@@ -75,6 +75,7 @@ def main() -> None:
 
     env = {**os.environ, "MENTORA_DEMO_AUTH": "1"}
     env.setdefault("DATABASE_URL", DB_URL)
+    env.setdefault("MENTORA_DB_POOL", "10")  # one long-running server: reuse connections
     api_cmd = [
         "uv",
         "run",

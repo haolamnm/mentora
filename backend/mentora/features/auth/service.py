@@ -11,7 +11,7 @@ from psycopg.errors import UniqueViolation
 from mentora.core.config import settings
 from mentora.core.db import db
 from mentora.core.errors import fail
-from mentora.core.security import hash_token
+from mentora.core.security import SUSPENDED, hash_token
 from mentora.features.auth import provider as identity_provider
 from mentora.features.auth.demo import ACCOUNTS
 from mentora.features.auth.repository import AuthRepository
@@ -38,6 +38,8 @@ class AuthService:
         }
 
     def _issue_session(self, repo, user) -> str:
+        if user.get("suspended_at"):
+            fail(403, "suspended", SUSPENDED)
         token = secrets.token_urlsafe(32)
         repo.open_session(hash_token(token), user["id"], settings.session_hours)
         return token
@@ -134,7 +136,7 @@ class AuthService:
                 "display_name": identity.name,
             }
 
-    def onboard(self, ticket: str, role: str) -> dict:
+    def onboard(self, ticket: str, role: str, display_name: str | None = None) -> dict:
         if role not in ALLOWED_ROLES:
             fail(403, "role_not_allowed", "Choose learner or mentor to continue.")
         with self.db() as conn:
@@ -147,7 +149,9 @@ class AuthService:
                     "This sign-up expired or was already used. Sign in again.",
                 )
             try:
-                user = repo.create_user(claim["display_name"], role, claim["email"])
+                user = repo.create_user(
+                    display_name or claim["display_name"], role, claim["email"]
+                )
                 repo.link_identity(
                     claim["provider"], claim["subject"], user["id"], claim["email"]
                 )
@@ -209,9 +213,7 @@ class AuthService:
         with self.db() as conn:
             repo = AuthRepository(conn)
             repo.prune()
-            token = secrets.token_urlsafe(32)
-            repo.open_session(hash_token(token), user_id, settings.session_hours)
-        return token
+            return self._issue_session(repo, repo.user(user_id))
 
     def logout(self, token: str | None) -> None:
         if not token:

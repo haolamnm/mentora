@@ -6,10 +6,11 @@
  */
 import Link from "next/link";
 
-export type AdminSection = "credentials" | "reports" | "catalogue";
+export type AdminSection = "credentials" | "accounts" | "reports" | "catalogue";
 
 const SECTIONS: { key: AdminSection; label: string; href: string }[] = [
   { key: "credentials", label: "Credentials", href: "/admin" },
+  { key: "accounts", label: "Accounts", href: "/admin/accounts" },
   { key: "reports", label: "Reports & resources", href: "/admin/resources?tab=reports" },
   { key: "catalogue", label: "Catalogue", href: "/admin/resources?tab=catalogue" },
 ];

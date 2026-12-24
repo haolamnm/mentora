@@ -1,17 +1,23 @@
 """PostgreSQL connections, row-level-security identity and migrations.
 
-Every request opens one connection; leaving the ``with`` block commits (or rolls
-back on error). Repositories receive this connection and never commit themselves.
+Each ``with db()`` block is one transaction: leaving it commits (or rolls back on
+error). Repositories receive this connection and never commit themselves.
+
+A long-running server sets ``MENTORA_DB_POOL`` to reuse that many connections. The
+serverless deployment leaves it at 0 and opens a connection per block, because idle
+pools in many function instances would use up the hosted session pooler.
 """
 
 import hashlib
 import time
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 import psycopg
 from psycopg.errors import DeadlockDetected, LockNotAvailable
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from mentora.core.config import settings
 
@@ -21,9 +27,26 @@ LOCK_TIMEOUT_MS = 5_000  # max wait for any one lock while migrating
 MIGRATION_ATTEMPTS = 4  # tries per file before the boot fails loudly
 
 
+@lru_cache
+def _pool(url: str, size: int) -> ConnectionPool:
+    return ConnectionPool(
+        url,
+        kwargs={"row_factory": dict_row, "connect_timeout": 5},
+        min_size=1,
+        max_size=size,
+        timeout=30,
+        check=ConnectionPool.check_connection,  # survives a database restart
+        open=True,
+    )
+
+
 @contextmanager
 def db():
     """Privileged connection (table owner). Use for system work and locked checks."""
+    if settings.db_pool:
+        with _pool(settings.database_url, settings.db_pool).connection() as conn:
+            yield conn
+        return
     with psycopg.connect(
         settings.database_url, row_factory=dict_row, connect_timeout=5
     ) as conn:

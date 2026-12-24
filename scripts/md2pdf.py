@@ -162,7 +162,7 @@ def format_inline(source):
     source = re.sub(r'`([^`]+)`', save_code, source)
     source = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', save_link, source)
     source = re.sub(r'<br\s*/?>', 'BREAKTOKENEND', source, flags=re.IGNORECASE)
-    result = html.escape(source)
+    result = html.escape(re.sub(r'\\([<>|])', r'\1', source))
     result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
     result = re.sub(r'\*(.*?)\*', r'<i>\1</i>', result)
     result = result.replace('BREAKTOKENEND', '<br/>')
@@ -171,6 +171,23 @@ def format_inline(source):
     for index, link in enumerate(replacements):
         result = result.replace(f'LINKTOKEN{index}END', link)
     return result
+
+def column_widths(cells, total):
+    """Share the page width by content, so an ID column does not take as much as a sentence."""
+    columns = max(len(row) for row in cells)
+    weights, floors = [], []
+    for i in range(columns):
+        texts = [re.sub(r'\]\([^)]*\)|[`*\[\]]', '', row[i]) for row in cells if i < len(row)]
+        words = [len(word) for text in texts for word in text.split()] or [1]
+        average = sum(len(text) for text in texts) / len(texts)
+        weights.append(max(min(average, 60), 1))
+        # Short words such as TC-01-01 stay on one line: about 4.6 pt per character plus padding.
+        floors.append(min(max(words), 12) * 4.6 + 14)
+    if sum(floors) >= total:
+        return [total * floor / sum(floors) for floor in floors]
+    spare = total - sum(floors)
+    return [floor + spare * weight / sum(weights) for floor, weight in zip(floors, weights)]
+
 
 def convert_file(src, dst):
     print(f"Converting: {src} -> {dst}")
@@ -239,10 +256,13 @@ def convert_file(src, dst):
             code_buf.append(raw)
             continue
 
+        if s.startswith('<!--') and s.endswith('-->'):
+            continue
+
         if s.startswith('|') and s.endswith('|'):
             if re.fullmatch(r'\|[\s|:-]+\|', s):
                 continue
-            cells = [c.strip() for c in s.split('|')[1:-1]]
+            cells = [c.strip().replace(r'\|', '|') for c in re.split(r'(?<!\\)\|', s)[1:-1]]
             if not in_table:
                 in_table = True
                 tbl_buf = []
@@ -259,7 +279,7 @@ def convert_file(src, dst):
                         style = head_s if idx == 0 else cell_s
                         row.append(Paragraph(fmt, style))
                     rows.append(row)
-                t = Table(rows, colWidths=None, repeatRows=1)
+                t = Table(rows, colWidths=column_widths(tbl_buf, max_img_w), repeatRows=1)
                 t.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
                     ('VALIGN', (0, 0), (-1, -1), 'TOP'),

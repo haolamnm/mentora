@@ -28,7 +28,8 @@ class BookingRepository:
             WHEN s.held_until>now() AND s.held_by=%s THEN 'held_by_you'
             WHEN s.held_until>now() THEN 'held' ELSE 'available' END AS state,
             CASE WHEN s.held_by=%s AND s.held_until>now() THEN s.held_until ELSE NULL END AS held_until
-            FROM slots s JOIN users u ON u.id=s.mentor_id WHERE s.starts_at>now() {gate} ORDER BY s.starts_at""",
+            FROM slots s JOIN users u ON u.id=s.mentor_id WHERE s.starts_at>now()
+            AND NOT account_suspended(s.mentor_id) {gate} ORDER BY s.starts_at""",
             params,
         ).fetchall()
 
@@ -72,7 +73,9 @@ class BookingRepository:
     def visible_bookings(self):
         """Bookings visible to the current RLS identity."""
         return self.conn.execute(
-            """SELECT b.*, s.starts_at, s.ends_at, u.name AS mentor_name, l.name AS learner_name
+            """SELECT b.*, s.starts_at, s.ends_at, u.name AS mentor_name, l.name AS learner_name,
+            EXISTS(SELECT 1 FROM workspaces w WHERE w.booking_id=b.id AND w.completed_at IS NOT NULL)
+              AS completed
             FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.mentor_id
             JOIN users l ON l.id=b.learner_id ORDER BY s.starts_at, b.created_at"""
         ).fetchall()

@@ -148,13 +148,11 @@ def main():
             if status == "unverified"
             else re.compile("Grades")
         )
-        expect(card).to_contain_text("Third-year computer science student")
-        expect(card.get_by_text("Sample", exact=True).first).to_be_visible()
-        expect(page.get_by_test_id("track-record")).to_contain_text(
-            "placeholders until reputation and progress data"
-        )
+        # Every detail is stored data since migration 010/011: nothing is a sample.
+        expect(card.get_by_text("Sample", exact=True)).to_have_count(0)
+        expect(card).to_contain_text("No completed sessions yet")
         page.screenshot(path=OUT / "s4-04-discover-track-record.png", full_page=True)
-        print("ok  mentor card: real avatar/status, mocked details labelled Sample")
+        print("ok  mentor card: real avatar/status, no sample details")
 
         # 4. Keyboard connect/skip, requests pile, back, booking only after acceptance.
         deck = page.locator('[aria-roledescription="mentor deck"]')

@@ -59,11 +59,12 @@ export type MentorProfileInput = {
   out_of_scope?: string[];
 };
 
-const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/" };
+const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/admin" };
 
 /** Only same-site absolute paths are allowed as return targets (no open redirects). */
 export function safeNext(value: string | null | undefined, fallback = "/discover"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
+  // Browsers drop control characters from addresses, so "/<tab>/evil.example" means "//evil.example".
+  if (!value || !/^\/(?![/\\])[^\p{Cc}]*$/u.test(value)) return fallback;
   if (value.startsWith("/login") || value.startsWith("/onboarding") || value.startsWith("/api/")) return fallback;
   return value;
 }
@@ -96,6 +97,8 @@ export async function loadSession(): Promise<{ user: SessionUser | null; expired
   try {
     return { user: await api<SessionUser>("/me"), expired: false };
   } catch (error) {
+    // The API client is already moving a suspended account to the sign-in page.
+    if (error instanceof ApiError && error.code === "suspended") return { user: null, expired: false };
     if (isUnauthenticated(error)) return { user: null, expired: isExpired(error) };
     throw error;
   }
@@ -172,6 +175,15 @@ export const LOGIN_ERRORS: Record<string, string> = {
   oauth_failed: "Google sign-in could not be completed. Please try again.",
   oauth_unavailable: "Google sign-in is not configured on this server yet.",
   suspended: "This account is suspended. Contact the Mentora team if you think this is a mistake.",
+  // Codes the API's Google callback redirects with (features/auth/service.py, provider.py).
+  invalid_state: "This sign-in attempt expired or was already used. Start again.",
+  account_exists: "This email already has an account. Sign in with the Google account you used before.",
+  email_not_verified: "Your Google email is not verified. Verify it with Google, then try again.",
+  provider_unavailable: "Google sign-in is not responding right now. Try again in a minute.",
+  provider_not_configured: "Google sign-in is not configured on this server yet.",
+  invalid_provider_response: "Google sent an unexpected answer. Try again.",
+  sign_in_failed: "Google sign-in could not be completed. Please try again.",
+  ticket_invalid: "This sign-up expired or was already used. Sign in again.",
 };
 
 /** Lets the shared navbar refresh after a screen changes the signed-in account. */

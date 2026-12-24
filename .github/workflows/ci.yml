@@ -53,4 +53,4 @@ jobs:
         with:
           bun-version: "1.4.4"
       - run: bun install --frozen-lockfile
-      - run: bun run lint && bun run build
+      - run: bun run lint && bun run test && bun run build

@@ -5,9 +5,11 @@ import hashlib
 from fastapi import Cookie, Header, HTTPException, Request
 
 from mentora.core.db import db
+from mentora.core.errors import fail
 from mentora.core.supabase_auth import supabase_user
 
 SESSION_COOKIE = "mentora_session"
+SUSPENDED = "This account is suspended. Contact the Mentora team if you think this is a mistake."
 # A Supabase user without an app row may only see onboarding endpoints.
 ONBOARDING_PATHS = {
     "/api/me",
@@ -38,6 +40,13 @@ def _verified_email(claims: dict) -> str:
     if claims.get("email_confirmed_at") or claims.get("confirmed_at"):
         return claims.get("email") or ""
     return ""
+
+
+def _active(user) -> dict:
+    """Every signed-in request passes here, so a suspension applies at once."""
+    if user["suspended_at"]:
+        fail(403, "suspended", SUSPENDED)
+    return user
 
 
 def _pending_user(claims: dict) -> dict:
@@ -95,7 +104,7 @@ def current_user(
                         "SELECT * FROM users WHERE id=%s", (user["id"],)
                     ).fetchone()
         if user:
-            return user
+            return _active(user)
         if request.url.path in ONBOARDING_PATHS:
             return _pending_user(claims)
         raise HTTPException(
@@ -112,7 +121,7 @@ def current_user(
         ).fetchone()
     if not user:
         raise HTTPException(401, "Your session expired. Select your account again.")
-    return user
+    return _active(user)
 
 
 def supabase_identity(

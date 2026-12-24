@@ -6,7 +6,7 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 - `backend/migrations/004_profiles_credentials.sql` — `mentor_profiles.teaching_scope/out_of_scope`, `courses` catalogue, `credentials` with a consistency check, `users.role` extended with `admin`, GIN indexes, and the `mentor_credential_status` view plus credential RLS policies.
 - `backend/mentora/features/learning/models.py` — `MentorProfile` grows two bounded scope lists; `SavedProfile` carries `credential_status`; new `PublicMentorProfile` declares exactly the public fields; `MentorResult` gains the same fields so discovery rows validate.
 - `backend/mentora/features/learning/repository.py` — `owner_profile`, `public_profile`, `credential_status`, and credential status joined into discovery.
-- `backend/mentora/features/learning/service.py` — owner authorization, default profile for a first save, 404 for unpublished/unknown mentors.
+- `backend/mentora/features/learning/profiles.py` — owner authorization, default profile for a first save, 404 for unpublished/unknown mentors.
 - `backend/mentora/features/learning/api.py` — `GET /api/mentors/me/profile`, `GET /api/mentors/{mentor_id}`.
 - `backend/mentora/features/learning/matching.py` — the Strategy now reports the stored credential status instead of the `not_verified_by_this_service` placeholder.
 

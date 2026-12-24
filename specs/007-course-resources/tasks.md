@@ -26,3 +26,9 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 - The storage adapter remains independently replaceable, while the current API persists metadata through `009_resources.sql`.
 - The 50 MB limit and PDF-only rule come from UC-07; do not relax them in the UI.
 - Local storage is not a production claim: Vercel function storage is ephemeral, so object storage or a persistent volume is required before a hosted upload demo.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Vietnamese file names (BUG-07) and uploads up to 50 MB through the web server (BUG-08)
+- [x] P5-2 Finish a failed file deletion when the removal is repeated (SCRUM-108)
+- [x] P5-3 Alternative flows of UC-07 and UC-11 executed as system tests

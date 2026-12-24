@@ -29,7 +29,7 @@ const LINKS: Record<Role, NavLink[]> = {
     { label: "Resources", href: "/resources" },
   ],
   admin: [
-    { label: "Admin", href: "/admin", also: ["/admin/resources"] },
+    { label: "Admin", href: "/admin", also: ["/admin/resources", "/admin/accounts"] },
     { label: "Find a mentor", href: "/discover" },
     { label: "Resources", href: "/resources" },
   ],

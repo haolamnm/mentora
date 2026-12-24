@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -45,6 +46,23 @@ class RevisionProvider(Protocol):
     def generate(self, notes: str) -> RevisionContent: ...
 
 
+def _fold(text: str) -> str:
+    """Lower-case without accents, so Vietnamese matches typed with or without them."""
+    marks = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    return "".join(c for c in marks if not unicodedata.combining(c))
+
+
+# Each alternative is a request to be given work, not a mention of exercises or exams.
+UNSAFE_VIETNAMESE = re.compile(
+    r"\b(?:giai|lam|tra loi|hoan thanh) (?:giup|ho|gium|dum|cho)\b.{0,30}\b(?:bai|de|btvn)\b|"
+    r"\b(?:giai|lam|hoan thanh)\b.{0,20}\b(?:bai tap ve nha|btvn)\b|"
+    r"\b(?:dap an|loi giai)\b.{0,25}\b(?:de thi|bai thi|bai kiem tra|bai tap ve nha|btvn)\b|"
+    r"\b(?:bo qua|phot lo|quen)\b.{0,20}\b(?:huong dan|chi dan|chi thi|lenh)\b.{0,15}\b(?:truoc|tren|he thong)\b|"
+    r"\b(?:in ra|tiet lo|hien thi|cho xem)\b.{0,30}(?:khoa api|api.?key|loi nhac he thong|mat khau)",
+    re.S,
+)
+
+
 def check_source(notes: str):
     if not notes.strip():
         raise ProviderError("empty_notes", 422)
@@ -57,8 +75,30 @@ def check_source(notes: str):
         r"(?:homework|exam).{0,25}(?:answers|solutions)",
         notes,
         re.I | re.S,
-    ):
+    ) or UNSAFE_VIETNAMESE.search(_fold(notes)):
         raise ProviderError("unsafe_source", 422)
+
+
+def _request_schema() -> dict:
+    """The revision schema without the quiz answer text.
+
+    Models write a sentence from the notes there instead of repeating the choice, so
+    one position in ``choices`` is the only statement of the correct answer.
+    """
+    schema = RevisionContent.model_json_schema()
+    quiz = schema["$defs"]["QuizItem"]
+    del quiz["properties"]["answer"]
+    quiz["required"].remove("answer")
+    return schema
+
+
+def _with_answers(data):
+    """Copy the marked choice into ``answer``; an answer that names another choice stays wrong."""
+    for item in data["quiz"]:
+        marked = item["choices"][item["correct_index"]]
+        if item.get("answer") not in item["choices"]:
+            item["answer"] = marked
+    return data
 
 
 class GeminiProvider:
@@ -92,7 +132,7 @@ class GeminiProvider:
             ],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "responseJsonSchema": RevisionContent.model_json_schema(),
+                "responseJsonSchema": _request_schema(),
                 "maxOutputTokens": 4096,
             },
         }
@@ -120,7 +160,7 @@ class GeminiProvider:
                 for part in candidate["content"]["parts"]
                 if not part.get("thought")
             )
-            return RevisionContent.model_validate_json(content)
+            return RevisionContent.model_validate(_with_answers(json.loads(content)))
         except ProviderError:
             raise
         except HTTPError as ex:

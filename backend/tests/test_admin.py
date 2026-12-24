@@ -87,7 +87,7 @@ def test_only_mentors_submit_credentials(client):
 def test_evidence_is_validated_before_it_is_stored(client):
     login(client, "mentor-hao")
     assert submit(client, evidence="no").status_code == 422
-    assert submit(client, evidence="x" * 2001).status_code == 422
+    assert submit(client, evidence="x" * 1001).status_code == 422
     assert submit(client, kind="diploma").status_code == 422
     # A rejected body never reaches the queue.
     login(client, "admin-demo")

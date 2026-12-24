@@ -36,7 +36,8 @@ class ConnectionRepository:
             self.conn.execute(
                 """SELECT 1 FROM mentor_profiles p
                 JOIN users u ON u.id = p.user_id
-                WHERE p.user_id = %s AND p.published AND u.role = 'mentor'""",
+                WHERE p.user_id = %s AND p.published AND u.role = 'mentor'
+                  AND NOT account_suspended(u.id)""",
                 (mentor_id,),
             ).fetchone()
         )
@@ -95,7 +96,8 @@ class ConnectionRepository:
         return bool(
             self.conn.execute(
                 """SELECT 1 FROM connections
-                WHERE learner_id = %s AND mentor_id = %s AND status = 'accepted'""",
+                WHERE learner_id = %s AND mentor_id = %s AND status = 'accepted'
+                  AND NOT account_suspended(mentor_id)""",
                 (learner_id, mentor_id),
             ).fetchone()
         )

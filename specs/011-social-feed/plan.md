@@ -1,4 +1,4 @@
-# Implementation Plan: Study feed (Deferred)
+# Implementation Plan: Study feed
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 **Branch**: `feature/sprint4-tri-social-feed` | **Date**: 2026-11-28 | **Spec**: [spec.md](spec.md)

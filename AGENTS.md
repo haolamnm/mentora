@@ -14,7 +14,7 @@ backend/                 FastAPI + psycopg + PostgreSQL (Python, uv)
     auth/ booking/ connections/ learning/ resources/ reviews/ progress/ admin/
   mentora/ai/            AI provider Adapter (Gemini), server-only
   migrations/NNN_*.sql   idempotent SQL applied in order at startup and in tests
-  tests/                 pytest (default) · e2e/ Playwright · live/ paid-provider smoke (opt-in)
+  tests/                 pytest (default) · e2e/ Playwright · campaign/ system test cases (PA5) · live/ paid-provider smoke (opt-in)
 frontend/                Next.js + TypeScript (bun). src/app/<route>, src/lib/<feature>-api.ts, src/lib/api.ts
 specs/                   Spec Kit: constitution.md + NNN-feature/{spec,plan,tasks}.md
 .specify/                Spec Kit templates/scripts (don't hand-edit)
@@ -49,8 +49,16 @@ Open http://127.0.0.1:3039/learn and pick a demo account (`learner-tri`, `learne
 
 ```bash
 cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
-cd frontend && bun run lint && bun run build
+cd frontend && bun run lint && bun run test && bun run build
 uv run scripts/doccheck.py        # course deliverables (after editing docs: uv run --with reportlab python scripts/md2pdf.py)
+```
+
+The system-test campaign behind `docs/test/` starts its own servers on a disposable database and takes about a minute:
+
+```bash
+uv run --project backend python backend/tests/campaign/run.py --only TC-03   # --run N records evidence/PA5/run-N.json
+uv run --project backend python scripts/test_docs.py                          # refresh the tables in docs/test/
+uv run scripts/package_pa5.py --check-only                                    # what the final package still misses
 ```
 
 Tests need the DB from `compose.yaml`. They create and reset **only** `mentora_pa3_test`. Override the URL with `MENTORA_TEST_DATABASE_URL`. Never run `backend/tests/live/` without explicit human approval, because it calls the paid Gemini API.

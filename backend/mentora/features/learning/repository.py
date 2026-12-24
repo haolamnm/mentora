@@ -10,9 +10,25 @@ class LearningRepository:
         self.conn = conn
 
     def mentors(self, course="", subject="", level=""):
+        """Only what ranking reads, for every match; ``mentor_cards`` loads the rest."""
         return self.conn.execute(
             """
-            SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
+            SELECT p.user_id, p.bio, p.courses, p.subjects,
+              coalesce(o.open_slots,0) AS available_slots
+            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
+            LEFT JOIN mentors_open_slots() o ON o.mentor_id=p.user_id
+            WHERE p.published AND u.role='mentor'
+              AND NOT account_suspended(u.id)
+              AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
+              AND (%s='' OR lower(p.school_level)=lower(%s))
+            """,
+            (course, course, subject, subject, level, level),
+        ).fetchall()
+
+    def mentor_cards(self, mentor_ids):
+        """Full public cards of published mentors, keyed by id."""
+        rows = self.conn.execute(
+            """SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
               p.teaching_scope, p.out_of_scope, p.headline, p.experience, p.languages,
               NULL::text AS avatar_url, u.onboarded_at AS member_since,
               mentor_track_record(p.user_id) AS track_record,
@@ -20,12 +36,11 @@ class LearningRepository:
               coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
             LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
-            WHERE p.published AND u.role='mentor'
-              AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
-              AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
-            """,
-            (course, course, subject, subject, level, level),
+            WHERE p.user_id=ANY(%s) AND p.published AND u.role='mentor'
+              AND NOT account_suspended(u.id)""",
+            (mentor_ids,),
         ).fetchall()
+        return {row["user_id"]: row for row in rows}
 
     def owner_profile(self, user_id):
         """The mentor's own row, published or not (RLS: own row only)."""
@@ -38,18 +53,7 @@ class LearningRepository:
 
     def public_profile(self, mentor_id):
         """Published mentor only; unpublished rows are invisible to everyone else."""
-        return self.conn.execute(
-            """SELECT p.user_id, u.name, p.bio, p.courses, p.subjects, p.school_level,
-              p.teaching_scope, p.out_of_scope, p.headline, p.experience, p.languages,
-              NULL::text AS avatar_url, u.onboarded_at AS member_since,
-              mentor_track_record(p.user_id) AS track_record,
-              mentor_open_slot_count(p.user_id) AS available_slots,
-              coalesce(s.credential_status,'unverified') AS credential_status
-            FROM mentor_profiles p JOIN users u ON u.id=p.user_id
-            LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
-            WHERE p.user_id=%s AND p.published AND u.role='mentor'""",
-            (mentor_id,),
-        ).fetchone()
+        return self.mentor_cards([mentor_id]).get(mentor_id)
 
     def credential_status(self, user_id):
         row = self.conn.execute(

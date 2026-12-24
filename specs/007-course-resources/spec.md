@@ -60,3 +60,39 @@ Indexes: `(course_code, status, created_at desc)` for the catalogue, `(mentor_id
 - Whether a mentor must have a published profile before uploading (UC-07 precondition). The service will enforce it after S4-06 is merged.
 - Whether `hidden` and `removed` differ in retention; the schema retains both for audit and treats both as non-downloadable.
 - Whether a learner's download is logged; no download-event table is proposed in this sprint, so no deduplication claim is made.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-07
+
+<!-- generated: scenarios UC-07 -->
+
+| Case | Given | When | Then | Run 9 |
+| --- | --- | --- | --- | --- |
+| TC-07-01 | A mentor with a published profile. | 1. Upload a PDF for cs162, week 3. 2. A learner lists cs162. 3. The learner downloads it. | HTTP 201; the resource is listed; the downloaded bytes are identical. | Pass |
+| TC-07-02 | A resource named 'Đề cương ôn tập.pdf'. | 1. Download it. | HTTP 200 and the original file name. | Pass |
+| TC-07-03 | A mentor with a published profile. | 1. Upload notes.docx. 2. Upload a text file renamed .pdf. 3. Upload an empty PDF. | HTTP 422 each time with the reason; nothing is listed. | Pass |
+| TC-07-04 | A mentor with a published profile. | 1. Upload a PDF of exactly 50 MB. 2. Upload one byte more. | HTTP 201, then HTTP 422 'The file exceeds 50 MB.' | Pass |
+| TC-07-05 | Signed in as a learner. | 1. Send an upload. | HTTP 403 "Only mentors can manage course resources." | Pass |
+| TC-07-06 | A mentor whose profile is not published. | 1. Upload a PDF. | HTTP 409 "Publish your mentor profile before uploading." | Pass |
+| TC-07-07 | A mentor with a published profile. | 1. Upload for the unknown course zz999. 2. Use week 0. 3. Use week 53. | HTTP 422 each time. | Pass |
+| TC-07-08 | A visible resource. | 1. Report it. 2. Report it again. 3. Another learner reports it. | HTTP 201, HTTP 409, HTTP 201. | Pass |
+| TC-07-09 | A visible resource. | 1. Report with 2, 1,000 and 1,001 characters. | HTTP 422, HTTP 201, HTTP 422. | Pass |
+| TC-07-10 | A resource of mentor A. | 1. Mentor B removes it. 2. Mentor A removes it. 3. Download it. | HTTP 404, HTTP 204, HTTP 404. | Pass |
+
+<!-- /generated -->
+
+### UC-11
+
+<!-- generated: scenarios UC-11 -->
+
+| Case | Given | When | Then | Run 9 |
+| --- | --- | --- | --- | --- |
+| TC-11-01 | A reported resource. | 1. Hide it with the report. 2. A learner downloads it. 3. Restore it. 4. Download again. | HTTP 404 while hidden, HTTP 200 after restoring; the report is resolved. | Pass |
+| TC-11-02 | A visible resource. | 1. Remove it. 2. Restore it. | HTTP 200, then HTTP 409 "Removed resources cannot be hidden or restored." | Pass |
+| TC-11-03 | Signed in as an administrator. | 1. Add a course. 2. Add the same code. 3. Rename it. 4. Change its code. | HTTP 201, HTTP 409, HTTP 200, HTTP 422. | Pass |
+| TC-11-04 | A mentor and their own resource. | 1. Read the report queue. 2. Hide the resource. 3. Add a course. | HTTP 403 each time. | Pass |
+
+<!-- /generated -->

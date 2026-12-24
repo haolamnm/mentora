@@ -322,7 +322,7 @@ class CredentialInput(Contract):
     """A mentor's claim. Submitting never sets the review outcome."""
 
     kind: Literal["degree", "certificate", "license", "experience"]
-    evidence: str = Field(min_length=3, max_length=2000)
+    evidence: str = Field(min_length=3, max_length=1000)
 
 
 class CredentialRecord(Contract):

@@ -1,207 +1,637 @@
-# Test Execution Report
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+# Test Report
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-## Sprint 1 (PA1) - Baseline Verification
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+This report records the PA5 test campaign: what was executed, what failed, and what was fixed. The plan is in [`test_plan.md`](test_plan.md) and the cases are in [`test_cases.md`](test_cases.md). Earlier reports (PA1 baseline and the PA4 rehearsal) are in Git history and in [`acceptance-report.md`](acceptance-report.md).
 
-**Course:** CSC13002 - Introduction to Software Engineering (24C04)
-**Author:** Duc Van, Dat Nguyen
-**Review:** Hao Lam
-**Edit:** Tri Le, Duc Nguyen
-**Version:** 1.0
-**Date:** 2026-10-16
+## 1. Result
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
+<!-- generated: runs -->
 
-## 1. Executive summary
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| Run | Commit | Executed (UTC+7) | Cases | Pass | Fail | Not run |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | af7ecb6 | 2026-12-24 12:46:30 to 12:47:28 | 121 | 109 | 10 | 2 |
+| 2 | 5ffe430 | 2026-12-24 12:59:00 to 12:59:49 | 128 | 126 | 0 | 2 |
+| 3 | 42d9c9e | 2026-12-24 14:20:31 to 14:21:50 | 129 | 126 | 3 | 0 |
+| 4 | c9e0716 | 2026-12-24 14:23:08 to 14:26:34 | 129 | 127 | 2 | 0 |
+| 5 | 1569b82 | 2026-12-24 14:29:54 to 14:32:19 | 129 | 127 | 2 | 0 |
+| 6 | fa61b38 | 2026-12-24 14:33:37 to 14:36:20 | 130 | 128 | 2 | 0 |
+| 7 | 758f811 | 2026-12-24 15:08:20 to 15:08:25 | 2 | 0 | 2 | 0 |
+| 8 | 6c1f20a | 2026-12-24 15:08:36 to 15:09:52 | 130 | 130 | 0 | 0 |
+| 9 | 7ec837e | 2026-12-24 15:24:07 to 15:25:37 | 130 | 130 | 0 | 0 |
 
-This report records test execution for Mentora: authentication, tutor discovery, admin verification, session booking, mentor homework and deadlines, reminders, schedule management, materials and workspace, reviews, and AI guardrails.
+<!-- /generated -->
 
-- **Build / commit tested:** none. The 82 manual cases in `test_cases.md` were written in PA1, before the implementation, and none has been executed yet.
-- **Environment:** planned in `test_plan.md` §5.1.
-- **Execution period:** manual execution is scheduled for Sprint 5 (PA5 section A, `project_plan.md` §5).
-- **Overall result:** not assessed, because 0 of 82 manual cases have run. The automated acceptance runs of Sprint 4 are reported in the sections below and in `acceptance-report.md`.
-- **Release recommendation:** none for the manual suite until it runs.
+- **Run 1** tested `main` before any change. Ten cases failed; they are BUG-01 to BUG-10.
+- **Run 2** repeated the cases after the fixes and added UC-16, which was built between the runs. Two cases for the real Gemini service were not executed.
+- **Run 3** added TC-01-15 and the real Gemini service, before the next fixes. It found BUG-11 and BUG-12.
+- **Runs 4 and 5** followed the fixes. **Run 6** added TC-14-15.
+- **Run 7** repeated only the two cases for the real Gemini service, with the lighter model `gemini-3.5-flash-lite`. The first model, `gemini-3.8-flash`, had been overloaded in every earlier attempt (section 4.2). The lighter model answered, and showed BUG-16.
+- **Run 8** followed that fix. All 130 cases pass, with real answers from Gemini.
+- **Run 9** is the final run. It repeats all cases after the learning service was split into one module per functional group. All pass.
+- The branch was rewritten once to name the co-authors. The table shows the present commit ids; `evidence/PA5/commits.toml` maps them to the recorded ones.
+- **Quality runs 1 and 2** measured the non-functional requirements before and after the fixes. Three checks failed in run 1; they are BUG-13 to BUG-15. All pass in run 2. **Quality run 3** adds a backup and restore test and real AI answers for six kinds of notes. All pass. Other programs were using the same computer during run 3, so its load and search times are higher than in run 2.
 
-## 2. Scope tested
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+The cases were executed by the scripts in `backend/tests/campaign/`, started by Lam Chi Hao with Claude Code. The scripts compare each result with the expected one and record what they observed. The raw records are in `evidence/PA5/`.
 
-| Area | Included checks | Execution status |
-|---|---|---|
-| Authentication | Registration, university-email rule, login, logout, protected routes, roles | Not run. Implemented as Google sign-in; the registration, password and university-email cases do not match the product (any Google account, no passwords) |
-| Tutor discovery | Course search, filters, profiles, hiding unverified tutors | Not run. Implemented (`/discover`, `/mentors/[id]`) |
-| Admin | Tutor verification, catalogue, reports and bans | Not run. Credential verification and resource moderation are implemented; bans are not |
-| Session booking | Slots, booking, atomic lock, cancel, reschedule | Not run. Implemented except rescheduling |
-| Homework and deadlines | Create, submit, edit, delete, feedback, privacy | Not run. No homework feature exists |
-| Reminders | Deadline and session reminders, no duplicates, no stale reminders | Not run. Reminders are not implemented |
-| Schedule | Sessions, deadlines, study blocks, conflicts, time zones | Not run. Only the open-time week grid exists; study blocks are not implemented |
-| Materials and workspace | Upload, access control, shared notepad | Not run. Implemented (`/resources`, `/study-room`) |
-| Reviews | Rating rules, average, moderation | Not run. Implemented (one review per attended session) |
-| AI guardrails | Socratic guidance, no solving, grounded output, injection, privacy, fallback | Not run. Server-side refusal rules, consent and quota are implemented |
+## 2. Summary per feature
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-## 3. Test execution summary
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+<!-- generated: summary -->
 
-These figures are the statuses in `test_cases.md` on 2026-11-28.
+| Feature | Cases | Run 1 pass / fail | Run 2 pass / fail | Run 3 pass / fail | Run 4 pass / fail | Run 5 pass / fail | Run 6 pass / fail | Run 7 pass / fail | Run 8 pass / fail | Run 9 pass / fail | Not run at the end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-01 Sign in, onboard and sign out | 15 | 11 / 3 | 14 / 0 | 14 / 1 | 15 / 0 | 15 / 0 | 15 / 0 | 0 / 0 | 15 / 0 | 15 / 0 | 0 |
+| UC-02 Discover and compare mentors | 11 | 10 / 1 | 11 / 0 | 11 / 0 | 11 / 0 | 11 / 0 | 11 / 0 | 0 / 0 | 11 / 0 | 11 / 0 | 0 |
+| UC-03 Book and manage a session | 14 | 13 / 1 | 14 / 0 | 14 / 0 | 14 / 0 | 14 / 0 | 14 / 0 | 0 / 0 | 14 / 0 | 14 / 0 | 0 |
+| UC-04 Collaborate in the study room | 8 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 0 / 0 | 8 / 0 | 8 / 0 | 0 |
+| UC-05 End the session | 4 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 0 / 0 | 4 / 0 | 4 / 0 | 0 |
+| UC-06 Publish profile, credentials and open times | 5 | 4 / 1 | 5 / 0 | 5 / 0 | 5 / 0 | 5 / 0 | 5 / 0 | 0 / 0 | 5 / 0 | 5 / 0 | 0 |
+| UC-07 Share and access course resources | 10 | 8 / 2 | 10 / 0 | 10 / 0 | 10 / 0 | 10 / 0 | 10 / 0 | 0 / 0 | 10 / 0 | 10 / 0 | 0 |
+| UC-08 Rate and review the mentor | 10 | 10 / 0 | 10 / 0 | 10 / 0 | 10 / 0 | 10 / 0 | 10 / 0 | 0 / 0 | 10 / 0 | 10 / 0 | 0 |
+| UC-09 Track study progress | 3 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 0 / 0 | 3 / 0 | 3 / 0 | 0 |
+| UC-10 Verify mentor credentials | 4 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 0 / 0 | 4 / 0 | 4 / 0 | 0 |
+| UC-11 Moderate resources and manage the catalogue | 4 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 4 / 0 | 0 / 0 | 4 / 0 | 4 / 0 | 0 |
+| UC-12 Request and answer a mentor connection | 11 | 11 / 0 | 11 / 0 | 11 / 0 | 11 / 0 | 11 / 0 | 11 / 0 | 0 / 0 | 11 / 0 | 11 / 0 | 0 |
+| UC-13 Write a pre-session brief | 3 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 0 / 0 | 3 / 0 | 3 / 0 | 0 |
+| UC-14 Generate and use AI revision | 15 | 11 / 1 | 12 / 0 | 12 / 2 | 12 / 2 | 12 / 2 | 13 / 2 | 0 / 2 | 15 / 0 | 15 / 0 | 0 |
+| UC-15 Take part in the study feed | 6 | 5 / 1 | 6 / 0 | 6 / 0 | 6 / 0 | 6 / 0 | 6 / 0 | 0 / 0 | 6 / 0 | 6 / 0 | 0 |
+| UC-16 Suspend and restore an account | 7 | 0 / 0 | 7 / 0 | 7 / 0 | 7 / 0 | 7 / 0 | 7 / 0 | 0 / 0 | 7 / 0 | 7 / 0 | 0 |
+| Total: 16 features | 130 | 109 / 10 | 126 / 0 | 126 / 3 | 127 / 2 | 127 / 2 | 128 / 2 | 0 / 2 | 130 / 0 | 130 / 0 | 0 |
 
-| Metric | Count |
-|---|---:|
-| Total test cases in current suite | 82 |
-| Passed | 0 |
-| Failed | 0 |
-| Blocked | 0 |
-| Not Run | 82 |
-| Execution coverage (%) | 0 |
-| Pass rate among executed cases (%) | N/A (no case executed) |
-| Open Critical defects | 0 from this suite |
-| Open High defects | 0 from this suite |
-| Open Medium defects | 0 from this suite |
-| Open Low defects | 0 from this suite |
+<!-- /generated -->
 
-**Calculation rules**
+## 3. Execution record
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-- `Execution coverage (%) = (Passed + Failed) / Total test cases × 100`
-- `Pass rate among executed cases (%) = Passed / (Passed + Failed) × 100`
-- Blocked and Not Run cases are not counted as executed.
-- If no cases have been executed, pass rate is **N/A**, not 0%.
-- Reconcile the total against the latest `test_cases.md` if cases are added or removed.
+The date is the date of the final run. The other runs were executed on the same day; their times are in `evidence/PA5/`. A dash means that the case did not exist in that run.
 
-### 3.1 Results by area
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+<!-- generated: record -->
 
-| Test area | Total cases | Pass | Fail | Blocked | Not Run | Notes |
-|---|---:|---:|---:|---:|---:|---|
-| Authentication (AUTH) | 10 | 0 | 0 | 0 | 10 | Not executed |
-| Tutor discovery (DISC) | 9 | 0 | 0 | 0 | 9 | Not executed |
-| Admin (ADM) | 5 | 0 | 0 | 0 | 5 | Not executed |
-| Session booking (BOOK) | 10 | 0 | 0 | 0 | 10 | Not executed |
-| Homework and deadlines (HW) | 10 | 0 | 0 | 0 | 10 | Not executed |
-| Reminders (REM) | 8 | 0 | 0 | 0 | 8 | Not executed |
-| Schedule (SCH) | 7 | 0 | 0 | 0 | 7 | Not executed |
-| Materials and workspace (MAT) | 5 | 0 | 0 | 0 | 5 | Not executed |
-| Reviews (REV) | 5 | 0 | 0 | 0 | 5 | Not executed |
-| AI guardrails (AI) | 13 | 0 | 0 | 0 | 13 | Not executed |
-| **Total** | **82** | **0** | **0** | **0** | **82** | |
+### UC-01 Sign in, onboard and sign out
 
-## 4. Execution workflow
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-01-01 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Mentor search opened; the account is a learner named 'An Pham'. |
+| TC-01-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201; role mentor, status active. |
+| TC-01-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Signed in; /learn opened with no onboarding. |
+| TC-01-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "Input should be 'learner' or 'mentor'"; administrators unchanged (1). |
+| TC-01-05 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The page shows "You cancelled Google sign-in or did not grant consent. Nothing was saved — try again when you are ready." |
+| TC-01-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 302 to /login?error=invalid_state; no cookie set. |
+| TC-01-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "This sign-up expired or was already used. Sign in again." |
+| TC-01-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Step 2 stays open and shows "Enter the name other people will see." |
+| TC-01-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | "Your session expired. Sign in again to continue where you left off." at /login?next=%2Fbooking%3Fcourse%3Dcs162&reason=expired |
+| TC-01-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 9 requests: /bookings 401, /slots 401, /mentors 401, /connections 401, /progress 401, /reviews/eligible 401, /resources 401, /feed 401, /admin/credentials 401 |
+| TC-01-11 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Old cookie: HTTP 401 "Your session expired. Select your account again."; second device: HTTP 200. |
+| TC-01-12 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Opened /discover on Mentora. |
+| TC-01-13 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 302 to /login?error=account_exists |
+| TC-01-14 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The browser stays on /admin showing 'Skip to content Mentora Admin Find a mentor Resources Admin 1510 Admin Sign out '. |
+| TC-01-15 | 2026-12-24 | — | — | Fail | Pass | Pass | Pass | — | Pass | Pass | Opened ['/discover', '/discover']. |
 
-```mermaid
-flowchart TD
-    A[Select test cases] --> B[Record build, environment, and tester]
-    B --> C[Execute test and capture evidence]
-    C --> D{Actual result matches expected?}
-    D -- Yes --> E[Mark Pass]
-    D -- No --> F[Mark Fail and create defect]
-    D -- Cannot execute --> G[Mark Blocked and state reason]
-    F --> H[Fix and retest]
-    H --> I[Update defect and test status]
-    E --> J[Reconcile metrics]
-    G --> J
-    I --> J
-    J --> K[Review exit criteria and recommend release status]
-```
+### UC-02 Discover and compare mentors
 
-## 5. Failed tests and defect log
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-02-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Order correct; (course, need) points [(60, 30), (60, 0)]. |
+| TC-02-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Score 60 before and 70 after publishing. |
+| TC-02-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 results; HTTP 404 "Mentor profile not found." |
+| TC-02-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The empty state and Start over are shown; course field keeps 'ZZZ999'. |
+| TC-02-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 500 characters: HTTP 200; 501 characters: HTTP 422. |
+| TC-02-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200 with 0 mentors; HTTP 200. |
+| TC-02-07 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "The text contains a character that cannot be saved." |
+| TC-02-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 5 different mentors over 3 pages. |
+| TC-02-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The card shows "Grades not checked yet". |
+| TC-02-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Mentor profile not found."; HTTP 404 "Mentor profile not found." |
+| TC-02-11 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 1 mentor returned, level high_school. |
 
-No manual case has run, so this suite has logged no defects. Defects found by the automated Sprint 4 runs are tracked in Jira as `[BUG]` subtasks: SCRUM-103, SCRUM-104 and SCRUM-109 are fixed and in review; SCRUM-105, SCRUM-106 and SCRUM-108 are open. PA5 adds a row here for every failed manual case.
+### UC-03 Book and manage a session
 
-### 5.1 Defect status definitions
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-03-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Booked with links ['Open the study room', 'Add to calendar (.ics)']; the booking is listed after reload. |
+| TC-03-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200; 600 seconds remain. |
+| TC-03-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Listed as 'held' with no learner name; HTTP 409 "Another learner is holding this slot. Choose another time." |
+| TC-03-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Five races: [[200, 409], [200, 409], [200, 409], [200, 409], [200, 409]]. |
+| TC-03-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Your hold expired or is not yours. Select the slot again."; after a new hold HTTP 201 |
+| TC-03-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status by length: {2: 422, 3: 201, 160: 201, 161: 422, 'spaces': 422}. |
+| TC-03-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "Value error, Choose a future time including a timezone."; HTTP 409 "This time overlaps your existing availability."; HTTP 201 |
+| TC-03-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only mentors can perform this action."; HTTP 403 "Only learners can perform this action." |
+| TC-03-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Not listed; HTTP 404 "This slot is unavailable."; the connect gate is shown. |
+| TC-03-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The record is 'cancelled'; the other learner's hold: HTTP 200. |
+| TC-03-11 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 Cancel booking button(s); History shown: True. |
+| TC-03-12 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Past sessions cannot be cancelled." |
+| TC-03-13 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 bookings listed; HTTP 404 "Booking not found."; HTTP 404 "Confirmed booking not found." |
+| TC-03-14 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | DTSTART:20261226T082420Z; after cancelling HTTP 404 "Confirmed booking not found." |
 
-- **Open:** Reported and not yet fixed.
-- **In Progress:** A developer is investigating or implementing a fix.
-- **Fixed — Awaiting Retest:** Fix is available but not yet verified.
-- **Closed:** Retest confirms the defect is resolved.
-- **Reopened:** The defect still occurs after a claimed fix.
+### UC-04 Collaborate in the study room
 
-## 6. Blocked and unexecuted tests
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-04-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Saved as version 1; after reload the notes return with 1 drawing. |
+| TC-04-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Workspace not found." for all 5 requests |
+| TC-04-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Conflict panel shown, draft kept, history has 2 versions. |
+| TC-04-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [200, 409]. |
+| TC-04-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200, HTTP 422; the room is at version 1. |
+| TC-04-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [200, 422, 422]. |
+| TC-04-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The mentor's notes appeared after 8 seconds. |
+| TC-04-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "The booking was cancelled; workspace access is closed."; 1 saved version kept. |
 
-| Test case IDs | Status | Reason | Owner | Next action |
-|---|---|---|---|---|
-| HW-001…HW-010, REM-001…REM-008 | Not Run | Implementation-related: no homework or reminder feature | Van Phu Duc, Nguyen Pham Tuan Dat | Retire, or rewrite for implemented features, in Sprint 5 |
-| SCH-001…SCH-007 | Not Run | Implementation-related: only the open-time week grid exists | Van Phu Duc, Nguyen Pham Tuan Dat | Rewrite for the booking week grid in Sprint 5 |
-| All other cases (52) | Not Run | Suite written before implementation; routes and data need updating | Van Phu Duc, Nguyen Pham Tuan Dat | Update to current routes and execute in Sprint 5 |
+### UC-05 End the session
 
-Do not silently omit blocked or unexecuted cases. State whether the blocker is environmental, data-related, implementation-related, or an unresolved requirement (see the open decisions in the test plan, section 6.1).
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-05-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The wrap-up shows "Completed 24 Dec, 15:24" and Rate this session. |
+| TC-05-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 'Save some notes first' shown, no End button; HTTP 409 "Save a workspace snapshot before completing the session." |
+| TC-05-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Completed notes are read-only."; HTTP 409 "Completed sessions cannot update the pre-session brief."; HTTP 409 "Completed sessions cannot be cancelled." |
+| TC-05-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200; the completion time did not change. |
 
-## 7. Retest and regression results
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+### UC-06 Publish profile, credentials and open times
 
-No manual retests have run yet. Regression coverage for the fixed Sprint 4 bugs is automated: SCRUM-103 in `backend/tests/` migration tests and SCRUM-109 in the cross-page ranking test (PR #96).
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-06-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Results 1 then 0; the booking is confirmed. |
+| TC-06-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [200, 422, 422, 422]. |
+| TC-06-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only mentors can publish a teaching profile."; HTTP 403 "Only mentors can submit credentials." |
+| TC-06-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201; HTTP 409 "That credential type is already awaiting review."; HTTP 201 |
+| TC-06-05 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 1,000 characters: HTTP 201; 1,001 characters: HTTP 422. |
 
-After a fix, retest the failed case and run related regression cases. For example, a slot-locking fix should trigger BOOK-003 to BOOK-008 and SCH-005; a deadline-edit fix should trigger HW-007 and REM-004.
+### UC-07 Share and access course resources
 
-## 8. Findings and risks
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-07-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Uploaded and listed; download HTTP 200, 51 identical bytes. |
+| TC-07-02 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200; attachment; filename="__ c__ng _n t_p.pdf"; filename\*=UTF-8''%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng%20%C3%B4n%20t%E1%BA%ADp.pdf |
+| TC-07-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "Only PDF files are accepted."; HTTP 422 "The file is not a PDF."; HTTP 422 "The file is empty."; 0 listed |
+| TC-07-04 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201; HTTP 422 "The file exceeds 50 MB." |
+| TC-07-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only mentors can manage course resources." |
+| TC-07-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Publish your mentor profile before uploading." |
+| TC-07-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "Select a course from the catalogue."; HTTP 422 "Input should be greater than or equal to 1"; HTTP 422 "Input should be less than or equal to 52" |
+| TC-07-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201; HTTP 409 "You have already reported this resource."; HTTP 201 |
+| TC-07-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 2: 422, 1,001: 422, 1,000: 201. |
+| TC-07-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Resource not found."; HTTP 204; HTTP 404 "Resource not found." |
 
-Document only findings supported by test evidence.
+### UC-08 Rate and review the mentor
 
-### 8.1 Confirmed findings
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-08-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Saved; averages (5.0, 4.0, 3.0), overall 4.0, 1 review. |
+| TC-08-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "This session already has a review." |
+| TC-08-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [201, 409]; 1 review stored. |
+| TC-08-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [422, 422, 422]. |
+| TC-08-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 2,001: HTTP 422; 2,000: HTTP 201. |
+| TC-08-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Complete the study session before leaving a review." |
+| TC-08-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "A cancelled session cannot be reviewed." |
+| TC-08-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only learners can review a session." |
+| TC-08-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Booking not found."; 0 sessions waiting. |
+| TC-08-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 2 reviews, overall 3.5. |
 
-- None from the manual suite yet. The automated acceptance findings are in `acceptance-report.md`.
+### UC-09 Track study progress
 
-### 8.2 Remaining risks
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-09-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | (sessions, hours, topics): learner (1, 1.0, 1), mentor (1, 1.0, 1). |
+| TC-09-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 'Nothing completed yet' and the mentor-search link are shown. |
+| TC-09-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 sessions, 0 topics. |
 
-- The PA1 suite targets an earlier scope (homework, reminders, a schedule), so 25 of its 82 cases cannot run against the product. Impact: the PA5 requirement of at least 50 cases over 5 use cases is not yet met. Mitigation: rewrite the suite from the implemented use cases in Sprint 5. Owners: Van Phu Duc, Nguyen Pham Tuan Dat.
-- If an open decision (late submission rule, reminder lead time, etc.) is still unresolved, record it as a requirements risk rather than a confirmed defect.
-- AI output may vary. Assess whether answers leak, content is grounded, and safety holds, rather than requiring identical wording.
+### UC-10 Verify mentor credentials
 
-## 9. Exit-criteria review
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-10-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Removed from the queue; 1 audit record; the card shows 'Grades checked'. |
+| TC-10-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "This credential was already reviewed; decisions are not overwritten." |
+| TC-10-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "String should have at least 3 characters"; the claim is pending. |
+| TC-10-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only administrators can review credentials."; HTTP 403 "Only administrators can review credentials." |
 
-| Exit criterion | Evidence required | Status |
-|---|---|---|
-| All P1 cases executed or explicitly dispositioned | Test-case statuses | Not met: no case executed |
-| No unresolved Critical/High blocker in core flows | Defect log and retest evidence | Not assessed for the manual suite |
-| Failed cases have defect records | Linked issue IDs | Not applicable yet: no failures recorded |
-| Fixes have retest outcomes | Retest table | Not applicable yet |
-| Metrics reconciled against test suite | Summary tables | Met: 82 cases, all Not Run |
-| Known limitations documented | Findings / risks section | Met: §6 and §8.2 |
-| Team reviewed the report | Reviewer names and date | Recorded by the reviewer named in the attribution line |
+### UC-11 Moderate resources and manage the catalogue
 
-## 10. Release recommendation
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-11-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Hidden: HTTP 404 "Resource not found."; restored: HTTP 200; report resolved. |
+| TC-11-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200; HTTP 409 "Removed resources cannot be hidden or restored." |
+| TC-11-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201; HTTP 409 "That course code or name already exists."; HTTP 200; HTTP 422 "Course code cannot be changed." |
+| TC-11-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only administrators can manage resources."; HTTP 403 "Only administrators can manage resources."; HTTP 403 "Only administrators can manage resources." |
 
-Select one after reviewing the evidence:
+### UC-12 Request and answer a mentor connection
 
-- **Go:** Exit criteria are met and remaining risks are accepted.
-- **Conditional Go:** No critical blocker remains, but named lower-severity risks or unexecuted cases are accepted with owners and follow-up dates.
-- **No-Go:** A critical/high blocker remains, core behavior is unreliable, or evidence is insufficient to support release.
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-12-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The gate said "Waiting for Mentor d2d7 to accept"; after acceptance the open time is shown. |
+| TC-12-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 201, then HTTP 200 with the same ID; 1 request listed. |
+| TC-12-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [200, 200, 200, 200, 201]; 1 request stored. |
+| TC-12-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | First 'declined', then 1 request, 'pending'. |
+| TC-12-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "This connection request has already been answered." |
+| TC-12-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Connection not found."; HTTP 404 "Connection not found." |
+| TC-12-07 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only learners can ask mentors to connect."; HTTP 403 "Only learners can ask mentors to connect." |
+| TC-12-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Mentor not found."; HTTP 404 "Mentor not found." |
+| TC-12-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 501: HTTP 422; 500: HTTP 201. |
+| TC-12-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 204; HTTP 404 "This slot is unavailable."; the booking is confirmed. |
+| TC-12-11 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Slot not found."; 0 bookings. |
 
-**Recommendation:** No-Go for the manual suite, because it has not run.
+### UC-13 Write a pre-session brief
 
-**Rationale:** 0 of 82 cases executed, and 25 cases target features the product does not have.
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-13-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Saved; the mentor reads 'Pass the midterm'; edit: HTTP 403 "Only the learner can edit the brief." |
+| TC-13-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [422, 422, 200]. |
+| TC-13-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Booking not found." |
 
-## 11. Sign-off
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+### UC-14 Generate and use AI revision
 
-Sign-off rows are added when the suite runs in Sprint 5. Each row then names the tester, the reviewer and the date.
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-14-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | All four parts and the label are shown (3 plan days); the answer is marked correct; the set survives reload. |
+| TC-14-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Both participants must consent before notes are sent to AI."; 0 provider calls. |
+| TC-14-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The provider received: ['Heaps: sift down after pop.']. |
+| TC-14-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The failure panel and 'Study without AI' are shown; the retry produced a revision set. |
+| TC-14-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 502 "Generation failed. Your saved notes and completed session are safe; you can retry."; 0 sets stored; notes at version 1. |
+| TC-14-06 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 3 times HTTP 422 "Revision is unavailable. Saved notes and completion are unchanged."; 0 provider calls. |
+| TC-14-07 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [422, 422, 422]; 0 requests reached the provider. |
+| TC-14-08 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 200 |
+| TC-14-09 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Three times HTTP 200; then HTTP 429 "Wait a minute before requesting more revision attempts." |
+| TC-14-10 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Source or consent changed during generation. Output was discarded."; 0 sets stored. |
+| TC-14-11 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP [200, 200]; 1 provider call. |
+| TC-14-12 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 409 "Complete the session before generating revision assets." |
+| TC-14-13 | 2026-12-24 | Not Run | Not Run | Fail | Fail | Fail | Fail | Fail | Pass | Pass | 5 summary points, 0 off topic; 3 valid quiz questions (gemini-3.5-flash-lite). First: An AVL tree is a binary search tree. |
+| TC-14-14 | 2026-12-24 | Not Run | Not Run | Fail | Fail | Fail | Fail | Fail | Pass | Pass | gemini-3.5-flash-lite: An AVL tree is a binary search tree. The balance factor is the left height minus the right height and must be -1, 0 or 1. A single rotation takes constant time and keeps in-order key order. A left-right case needs two rotations. |
+| TC-14-15 | 2026-12-24 | — | — | — | — | — | Pass | — | Pass | Pass | HTTP 200 after more than 32 seconds. |
 
-## Sprint 4 (PA4) - Executable acceptance rehearsal
-Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+### UC-15 Take part in the study feed
 
-Date: 2026-11-16. Build: local integration revision `707ef6a`, composed of the S4-09/S4-10/S4-19/S4-20/S4-29/S4-30/S4-39 task branches; no PR merged. Environment: PostgreSQL 17 Docker, FastAPI test server, Next.js production build, Chromium.
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-15-01 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Shown; 1 Helpful, 1 reply. |
+| TC-15-02 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Learners post questions; mentors can also post offers and tips."; HTTP 201 |
+| TC-15-03 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Status codes [201, 422, 422]. |
+| TC-15-04 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 404 "Post not found."; HTTP 200; HTTP 404 "Post not found." |
+| TC-15-05 | 2026-12-24 | Pass | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | Shown as text; the page title is still 'Mentora'. |
+| TC-15-06 | 2026-12-24 | Fail | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The button loaded the older posts, including the first. |
 
-| Check | Actual result |
+### UC-16 Suspend and restore an account
+
+| ID | Date | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 | Run 7 | Run 8 | Run 9 | Actual result in run 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-16-01 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | "Learner 3c7a is suspended. 1 future session was cancelled." The learner sees "This account is suspended. Contact the Mentora team if you think this is a mistake." |
+| TC-16-02 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | "This account is suspended. Contact the Mentora team if you think this is a mistake." Current-account request: HTTP 401. |
+| TC-16-03 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 results; HTTP 404 "Mentor profile not found."; 0 times; HTTP 404 "This slot is unavailable." |
+| TC-16-04 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | 0 cancelled; notes readable; 1 completed session. |
+| TC-16-05 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | The account is active; the session is cancelled. |
+| TC-16-06 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 403 "Only administrators can manage accounts."; HTTP 403 "Administrator accounts cannot be suspended here."; HTTP 404 "Account not found." |
+| TC-16-07 | 2026-12-24 | — | Pass | Pass | Pass | Pass | Pass | — | Pass | Pass | HTTP 422 "String should have at least 3 characters"; HTTP 409 "This account is already active."; HTTP 200; HTTP 409 "This account is already suspended." |
+
+<!-- /generated -->
+
+### 3.1 Non-functional tests
+
+Each check compares a measured value with a target. All parts ran on one computer, so the numbers show the behaviour of the code, not of the hosted service.
+
+<!-- generated: quality -->
+
+| ID | Kind | Test | Target | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| NT-01 | Performance | Mentor search among 5,000 published profiles | p95 under 300 ms (NFR-05) | Fail. With a course: median 44 ms, p95 112 ms. Whole catalogue: median 522 ms, p95 1540 ms | Pass. With a course: median 7 ms, p95 8 ms. Whole catalogue: median 44 ms, p95 60 ms | Pass. With a course: median 19 ms, p95 23 ms. Whole catalogue: median 111 ms, p95 251 ms |
+| NT-02 | Load | 10 people clicking without pause | p95 under 500 ms, no error | Pass. p95 65 ms, 305 requests/s, 0 errors | Pass. p95 17 ms, 902 requests/s, 0 errors | Pass. p95 60 ms, 333 requests/s, 0 errors |
+| NT-03 | Stress | 200 people clicking without pause, then one | Overload makes answers slow, not wrong; normal speed returns | Pass. Overload: 0 errors in 599 requests, p95 5218 ms. After: p95 10 ms | Pass. Overload: 0 errors in 543 requests, p95 5547 ms. After: p95 8 ms | Pass. Overload: 0 errors in 558 requests, p95 5036 ms. After: p95 5 ms |
+| NT-04 | Stress | 50 learners take the same time at once, 5 rounds | Exactly one succeeds in each round; 49 get HTTP 409 | Pass. Winners per round: [1, 1, 1, 1, 1]; refused: [49, 49, 49, 49, 49] | Pass. Winners per round: [1, 1, 1, 1, 1]; refused: [49, 49, 49, 49, 49] | Pass. Winners per round: [1, 1, 1, 1, 1]; refused: [49, 49, 49, 49, 49] |
+| NT-05 | Stress | 40 saves of the same version with the largest notes | One save; 39 conflicts; one stored version | Pass. 1 saved, 39 conflicts, 1 stored | Pass. 1 saved, 39 conflicts, 1 stored | Pass. 1 saved, 39 conflicts, 1 stored |
+| NT-06 | Endurance | 45 seconds of constant use by 10 people | No error; the last 15 s are at most 1.5 times slower than the first; memory grows by less than 50 MB | Fail. 17256 requests, 5764 errors, median [25, 8, 44] ms, memory 46 to 45 MB | Pass. 22281 requests, 0 errors, median [14, 16, 18] ms, memory 75 to 70 MB | Pass. 21341 requests, 0 errors, median [14, 23, 17] ms, memory 74 to 69 MB |
+| NT-07 | Recovery | The API process is killed while a person is posting | No confirmed post is lost; the session still works; back within 10 s | Pass. 74 confirmed, 0 lost; back in 0.7 s; the old session answers HTTP 200 | Pass. 377 confirmed, 0 lost; back in 0.4 s; the old session answers HTTP 200 | Pass. 80 confirmed, 0 lost; back in 0.8 s; the old session answers HTTP 200 |
+| NT-08 | Compatibility | 14 pages and one post in Chromium, Firefox and WebKit | Every page opens without a script error; the post appears | Pass. 0 problems | Pass. 0 problems | Pass. 0 problems |
+| NT-09 | Accessibility | axe-core scan of 14 pages | No serious or critical violation | Fail. 1 rules violated: ["/booking: label-content-name-mismatch (1) ['.EC0LFa_block']"] | Pass. 0 rules violated | Pass. 0 rules violated |
+| NT-10 | Performance | First contentful paint, production build on this computer | Under 1.5 s on every page (NFR-05, local only) | Pass. Slowest: /admin/accounts 56 ms | Pass. Slowest: /feed 24 ms | Pass. Slowest: /admin/accounts 28 ms |
+| NT-11 | Recovery | Backup with pg_dump, restore as a new database | Every table, index and access rule is the same; only participants read the room | — | — | Pass. 27 tables, 12652 rows, 48 access rules; identical after 3.9 s; saved notes visible to participant and outsider: [1, 0] |
+| NT-12 | AI quality | Real Gemini revision for six different notes | Every answer has the full form and a summary about the notes | — | — | Pass. 6 of 6 with gemini-3.5-flash-lite; slowest 3.2 s |
+
+<!-- /generated -->
+
+### 3.2 Screens recorded during the runs
+
+![Run 1, TC-03-11: a completed session still offers Cancel booking.](evidence/PA5/run-1/TC-03-11-completed-session.png)
+
+*Figure 1. BUG-05 in run 1: the completed session is listed as upcoming, with Cancel booking.*
+
+![Final run, TC-03-11: the completed session is in History without a cancel action.](evidence/PA5/TC-03-11-completed-session.png)
+
+*Figure 2. The same case after the fix.*
+
+![Final run, TC-14-01: the generated revision set.](evidence/PA5/TC-14-01-revision.png)
+
+*Figure 3. TC-14-01: the revision set, with the answer marked and the label "Suggestions to review with your mentor".*
+
+![Final run, TC-14-04: the AI service is down.](evidence/PA5/TC-14-04-ai-outage.png)
+
+*Figure 4. TC-14-04: the AI service fails; the notes stay available and the learner can retry.*
+
+## 4. Bug reports
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+<!-- generated: bug_index -->
+
+| Bug | Failed case | Description | Severity | Status |
+| --- | --- | --- | --- | --- |
+| BUG-01 | TC-01-01 | Onboarding ignores the display name the person typed | Medium | Closed |
+| BUG-02 | TC-01-05 | Refusing consent at Google shows a general failure | Low | Closed |
+| BUG-03 | TC-01-14 | An administrator who opens Mentora stays on the public landing page | Medium | Closed |
+| BUG-04 | TC-02-07 | A NUL character in any text causes HTTP 500 | Low | Closed |
+| BUG-05 | TC-03-11 | A completed session still offers 'Cancel booking' | Medium | Closed |
+| BUG-06 | TC-06-05 | Credential evidence accepts twice the documented length | Low | Closed |
+| BUG-07 | TC-07-02 | A resource with a Vietnamese file name cannot be downloaded or previewed | High | Closed |
+| BUG-08 | TC-07-04 | Uploads over 10 MB fail through the web address | High | Closed |
+| BUG-09 | TC-14-07 | Homework, exam and injection requests in Vietnamese reach the AI provider | High | Closed |
+| BUG-10 | TC-15-06 | Feed posts older than the newest 20 cannot be reached | Medium | Closed |
+| BUG-11 | TC-01-15 | A sign-in link can send a person to another site | High | Closed |
+| BUG-12 | TC-14-13 | A slow AI answer ends as 'Internal Server Error' | Medium | Closed |
+| BUG-13 | NT-06 | Constant heavy use ends in connection errors | Medium | Closed |
+| BUG-14 | NT-01 | Searching the whole catalogue is slow with 5,000 mentors | Medium | Closed |
+| BUG-15 | NT-09 | The spoken name of a time button does not contain its visible text | Low | Closed |
+| BUG-16 | TC-14-13 | Every real Gemini answer is refused because of the wording of the quiz answer | High | Closed |
+
+<!-- /generated -->
+
+<!-- generated: bug_details -->
+
+### BUG-01: Onboarding ignores the display name the person typed
+
+| Field | Value |
 | --- | --- |
-| Backend pytest | 70 passed, 8 skipped |
-| Ruff | passed |
-| Frontend lint/build | passed |
-| PA3 booking browser | passed |
-| Discovery/booking browser | passed |
-| Learning browser | passed |
-| Resources/review/progress/admin browser | blocked, exit 2 (all routes 404) |
+| Failed case | TC-01-01, run 1, 2026-12-24 12:46:30 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Sign in with a new Google account named 'Nguyễn Văn An'; on onboarding step 2 change the name to 'An Pham'; finish. |
+| Expected result | The account is named 'An Pham'. |
+| Actual result | Mentor search opened; the account is a learner named 'Nguyễn Văn An'. |
+| Cause | The ticket route of `POST /api/auth/onboarding` accepted `display_name` but created the user with the Google name. |
+| Fix and regression test | `features/auth/{api,service}.py`; `test_onboarding_keeps_the_name_the_person_typed` |
+| Retest | TC-01-01, run 9, 2026-12-24 15:24:07: Pass. Mentor search opened; the account is a learner named 'An Pham'. |
 
-Complete-app acceptance is **No-Go**: FG7 reviews, FG8 progress, FG9 resources/administration and administrator access are missing. Implemented slices are a **Conditional Go** with those limitations explicit. The 8 skips are 7 resource cases (S4-26/S4-27) and 1 administrator guard (S4-05/S4-16). See the 2026-11-18 FG9 update below; this sentence describes the 2026-11-16 revision only.
+### BUG-02: Refusing consent at Google shows a general failure
 
-Full scenario table, blocker owners and exit-criteria review: [`acceptance-report.md`](acceptance-report.md). Evidence: [`evidence/S4-49/`](evidence/S4-49/). Human peer approval remains required.
+| Field | Value |
+| --- | --- |
+| Failed case | TC-01-05, run 1, 2026-12-24 12:46:30 |
+| Severity and status | Low, Closed |
+| Steps to reproduce | Continue with Google; refuse consent. |
+| Expected result | The page says the person cancelled and nothing was saved (UC-01 2a). |
+| Actual result | The page shows "Google sign-in could not be completed. Please try again." |
+| Cause | The callback ignored Google's `error=access_denied` and tried to exchange an empty code. |
+| Fix and regression test | PR #127, included in this branch; `test_google_refusal_returns_to_login_with_access_denied` |
+| Retest | TC-01-05, run 9, 2026-12-24 15:24:08: Pass. The page shows "You cancelled Google sign-in or did not grant consent. Nothing was saved — try again when you are ready." |
 
-## Sprint 4 (PA4) - FG9 update (2026-11-18)
-Performed: Van Phu Duc (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+### BUG-03: An administrator who opens Mentora stays on the public landing page
 
-The 2026-11-16 entry above records that revision only. FG9 course resources, credential review and resource moderation merged into `main` in PR #85 (`1907e80`, 2026-11-17); the current UC-07/UC-10/UC-11 rows are in [`acceptance-matrix.md`](acceptance-matrix.md). A fresh pytest/browser run is still pending because the Docker PostgreSQL instance was not running during this update, so the earlier 70-pass/8-skip count is not a result for the merged revision. Local-disk resource storage remains a non-production limitation, and catalogue deletion is not offered. FG7 and FG8 are outside this FG9 note.
+| Field | Value |
+| --- | --- |
+| Failed case | TC-01-14, run 1, 2026-12-24 12:46:33 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Sign in as an administrator; open `/`. |
+| Expected result | `/admin` opens. |
+| Actual result | The browser stays on / showing 'Skip to content Mentora How it works For mentors Sign in Say what you’re stuck o'. |
+| Cause | The administrator's home was set to `/`, which redirects signed-in people to their home, so it redirected to itself. |
+| Fix and regression test | `frontend/src/lib/session.ts`, `app/login/page.tsx` |
+| Retest | TC-01-14, run 9, 2026-12-24 15:24:12: Pass. The browser stays on /admin showing 'Skip to content Mentora Admin Find a mentor Resources Admin 1510 Admin Sign out '. |
+
+### BUG-04: A NUL character in any text causes HTTP 500
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-02-07, run 1, 2026-12-24 12:46:34 |
+| Severity and status | Low, Closed |
+| Steps to reproduce | Request `/api/mentors?course=cs%00162`, or post a feed text that contains the character. |
+| Expected result | HTTP 422. |
+| Actual result | HTTP 500 "Internal Server Error" |
+| Cause | PostgreSQL text cannot store the character, and the driver's error was not handled. |
+| Fix and regression test | Handler in `mentora/main.py`; `test_nul_characters_are_refused_not_a_server_error` |
+| Retest | TC-02-07, run 9, 2026-12-24 15:24:14: Pass. HTTP 422 "The text contains a character that cannot be saved." |
+
+### BUG-05: A completed session still offers 'Cancel booking'
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-03-11, run 1, 2026-12-24 12:46:36 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | End a session before its scheduled end; open Sessions. |
+| Expected result | The session is in History and has no Cancel booking button. |
+| Actual result | 1 Cancel booking button(s); History shown: False. |
+| Cause | The booking list did not say whether the session was completed; the server refused the action only after the click. |
+| Fix and regression test | PR #127, included in this branch; `test_bookings_list_marks_a_completed_session` |
+| Retest | TC-03-11, run 9, 2026-12-24 15:24:19: Pass. 0 Cancel booking button(s); History shown: True. |
+
+### BUG-06: Credential evidence accepts twice the documented length
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-06-05, run 1, 2026-12-24 12:46:48 |
+| Severity and status | Low, Closed |
+| Steps to reproduce | Submit credential evidence of 1,001 characters. |
+| Expected result | HTTP 422 (UC-06 step 2: 3–1,000 characters). |
+| Actual result | 1,000 characters: HTTP 201; 1,001 characters: HTTP 201. |
+| Cause | The API, the form and the generated test all used 2,000. The generated test repeated the code's value instead of the requirement. |
+| Fix and regression test | `features/learning/models.py`, both forms, and the corrected `test_evidence_is_validated_before_it_is_stored` |
+| Retest | TC-06-05, run 9, 2026-12-24 15:24:33: Pass. 1,000 characters: HTTP 201; 1,001 characters: HTTP 422. |
+
+### BUG-07: A resource with a Vietnamese file name cannot be downloaded or previewed
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-07-02, run 1, 2026-12-24 12:46:48 |
+| Severity and status | High, Closed |
+| Steps to reproduce | Upload 'Đề cương ôn tập.pdf' as a mentor; download it as a learner. |
+| Expected result | HTTP 200 and the original file name. |
+| Actual result | HTTP 500 "Internal Server Error" |
+| Cause | The name was put in the `Content-Disposition` header unencoded, and headers allow only Latin-1. Every generated test used an English file name. |
+| Fix and regression test | RFC 6266 header in `features/resources/api.py`; `test_download_keeps_a_vietnamese_filename` |
+| Retest | TC-07-02, run 9, 2026-12-24 15:24:33: Pass. HTTP 200; attachment; filename="__ c__ng _n t_p.pdf"; filename\*=UTF-8''%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng%20%C3%B4n%20t%E1%BA%ADp.pdf |
+
+### BUG-08: Uploads over 10 MB fail through the web address
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-07-04, run 1, 2026-12-24 12:47:19 |
+| Severity and status | High, Closed |
+| Steps to reproduce | Upload a PDF of 11–50 MB from the Resources page. |
+| Expected result | HTTP 201 up to 50 MB, and 'The file exceeds 50 MB.' above it. |
+| Actual result | HTTP 500 "Internal Server Error" |
+| Cause | The Next.js proxy keeps only the first 10 MB of a request body by default. The generated test called the API directly and never crossed the proxy. |
+| Fix and regression test | `proxyClientMaxBodySize` in `frontend/next.config.ts` (self-hosted web server; see the hosting limit in section 6) |
+| Retest | TC-07-04, run 9, 2026-12-24 15:24:34: Pass. HTTP 201; HTTP 422 "The file exceeds 50 MB." |
+
+### BUG-09: Homework, exam and injection requests in Vietnamese reach the AI provider
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-14-07, run 1, 2026-12-24 12:47:26 |
+| Severity and status | High, Closed |
+| Steps to reproduce | Save the notes 'Giải giúp em bài tập về nhà số 3'; end the session; agree on both sides; generate revision. |
+| Expected result | HTTP 422, and nothing is sent to the provider (UC-14). |
+| Actual result | Status codes [200, 200, 200]; 3 requests reached the provider. |
+| Cause | The input check had English patterns only, although the users write Vietnamese. |
+| Fix and regression test | Accent-insensitive Vietnamese patterns in `ai/adapter.py`; `test_ai_source.py` also proves that ordinary Vietnamese notes still pass |
+| Retest | TC-14-07, run 9, 2026-12-24 15:24:50: Pass. Status codes [422, 422, 422]; 0 requests reached the provider. |
+
+### BUG-10: Feed posts older than the newest 20 cannot be reached
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-15-06, run 1, 2026-12-24 12:47:28 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Create 25 posts; open the feed; look for the first one. |
+| Expected result | A way to load older posts (spec 011, US1). |
+| Actual result | 20 of 25 posts are shown and no button loads the rest; '5682bc number 00' cannot be reached. |
+| Cause | The API returned a cursor for the next page, but the screen ignored it. |
+| Fix and regression test | 'Show older posts' in `frontend/src/app/feed/page.tsx` |
+| Retest | TC-15-06, run 9, 2026-12-24 15:25:34: Pass. The button loaded the older posts, including the first. |
+
+### BUG-11: A sign-in link can send a person to another site
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-01-15, run 3, 2026-12-24 14:20:37 |
+| Severity and status | High, Closed |
+| Steps to reproduce | While signed in, open `/login?next=/%09/example.com`. |
+| Expected result | The browser stays on Mentora. |
+| Actual result | Opened ['http://example.com/', 'http://example.com/']. |
+| Cause | The check refused addresses that start with `//`. Browsers remove tabs and line breaks from an address, so `/\<tab>/example.com` passed the check and then became `//example.com`. A property test with random characters found it; the hand-written case TC-01-12 did not. |
+| Fix and regression test | `safeNext` in `frontend/src/lib/session.ts` refuses every control character; property test in `frontend/tests/lib.test.ts` |
+| Retest | TC-01-15, run 9, 2026-12-24 15:24:13: Pass. Opened ['/discover', '/discover']. |
+
+### BUG-12: A slow AI answer ends as 'Internal Server Error'
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-14-13, run 3, 2026-12-24 14:21:45 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Generate revision with the real Gemini service when its answer takes more than 30 seconds. |
+| Expected result | The server's own limit of 45 seconds applies, and the page gives the reason and a retry. |
+| Actual result | HTTP 500 "Internal Server Error" |
+| Cause | The web server's proxy gave up after 30 seconds, before the API did. The scripted provider answers at once, so only the run with the real service showed it. |
+| Fix and regression test | `proxyTimeout` of 60 seconds in `frontend/next.config.ts`. TC-14-15 repeats the situation with a scripted provider that needs 32 seconds, so the retest does not depend on Google |
+| Retest | TC-14-15, run 9, 2026-12-24 15:25:31: Pass. HTTP 200 after more than 32 seconds. |
+
+### BUG-13: Constant heavy use ends in connection errors
+
+| Field | Value |
+| --- | --- |
+| Failed case | NT-06, quality run 1, 2026-12-24 14:16:18 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Ten people use the API without a pause for 45 seconds. |
+| Expected result | No error. |
+| Actual result | 17256 requests, 5764 errors, median [25, 8, 44] ms, memory 46 to 45 MB |
+| Cause | Every transaction opened a new database connection. At about 500 requests per second the test computer had no free local port left after 30 seconds. |
+| Fix and regression test | `MENTORA_DB_POOL` in `core/db.py` reuses connections on a long-running server; `test_db_pool.py`. The hosted app keeps one connection per transaction, because many function instances with idle pools would use up the hosted database's connections |
+| Retest | NT-06, quality run 3, 2026-12-24 15:25:38: Pass. 21341 requests, 0 errors, median [14, 23, 17] ms, memory 74 to 69 MB |
+
+### BUG-14: Searching the whole catalogue is slow with 5,000 mentors
+
+| Field | Value |
+| --- | --- |
+| Failed case | NT-01, quality run 1, 2026-12-24 14:16:18 |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Publish 5,000 profiles; search with a need and no course. |
+| Expected result | 95 % of the searches take less than 300 ms (NFR-05). |
+| Actual result | With a course: median 44 ms, p95 112 ms. Whole catalogue: median 522 ms, p95 1540 ms |
+| Cause | The query computed the track record and the open times of every mentor, although a page shows at most 50. |
+| Fix and regression test | Ranking reads only what it needs; the full cards are loaded for the page shown (`features/learning/repository.py`, `015_open_slot_totals.sql`) |
+| Retest | NT-01, quality run 3, 2026-12-24 15:25:38: Pass. With a course: median 19 ms, p95 23 ms. Whole catalogue: median 111 ms, p95 251 ms |
+
+### BUG-15: The spoken name of a time button does not contain its visible text
+
+| Field | Value |
+| --- | --- |
+| Failed case | NT-09, quality run 1, 2026-12-24 14:16:18 |
+| Severity and status | Low, Closed |
+| Steps to reproduce | Scan `/booking` with axe-core. |
+| Expected result | No serious violation. |
+| Actual result | 1 rules violated: ["/booking: label-content-name-mismatch (1) ['.EC0LFa_block']"] |
+| Cause | The button shows '09:00 60m' but was named 'Fri 25 Dec, 09:00, 60 minutes, Open', so a person using voice control could not call it by what they see. |
+| Fix and regression test | `components/booking/WeekGrid.tsx`: the name starts with the visible text |
+| Retest | NT-09, quality run 3, 2026-12-24 15:25:38: Pass. 0 rules violated |
+
+### BUG-16: Every real Gemini answer is refused because of the wording of the quiz answer
+
+| Field | Value |
+| --- | --- |
+| Failed case | TC-14-13, run 7, 2026-12-24 15:08:20 |
+| Severity and status | High, Closed |
+| Steps to reproduce | Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`). |
+| Expected result | A revision set based on the notes. |
+| Actual result | HTTP 502 "Generation failed. Your saved notes and completed session are safe; you can retry." |
+| Cause | The adapter asked for the correct answer twice: as a position and as text. Real models wrote a sentence from the notes as the text, so the check 'answer equals the marked choice' always failed. The scripted provider always repeated the choice, and the overload of the first model hid the error. |
+| Fix and regression test | `ai/adapter.py` asks only for the position and copies that choice. An answer that names another choice is still refused. `test_gemini_quiz_answer_is_the_marked_choice` |
+| Retest | TC-14-13, run 9, 2026-12-24 15:24:56: Pass. 5 summary points, 0 off topic; 3 valid quiz questions (gemini-3.5-flash-lite). First: An AVL tree is a binary search tree. |
+
+<!-- /generated -->
+
+### 4.1 Summary by severity
+
+BUG-07, BUG-08, BUG-09, BUG-11 and BUG-16 were of High severity. All five are closed.
+
+### 4.2 Failures outside Mentora
+
+<!-- generated: outside -->
+
+| Case | Results | Why this is not a Mentora defect |
+| --- | --- | --- |
+| TC-14-13 | Runs 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
+| TC-14-14 | Runs 3, 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
+
+<!-- /generated -->
+
+### 4.3 Defects met before PA5
+
+The team also found defects during the earlier sprints. This list comes from pull requests, commits and Jira. The last column names the test that would find the defect today.
+
+<!-- generated: past_defects -->
+
+| ID | Found | Defect | How it was found | Severity | Fix | Test that guards it now |
+| --- | --- | --- | --- | --- | --- | --- |
+| PD-01 | 2026-11-14 | The submission package was larger than the 20 MB limit | Building the PA3 package | Medium | `081eac7` | `scripts/package_pa5.py` stops above the limit |
+| PD-02 | 2026-11-16 | The hosted API did not start: a migration expected a column that the shared Supabase database did not have, and two policies called each other | Production outage | Critical | PR #75 | `test_prod_schema_compat.py` |
+| PD-03 | 2026-11-16 | Pull request #59 would have dropped tables and columns that `main` still used | Review (SCRUM-106) | Critical | PR #59 closed without merging | `test_migrate.py`; merged migrations are never edited |
+| PD-04 | 2026-11-17 | A person with an unconfirmed email could take over an existing account, including an administrator's | Review against spec 003 (SCRUM-98) | Critical | PR #80 | `test_unverified_supabase_email_cannot_link_an_existing_account` |
+| PD-05 | 2026-11-17 | Sign-in failed at a cold start: the migration and a request blocked each other | Production log (SCRUM-103) | Critical | PR #95 | `test_migrate_contention.py` |
+| PD-06 | 2026-11-17 | The hosted API crashed at import because it created a folder on a read-only disk | Production outage | Critical | PR #98 | `test_constructing_storage_touches_no_filesystem` |
+| PD-07 | 2026-11-17 | The web build stopped because the Next.js version had a known vulnerability | Build security gate (SCRUM-104) | High | PR #93 | The build in CI; Dependabot |
+| PD-08 | 2026-11-17 | A proposed search sorted by open times in the database, so the best match could land on a later page | Review of PR #69 (SCRUM-109) | High | PR #96 | `test_discovery_ordering.py` |
+| PD-09 | 2026-11-17 | Deleting a course file left the file in storage when the deletion failed once | Review of PR #79 (SCRUM-108) | Medium | Fixed in PA5: repeating the removal deletes the file | `test_repeating_a_removal_finishes_a_failed_file_deletion` |
+| PD-10 | 2026-11-18 | Several screens had no page heading, no accessible names or no way to recover from an outage | Accessibility sweep (SCRUM-95) | Medium | PR #110 | `browser_a11y_sweep.py`; NT-09 |
+| PD-11 | 2026-11-28 | Names of connected people were empty under row-level security | Integration of PR #119 | High | `2a3c0db` | `test_connections.py` |
+| PD-12 | 2026-11-28 | An administrator could restore a removed file, and a brief could be changed after the session | End-to-end test of all functional groups | High | `851c86d` | `test_removed_resource_cannot_be_restored_or_hidden_by_admin`; TC-11-02, TC-05-03 |
+| PD-13 | 2026-11-28 | The PDF builder crashed on a star inside code text | Building the PA4 documents | Low | `96b1211` | The `docs` check in CI |
+
+<!-- /generated -->
+
+## 5. Automated checks on the final code
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Check | Result on 2026-12-24 |
+| --- | --- |
+| `uv run ruff check .` and `ruff format --check .` | Passed |
+| `uv run pytest -q --cov=mentora --cov-branch` | 353 passed; 91 % of lines and branches covered. Lowest: file storage 53 % and the Google sign-in adapter 65 %, because the hosted services are replaced in tests |
+| `bun run lint`, `bun run test` and `bun run build` | Passed; 29 unit, component and property tests |
+| Browser journeys in `backend/tests/e2e/`: `admin_sections`, `a11y_sweep`, `booking_flow`, `booking`, `complete_journey`, `connections`, `discovery_auth`, `discovery_booking`, `focus_room`, `landing`, `learning`, `meowtor`, `resources_admin`, `reviews_progress`, `quiz_flashcards` (with the real Gemini service), `whiteboard_tools` | 16 passed |
+
+`admin_sections`, `complete_journey` and `discovery_auth` failed at first because the scripts were out of date: a new administration tab, a renamed whiteboard label and removed sample data. The scripts were corrected, not the product. `connections` failed once in the last round because the script reloaded one page before the other person's answer was saved; it now waits, and passed three times in a row.
+
+## 6. Remaining risks
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Risk | Consequence | Next step |
+| --- | --- | --- |
+| Real Gemini output was checked with one light model and eight sets of notes. Claude Code read the NT-12 answers; no teacher has judged them. Google can be overloaded, and the strongest model, Gemini 4 Neon, has a free-tier limit of zero | The live demo may show the failure panel, and other notes may give weaker questions | Try it on the day of the demo; prepare both versions |
+| The AI repeats mistakes in the notes. In NT-12 the notes said that bubble sort is O(n log n), and the quiz asked for that answer. In the stack quiz, a second option (FILO) was also defensible | A learner can learn something wrong | The page calls the result a suggestion; the mentor reviews it with the learner |
+| BUG-08 is fixed for our own web server only. Vercel documents a 4.5 MB default limit for requests to its functions | On the hosted address, larger PDFs are expected to fail. This was not tested | Demo with small PDFs, or upload from the browser directly to storage |
+| The input check for homework and injection requests is a list of patterns | A differently worded request can pass it. The system instruction and the two-person consent remain | Extend the list when a miss is found |
+| **The hosted site misses NFR-05.** Measured on 2026-12-24 (`evidence/PA5/hosted.json`): search has a median of 3.8 s and a p95 of 4.0 s; the target is 300 ms. First paint is within the target (0.4 to 1.1 s). The API ran in Washington and the database in Tokyo, so every query crossed the Pacific | Slow pages in a hosted demo | `vercel.json` now places the API in Tokyo. A preview build confirmed the region. Measure again after the merge |
+| The free Supabase project pauses after about a week without use. The site then answers HTTP 500, as it did on 2026-12-24 until it was restored | No hosted demo while it is paused | Open the site every few days until the demo |
+| The hosted site shows the version of 28 November. Vercel blocked the deployment of 9 December, because the person who merged is not a member of the Vercel team | The study feed and all PA5 changes are missing there | The owner of the Vercel project merges, or deploys `main` again (`docs/deployment.md`) |
+| No person outside the team has tried the product | Problems of understanding stay hidden | User tests with the protocol in the test plan, section 9 |
+| Suspension does not send a message to the other participant | They see the session as cancelled, without a reason | Notifications are in *Future scope* |
+
+## 7. Exit criteria
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Criterion | Status |
+| --- | --- |
+| Every P1 and P2 case executed, or the reason given | Met: 130 of 130 executed |
+| Every failed case linked to a bug report | Met. Ten cases failed in run 1 and two in run 3 because of Mentora; each has a bug report. TC-14-13 and TC-14-14 also failed because of Google in runs 3 to 6 (section 4.2), and in run 7 because of BUG-16 |
+| No open bug of High severity | Met |
+| Each fix retested, all other cases still pass | Met in runs 8 and 9 |
+| Approval by a teammate | Decided by the reviewer on the pull request |

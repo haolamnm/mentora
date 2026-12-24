@@ -32,6 +32,8 @@ export default function LoginPage() {
 
   const proceed = useCallback((user: SessionUser, target: string) => {
     if (needsOnboarding(user)) router.replace(`/onboarding?${new URLSearchParams({ next: target })}`);
+    // Mentor search is no use to an administrator who asked for no particular page.
+    else if (user.role === "admin" && !new URLSearchParams(location.search).get("next")) router.replace(homeFor(user));
     else router.replace(safeNext(target, homeFor(user)));
   }, [router]);
 

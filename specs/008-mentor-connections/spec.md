@@ -112,3 +112,27 @@ On `/connections`, a learner lists their requests, connected mentors first, with
 
 - Notifications for new requests, request expiry, mentor-side swiping and blocking or reporting a user are out of scope.
 - The API contract is [contracts/connections-api.md](contracts/connections-api.md).
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-12
+
+<!-- generated: scenarios UC-12 -->
+
+| Case | Given | When | Then | Run 9 |
+| --- | --- | --- | --- | --- |
+| TC-12-01 | A learner and a mentor with an open time. | 1. The learner asks from the connect gate. 2. The mentor accepts in Network. 3. The learner reloads. | The gate says Waiting, then the open time appears. | Pass |
+| TC-12-02 | A pending request. | 1. Ask again. | HTTP 200 with the same request; one row is stored. | Pass |
+| TC-12-03 | No request yet. | 1. Send five requests in the same instant. | One request is stored and no server error occurs. | Pass |
+| TC-12-04 | A pending request. | 1. The mentor declines. 2. The learner asks again. | Declined, then one new pending request replaces it. | Pass |
+| TC-12-05 | An accepted request. | 1. The mentor declines it from an old tab. | HTTP 409 "This connection request has already been answered." | Pass |
+| TC-12-06 | A pending request to mentor A. | 1. The learner accepts it. 2. Mentor B accepts it. | HTTP 404 both times. | Pass |
+| TC-12-07 | Signed in as a mentor, then as an administrator. | 1. Ask a mentor to connect. | HTTP 403 both times. | Pass |
+| TC-12-08 | An unpublished mentor. | 1. Ask that mentor. 2. Ask an unknown ID. | HTTP 404 both times. | Pass |
+| TC-12-09 | No request yet. | 1. Ask with a message of 501 characters. 2. Ask with 500. | HTTP 422, then HTTP 201. | Pass |
+| TC-12-10 | A connected pair with a confirmed booking and another open time. | 1. The mentor removes the connection. 2. The learner holds the other time. | HTTP 204; the hold gets HTTP 404; the confirmed booking stays. | Pass |
+| TC-12-11 | The learner holds a time. | 1. The mentor removes the connection. 2. The learner confirms. | HTTP 404 "Slot not found."; no booking. | Pass |
+
+<!-- /generated -->

@@ -22,3 +22,13 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 - [x] T008 [US2] Create and delete posts with role-based kinds and length limits
 - [x] T009 [US3] Helpful toggle and replies
 - [x] T010 API tests for limits, author-only delete and RLS (`backend/tests/test_feed.py`)
+
+## Phase 3: Defects found in PA5 (done)
+
+- [x] T011 [US1] "Show older posts" uses `next_before`; before this the screen stopped at 20 posts (BUG-10, TC-15-06) in `frontend/src/app/feed/page.tsx`
+- [x] T012 [US1] Posts and replies of suspended people are hidden (`specs/015-account-suspension/`)
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Show older posts (BUG-10)
+- [x] P5-2 Alternative flows of UC-15 executed as system tests

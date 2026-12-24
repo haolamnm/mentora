@@ -62,7 +62,7 @@ def main():
         # 2. /admin: the shared header, Credentials marked current, the claim is listed once.
         admin.goto(BASE + "/admin")
         nav = admin.get_by_role("navigation", name=NAV)
-        expect(nav.get_by_role("link")).to_have_count(3)
+        expect(nav.get_by_role("link")).to_have_count(4)
         current = nav.locator("[aria-current=page]")
         expect(current).to_have_text(f"Credentials ({total})")
         expect(admin.get_by_role("heading", level=1)).to_have_text("Administration")

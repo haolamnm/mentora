@@ -1,7 +1,7 @@
 # Contract request: study feed API
 Performed: Claude Code assisting Tri Le. Reviewed: human peer review pending. Edited: Tri Le.
 
-The `/feed` and `/mentors/<id>` screens call these endpoints (typed client: `frontend/src/lib/feed-api.ts`). Any `404` makes the UI fall back to labelled sample data, so the endpoints can land one at a time. Owner to be agreed with Hao (planner); data model belongs with Dat, auth rules with Minh. Errors use `{"detail": {"code", "message"}}`.
+The `/feed` and `/mentors/<id>` screens call these endpoints (typed client: `frontend/src/lib/feed-api.ts`). The endpoints are implemented in `backend/mentora/features/feed/`; when one fails, the UI shows an unavailable state and never sample data. Errors use `{"detail": {"code", "message"}}`.
 
 | Method and path | Request | Response | Rules |
 | --- | --- | --- | --- |

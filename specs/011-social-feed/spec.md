@@ -1,4 +1,4 @@
-# Feature Specification: Study feed and mentor profile page (Deferred)
+# Feature Specification: Study feed and mentor profile page
 Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 **Feature Branch**: `feature/sprint4-tri-social-feed`
@@ -7,7 +7,7 @@ Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited:
 
 **Status**: **Implemented.** The screens and the backend are wired end to end: `features/feed/` serves `/api/feed`, `/api/posts`, the Helpful toggle and replies over the `posts`, `replies` and `post_helpfuls` tables from `backend/migrations/013_feed.sql`. US4, the mentor profile page, is specified in `004-mentor-profile`.
 
-**Input**: Tri Le, 2026-11-15: "nhìn như mạng xã hội, giống LinkedIn" (look like a social network, like LinkedIn), including the feed. The screens were built against [contracts/feed-api.md](contracts/feed-api.md), which no one has implemented yet.
+**Input**: Tri Le, 2026-11-15: "nhìn như mạng xã hội, giống LinkedIn" (look like a social network, like LinkedIn), including the feed. The screens were built against [contracts/feed-api.md](contracts/feed-api.md), which the backend now implements.
 
 ## Why
 
@@ -61,3 +61,22 @@ Following/connections, notifications, direct messages, images/attachments, ranki
 ## Assumptions
 
 - The feed is not one of the two functional groups graded in PA4. It was built after the graded groups, so its delivery does not change the PA4 scope.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-15
+
+<!-- generated: scenarios UC-15 -->
+
+| Case | Given | When | Then | Run 9 |
+| --- | --- | --- | --- | --- |
+| TC-15-01 | Two signed-in users. | 1. A learner posts a question in the page. 2. Another user marks it Helpful twice and replies. | The post is shown; the Helpful count is 1 and the reply count is 1. | Pass |
+| TC-15-02 | A learner and a mentor. | 1. The learner posts an offer. 2. The mentor posts an offer. | HTTP 403, then HTTP 201. | Pass |
+| TC-15-03 | Signed in. | 1. Post 2,000 and 2,001 characters. 2. Post six tags. | HTTP 201, HTTP 422, HTTP 422. | Pass |
+| TC-15-04 | A post of another user. | 1. Delete it as someone else. 2. Delete it as the author. 3. Reply to it. | HTTP 404, HTTP 200, HTTP 404. | Pass |
+| TC-15-05 | Signed in. | 1. Post '\<img src=x onerror=...>'. 2. Open the feed. | The text is shown literally and no script runs. | Pass |
+| TC-15-06 | 25 posts. | 1. Open the feed. 2. Load more until the first post is visible. | The feed offers a way to load older posts (spec 011, US1) and shows the oldest of the 25. | Pass |
+
+<!-- /generated -->

@@ -44,6 +44,8 @@ async function request<T>(
     throw new ApiError("Cannot reach Mentora. Check your connection and try again.", 0, "network");
   }
   const data = await response.json().catch(() => null);
+  // Suspension can happen mid-visit, on any screen, so it is handled once here.
+  if (errorCode(data?.detail) === "suspended" && location.pathname !== "/login") location.replace("/login?error=suspended");
   if (!response.ok) throw new ApiError(errorMessage(data?.detail), response.status, errorCode(data?.detail));
   return data as T;
 }

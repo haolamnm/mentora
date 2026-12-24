@@ -1,0 +1,234 @@
+{
+ "run": 2,
+ "commit": "6be2e84",
+ "at": "2026-12-24 14:26:35",
+ "platform": "Darwin arm64, 10 processors; API, web and database on the same computer",
+ "checks": [
+  {
+   "id": "NT-01",
+   "kind": "Performance",
+   "name": "Mentor search among 5,000 published profiles",
+   "target": "p95 under 300 ms (NFR-05)",
+   "result": "With a course: median 7 ms, p95 8 ms. Whole catalogue: median 44 ms, p95 60 ms",
+   "status": "Pass",
+   "data": {
+    "course": [
+     7,
+     8
+    ],
+    "everyone": [
+     44,
+     60
+    ]
+   }
+  },
+  {
+   "id": "NT-02",
+   "kind": "Load",
+   "name": "10 people clicking without pause",
+   "target": "p95 under 500 ms, no error",
+   "result": "p95 17 ms, 902 requests/s, 0 errors",
+   "status": "Pass",
+   "data": {
+    "steps": [
+     {
+      "workers": 1,
+      "requests": 397,
+      "per_second": 99,
+      "p50_ms": 8,
+      "p95_ms": 18,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 5,
+      "requests": 3033,
+      "per_second": 758,
+      "p50_ms": 6,
+      "p95_ms": 11,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 3617,
+      "per_second": 902,
+      "p50_ms": 11,
+      "p95_ms": 17,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 25,
+      "requests": 1208,
+      "per_second": 294,
+      "p50_ms": 44,
+      "p95_ms": 277,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 50,
+      "requests": 350,
+      "per_second": 74,
+      "p50_ms": 459,
+      "p95_ms": 1757,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 100,
+      "requests": 455,
+      "per_second": 93,
+      "p50_ms": 717,
+      "p95_ms": 2970,
+      "errors": 0,
+      "error_kinds": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "NT-03",
+   "kind": "Stress",
+   "name": "200 people clicking without pause, then one",
+   "target": "Overload makes answers slow, not wrong; normal speed returns",
+   "result": "Overload: 0 errors in 543 requests, p95 5547 ms. After: p95 8 ms",
+   "status": "Pass",
+   "data": {
+    "overload": {
+     "workers": 200,
+     "requests": 543,
+     "per_second": 87,
+     "p50_ms": 1297,
+     "p95_ms": 5547,
+     "errors": 0,
+     "error_kinds": []
+    },
+    "after": {
+     "workers": 1,
+     "requests": 398,
+     "per_second": 265,
+     "p50_ms": 3,
+     "p95_ms": 8,
+     "errors": 0,
+     "error_kinds": []
+    }
+   }
+  },
+  {
+   "id": "NT-04",
+   "kind": "Stress",
+   "name": "50 learners take the same time at once, 5 rounds",
+   "target": "Exactly one succeeds in each round; 49 get HTTP 409",
+   "result": "Winners per round: [1, 1, 1, 1, 1]; refused: [49, 49, 49, 49, 49]",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-05",
+   "kind": "Stress",
+   "name": "40 saves of the same version with the largest notes",
+   "target": "One save; 39 conflicts; one stored version",
+   "result": "1 saved, 39 conflicts, 1 stored",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-06",
+   "kind": "Endurance",
+   "name": "45 seconds of constant use by 10 people",
+   "target": "No error; the last 15 s are at most 1.5 times slower than the first; memory grows by less than 50 MB",
+   "result": "22281 requests, 0 errors, median [14, 16, 18] ms, memory 75 to 70 MB",
+   "status": "Pass",
+   "data": {
+    "parts": [
+     {
+      "workers": 10,
+      "requests": 8525,
+      "per_second": 568,
+      "p50_ms": 14,
+      "p95_ms": 42,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 7408,
+      "per_second": 493,
+      "p50_ms": 16,
+      "p95_ms": 44,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 6348,
+      "per_second": 422,
+      "p50_ms": 18,
+      "p95_ms": 57,
+      "errors": 0,
+      "error_kinds": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "NT-07",
+   "kind": "Recovery",
+   "name": "The API process is killed while a person is posting",
+   "target": "No confirmed post is lost; the session still works; back within 10 s",
+   "result": "377 confirmed, 0 lost; back in 0.4 s; the old session answers HTTP 200",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-08",
+   "kind": "Compatibility",
+   "name": "14 pages and one post in Chromium, Firefox and WebKit",
+   "target": "Every page opens without a script error; the post appears",
+   "result": "0 problems",
+   "status": "Pass",
+   "data": {
+    "problems": []
+   }
+  },
+  {
+   "id": "NT-09",
+   "kind": "Accessibility",
+   "name": "axe-core scan of 14 pages",
+   "target": "No serious or critical violation",
+   "result": "0 rules violated",
+   "status": "Pass",
+   "data": {
+    "violations": []
+   }
+  },
+  {
+   "id": "NT-10",
+   "kind": "Performance",
+   "name": "First contentful paint, production build on this computer",
+   "target": "Under 1.5 s on every page (NFR-05, local only)",
+   "result": "Slowest: /feed 24 ms",
+   "status": "Pass",
+   "data": {
+    "paints": {
+     "/discover": 20,
+     "/booking": 20,
+     "/feed": 24,
+     "/resources": 24,
+     "/progress": 16,
+     "/connections": 24,
+     "/study-room": 16,
+     "/profile": 20,
+     "/credentials": 16,
+     "/admin": 20,
+     "/admin/accounts": 20,
+     "/admin/resources": 16,
+     "/": 20,
+     "/login": 16
+    }
+   }
+  }
+ ]
+}

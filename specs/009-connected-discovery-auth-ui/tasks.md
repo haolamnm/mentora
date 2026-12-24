@@ -37,3 +37,8 @@ Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited:
 | T31 | SCRUM-86 (S4-34), SCRUM-85 (S4-33) | One administrator area: shared `AdminNav` (Credentials on /admin; Reports & resources and Catalogue on /admin/resources) replaces two headers and the duplicate pending-only credential queue; non-admins see no admin navigation. New `browser_admin_sections.py` (10 steps: one queue, current section, keyboard, Back, decision persists and count drops, learner/mentor see nothing and the API refuses them, navbar per role, progress equals /api/progress incl. empty state, 390 px). Fixed order-dependent assertions in browser_reviews_progress and browser_discovery_auth | Done |
 
 Open: Google sign-in and onboarding against the real S4-05 backend; human peer PR approval (Nguyen Minh Duc) before Jira Done.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 The name of a time button contains its visible text (BUG-15)
+- [x] P5-2 14 pages checked with axe-core and in three browsers (NT-08, NT-09)

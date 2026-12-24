@@ -48,4 +48,10 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 
 - [x] T016 Sign-in, onboarding and callback screens (`009-connected-discovery-auth-ui`)
 - [x] T017 API contract section in `docs/pa4-implementation/api-contracts.md`
-- [ ] T018 Account suspension (UC-01 2c): not built, no account status exists
+- [x] T018 Account suspension: built in `specs/015-account-suspension/` (UC-16)
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Keep the display name the person typed (BUG-01) and explain a refusal at Google (BUG-02)
+- [x] P5-2 Refuse hidden control characters in the return address (BUG-11)
+- [x] P5-3 Alternative flows of UC-01 executed as system tests

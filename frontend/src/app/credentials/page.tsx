@@ -89,8 +89,8 @@ export default function CredentialsPage() {
     setFormError("");
     setNotice("");
     const trimmed = evidence.trim();
-    if (trimmed.length < 3 || trimmed.length > 2000) {
-      setFormError("Evidence must be between 3 and 2000 characters.");
+    if (trimmed.length < 3 || trimmed.length > 1000) {
+      setFormError("Evidence must be between 3 and 1,000 characters.");
       return;
     }
     setSaving(true);
@@ -254,14 +254,14 @@ export default function CredentialsPage() {
                   <textarea
                     id="credential-evidence"
                     rows={5}
-                    maxLength={2000}
+                    maxLength={1000}
                     value={evidence}
                     onChange={event => setEvidence(event.target.value)}
                     placeholder="Describe the document or experience an administrator can check."
                     className={`mt-1 w-full rounded-[5px] border-[1.5px] border-[#C5CEDF] bg-[#FCFDFF] px-3 py-2 text-sm text-[#18223B] ${focus}`}
                   />
                   <p className="mt-1 text-xs text-[#5B6680] tabular-nums">
-                    {evidence.trim().length}/2000 characters. At least 3.
+                    {evidence.trim().length}/1,000 characters. At least 3.
                   </p>
                 </div>
                 {formError && (

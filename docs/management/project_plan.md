@@ -1,12 +1,12 @@
 # Software Development Plan
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
-## Mentora — PA4 project plan
+## Mentora — project plan, final version
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002, class 24C04 · **Group:** 09
-**Version:** 4.0 · **Revision date:** 2026-11-28
-**Baseline:** the PA3 plan (version 3.0, 2026-11-14) is kept in Git history. This version replaces its schedule and scope tables.
+**Version:** 5.0 · **Revision date:** 2026-12-24
+**Baseline:** version 4.0 (2026-11-28) is kept in Git history. Version 5.0 adds the choice of process, staffing, the Gantt chart, milestones, Sprint 5 and a revised risk register. Section 4 keeps the state of Sprint 4 on 28 November.
 **Data sources:** Jira project SCRUM (board 1), read on 2026-11-28. Git history of `main` at `4248fdb`, with commit identities mapped to students by `.mailmap`.
 
 ## 1. Objective and scope
@@ -38,7 +38,29 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | FG8 Progress analytics | 5.8 | UC-09 | `features/progress` | `/progress` | Hours and sessions from completed bookings |
 | FG9 Course resources and moderation | 5.9 | UC-07, UC-11 | `features/resources`, `features/admin` | `/resources`, `/admin/resources` | Upload, download, reports, moderation queue |
 
-Administrator verification and moderation are cross-cutting use cases inside these nine groups, not a tenth group. Migrations `001`–`012` in `backend/migrations/` hold the schema and row-level security.
+Administrator verification and moderation are cross-cutting use cases inside these nine groups, not a tenth group. Migrations `001`–`015` in `backend/migrations/` hold the schema and row-level security.
+
+### 1.3 Choice of process
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Model | Fits when | For Mentora |
+| --- | --- | --- |
+| Waterfall | Requirements are stable and complete before design | Rejected. Homework, reminders and a study schedule were planned in PA1 and dropped later. A fixed plan would have built them |
+| Incremental without fixed roles | One person plans and integrates | Partly used: each functional group is one increment |
+| Reuse-oriented | Large ready-made parts exist | Partly used: sign-in, storage and presence come from Supabase; matching, booking and the study room are our own |
+| **Scrum** | Requirements change after each review; a small team | **Chosen.** Each PA is one sprint and ends with feedback from the lecturer, who acts as the customer |
+
+Scrum has a cost: it needs meetings and an honest backlog. We were weak in both. Jira was behind the code in Sprints 4 and 5, and one four-week sprint is long. We add three plan-driven parts because the course and the risks need them: a written specification before the code (Spec Kit), a use-case document, and this plan.
+
+| Scrum element | In this project |
+| --- | --- |
+| Product backlog | Stories in Jira, ordered by priority; the ones not built are in *Future scope* of the use cases, label `product-backlog` |
+| Sprint planning | At the start of each PA: goal, tasks, owner, reviewer, estimate |
+| Sprint backlog | The issues of the Jira sprint |
+| Weekly Scrum | Two meetings per sprint: done, next, obstacles |
+| Potentially shippable increment | `main`: every merge passes the checks and is deployed to the hosted address |
+| Sprint review and retrospective | At the end of each PA; actions go into the next plan |
+| Product owner and Scrum master | Shared. Le Nguyen Anh Tri leads product decisions; Lam Chi Hao removes technical obstacles and integrates |
 
 ## 2. Team, review rotation and capacity
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
@@ -53,6 +75,18 @@ Every member works across the stack (team contract §2). Each task has one owner
 | Nguyen Pham Tuan Dat (24127342) | FG8 progress, FG9 resources and moderation | Lam Chi Hao | 16 | 29 | 1 | 11 |
 | Van Phu Duc (24127346) | FG6 revision, FG7 reviews, acceptance tests | Nguyen Pham Tuan Dat | 14 | 27 | 0 | 24 |
 | **Total** | | | **69** | **125** | **12** | **143** |
+
+**Staffing.** Five students fill the roles below. One person has several roles, so the quantities add up to more than five.
+
+| Role | Quantity | Responsibility | People |
+| --- | ---: | --- | --- |
+| Product and UI lead | 1 | Vision, UI direction, demo journey | Le Nguyen Anh Tri |
+| Technical lead and integrator | 1 | Architecture, AI integration, merges, hosting | Lam Chi Hao |
+| Full-stack developer | 5 | One or two functional groups from database to screen | All members |
+| Data engineer | 2 | Schema, migrations, data integrity | Nguyen Pham Tuan Dat, Van Phu Duc |
+| Requirements analyst | 1 | Personas, use cases, traceability | Nguyen Minh Duc |
+| Tester | 2 | Test plan, acceptance and regression tests. In Sprint 5, Lam Chi Hao did this work | Van Phu Duc, Nguyen Pham Tuan Dat |
+| Reviewer | 5 | Approves the work of one other member | All members, by rotation |
 
 The capacity basis is the team contract's availability window: weekday evenings 19:00–23:00, plus weekends. Sprint 4 ran from Sunday 15 to Thursday 19 November, which is one weekend day and four weekday evenings. At 4 h per evening that gives 16 h of evening time per member, and the weekend day's hours are not fixed by the contract. The estimates assigned in Jira (125 h over 69 issues) were larger than the evening capacity alone. Sprint 4 therefore overran its end date, and work continued until 28 November (§4.1).
 
@@ -71,10 +105,10 @@ The dates are taken from Jira. A sprint "closed" on a later date when its review
 | Sprint 1 (PA1 - Docs and Submission) | 2026-10-15 | 2026-10-29 | 2026-10-20 | PA1 proposal, survey, team contract, tooling |
 | Sprint 2 (PA2 - Plan, Vision & SpecKit) | 2026-10-20 | 2026-10-27 | 2026-11-05 | PA2 project plan, vision, Spec Kit initialisation, training evidence |
 | Sprint 3 (PA3 - Use Cases & Auth FG) | 2026-11-05 | 2026-11-12 | 2026-11-15 | PA3 revised plan and vision, 11 use-case specifications with prototypes, first functional group (booking was delivered) |
-| Sprint 4 (PA4 - Five-Day Complete App Build) | 2026-11-15 | 2026-11-19 | Active on 2026-11-28 | All nine groups end to end, C4 architecture and deployment, PA4 evidence |
-| Sprint 5 (PA5) | After the PA4 submission | — | Not yet created | Test campaign, final demo, reflective report, final package |
+| Sprint 4 (PA4 - Five-Day Complete App Build) | 2026-11-15 | 2026-11-19 | 2026-12-24 | All nine groups end to end, C4 architecture and deployment, PA4 evidence |
+| Sprint 5 (PA5 - Test, Demo, Reflection) | 2026-12-03 | 2026-12-31 | Active | Test campaign, final demo, reflective report, final package |
 
-Sprint 3's Jira name still says "Auth FG". The group actually delivered in PA3 was booking, as `Changes.md` records. Sprint 5 is opened in Jira at its planning meeting, and the PA5 brief allows 2–3 weeks for it.
+Sprint 3's Jira name still says "Auth FG". The group actually delivered in PA3 was booking, as `Changes.md` records. The work of Sprint 5 began in the week of 3 December, but the team created the sprint in Jira only on 24 December and entered the earlier work afterwards. The description of each of those tickets says that it was entered late. Labels name the functional group (`FG1-authentication` to `FG9-resources-admin`). The unfinished Sprint 4 tickets whose code is merged moved to In Review on the same day.
 
 ### 3.2 Build plan
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
@@ -86,7 +120,54 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen 
 | B2 — learning core | 2026-11-15 | Matching, workspace and revision core (PR #43) | Backend tests in CI |
 | B3 — connected app | 2026-11-16 → 2026-11-19 | Sign-in, discovery, booking, workspace, revision, reviews, progress, resources, admin screens (PR #44–#116) | CI `backend` and `frontend` jobs, Playwright journeys in `backend/tests/e2e/` |
 | B4 — PA4 release candidate | 2026-11-28 | Server connection gate, stored mentor profiles, whiteboard v2, UI system (PR #118–#122) | CI plus the integrated acceptance run SCRUM-101 on this revision |
-| B5 — PA5 final | Sprint 5 | Defect fixes from the test campaign and the final demo build | PA5 test execution report and demo |
+| B5 — study feed | 2026-12-09 | Posts, replies and Helpful marks (PR #129) | CI, `test_feed.py` |
+| B6 — PA5 final | 2026-12-24 | Fixes for the defects of the test campaign, account suspension (UC-16) | `docs/test/test_reports.md` |
+
+### 3.3 Gantt chart
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+Dates come from the Jira sprints and the builds above. The last block is the plan until the end of the team contract on 31 December.
+
+```mermaid
+gantt
+    title Schedule by sprint
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Sprint 1
+    Proposal, survey, contract          :done, s1, 2026-10-01, 2026-10-16
+    section Sprint 2
+    Plan, vision, constitution          :done, s2, 2026-10-17, 2026-11-05
+    section Sprint 3
+    Use cases and prototypes            :done, s3a, 2026-11-05, 2026-11-14
+    Booking (FG3)                       :done, s3b, 2026-11-05, 2026-11-14
+    section Sprint 4
+    Core and sign-in (FG1, FG2)         :done, s4a, 2026-11-15, 2026-11-19
+    Study room, revision (FG4 to FG6)   :done, s4b, 2026-11-15, 2026-11-19
+    Reviews, progress, files (FG7 to FG9) :done, s4c, 2026-11-16, 2026-11-19
+    Integration and PA4 documents       :done, s4d, after s4a, 2026-11-28
+    section Sprint 5
+    UI and UX polish                    :done, s5a, 2026-12-03, 2026-12-09
+    Review of system and documents      :done, s5b, 2026-12-10, 2026-12-16
+    Test campaign and fixes             :active, s5c, 2026-12-24, 2026-12-26
+    Reflection input of each member     :s5d, 2026-12-24, 2026-12-28
+    Demo parts and rehearsal            :s5e, 2026-12-26, 2026-12-30
+    Final package                       :milestone, m7, 2026-12-31, 0d
+```
+
+### 3.4 Milestones and dependencies
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Milestone | Date | Deliverable | Depends on | Exit condition |
+| --- | --- | --- | --- | --- |
+| M1 Team ready | 2026-10-16 | PA1 package | — | Contract signed off, tools work |
+| M2 Scope agreed | 2026-10-31 | PA2 package, constitution | M1 | Vision and plan reviewed |
+| M3 First feature | 2026-11-14 | Booking works from screen to database | M2 | Tests pass; the flow is shown in a video |
+| M4 Complete product | 2026-11-28 | All nine functional groups, PA4 package | M3 | All groups run together on the hosted address |
+| M5 Tested product | 2026-12-26 | Test documents, fixed defects | M4 | No open defect of High severity; a teammate approved |
+| M6 Demo ready | 2026-12-30 | Script, rehearsal, video | M5 | 15 minutes, every member speaks, both journeys work |
+| M7 Final package | 2026-12-31 | `PA5-Group09.zip` | M5, M6, reflection of each member | `scripts/package_pa5.py` reports nothing missing |
+
+The critical path is M4 → M5 → M6 → M7. The reflective report does not depend on the tests, so members can write it in parallel. The date of the final submission is announced by the course; if it is earlier than 31 December, M6 and M7 move with it.
 
 ## 4. Sprint 4 backlog and progress
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
@@ -207,7 +288,34 @@ PA5 (`docs/pa5/pa5-2026.md`) is worth 130 points: the test plan and test cases (
 | FG8 and FG9 fixes | Nguyen Pham Tuan Dat | Van Phu Duc | Merged fixes with regression tests |
 | Reflective report and final package | All members, each writing their own contribution paragraph | Rotation | `PA5-Group09.zip` |
 
-The PA5 due dates are set at Sprint 5 planning, entered in Jira, and copied into this table in the same pull request.
+### 5.1 Sprint 5 by week
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+The account of the weeks comes from Lam Chi Hao on 24 December. Pull requests and commits confirm the parts that left a trace.
+
+| Week | Work | Trace |
+| --- | --- | --- |
+| 1, about 3–9 Dec | UI and UX. Le Nguyen Anh Tri polished the screens, and the others tried them and gave feedback face to face. Nguyen Pham Tuan Dat finished the study feed | PR #129; the feedback was spoken, so GitHub has no record of it |
+| 2, about 10–16 Dec | The team checked the system as a whole: functional and non-functional requirements, functional groups, test cases, specifications, hosting. A quieter week | SCRUM-114, SCRUM-115 |
+| 3 and 4, from 17 Dec | Final examinations, so little work until the team met on 23 December. All five members were present at the meetings of this sprint. Decisions on 23 December: record a demo video, and collect the input of every member for the reflective report | PR #130; SCRUM-116 to SCRUM-131 |
+
+### 5.2 Sprint 5 backlog
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Key | Task | Owner | Reviewer | Due | Status on 2026-12-24 |
+| --- | --- | --- | --- | --- | --- |
+| SCRUM-112 | UI and UX polish with feedback | Le Nguyen Anh Tri | Nguyen Minh Duc | Week 1 | In Review |
+| SCRUM-113 | Study feed | Nguyen Pham Tuan Dat | Lam Chi Hao | Week 1 | In Review; PR #129 is approved and merged |
+| SCRUM-114, 115 | Review of the system; lessons from the PA4 feedback | Lam Chi Hao | Nguyen Pham Tuan Dat | Week 2 | In Review |
+| SCRUM-116, 118 | Test campaign, non-functional tests, defect fixes | Lam Chi Hao | Nguyen Pham Tuan Dat | 2026-12-26 | In Review |
+| SCRUM-117 | Account suspension (UC-16) | Lam Chi Hao | Nguyen Pham Tuan Dat | 2026-12-26 | In Review |
+| SCRUM-119, 121, 123, 125, 127 | Reflection input, one per member | Each member | Rotation | 2026-12-28 | To Do; started for Lam Chi Hao |
+| SCRUM-120, 122, 124, 126, 128 | Demo part, one per member | Each member | Rotation | 2026-12-29 | To Do |
+| SCRUM-129 | Rehearsal and video | Lam Chi Hao | Le Nguyen Anh Tri | 2026-12-30 | To Do |
+| SCRUM-130 | Sprint review and retrospective | All members | — | 2026-12-31 | To Do |
+| SCRUM-131 | Final package | Lam Chi Hao | Nguyen Pham Tuan Dat | 2026-12-31 | To Do |
+
+The table at the start of this section shows the owners planned in November. The test work moved from Van Phu Duc and Nguyen Pham Tuan Dat to Lam Chi Hao because of the examinations.
 
 ## 6. Deliverables
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
@@ -226,19 +334,35 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen 
 Every document ships as Markdown plus PDF, built by `scripts/md2pdf.py` and checked by `scripts/doccheck.py`. `scripts/package_pa4.py` builds `PA4-Group09.zip` from an allowlist of files.
 
 ## 7. Risk register
-Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Likelihood and impact are the team's qualitative judgement. Each risk is reviewed at sprint planning and whenever its trigger occurs.
+We manage risk in four steps. **Identify:** at sprint planning, from the list of risk types. **Analyse:** probability (very low to very high) and effect (insignificant, tolerable, serious, catastrophic). **Plan:** avoid the risk, minimise its effect, or prepare a contingency. **Monitor:** look at the indicator in each Scrum meeting and in the retrospective.
 
-| Risk | Likelihood / impact | Trigger | Response / owner |
-| --- | --- | --- | --- |
-| Architecture document differs from the code | Medium / high | A merge changes containers, components or deployment | Update the C4 views in the same PR; check against code before packaging / Lam Chi Hao |
-| Use cases or specs differ from the code | High / high | Alt-flow count or field differs from the implementation | Write behaviour from merged code; put the rest in Future scope / Nguyen Minh Duc, Van Phu Duc |
-| Jira status lags merged work | High / medium | Merged PR whose ticket is still To Do | Owner moves the ticket after review; checked at each Scrum / every owner |
-| Missing human review or meeting records | Medium / high | Section or PR without a human reviewer; meeting without minutes | Branch protection and the `Docs` check block the merge; minutes are written the same day / Van Phu Duc |
-| Estimates exceed capacity | High / high | Sprint load above the contract window | Re-plan scope at planning; reserve integration time / Lam Chi Hao |
-| Uneven contribution | Medium / medium | A member's commits or PRs far below the others' | Pair and reassign at Scrum; every member commits their own work / whole team |
-| Production schema drift | Low / high | A migration applied to Supabase outside a merged PR | Apply migrations only from `main`; reconcile with a new migration (`012_connections_reconcile.sql`) / Lam Chi Hao |
-| AI privacy and academic integrity | Medium / high | Homework request or sensitive input reaches the provider | Server-only adapter, consent before sending notes, refusal rules, quota / Lam Chi Hao |
-| Provider cost or quota failure | Medium / medium | Gemini rate limit or outage | Per-workspace request limit, retry with the same request ID, visible failure state / Lam Chi Hao |
-| Booking correctness defect | Low / high | Two confirmations for one slot or a private booking exposed | Database lock and unique index; regression tests; stop the release and retest / Le Nguyen Anh Tri |
+### 7.1 Register
+
+| ID | Risk | Type | Affects | Probability | Effect | Strategy | Indicator |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | Members have no time during examinations | People | Project | Very high | Serious | **Contingency:** work that needs one person is done first; parts that need everyone are short and have a date | No commit for a week |
+| R2 | The effort is estimated too low | Estimation | Project | High | Serious | **Minimise:** tasks of two to three hours; one day kept free for integration | Tasks still open at the end of the sprint |
+| R3 | Documents and code say different things | Organisational | Product | High | Serious | **Minimise:** behaviour is written from merged code; test tables are generated; CI refuses old PDFs | `doccheck` fails |
+| R4 | Process records are missing or written late | Organisational | Project | Very high | Serious | **Minimise:** minutes on the day of the meeting; a late record says that it is late | A meeting without a record after one day |
+| R5 | The AI provider is slow or not available | Technology | Product | High | Tolerable | **Contingency:** study without AI, retry, a clear message; show this in the demo if it happens | 503 answers in the log |
+| R6 | AI tools write code or tests that look right and are wrong | Tools | Product | High | Serious | **Minimise:** expected results come from the use cases; a teammate reviews; tests with random input | A defect in code whose tests pass |
+| R7 | Private notes or a homework request reach the AI provider | Requirements | Product, users | Low | Catastrophic | **Avoid:** two consents, input check, only the notes are sent | TC-14-02, 03, 06, 07 fail |
+| R8 | Two learners get the same time | Technology | Product | Very low | Serious | **Avoid:** row lock and unique index | TC-03-04, NT-04 fail |
+| R9 | The hosted database differs from the migrations | Technology | Product | Low | Catastrophic | **Avoid:** only migrations change the schema; they only add | Start-up error on the hosted address |
+| R10 | Free hosting limits stop the demo | Technology | Business | Moderate | Serious | **Contingency:** the demo runs on a local build; the hosted address is shown for a short time | Slow first request, upload over 4.5 MB fails |
+| R11 | Work is spread unevenly over the members | People | Project | High | Serious | **Minimise:** one owner per functional group; each member presents and explains their own part | Commits and pull requests per member |
+| R12 | Requirements change after feedback | Requirements | Project, product | Moderate | Tolerable | **Minimise:** one sprint per PA; feedback becomes a written rule | New comments on an old document |
+
+### 7.2 Monitoring
+
+| Risk | What happened | Change |
+| --- | --- | --- |
+| R1 | Came true in weeks 2 and 3 of Sprint 5 | One member did the test work; the others get short, dated tasks |
+| R2 | Came true in Sprint 4: the end moved from 19 to 28 November | Sprint 5 has fewer and larger packages, and a free day before the package |
+| R4 | Came true in Sprint 5: the Jira sprint was created on 24 December | Backfilled tickets are labelled, and the plan says so |
+| R5 | Came true on 24 December: Gemini answered 503 in the test runs | The failure message and retry worked; the web server's wait was too short (BUG-12, fixed). A lighter model answered and showed BUG-16, also fixed |
+| R6 | Came true: a generated test had the wrong limit (BUG-06), and generated tests never used Vietnamese text (BUG-07, BUG-09) | Property tests and a review of all generated tests |
+| R9 | Came true in Sprint 4 (PR #75) | `012_connections_reconcile.sql` brought both back together |
+

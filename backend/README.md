@@ -48,7 +48,7 @@ HTTP request
 | `mentora/features/connections/` | FG2: learner requests, mentor accept/decline, remove; the booking gate's source of truth |
 | `mentora/features/learning/` | FG2/4/5: discovery + stored profile details, workspace notes/whiteboard versions, consent, AI revision assets |
 | `mentora/ai/adapter.py` | `RevisionProvider` Protocol, `GeminiProvider`, `configured_provider()` (needs `MENTORA_AI_PROVIDER=gemini`) |
-| `migrations/` | `001_baseline.sql` (PA3), then additive `NNN_*.sql`; FG2 additions are `010`–`012` |
+| `migrations/` | `001_baseline.sql` (PA3), then additive `NNN_*.sql`; FG2 additions are `010`–`012`, the study feed is `013`, account suspension is `014`, open-time totals for search are `015` |
 
 ## Adding a functional group
 
@@ -61,6 +61,7 @@ Follow the `mentora-feature` skill (`.agents/skills/mentora-feature/SKILL.md`). 
 | `tests/test_*.py` | HTTP and service tests on a real disposable PostgreSQL DB (`mentora_pa3_test`) | `uv run pytest -q` (default, CI) |
 | `tests/conftest.py` · `helpers.py` · `fakes.py` | `client` fixture (fresh migrated DB) · `login`/`book` helpers · deterministic AI provider | imported by tests |
 | `tests/e2e/` | Playwright browser journeys + an isolated rehearsal server | manually (see `mentora-verify` skill) |
+| `tests/campaign/` | System test cases and non-functional tests of PA5; results in `docs/test/evidence/PA5/` | `run.py`, `quality.py` |
 | `tests/live/` | One real Gemini call | manually, **with human approval only** |
 
 Swap collaborators in tests through the composition root, e.g. `main.learning.provider_factory = lambda: TestProvider()`.
@@ -71,6 +72,7 @@ Swap collaborators in tests through the composition root, e.g. `main.learning.pr
 |---|---|---|
 | `DATABASE_URL` | `postgresql://postgres@127.0.0.1:55440/mentora_s4` | App database (compose) |
 | `MENTORA_DEMO_AUTH` | `0` | `1` enables demo accounts and seed data (`dev.py` sets it) |
+| `MENTORA_DB_POOL` | `0` | Reuse this many connections in a long-running server (`dev.py` sets 10). Leave 0 on Vercel |
 | `MENTORA_ORIGIN` | `http://127.0.0.1:3039` | Allowed browser origin for writes |
 | `MENTORA_TEST_DATABASE_URL` | `…:55440/mentora_pa3_test` | Test DB (name is enforced) |
 | `MENTORA_AI_PROVIDER`, `MENTORA_GEMINI_API_KEY`, `MENTORA_AI_MODEL`, … | unset → AI unavailable | See `.env.example`; put real values in ignored `backend/.env` |

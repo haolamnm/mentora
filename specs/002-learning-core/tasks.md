@@ -15,3 +15,9 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | SCRUM-94 | Source/evidence audit with provider and remaining group boundaries |
 
 Human peer PR approval remains required; no unverified integration is marked Done.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Refuse Vietnamese homework, exam and injection requests (BUG-09)
+- [x] P5-2 Let the web server wait longer than the AI timeout (BUG-12)
+- [x] P5-3 Alternative flows of UC-05, UC-13 and UC-14 executed as system tests

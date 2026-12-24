@@ -43,3 +43,30 @@ class Decision(Contract):
     decided_by: str
     decided_at: datetime
     credential_status: str
+
+
+class Account(Contract):
+    id: str
+    name: str
+    email: str | None
+    role: str
+    status: Literal["active", "suspended"]
+    last_action: str | None
+    last_reason: str | None
+    last_decided_at: datetime | None
+
+
+class Accounts(Contract):
+    items: list[Account]
+    total: int
+
+
+class AccountActionInput(Contract):
+    action: Literal["suspend", "restore"]
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class AccountStatus(Contract):
+    id: str
+    status: Literal["active", "suspended"]
+    cancelled_bookings: int

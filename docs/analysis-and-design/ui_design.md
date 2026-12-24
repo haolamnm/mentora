@@ -77,7 +77,7 @@ All alternative-flow screens are embedded under their flows in `docs/requirement
 | Compatibility percentage from AI | Deterministic "Profile relevance points" with reasons | Explainable, no AI cost, never mistaken for a success probability |
 | Live co-editing | Numbered versions with a conflict panel and presence | Keeps every version; no silent overwrite |
 | Spaced-repetition loop and mastery dashboard | Quiz and flashcards per session; progress shows effort totals | Mastery would need validated measurement |
-| Social feed (screen 0) | `/feed` shows an "unavailable" state | No backend; the screen never invents posts |
+| Social feed (screen 0) | Questions, open times and tips in time order, without images or ranking | Keeps the feed about study and simple to moderate (UC-15) |
 | Koban reputation tokens | Three-part review averages | No reward values were decided |
 | WCAG 2.1 AA compliance | Labelled controls, keyboard focus, 390 px checks; no full audit | Stated as a target, not a claim |
 

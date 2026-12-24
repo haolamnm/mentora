@@ -371,3 +371,35 @@ def test_google_authorize_url_carries_state_and_scope():
 def db_user(user_id):
     with db() as conn:
         return conn.execute("SELECT * FROM users WHERE id=%s", (user_id,)).fetchone()
+
+
+def test_google_refusal_returns_to_login_with_access_denied(client):
+    response = client.get(
+        "/api/auth/google/callback",
+        params={"error": "access_denied", "state": "anything"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert location_query(response)["error"] == ["access_denied"]
+
+
+def test_onboarding_keeps_the_name_the_person_typed(client, monkeypatch):
+    use_provider(monkeypatch, google_identity())
+    ticket = location_query(callback(client, start(client)))["ticket"][0]
+    created = client.post(
+        "/api/auth/onboarding",
+        json={"ticket": ticket, "role": "learner", "display_name": "An Pham"},
+    )
+    assert created.json()["name"] == "An Pham"
+
+
+def test_a_suspended_google_account_returns_to_login(client, monkeypatch):
+    use_provider(monkeypatch, google_identity())
+    ticket = location_query(callback(client, start(client)))["ticket"][0]
+    onboard(client, ticket)
+    with db() as conn:
+        conn.execute("UPDATE users SET suspended_at=now() WHERE email IS NOT NULL")
+    client.cookies.clear()
+    response = callback(client, start(client))
+    assert location_query(response)["error"] == ["suspended"]
+    assert "set-cookie" not in response.headers
