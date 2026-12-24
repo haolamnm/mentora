@@ -93,7 +93,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-01 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Describe a need and finish. | A learner account named 'An Pham' exists and mentor search opens. | Pass |
 | TC-01-02 | A valid sign-up ticket. | 1. Finish onboarding with the mentor role. 2. Read the current account. | HTTP 201; the account has the mentor role and is active. | Pass |

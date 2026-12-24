@@ -69,7 +69,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-07 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-07-01 | A mentor with a published profile. | 1. Upload a PDF for cs162, week 3. 2. A learner lists cs162. 3. The learner downloads it. | HTTP 201; the resource is listed; the downloaded bytes are identical. | Pass |
 | TC-07-02 | A resource named 'Đề cương ôn tập.pdf'. | 1. Download it. | HTTP 200 and the original file name. | Pass |
@@ -88,7 +88,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-11 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-11-01 | A reported resource. | 1. Hide it with the report. 2. A learner downloads it. 3. Restore it. 4. Download again. | HTTP 404 while hidden, HTTP 200 after restoring; the report is resolved. | Pass |
 | TC-11-02 | A visible resource. | 1. Remove it. 2. Restore it. | HTTP 200, then HTTP 409 "Removed resources cannot be hidden or restored." | Pass |

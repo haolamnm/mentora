@@ -103,7 +103,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-08 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-08-01 | A completed session. | 1. Rate this session. 2. Choose 5, 4, 3. 3. Comment and submit. 4. Read the mentor's averages. | The review is saved and the averages are 5, 4 and 3, overall 4. | Pass |
 | TC-08-02 | A reviewed session. | 1. Review it again. | HTTP 409 "This session already has a review." | Pass |

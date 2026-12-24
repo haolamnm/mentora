@@ -127,7 +127,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-03 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-03-01 | A connected learner; the mentor has one open time. | 1. Pick the time. 2. Enter a topic. 3. Confirm booking. 4. Reload. | 'You're booked' appears with a study-room link and a calendar file; the booking is still listed after reload. | Pass |
 | TC-03-02 | A connected learner and an open time. | 1. Hold the time. 2. Compare the end of the hold with the database clock. | HTTP 200; between 9 and 10 minutes remain. | Pass |

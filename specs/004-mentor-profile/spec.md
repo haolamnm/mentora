@@ -76,7 +76,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-02 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-02-01 | Mentor A teaches a unique course and mentions 'heaps'; mentor B teaches the course only. | 1. Search the course with the need 'heaps'. 2. Read the score parts. | A is first with 60 course points and 30 need points; B follows with 60 and 0. | Pass |
 | TC-02-02 | A mentor without open times. | 1. Search. 2. The mentor publishes a time. 3. Search again. | The score rises by 10. | Pass |
@@ -96,7 +96,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-06 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-06-01 | A published mentor with a confirmed booking. | 1. Untick Published. 2. Search. 3. Read the booking. | The profile leaves the search; the booking stays confirmed. | Pass |
 | TC-06-02 | Signed in as a mentor. | 1. Save a headline of 120 and of 121 characters. 2. Save 21 courses. 3. Save an empty tag. | HTTP 200, then HTTP 422 three times. | Pass |

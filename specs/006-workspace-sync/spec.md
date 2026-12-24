@@ -74,7 +74,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-04 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-04-01 | The learner is in the study room. | 1. Type notes. 2. Draw a line. 3. Save. 4. Reload. | 'Saved as version 1.' and both the notes and the drawing return. | Pass |
 | TC-04-02 | A room of two other people. | 1. Read it, its history and its updates. 2. Save notes. 3. End the session. | HTTP 404 "Workspace not found." every time. | Pass |

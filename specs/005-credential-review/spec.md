@@ -69,7 +69,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-10 -->
 
-| Case | Given | When | Then | Run 6 |
+| Case | Given | When | Then | Run 8 |
 | --- | --- | --- | --- | --- |
 | TC-10-01 | A pending degree claim. | 1. The administrator writes a reason and approves. 2. A learner finds the mentor in search. | The claim leaves the queue, an audit record exists and the mentor's card says 'Grades checked'. | Pass |
 | TC-10-02 | A rejected claim. | 1. Another administrator approves it. | HTTP 409 "decisions are not overwritten" | Pass |
