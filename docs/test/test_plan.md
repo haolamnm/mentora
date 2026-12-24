@@ -143,7 +143,7 @@ To repeat the campaign (about one minute):
 cd frontend && bun run build && cd ..
 uv run --project backend python backend/tests/campaign/run.py                 # all cases, nothing recorded
 uv run --project backend python backend/tests/campaign/run.py --only TC-03    # one use case
-uv run --project backend python backend/tests/campaign/run.py --run 7         # record the run
+uv run --project backend python backend/tests/campaign/run.py --run 9         # record the run
 uv run --project backend python backend/tests/campaign/quality.py             # non-functional tests, two minutes
 (cd backend && uv run pytest -q) && (cd frontend && bun run test)             # development tests
 uv run --project backend python scripts/test_docs.py                          # update the tables in the documents
@@ -158,7 +158,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Run 1 on `main` (`af7ecb6`), bug reports | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Fixes with regression tests, run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Property, component and non-functional tests; run 3 and quality run 1 before the fixes | 2026-12-24 | Lam Chi Hao (AI-assisted) |
-| Fixes, runs 4 to 6 and quality run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
+| Fixes, runs 4 to 8 and quality run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Review of the cases, results and fixes on the pull request | Before merge | Nguyen Pham Tuan Dat |
 | Walk through the cases of the features each member presents | Before the final demo | Every member, as in section 5 of the project plan |
 | Alpha and acceptance test with people (section 9) | Before the final demo | Le Nguyen Anh Tri prepares, every member takes part |

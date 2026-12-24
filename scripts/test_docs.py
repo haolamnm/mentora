@@ -35,6 +35,7 @@ RUNS, QUALITY = load("run"), load("quality")
 RESULTS = [{r["id"]: r for r in run["results"]} for run in RUNS]
 CHECKS = [{c["id"]: c | {"actual": c["result"], "at": q["at"]} for c in q["checks"]} for q in QUALITY]
 DEFECTS = tomllib.loads((EVIDENCE / "bugs.toml").read_text("utf-8"))
+COMMITS = tomllib.loads((EVIDENCE / "commits.toml").read_text("utf-8"))
 BUGS, OUTSIDE = DEFECTS["bug"], DEFECTS["outside"]
 FEATURES = {
     "UC-01": "Sign in, onboard and sign out",
@@ -136,7 +137,7 @@ def runs() -> str:
         times = [r["at"] for r in run["results"] if r["at"]]
         n = run["counts"]
         rows.append(
-            [run["run"], run["commit"], f"{min(times)} to {max(times)[11:]}", sum(n.values()), n["Pass"], n["Fail"], n["Not Run"]]
+            [run["run"], COMMITS.get(run["commit"], run["commit"]), f"{min(times)} to {max(times)[11:]}", sum(n.values()), n["Pass"], n["Fail"], n["Not Run"]]
         )
     return table(["Run", "Commit", "Executed (UTC+7)", "Cases", "Pass", "Fail", "Not run"], rows)
 
@@ -191,7 +192,7 @@ def bug_details() -> str:
     parts = []
     for b in BUGS:
         results = history(b["case"])
-        (found, first) = next(r for r in results if r[1]["status"] == "Fail")
+        (found, first) = next(r for r in results if r[1]["status"] == "Fail" and r[0] == b.get("found", r[0]))
         (retest, last) = history(b.get("retest", b["case"]))[-1]
         rows = [
             ["Failed case", f"{b['case']}, {found}, {first['at']}"],

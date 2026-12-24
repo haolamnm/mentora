@@ -152,10 +152,21 @@ expected = "No serious violation."
 cause = "The button shows '09:00 60m' but was named 'Fri 25 Dec, 09:00, 60 minutes, Open', so a person using voice control could not call it by what they see."
 fix = "`components/booking/WeekGrid.tsx`: the name starts with the visible text"
 
+[[bug]]
+id = "BUG-16"
+case = "TC-14-13"
+found = "run 7"
+title = "Every real Gemini answer is refused because of the wording of the quiz answer"
+severity = "High"
+steps = "Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`)."
+expected = "A revision set based on the notes."
+cause = "The adapter asked for the correct answer twice: as a position and as text. Real models wrote a sentence from the notes as the text, so the check 'answer equals the marked choice' always failed. The scripted provider always repeated the choice, and the overload of the first model hid the error."
+fix = "`ai/adapter.py` asks only for the position and copies that choice. An answer that names another choice is still refused. `test_gemini_quiz_answer_is_the_marked_choice`"
+
 # Failures of an outside service, not of Mentora.
 [[outside]]
 cases = ["TC-14-13", "TC-14-14"]
-reason = "Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times"
+reason = "Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass"
 
 # Defects the team met before PA5, from pull requests and commits.
 [[past]]
