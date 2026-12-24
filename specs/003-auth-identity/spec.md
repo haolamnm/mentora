@@ -41,3 +41,74 @@ The legacy demo session cookie and the backend-owned Google OAuth flow remain av
 Account linking follows the same rule as the backend flow: only a confirmed email may match a provisioned app row. Supabase's `email_confirmed_at` is required before `users.email` is used, so an unconfirmed address is ignored and can never inherit an existing role.
 
 Covered by `backend/tests/test_supabase_auth.py`: pending `/me`, onboarding creating an active app user with the subject id, a 403 for protected routes before onboarding, invalid-token rejection, idempotent onboarding, verified-email linking, unverified-email takeover refusal and the legacy demo path. The real Google provider is still a dashboard prerequisite; the tests use a verified Supabase token/identity, not a fake app identity.
+
+## Detailed specification of the final product
+
+Written on 2026-12-24 from the merged code and the PA5 test cases. The text above is the original specification and is kept as it was, so this part documents the behaviour; it did not guide the first implementation.
+
+### User stories
+
+| ID | Story | Priority |
+| --- | --- | --- |
+| US1 | A person with a Google account gets into Mentora without a new password. | P1 |
+| US2 | A new person chooses learner or mentor and a display name. | P1 |
+| US3 | A person signs out, and nobody can continue on that device. | P1 |
+| US4 | A person who opened a link comes back to it after sign-in. | P2 |
+
+### Functional requirements
+
+- **FR-001**: Identity comes only from a verified Supabase token or from the server's session cookie, never from a request body or address.
+- **FR-002**: A sign-in attempt and a sign-up ticket each work once and expire.
+- **FR-003**: The role is learner or mentor. `admin` is refused with 422.
+- **FR-004**: The display name has 1–80 characters. It is the name the person typed, not the Google name.
+- **FR-005**: An existing account is linked by email only if the provider confirmed that email. A second Google identity with the same email is refused.
+- **FR-006**: The session cookie is `HttpOnly` and `SameSite=Strict`, and `Secure` on HTTPS. The database stores only a hash of the token.
+- **FR-007**: Signing out ends the presented session. Sessions on other devices stay.
+- **FR-008**: The return address must be a path inside Mentora. Another site, a sign-in page, an API address and hidden control characters are refused.
+- **FR-009**: A suspended account is stopped at the next request with a reason (`specs/015-account-suspension/`).
+
+### Edge cases
+
+- The person refuses consent at Google: the page says so, and nothing is stored.
+- A callback address is opened twice: the second time is refused.
+- The browser removes a tab from `/<tab>/example.com`, which would make it another site (BUG-11).
+
+### Data
+
+Tables: `users`, `identities`, `oauth_states`, `signup_tickets`, `sessions`.
+
+### Success criteria
+
+| ID | Criterion | Checked by |
+| --- | --- | --- |
+| SC-001 | 0 accounts with a role the person was not allowed to choose | TC-01-04 |
+| SC-002 | 0 return addresses outside Mentora for 5,000 random inputs | `frontend/tests/lib.test.ts` |
+| SC-003 | 0 private routes answer without a session | TC-01-10, `test_api_surface.py` |
+
+### Acceptance scenarios
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+#### UC-01
+
+<!-- generated: scenarios UC-01 -->
+
+| Case | Given | When | Then | Run 6 |
+| --- | --- | --- | --- | --- |
+| TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Describe a need and finish. | A learner account named 'An Pham' exists and mentor search opens. | Pass |
+| TC-01-02 | A valid sign-up ticket. | 1. Finish onboarding with the mentor role. 2. Read the current account. | HTTP 201; the account has the mentor role and is active. | Pass |
+| TC-01-03 | An account created earlier with the same Google account. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. | The user is signed in without the onboarding steps. | Pass |
+| TC-01-04 | A valid sign-up ticket. | 1. Send the onboarding request with role 'admin'. 2. Count administrators before and after. | The request is refused and no administrator is created. | Pass |
+| TC-01-05 | Signed out. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. 2. Refuse consent at Google. | The sign-in page says the person cancelled and nothing was saved. | Pass |
+| TC-01-06 | A sign-in attempt that already succeeded. | 1. Open the same Google callback address again. | Return to the sign-in page with an error; no session cookie is set. | Pass |
+| TC-01-07 | A sign-up ticket that was already used. | 1. Finish onboarding again with the same ticket. | HTTP 409 "This sign-up expired or was already used." | Pass |
+| TC-01-08 | On onboarding step 2. | 1. Clear the display name. 2. Continue. | The step stays open and shows "Enter the name other people will see." | Pass |
+| TC-01-09 | A session that expired. | 1. Open /booking?course=cs162. | The sign-in page says the session expired and keeps the address as the return target. | Pass |
+| TC-01-10 | Signed out. | 1. Request bookings, slots, mentors, connections, progress, reviews, resources and the feed. | Every request answers HTTP 401. | Pass |
+| TC-01-11 | Signed in on two devices. | 1. Choose Sign out on the first. 2. Reuse its old cookie. 3. Use the second device. | The old cookie answers HTTP 401; the second device stays signed in. | Pass |
+| TC-01-12 | Signed in. | 1. Open /login?next=//example.com. | The browser stays on Mentora. | Pass |
+| TC-01-13 | An account linked to Google account A. | 1. Sign in with Google account B that reports the same email. | Return to the sign-in page with account_exists; no session. | Pass |
+| TC-01-14 | Signed in as an administrator. | 1. Open the Mentora home address. | The administration page opens. | Pass |
+| TC-01-15 | Signed in as a learner. | 1. Open /login?next=/%09/example.com. 2. Open /login?next=/%0D/example.com. | The browser stays on Mentora both times. | Pass |
+
+<!-- /generated -->

@@ -14,3 +14,8 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 | Whiteboard evidence | `backend/tests/test_whiteboard.py`; `browser_learning.py`; tool/selection/eraser/zoom Playwright rehearsal |
 
 Next owner: S4-23 (asynchronous collaboration) consumes `/sync` for its polling loop; S4-25 (SCRUM-77) decides whether the board gets its own save path, which would add a second versioned stream rather than changing this one.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 40 simultaneous saves with the largest notes (NT-05)
+- [x] P5-2 Alternative flows of UC-04 executed as system tests

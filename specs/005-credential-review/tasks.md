@@ -14,3 +14,8 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 | Docs | `specs/005-credential-review/{spec,plan,tasks}.md`, `docs/pa4-implementation/api-contracts.md` |
 
 The review screens now consume these endpoints (SCRUM-111); SCRUM-69's negative matrix should adopt the role-denial cases from `test_admin.py` rather than duplicating them.
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Limit evidence to 1,000 characters (BUG-06)
+- [x] P5-2 Alternative flows of UC-10 executed as system tests
