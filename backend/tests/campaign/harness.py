@@ -111,8 +111,10 @@ class ScriptedProvider(TestProvider):
         super().__init__()
         self.failure: Exception | None = None
         self.output = None
+        self.seconds = 0
 
     def generate(self, notes):
+        time.sleep(self.seconds)
         content = super().generate(notes)
         if self.failure:
             raise self.failure

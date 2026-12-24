@@ -2731,6 +2731,22 @@ def _(w):
     )
 
 
+@case(
+    "TC-14-15",
+    "A slow AI answer still arrives",
+    "P2",
+    "new",
+    f"Both people agreed; the provider needs 32 seconds. {AI}",
+    "1. Generate revision once and wait.",
+    "HTTP 200 with a revision set (the server waits up to 45 seconds).",
+)
+def _(w):
+    learner, _, _, room = w.agreed()
+    w.ai.seconds = 32
+    actual = expect(w.revise(learner, room), 200)
+    return check(True, f"{actual} after more than 32 seconds.")
+
+
 # UC-15 Take part in the study feed
 
 
