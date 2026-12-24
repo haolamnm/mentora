@@ -37,3 +37,9 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 
 - [x] T013 API contract in `docs/pa4-implementation/api-contracts.md`
 - [x] T014 Administrator credential decisions in `specs/005-credential-review` (SCRUM-68)
+
+## PA5 (2026-12-24)
+
+- [x] P5-1 Refuse text that the database cannot store (BUG-04)
+- [x] P5-2 Rank light rows and load full cards for one page, `015_open_slot_totals.sql` (BUG-14)
+- [x] P5-3 Alternative flows of UC-02 and UC-06 executed as system tests
