@@ -35,7 +35,7 @@ Versions are the resolved versions in `frontend/bun.lock`, `backend/uv.lock`, `b
 | Frontend tooling | Bun, ESLint | 1.4.4 (CI), 9 | Install, lint, build |
 | Browser auth and realtime client | `@supabase/supabase-js` | 2.119.0 | Google sign-in through Supabase Auth (PKCE), focus-room presence channel |
 | Backend framework | Python, FastAPI, Pydantic, Uvicorn | 3.14, 0.162.7, 2.14.3, 0.54.0 | HTTP API, validation, OpenAPI at `/docs` |
-| Database driver | psycopg | 3.3.9 | Parameterised SQL, transactions, row-level security role switching |
+| Database driver | psycopg | 3.3.9 | Parameterised SQL, transactions, row-level security role switching; optional connection pool for a long-running server |
 | Database | PostgreSQL | 17.11 locally (Docker), Supabase Postgres in production | All persistent data, constraints, RLS policies |
 | Identity provider | Supabase Auth with the Google provider; direct Google OAuth 2.0 kept as a fallback | — | Sign-in; Mentora never stores passwords |
 | File storage | Supabase Storage bucket `course-resources`, or local disk | — | Course-resource PDFs (FG9), chosen by `MENTORA_USE_SUPABASE_STORAGE` |
@@ -43,7 +43,8 @@ Versions are the resolved versions in `frontend/bun.lock`, `backend/uv.lock`, `b
 | AI | Google Gemini `generateContent` REST API | model from `MENTORA_AI_MODEL` | Revision summary, plan, quiz and flashcards (FG6) |
 | Hosting | Vercel multi-service project (`vercel.json`) | — | Next.js service and FastAPI Python function on one domain |
 | CI | GitHub Actions (`ci.yml`, `docs.yml`), GitGuardian | — | Lint, tests, build, document checks, secret scanning |
-| Python tooling | uv, Ruff, pytest, Playwright | uv 0.13.5 (CI) | Dependencies, lint/format, API tests, browser tests |
+| Test tooling | pytest, Hypothesis, Playwright, axe-core; `bun test`, fast-check | `backend/uv.lock`, `frontend/bun.lock` | API, property, browser, accessibility and component tests |
+| Python tooling | uv, Ruff | uv 0.13.5 (CI) | Dependencies, lint, format |
 
 ## 3. C4 Level 1: system context
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
@@ -192,7 +193,7 @@ flowchart LR
 | `auth/provider.py` (`GoogleProvider`) | Adapter for Google OAuth 2.0: server-side code exchange and userinfo read, 10 s timeout | External Google endpoints; replaced by a fake in tests |
 | `auth/repository.py` | SQL for users, identities, OAuth states, signup tickets and sessions | Called only by `AuthService` |
 | `learning/api.py` | FG2 routes: `GET /api/mentors` (search, `limit` ≤ 50, `offset` ≤ 10000), `GET /api/mentors/{id}`, `GET/PUT /api/mentors/me/profile`, `GET/POST /api/mentors/me/credentials`; also FG4–FG6 workspace and revision routes | Calls `LearningService` |
-| `learning/service.py` (`LearningService`) | Search runs SQL filters first, then ranks every match with the injected Strategy; reads public mentor profiles (published mentors only, otherwise 404); saves the mentor's own profile; submits credentials; FG4–FG6 steps | Uses `LearningRepository`, `MatchingStrategy`, the AI provider factory |
+| `learning/service.py` (`LearningService`) | Search runs SQL filters first, ranks every match with the injected Strategy, then loads the full cards of the requested page only; reads public mentor profiles (published mentors only, otherwise 404); saves the mentor's own profile; submits credentials; FG4–FG6 steps | Uses `LearningRepository`, `MatchingStrategy`, the AI provider factory |
 | `learning/matching.py` (`StoredProfileStrategy`) | Strategy: explainable relevance points, course match 60, goal-word overlap up to 30, open slots 10; labelled "not a success probability" | Injected into `LearningService`; replaceable by another `MatchingStrategy` |
 | `learning/repository.py` | SQL for profiles, search with stored card fields and `mentor_track_record()`, workspaces, versions, briefs, consents, revisions | Called by `LearningService` and `BookingService` |
 | `connections/api.py`, `service.py`, `repository.py` | `GET/POST /api/connections`, `POST /api/connections/{id}/accept`, `POST /api/connections/{id}/decline`, `DELETE /api/connections/{id}`. A learner asks, the named mentor decides, either side removes. Requests for the same learner–mentor pair are serialised by a PostgreSQL advisory transaction lock; outsiders get 404 | `ConnectionRepository.is_accepted` is also called by `BookingService` |
@@ -322,8 +323,40 @@ flowchart TB
 
 Every cold start of the backend function runs `migrate()`, which applies only files not yet recorded in `schema_migrations` (by name and checksum), each in its own transaction with a 5 s lock timeout. Secrets (`DATABASE_URL`, Supabase keys, Gemini key, Google client secret) live only in the Vercel and Supabase dashboards and in ignored local `.env` files. The runbook and the evidence log are in `docs/deployment.md`.
 
-## 8. Design patterns
+## 8. Architectural patterns and design patterns
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+### 8.1 Architectural patterns
+
+Mentora is a **client–server** system built around one shared **repository**, the PostgreSQL database. The server inside is **layered**. The other two patterns of the course describe Mentora less well; the table says why.
+
+```mermaid
+flowchart LR
+    subgraph client["Clients"]
+        browser["Browser<br/>Next.js screens"]
+    end
+    subgraph server["Server: one API, three layers"]
+        l1["Interface layer<br/>features/*/api.py"]
+        l2["Business layer<br/>features/*/service.py"]
+        l3["Data layer<br/>features/*/repository.py"]
+        l1 --> l2 --> l3
+    end
+    repo[("Shared repository<br/>PostgreSQL: data, constraints, row-level security")]
+    browser -->|"request and response, /api"| l1
+    l3 -->|"SQL"| repo
+```
+
+| Pattern | Used? | Where, or why not | Advantage for Mentora | Cost we accept |
+| --- | --- | --- | --- | --- |
+| **Client–server** | Yes, main pattern | The browser asks, `backend/mentora/main.py` answers. All clients use the same `/api` | Rules and private data stay in one place that people cannot change | If the API is down, nothing works; each action needs the network |
+| **Repository** (shared data) | Yes, main pattern | All nine functional groups share one PostgreSQL database and do not send data to each other. Booking, study room, reviews and progress read the same rows | A review can check the real session; progress needs no copy of the data; one transaction can span several groups | The database is a single point of failure; a schema change can affect several groups, so migrations only add |
+| **Layered** | Yes, inside the server | `api.py` → `service.py` → `repository.py`; no layer is skipped, and SQL never appears above the last one | Each layer is tested and replaced alone | Three files even for a small feature |
+| **MVC** | Partly, on the client only | A page holds its state and handles events, components show it, and `src/lib/*-api.ts` is the model. There are no controller classes, because React joins view and controller | Several views of the same data, for example booking as a list and as a week | We do not claim MVC for the whole system |
+| **Pipe and filter** | No | Mentora is interactive. Only the AI revision has a similar shape: notes → input check → provider → output check → stored result. It is one function, not independent filters | — | — |
+
+The word *repository* has two meanings here. The **architectural pattern** is the shared database. The **design pattern** in the next section is the class that holds the SQL of one functional group.
+
+### 8.2 Design patterns
 
 | Pattern | Where in the code | Problem it solves | Trade-off |
 | --- | --- | --- | --- |
@@ -335,6 +368,38 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Adapter | `ai/adapter.py` (`RevisionProvider`, `GeminiProvider`), `auth/provider.py` (`GoogleProvider`), `core/supabase_auth.py`, `resources/storage.py` (`LocalResourceStorage`, `SupabaseResourceStorage`) | External systems sit behind one small interface; tests inject fakes | Each adapter maps provider errors to Mentora error codes by hand |
 | Composition root | `main.py` builds services and wires routers | Tests swap collaborators, for example `main.learning.provider_factory` | Module-level singletons |
 | Row-level security identity | `core/db.act_as` + policies in the migration files | The database itself refuses rows that do not belong to the caller, even if a query is wrong | Policies must avoid recursion between tables (`003_mentor_profile_compat.sql`) |
+
+### 8.3 How the layers work together: booking a time
+
+```mermaid
+sequenceDiagram
+    actor L as Learner
+    participant W as Web page
+    participant A as booking/api.py
+    participant S as BookingService
+    participant R as Repositories
+    participant D as PostgreSQL
+    L->>W: choose a time
+    W->>A: POST /api/slots/id/hold
+    A->>A: current_user from the session
+    A->>S: hold_slot(user, slot)
+    S->>R: connection accepted?
+    S->>R: lock the slot row
+    R->>D: SELECT ... FOR UPDATE
+    alt free
+        S->>R: hold for ten minutes
+        S-->>W: 200, end of the hold
+        L->>W: topic, confirm
+        W->>A: POST /api/bookings
+        A->>S: confirm_booking(user, slot, topic)
+        S->>R: booking and study room, one transaction
+        S-->>W: 201, booking
+    else taken
+        S-->>W: 409 and a message
+    end
+```
+
+The unique index on confirmed bookings is a second guard: even with an error in the service, the database refuses a double booking.
 
 ## 9. Security and privacy
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
