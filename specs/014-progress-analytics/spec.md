@@ -57,3 +57,19 @@ A signed-in learner or mentor opens `/progress` and sees their completed session
 ## Assumptions
 
 - All-time totals only. Choosing a period (week, month), charts, data export and reminders are future scope and are not built.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-09
+
+<!-- generated: scenarios UC-09 -->
+
+| Case | Given | When | Then | Run 6 |
+| --- | --- | --- | --- | --- |
+| TC-09-01 | One completed session of one hour and one that is only booked. | 1. Read the learner's and the mentor's progress. | Both show 1 session, 1 hour and 1 topic. | Pass |
+| TC-09-02 | A new learner. | 1. Open Progress. | 'Nothing completed yet' with a link to find a mentor. | Pass |
+| TC-09-03 | Another learner has a completed session. | 1. Read a new learner's progress. | 0 sessions and no topics. | Pass |
+
+<!-- /generated -->

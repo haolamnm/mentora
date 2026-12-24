@@ -72,3 +72,23 @@ An administrator reverses a suspension, with a written reason.
 - **Role changes.** Bookings, reviews and profiles belong to the role that created them; changing a role would leave them without a valid owner.
 - Time-limited suspensions, messages to the other participant, and removal of single posts.
 - Resources uploaded by a suspended mentor stay visible. An administrator decides on each file under UC-11.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-16
+
+<!-- generated: scenarios UC-16 -->
+
+| Case | Given | When | Then | Run 6 |
+| --- | --- | --- | --- | --- |
+| TC-16-01 | A learner has Sessions open with one future booking. | 1. The administrator finds the learner by email, writes a reason and suspends. 2. The learner reloads. | The notice says 1 future session was cancelled; the learner lands on the sign-in page with the suspension message. | Pass |
+| TC-16-02 | A suspended account linked to a Google account. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. | The sign-in page shows the suspension message; no session is opened. | Pass |
+| TC-16-03 | A connected learner; the mentor has an open time. | 1. Suspend the mentor. 2. Search the course. 3. Open the profile. 4. List and hold the time. | 0 results, HTTP 404, 0 times and HTTP 404. | Pass |
+| TC-16-04 | A completed session. | 1. Suspend the mentor. 2. The learner opens the room and the progress page data. | 0 sessions are cancelled; the notes and the study hour are kept. | Pass |
+| TC-16-05 | A suspended learner whose future session was cancelled. | 1. Restore with a reason. 2. The learner reads their account and bookings. | The learner is active again; the cancelled session stays cancelled. | Pass |
+| TC-16-06 | A learner, a mentor and two administrators. | 1. The mentor suspends the learner. 2. An administrator suspends the other administrator. 3. An administrator suspends an unknown ID. | HTTP 403, HTTP 403 and HTTP 404. | Pass |
+| TC-16-07 | An active learner. | 1. Suspend with a 2-character reason. 2. Restore the active account. 3. Suspend twice. | HTTP 422, HTTP 409, then HTTP 200 and HTTP 409. | Pass |
+
+<!-- /generated -->
