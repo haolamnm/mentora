@@ -1,4 +1,4 @@
-# Feature Specification: Study feed and mentor profile page (Deferred)
+# Feature Specification: Study feed and mentor profile page
 Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 **Feature Branch**: `feature/sprint4-tri-social-feed`
@@ -7,7 +7,7 @@ Performed: Le Nguyen Anh Tri (AI-assisted) | Reviewed: Nguyen Minh Duc | Edited:
 
 **Status**: **Implemented.** The screens and the backend are wired end to end: `features/feed/` serves `/api/feed`, `/api/posts`, the Helpful toggle and replies over the `posts`, `replies` and `post_helpfuls` tables from `backend/migrations/013_feed.sql`. US4, the mentor profile page, is specified in `004-mentor-profile`.
 
-**Input**: Tri Le, 2026-11-15: "nhìn như mạng xã hội, giống LinkedIn" (look like a social network, like LinkedIn), including the feed. The screens were built against [contracts/feed-api.md](contracts/feed-api.md), which no one has implemented yet.
+**Input**: Tri Le, 2026-11-15: "nhìn như mạng xã hội, giống LinkedIn" (look like a social network, like LinkedIn), including the feed. The screens were built against [contracts/feed-api.md](contracts/feed-api.md), which the backend now implements.
 
 ## Why
 

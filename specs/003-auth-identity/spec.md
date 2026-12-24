@@ -29,7 +29,7 @@ Remaining, explicitly outside this task:
 
 - The styled sign-in and onboarding screens (`/login`, `/onboarding`, `/auth/callback`) are specified in `009-connected-discovery-auth-ui` (Tri Le).
 - Administrator rights are assigned separately: `users.role` allows `admin` since `backend/migrations/004_profiles_credentials.sql`, an administrator sets it in the database, and onboarding can never select it (`role` is `Literal["learner", "mentor"]`). Credential review is SCRUM-68 (`005-credential-review`).
-- Account suspension (UC-01 alternative 2c) is not implemented: there is no account status column. It is future scope.
+- Account suspension (UC-01 alternative 4d) is specified in `specs/015-account-suspension/`.
 - Email/password authentication is not implemented because the requirement documents specify Google SSO.
 
 ## Update 2026-11-16: Supabase Auth bridge

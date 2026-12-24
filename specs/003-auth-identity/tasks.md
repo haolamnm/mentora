@@ -48,4 +48,4 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 
 - [x] T016 Sign-in, onboarding and callback screens (`009-connected-discovery-auth-ui`)
 - [x] T017 API contract section in `docs/pa4-implementation/api-contracts.md`
-- [ ] T018 Account suspension (UC-01 2c): not built, no account status exists
+- [x] T018 Account suspension: built in `specs/015-account-suspension/` (UC-16)

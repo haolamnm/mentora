@@ -5,7 +5,7 @@ Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: 
 Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002, class 24C04 · **Group:** 09
-**Version:** 4.0 (PA4) · **Date:** 2026-11-28
+**Version:** 5.0 (PA5) · **Date:** 2026-12-24
 **Scope:** the product vision, with each functional group mapped to the use cases in `docs/requirements/use_cases.md` and to the merged code. Capabilities that are not built are named as future scope with a reason.
 
 ## 1. Introduction
@@ -15,7 +15,7 @@ Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: 
 
 Mentora helps learners find a peer mentor, agree on a study goal, book a session, study together and keep what they learned. The human mentor teaches, reviews work and manages their own availability. The product adds a private study room with shared notes and a whiteboard, AI revision suggestions built only from saved notes, reviews, progress and course resources.
 
-The vision defines nine functional groups (FG1–FG9, §5). All nine have merged backend and frontend paths on `main` and are described by fourteen use cases (UC-01 to UC-14). The project runs in five Scrum sprints aligned with the course assignments.
+The vision defines nine functional groups (FG1–FG9, §5). All nine have merged backend and frontend paths on `main` and are described by sixteen use cases (UC-01 to UC-16). The project runs in five Scrum sprints aligned with the course assignments.
 
 ### 1.2 Audience and account policy
 
@@ -189,8 +189,8 @@ Each group lists its use cases. Detailed flows, limits, error messages and scree
 
 | Group | Name | Use cases |
 | --- | --- | --- |
-| FG1 | Authentication and role-based access | UC-01, UC-10 |
-| FG2 | Mentor discovery and matching | UC-02, UC-06, UC-12 |
+| FG1 | Authentication and role-based access | UC-01, UC-10, UC-16 |
+| FG2 | Mentor discovery and matching | UC-02, UC-06, UC-12, UC-15 |
 | FG3 | Session booking and availability | UC-03, UC-12 (booking gate), UC-06 (open times) |
 | FG4 | Private study room | UC-04, UC-05 |
 | FG5 | Meowtor study assistant | UC-13, UC-14 |
@@ -199,13 +199,13 @@ Each group lists its use cases. Detailed flows, limits, error messages and scree
 | FG8 | Study progress | UC-09 |
 | FG9 | Course resources and moderation | UC-07, UC-11 |
 
-### 5.1 FG1 — Authentication and role-based access (UC-01, UC-10)
+### 5.1 FG1 — Authentication and role-based access (UC-01, UC-10, UC-16)
 
-Google sign-in through Supabase Auth, with no passwords. First-time users choose learner or mentor and set a display name. Administrators are created by the team. Sign-out ends both the Supabase session and the server cookie. Expired sessions return the user to sign-in with a message and keep the page they wanted. Administrators approve or reject mentor credentials with a written reason, and each decision is audited.
+Google sign-in through Supabase Auth, with no passwords. First-time users choose learner or mentor and set a display name. Administrators are created by the team. Sign-out ends both the Supabase session and the server cookie. Expired sessions return the user to sign-in with a message and keep the page they wanted. Administrators approve or reject mentor credentials with a written reason, and each decision is audited. They can also suspend and restore accounts; a suspension ends access at once and cancels future sessions.
 
-### 5.2 FG2 — Mentor discovery and matching (UC-02, UC-06, UC-12)
+### 5.2 FG2 — Mentor discovery and matching (UC-02, UC-06, UC-12, UC-15)
 
-Learners describe the need in their own words, optionally with course, subject and level. Published mentors are ranked by a deterministic score: course match (60 points), words of the need in the profile (30) and having open times (10). Each card shows its reasons and the credential status. Learners compare mentors in a grid or a card deck, open profiles and ask to connect. Mentors maintain their profile, including what they do and do not help with, and accept or decline learners.
+Learners describe the need in their own words, optionally with course, subject and level. Published mentors are ranked by a deterministic score: course match (60 points), words of the need in the profile (30) and having open times (10). Each card shows its reasons and the credential status. Learners compare mentors in a grid or a card deck, open profiles and ask to connect. Mentors maintain their profile, including what they do and do not help with, and accept or decline learners. In the study feed, people ask questions, share tips and announce open times.
 
 ### 5.3 FG3 — Session booking and availability (UC-03, UC-12, UC-06)
 
@@ -296,4 +296,4 @@ Booking, the study room and completion never depend on AI. If generation fails, 
 ## 7. Sources
 Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
 
-This edition is based on the PA4 course brief, the PA1 survey, the team contract, `docs/management/feedback-lessons.md`, the use-case document and the source code on `main` as of 2026-11-28. Earlier editions remain in Git history. Standards such as ISO/IEC 25010 and WCAG 2.2 are design references, not certifications.
+This edition is based on the PA4 and PA5 course briefs, the PA1 survey, the team contract, `docs/management/feedback-lessons.md`, the use-case document and the source code as of 2026-12-24. Earlier editions remain in Git history. Standards such as ISO/IEC 25010 and WCAG 2.2 are design references, not certifications.

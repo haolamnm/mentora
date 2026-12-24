@@ -51,7 +51,7 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 
 A mentor submits evidence; an administrator decides. Neither step accepts an identity, role or outcome from the body.
 
-`POST /api/mentors/me/credentials` (mentor role only, otherwise 403 `mentor_required`) accepts `{ "kind": "degree" | "certificate" | "license" | "experience", "evidence": "..." }` (3–2000 characters) and returns 201 with the stored row, always `status: "pending"`. A second pending claim of the same kind returns 409 `credential_pending`; once decided, that kind may be submitted again. `GET /api/mentors/me/credentials` is the owner read: the mentor's own rows plus the derived `credential_status`. Only the owner and administrators can see a row; PostgreSQL row-level security enforces it as well.
+`POST /api/mentors/me/credentials` (mentor role only, otherwise 403 `mentor_required`) accepts `{ "kind": "degree" | "certificate" | "license" | "experience", "evidence": "..." }` (3–1000 characters) and returns 201 with the stored row, always `status: "pending"`. A second pending claim of the same kind returns 409 `credential_pending`; once decided, that kind may be submitted again. `GET /api/mentors/me/credentials` is the owner read: the mentor's own rows plus the derived `credential_status`. Only the owner and administrators can see a row; PostgreSQL row-level security enforces it as well.
 
 `GET /api/admin/credentials?status=pending|approved|rejected|` (administrator only, otherwise 403 `admin_required`) is the review queue: credential id, mentor id/name/email (contact is legitimate here), kind, evidence, status, submitted_at and the mentor's derived credential status. Empty `status` lists everything.
 
@@ -149,3 +149,10 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 `GET /api/admin/credentials` and `POST /api/admin/credentials/{id}/decision` are described under credential review above. Resource moderation routes are under course resources. All administration routes return 403 `admin_required` to other roles.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/admin/accounts?q=&status=active\|suspended\|` | Up to 100 accounts whose name or email contains `q`, with role, status and the last decision |
+| `POST /api/admin/accounts/{id}/status` | `{ "action": "suspend" \| "restore", "reason": "3–1000 characters" }`; returns `status` and `cancelled_bookings`. 403 `admin_protected` for administrator accounts, 404 `account_not_found`, 409 `no_change` |
+
+A suspended account receives 403 `suspended` from every signed-in route, from demo sign-in, and as `/login?error=suspended` from the Google callback.

@@ -5,7 +5,7 @@ Performed: Nguyen Minh Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (
 Performed: Nguyen Minh Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
 **Course:** CSC13002 - Introduction to Software Engineering (24C04)
-**Version:** 3.0 (PA4) · **Date:** 2026-11-28
+**Version:** 4.0 (PA5) · **Date:** 2026-12-24
 **Basis:** every flow, limit and message below is taken from the merged source on `main` (backend `mentora/features/*`, frontend `src/app/*`, `backend/migrations/*`). Anything not built is listed under *Future scope* with a reason.
 
 ---
@@ -121,6 +121,8 @@ flowchart LR
 | T-13 | Mentor, Student | Share, preview, download and report course resources | UC-07 | Should |
 | T-14 | Administrator | Approve or reject mentor credentials | UC-10 | Must |
 | T-15 | Administrator | Moderate resources and maintain the course catalogue | UC-11 | Must |
+| T-16 | Student, Mentor | Ask, reply and share tips in the study feed | UC-15 | Should |
+| T-17 | Administrator | Suspend an account, or restore it | UC-16 | Must |
 
 ---
 
@@ -183,6 +185,8 @@ flowchart LR
         UC07(["UC-07 Share and access course resources"])
         UC10(["UC-10 Verify mentor credentials"])
         UC11(["UC-11 Moderate resources and catalogue"])
+        UC15(["UC-15 Take part in the study feed"])
+        UC16(["UC-16 Suspend and restore an account"])
     end
     S --- UC01
     T --- UC01
@@ -207,6 +211,9 @@ flowchart LR
     T --- UC07
     A --- UC10
     A --- UC11
+    S --- UC15
+    T --- UC15
+    A --- UC16
     G --- UC01
     L --- UC14
     R --- UC07
@@ -238,6 +245,8 @@ flowchart LR
 | UC-12 | Request and answer a mentor connection | Student, Mentor | FG2, FG3 | `specs/008-mentor-connections/` | `/connections`, connect gate on `/booking` |
 | UC-13 | Write a pre-session brief | Student (Mentor reads) | FG5 | `specs/002-learning-core/` | `/study-room` |
 | UC-14 | Generate and use AI revision | Student, Mentor | FG6, FG5 | `specs/002-learning-core/` | `/post-session` |
+| UC-15 | Take part in the study feed | Student, Mentor | FG2 | `specs/011-social-feed/` | `/feed` |
+| UC-16 | Suspend and restore an account | Administrator | FG1 | `specs/015-account-suspension/` | `/admin/accounts` |
 
 ### 3.3 Future scope
 
@@ -246,11 +255,12 @@ These capabilities are expected of a tutoring marketplace but are not built. Eac
 | Capability | Status in the code | Reason / plan |
 | :--- | :--- | :--- |
 | Password sign-in and password reset | Not applicable | Mentora uses Google sign-in only and stores no passwords, so there is no password to reset. |
-| Account suspension and role changes | No backend state | Roles are set at onboarding (learner or mentor) and by the team in the database (administrator). An admin screen for suspension and role changes is planned for PA5. The sign-in page already has a message for a suspended account, but no account can reach that state yet. |
+| Role changes by an administrator | Not built | Roles are set at onboarding (learner or mentor) and by the team in the database (administrator). Changing a role would leave bookings, reviews and profiles that belong to the old role. Suspension is built (UC-16). |
 | Account deletion and personal data export | Not built | Planned before any public pilot with real minors. |
 | Reschedule a booking | Not a separate action | A learner cancels and books another open time (UC-03 5a). |
 | Reminders and notifications (email, push) | Not built | Sessions can be added to a calendar with the `.ics` file; open times refresh every 10 seconds. |
 | No-show and attendance tracking | Not built | Only completion (UC-05) is recorded. |
+| Moderation of single feed posts | Not built | An author can delete a post; an administrator can suspend the author, which hides all their posts (UC-16). |
 | Mentor-initiated cancellation | Not built | The API allows only the learner to cancel. A mentor who cannot attend asks the learner to cancel. |
 | Payments | Out of scope | The pilot is free; see the vision document §2.4 for the business model. |
 | Favourite or saved mentors | Not built | Accepted connections (UC-12) serve as the learner's list of mentors. |
@@ -260,7 +270,6 @@ These capabilities are expected of a tutoring marketplace but are not built. Eac
 | Review moderation and mentor rewards ("Koban") | Not built | No reward values were decided, so none are shown. |
 | Progress by period, mastery and export | Not built | The progress page shows all-time totals for the signed-in user only. |
 | Meowtor chat, conversation history and rating AI answers | Not built | Meowtor is not a chatbot. It produces revision suggestions from saved notes (UC-14). |
-| Social feed | Screen only | `/feed` shows an "unavailable" state and never invents posts. |
 
 ## 4. Detailed Use-Case Specifications
 Performed: Nguyen Minh Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
@@ -320,7 +329,7 @@ Each specification lists every alternative and exception flow that the code hand
 
 *Figure UC-01-6. Alternative 2a: the person cancelled at Google.*
 
-- **2b. The sign-in attempt expired or was already used.** The single-use state does not match (HTTP 401 `invalid_state`), or the provider exchange fails. Mentora returns to the sign-in page with "Google sign-in could not be completed. Please try again."
+- **2b. The sign-in attempt expired or was already used.** The single-use state does not match (HTTP 401 `invalid_state`), or the provider exchange fails. Mentora returns to the sign-in page. A reused or expired attempt shows "This sign-in attempt expired or was already used. Start again."; other provider failures show "Google sign-in could not be completed. Please try again."
 
 ![UC-01 alternative 2b: an expired or reused sign-in attempt.](../analysis-and-design/screenshots/pa4/uc-01-2b-attempt-expired.png)
 
@@ -356,7 +365,9 @@ Each specification lists every alternative and exception flow that the code hand
 - The local rehearsal session is a random token in an `HttpOnly`, `SameSite=Strict` cookie, marked `Secure` on HTTPS; the database stores only its SHA-256 hash. Hosted users present a Supabase access token that the server verifies with Supabase.
 - Sign-in return targets are limited to same-site paths, so the `next` parameter cannot redirect to another site.
 
-**Future scope:** account suspension, role changes by an administrator, account deletion and data export (§3.3).
+- **4d. The account is suspended (UC-16).** Every way to sign in returns to `/login?error=suspended` with "This account is suspended. Contact the Mentora team if you think this is a mistake." No session is opened.
+
+**Future scope:** role changes by an administrator, account deletion and data export (§3.3).
 
 ---
 
@@ -900,7 +911,7 @@ Each specification lists every alternative and exception flow that the code hand
 
 *Figure UC-10-5. Alternative 1b: access refused.*
 
-- **2a. The reason is missing or shorter than 3 characters.** The buttons stay disabled; the API answers HTTP 422.
+- **2a. The reason is missing or shorter than 3 characters.** The row shows "Write a reason of at least 3 characters."; the API answers HTTP 422.
 - **2b. Another administrator decided first.** HTTP 409 `already_decided`: "This credential was already reviewed; decisions are not overwritten."
 - **2c. The claim does not exist.** HTTP 404 "Credential not found."
 
@@ -957,7 +968,7 @@ Each specification lists every alternative and exception flow that the code hand
 
 - **4b. Changing the code of an existing course.** HTTP 422 "Course code cannot be changed."
 
-**Future scope:** moderation of reviews and users, and bulk actions (§3.3).
+**Future scope:** moderation of reviews, and bulk actions (§3.3).
 
 ---
 
@@ -1132,6 +1143,98 @@ Each specification lists every alternative and exception flow that the code hand
 
 ---
 
+### UC-15: Take part in the study feed
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-15 |
+| **Use-case name** | Take part in the study feed |
+| **Actor(s)** | Student (AC-1), Mentor (AC-2) |
+| **Supporting actors** | None |
+| **Description** | Signed-in people ask questions, share study tips, reply and mark posts as helpful. A mentor can also announce open times. |
+| **Preconditions** | The user is signed in and onboarded. |
+| **Trigger** | The user opens **Feed**. |
+| **Postconditions — success** | The post, reply or Helpful mark is stored and visible to every signed-in user. |
+| **Postconditions — failure** | Nothing is stored; the text stays in the form. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Open the feed. | Show the newest 20 posts with author, role, kind, tags, Helpful count and reply count. A mentor's open-times post shows the next free time, read at that moment. |
+| 2 | Write a post of 1–2,000 characters with up to 5 tags and choose **Post**. | Store it and show it first. Learners post questions; mentors post questions, open times and study tips. |
+| 3 | Mark a post **Helpful** or write a reply of 1–1,000 characters. | Count one mark per person; show replies from oldest to newest. |
+| 4 | Choose **Show older posts**. | Add the next 20 posts below. |
+
+![UC-15 step 2: a new question at the top of the feed.](../test/evidence/PA5/TC-15-01-feed-post.png)
+
+*Figure UC-15-1. The feed after a learner posted a question.*
+
+**Alternative and exception flows**
+
+- **1a. The feed cannot be read.** The page says that the feed is not available and offers **Try again**. No sample posts are shown.
+- **1b. There are no posts.** "No posts yet" invites the user to write the first one.
+- **2a. The text is empty, too long, or has more than 5 tags.** The form explains the limit; the API answers HTTP 422.
+- **2b. A learner sends an open-times or tip post.** HTTP 403 `kind_not_allowed`: "Learners post questions; mentors can also post offers and tips."
+- **2c. The text contains HTML.** It is shown as text and never runs.
+- **3a. The post was deleted meanwhile.** HTTP 404 "Post not found."
+- **3b. Someone else tries to delete a post or reply.** HTTP 404; only the author can delete.
+
+**Special requirements:** the composer warns that everyone on Mentora can read the post. Nobody can see who marked a post as helpful, only the total.
+
+**Future scope:** reporting a post and removal of single posts by an administrator (§3.3).
+
+---
+
+### UC-16: Suspend and restore an account
+
+| Field | Specification |
+| :--- | :--- |
+| **Use-case ID** | UC-16 |
+| **Use-case name** | Suspend and restore an account |
+| **Actor(s)** | Administrator (AC-3) |
+| **Supporting actors** | None |
+| **Description** | The administrator stops a learner or mentor from using Mentora, with a written reason, and can restore the account later. |
+| **Preconditions** | The user has the administrator role. |
+| **Trigger** | The administrator opens **Admin → Accounts**. |
+| **Postconditions — success** | The account state changed, and the action, the reason, the administrator and the time are stored as an audit record. |
+| **Postconditions — failure** | Nothing changes. |
+
+**Basic flow / main success scenario**
+
+| Step | Actor action | System response |
+| :---: | :--- | :--- |
+| 1 | Find the account by name or email, or filter by status. | List up to 100 accounts with role, email, status and the last decision. |
+| 2 | Choose **Suspend**. | Explain the consequences and ask for a reason. |
+| 3 | Write a reason (3–1,000 characters) and choose **Suspend account**. | In one transaction: mark the account, release its holds, cancel its future sessions that are not completed, and store the audit record. Show how many sessions were cancelled. |
+| 4 | The suspended person uses Mentora again. | The next request answers HTTP 403 `suspended`, and the browser goes to the sign-in page with an explanation. |
+| 5 | Later, choose **Restore**, write a reason and confirm. | The person can sign in again. Cancelled sessions stay cancelled. |
+
+![UC-16 step 2: the consequences and the reason.](../test/evidence/PA5/TC-16-01-suspend-form.png)
+
+*Figure UC-16-1. The administrator sees what a suspension does before confirming.*
+
+![UC-16 step 4: the suspended person at the sign-in page.](../test/evidence/PA5/TC-16-01-suspended-login.png)
+
+*Figure UC-16-2. The suspended person is told why they cannot continue.*
+
+While a mentor is suspended, their profile, open times and posts are hidden, and nobody can ask to connect, hold or confirm a time with them. Completed sessions, notes and reviews stay available to the other participant.
+
+**Alternative and exception flows**
+
+- **1a. No account matches.** The list says "No account matches."
+- **1b. A non-administrator opens the page or calls the API.** The page sends them to their home; the API answers HTTP 403 "Only administrators can manage accounts."
+- **3a. The reason is shorter than 3 characters.** The form asks for a longer reason; the API answers HTTP 422.
+- **3b. The account belongs to an administrator.** The row has no action; the API answers HTTP 403 `admin_protected`.
+- **3c. Another administrator changed the account first.** HTTP 409 "This account is already suspended." (or "active").
+- **3d. A learner confirms a booking at the same moment.** Either the booking is made first and is then cancelled by the suspension, or the confirmation is refused. No confirmed session with a suspended person remains.
+
+**Special requirements:** the database accepts an audit record only from an administrator, and only administrators can read it.
+
+**Future scope:** role changes, time-limited suspensions, and a message to the other participant (§3.3).
+
+---
+
 ## 5. Traceability and completeness check
 Performed: Nguyen Minh Duc | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
 
@@ -1139,8 +1242,8 @@ Every vision functional group maps to at least one use case, a Spec Kit folder a
 
 | Vision functional group | Use cases | Spec Kit folder | Backend and tests | Screens |
 | :--- | :--- | :--- | :--- | :--- |
-| FG1 Authentication and role access | UC-01, UC-10 | `specs/003-auth-identity/`, `specs/005-credential-review/`, `specs/009-connected-discovery-auth-ui/` | `features/auth/*`, `features/admin/*`, `core/security.py`; `test_auth.py`, `test_supabase_auth.py`, `test_admin.py` | `/login`, `/onboarding`, `/admin` |
-| FG2 Mentor discovery and matching | UC-02, UC-06, UC-12 | `specs/004-mentor-profile/`, `specs/008-mentor-connections/`, `specs/009-connected-discovery-auth-ui/` | `learning/matching.py`, `features/connections/*`; `test_learning.py`, `test_profiles.py`, `test_connections.py` | `/discover`, `/mentors/{id}`, `/profile`, `/connections` |
+| FG1 Authentication and role access | UC-01, UC-10, UC-16 | `specs/003-auth-identity/`, `specs/005-credential-review/`, `specs/009-connected-discovery-auth-ui/`, `specs/015-account-suspension/` | `features/auth/*`, `features/admin/*`, `core/security.py`; `test_auth.py`, `test_supabase_auth.py`, `test_admin.py`, `test_accounts.py` | `/login`, `/onboarding`, `/admin`, `/admin/accounts` |
+| FG2 Mentor discovery and matching | UC-02, UC-06, UC-12, UC-15 | `specs/004-mentor-profile/`, `specs/008-mentor-connections/`, `specs/009-connected-discovery-auth-ui/`, `specs/011-social-feed/` | `learning/matching.py`, `features/connections/*`, `features/feed/*`; `test_learning.py`, `test_profiles.py`, `test_connections.py`, `test_feed.py` | `/discover`, `/mentors/{id}`, `/profile`, `/connections`, `/feed` |
 | FG3 Booking and calendar | UC-03, UC-12 (gate), UC-06 (open times) | `specs/001-session-booking/` | `features/booking/*`; `test_booking.py` | `/booking` |
 | FG4 Shared notes and whiteboard | UC-04, UC-05 | `specs/002-learning-core/`, `specs/006-workspace-sync/` | `test_learning.py`, `test_whiteboard.py`, `test_workspace_sync.py` | `/study-room` |
 | FG5 Meowtor lifecycle assistance | UC-13, UC-14 | `specs/002-learning-core/` | `test_brief.py`, `test_learning.py` | `/study-room` brief, `/post-session` |
@@ -1149,4 +1252,4 @@ Every vision functional group maps to at least one use case, a Spec Kit folder a
 | FG8 Progress analytics | UC-09 | `specs/014-progress-analytics/` | `features/progress/*`; `test_reviews_progress.py` | `/progress` |
 | FG9 Resource repository | UC-07, UC-11 | `specs/007-course-resources/` | `features/resources/*`; `test_resources.py` | `/resources`, `/admin/resources` |
 
-Browser journeys for UC-01 to UC-14 run in `backend/tests/e2e/` against the same screens as the figures above.
+Browser journeys for UC-01 to UC-14 run in `backend/tests/e2e/`. The PA5 system tests in `docs/test/test_cases.md` cover all 16 use cases.
