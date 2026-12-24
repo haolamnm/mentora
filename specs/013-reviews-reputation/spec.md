@@ -94,3 +94,26 @@ A mentor profile and the mentor's own `/reviews` page show the review count and 
 
 - Reward points ("Koban") and moderation of abusive reviews, which UC-08 mentions, are future scope and are not built.
 - Reviews cannot be edited or deleted after submission.
+
+## Executed acceptance scenarios (PA5)
+
+These scenarios are the executed system test cases, so they show what the product does now. `scripts/test_docs.py` keeps the table up to date.
+
+### UC-08
+
+<!-- generated: scenarios UC-08 -->
+
+| Case | Given | When | Then | Run 6 |
+| --- | --- | --- | --- | --- |
+| TC-08-01 | A completed session. | 1. Rate this session. 2. Choose 5, 4, 3. 3. Comment and submit. 4. Read the mentor's averages. | The review is saved and the averages are 5, 4 and 3, overall 4. | Pass |
+| TC-08-02 | A reviewed session. | 1. Review it again. | HTTP 409 "This session already has a review." | Pass |
+| TC-08-03 | A completed session. | 1. Send the review twice in the same instant. | One review is saved; the other request gets HTTP 409. | Pass |
+| TC-08-04 | A completed session. | 1. Send ratings 0 and 6. 2. Leave one rating out. | HTTP 422 each time. | Pass |
+| TC-08-05 | A completed session. | 1. Send a comment of 2,001 characters. 2. Send 2,000. | HTTP 422, then HTTP 201. | Pass |
+| TC-08-06 | A confirmed booking. | 1. Send a review. | HTTP 409 "Complete the study session before leaving a review." | Pass |
+| TC-08-07 | A cancelled booking. | 1. Send a review. | HTTP 409 "A cancelled session cannot be reviewed." | Pass |
+| TC-08-08 | A completed session. | 1. The mentor sends a review. | HTTP 403 "Only learners can review a session." | Pass |
+| TC-08-09 | A completed session of someone else. | 1. Send a review. 2. List sessions waiting for a review. | HTTP 404; the list is empty. | Pass |
+| TC-08-10 | One mentor, two learners with completed sessions. | 1. One rates 5, 5, 5. 2. The other rates 2, 2, 2. | Two reviews with an overall average of 3.5. | Pass |
+
+<!-- /generated -->
