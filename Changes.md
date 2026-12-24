@@ -2,7 +2,7 @@
 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-The PA4 changes follow below, from *PA4 changes from PA3*. No PA4 feedback from the TA was available in the repository when this list was written.
+The PA4 changes follow below, from *PA4 changes from PA3*. PA4 was graded 90/90 for all five members. Comments given to other groups are used as a checklist in `docs/management/feedback-lessons.md`.
 
 ## Product changes in PA5
 
@@ -12,14 +12,17 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | --- | --- |
 | New: an administrator can suspend and restore an account (UC-16). PA4 had promised it for PA5 | `specs/015-account-suspension/`, `/admin/accounts`, `014_account_status.sql` |
 | New since the PA4 package: the study feed works end to end (UC-15, PR #129). PA5 added a way to reach older posts | `specs/011-social-feed/`, `/feed` |
-| Ten defects found by the test campaign and fixed | `docs/test/test_reports.md` §4 |
+| 15 defects found by the PA5 tests and fixed, among them an unsafe return address after sign-in, slow search with 5,000 mentors and lost connections under constant load | `docs/test/test_reports.md` §4 |
+| A file whose deletion failed once is now deleted when the removal is repeated (SCRUM-108) | `features/resources/service.py` |
 
 ## Test documents (`docs/test/`)
 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - `test_plan.md`, `test_cases.md` and `test_reports.md` were rewritten. The PA1 versions described 82 cases for an earlier product idea; none had been executed.
-- 128 cases now cover all 16 use cases. Seven use cases have ten or more.
+- 130 cases now cover all 16 use cases. Seven use cases have ten or more. Each case is a card with description, type, input data, expected and actual output.
+- New kinds of tests: property-based, component, load, stress, endurance, recovery, browser compatibility and accessibility.
+- The plan explains levels, techniques, partitions and boundaries, and has a protocol for user tests. The report lists defects met before PA5 too.
 - All generated tests were reviewed. One had a wrong expected result (evidence length), and two browser journeys were out of date.
 
 ## Use cases, vision and architecture
@@ -27,8 +30,10 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 - `use_cases.md`: UC-15 and UC-16 added; suspension and the feed moved out of *Future scope*; UC-01 2b now quotes the exact messages; UC-01 4d added; UC-10 2a corrected (the buttons are not disabled, the row shows a message).
-- `vision_document.md`: FG1 and FG2 list the new use cases.
-- `software_architecture_document.md`: the suspension check, its SQL function and the audit table.
+- `use_cases.md`: one diagram per functional group, 25 user stories, and a row *Related use cases* in each specification.
+- `specs/`: detailed requirements, edge cases and executed scenarios for every feature.
+- `vision_document.md`: FG1 and FG2 list the new use cases; measured evidence for the non-functional requirements; their classification; ethics.
+- `software_architecture_document.md`: the suspension check, its SQL function and the audit table; the architectural patterns (client–server and repository, layered inside); a sequence diagram of booking.
 - `ui_design.md`: the feed is described as built.
 - `api-contracts.md`: account routes; the evidence limit is 1,000 characters, as in the use case.
 
@@ -36,7 +41,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-- `project_plan.md` §3.2 and §5.1: state of the PA5 work.
+- `project_plan.md`: choice of process, staffing, Gantt chart, milestones, Sprint 5, risk register with monitoring.
 - `ai_usage_appendix.md`: PA5 declaration.
 - `team_contract.md`: status of the PA5 period.
 

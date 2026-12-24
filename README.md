@@ -26,7 +26,7 @@ All nine functional groups now run end to end: a Next.js client (`frontend/`) ca
 
 The two functional groups graded in PA4 are **FG1 Authentication** (`specs/003-auth-identity/`) and **FG2 Discovery** (`specs/009-connected-discovery-auth-ui/`, `specs/004-mentor-profile/`, `specs/008-mentor-connections/`). The architecture is described in [software_architecture_document.md](docs/analysis-and-design/software_architecture_document.md), and the changes since PA4 are listed in [Changes.md](Changes.md).
 
-PA5 adds a system-test campaign of 128 cases over 16 use cases: [test plan](docs/test/test_plan.md), [test cases](docs/test/test_cases.md), [results and bug reports](docs/test/test_reports.md).
+PA5 adds a system-test campaign of 130 cases over 16 use cases and ten non-functional tests: [test plan](docs/test/test_plan.md), [test cases](docs/test/test_cases.md), [results and bug reports](docs/test/test_reports.md).
 
 Run it locally on Windows, macOS or Linux:
 
@@ -79,8 +79,8 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | `software_architecture_document.md` | `docs/analysis-and-design/` | Hao Lam | Dat Nguyen | 3-tier architecture, system layers, PostgreSQL RLS, relational ERD |
 | `ui_design.md` | `docs/analysis-and-design/` | Tri Le | Hao Lam | Design tokens, WCAG 2.1 AA palette, 5 screen layout wireframes |
 | `test_plan.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Scope, approach, environment, test data, entry and exit criteria |
-| `test_cases.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Dat Nguyen, Duc Van | Dat Nguyen | 128 system test cases for the 16 use cases; review of the generated tests |
-| `test_reports.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Two executed runs, ten bug reports, remaining risks |
+| `test_cases.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Dat Nguyen, Duc Van | Dat Nguyen | 130 system test cases for the 16 use cases; review of the generated tests |
+| `test_reports.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Six runs, two quality runs, 15 bug reports, earlier defects, remaining risks |
 
 ## Developing
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

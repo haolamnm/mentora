@@ -37,7 +37,7 @@ INCLUDE = (
 EXCLUDE = ("docs/management/sprint4/", "docs/management/master-plan/", "docs/management/MASTER_PLAN", "frontend/screenshots/", "frontend/README.pdf")
 IMAGES = {".png", ".jpg", ".jpeg", ".svg", ".webp"}
 REQUIRED = {
-    "docs/management/reflective_report.md": "each member writes their own reflection (docs/pa5/reflection-notes.md has facts and questions)",
+    "docs/management/reflective_report.md": "each member writes their own reflection (docs/pa5/reflective-report-draft.md has facts and questions)",
     "docs/management/weekly_reports/*_PA5.md": "Sprint 5 minutes: planning, two Scrum meetings, review",
     "docs/management/ai_usage_appendix.md": "AI usage report",
     "docs/test/test_plan.md": "test plan",
