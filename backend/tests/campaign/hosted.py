@@ -36,6 +36,9 @@ def main() -> int:
         ).raise_for_status()
         reads = {}
         for path in READS:
+            if client.get(path).status_code == 404:
+                reads[path] = "not in the deployed version"
+                continue
             times = []
             for _ in range(20):
                 began = time.monotonic()
