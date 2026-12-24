@@ -54,6 +54,14 @@ Supabase dashboards, never in git.
 
 How startup works: each cold start runs the FastAPI lifespan, which applies only the *pending* files of `backend/migrations/`. Applied files are recorded by name and checksum in `schema_migrations`, so booting an up-to-date database runs no DDL and takes no table locks. Each pending file runs in its own transaction under a database advisory lock, with a 5 s `lock_timeout` and a few retries, so simultaneous boots take turns and can no longer deadlock with in-flight requests (SCRUM-103; covered by `tests/test_migrate.py` and `tests/test_migrate_contention.py`). The first boot after this change replays every file once (production had no ledger yet).
 
+## Before a demo, and backups
+
+1. **Wake the database.** The free plan pauses a project after about a week with little use, and then every `/api` call returns 500. This happened on 2026-12-24. Open the project in the Supabase dashboard and choose **Restore project**. Do this at least a day before a demo and open the site daily until then.
+2. **Measure:** `uv run --project backend python backend/tests/campaign/hosted.py --record` (reads only).
+3. **Back up** before each release and each demo. We do not count on automatic backups on the free plan. Keep the file outside Git, because it contains personal data:
+   `pg_dump -Fc "$DATABASE_URL" -n public -f mentora-backup.dump`
+4. **Restore** into a new, empty database, never over the running one: `pg_restore --no-owner --exit-on-error -d "$NEW_DATABASE_URL" mentora-backup.dump`. NT-11 repeats dump and restore on a local database and compares every table, index and access rule.
+
 ## 3. Verify (record results below)
 
 1. `https://mentora-vn.vercel.app/api/health` returns `{"status":"ok",...}`.
@@ -79,7 +87,7 @@ The app does not expose its deployment SHA. Check the Vercel deployment before t
 ## Known risks
 
 - **Services is beta** on Vercel. If the build rejects the config, check the build log first; the fallback is a container host (see PR #50's Dockerfile in git history).
-- **Connections:** on Vercel the API opens one short-lived connection per transaction. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load. A long-running server sets `MENTORA_DB_POOL` instead: without it, constant use used up the local ports of the test computer (BUG-13).
+- **Connections:** on Vercel the API opens one short-lived connection per transaction. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load. `MENTORA_DB_POOL=1` would let one instance reuse its connection. Try it only after measuring the site without it, and keep it only if the site gets faster without connection errors. A long-running server sets a larger `MENTORA_DB_POOL`: without it, constant use used up the local ports of the test computer (BUG-13).
 - **Cold starts:** the first request after idle took about 8 s (connect to Supabase plus the migration check). Functions ran in `hkg1` (Hong Kong) against a Tokyo database, so no region change was needed.
 - **Uploads:** Vercel limits a request to a function to 4.5 MB by default ([limits](https://vercel.com/docs/functions/limitations)), while Mentora accepts course files up to 50 MB. Larger files are expected to fail on the hosted address; this was not tested.
 - Re-check free-tier limits (Vercel Hobby is non-commercial; Supabase Free pauses) before relying on them.

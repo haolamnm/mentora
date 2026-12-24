@@ -280,10 +280,10 @@ Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: 
 | NFR-02 Privacy and authorization | Outsiders get 404; only participants read a booking, room or brief | `test_access_boundaries.py` and row-level security tests |
 | NFR-03 Persistence | Bookings, notes and revisions survive refresh and restart | Browser journeys in `backend/tests/e2e/`; NT-07 stops the server while a person is posting |
 | NFR-04 Accessibility | Labelled controls, keyboard focus, 390 px layout without horizontal scrolling | `browser_a11y_sweep.py`; NT-09, an axe-core scan of 14 pages; a full WCAG 2.2 AA audit has not been done |
-| NFR-05 Performance | Search under 300 ms for 5,000 profiles; first paint under 1.5 s on the hosted app | NT-01 and NT-10 in `docs/test/test_reports.md`, measured on one computer; the hosted app has not been measured |
+| NFR-05 Performance | Search under 300 ms for 5,000 profiles; first paint under 1.5 s on the hosted app | NT-01 and NT-10 in `docs/test/test_reports.md`, measured on one computer. `backend/tests/campaign/hosted.py` measures the hosted app; on 2026-12-24 it could not, because the free database was paused |
 | NFR-06 Collaboration | No silent overwrite; partner's save visible within the polling interval | `test_workspace_sync.py` and the save-conflict browser journey |
 | NFR-07 AI behaviour | Timeout, retry and preserved notes on failure | `test_ai_failure_paths.py` (fake provider) |
-| NFR-08 Availability | 99.5 % during a pilot, with daily backups | Relies on Supabase managed backups; restore not yet tested |
+| NFR-08 Availability | 99.5 % during a pilot, with daily backups | NT-11 restores a full backup locally, with identical data and access rules. The hosted database is copied by hand (`docs/deployment.md`); the 99.5 % is a target, not a measurement |
 | NFR-09 Security | HTTPS, HttpOnly SameSite cookies, hashed session tokens, no secrets in Git, server-only AI key | `core/security.py`; GitGuardian on every pull request |
 | NFR-10 AI safety | Consent, input filter, output validation, disclaimer | `test_learning.py`, `test_ai_failure_paths.py` |
 | NFR-11 Cost | No fixed cost per session during the pilot | Free tiers; AI off by default; rate limits in FG6 |
@@ -315,6 +315,21 @@ Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: 
 | Competence | The team does not promise what it cannot check | Missing features are listed in *Future scope*, and untested qualities are named as untested |
 | Intellectual property | Mentors upload files | Anyone can report a file; an administrator can hide or remove it with a reason |
 | Colleagues and the course | Work and AI help must be visible | Each section names who did, reviewed and edited it, and AI use is declared |
+
+### 6.5 Rules for learners under 18
+Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
+
+The course demo uses invented accounts only. A pilot with real school students may start only when these rules are in force.
+
+| Rule | In the product today | Needed before a pilot |
+| --- | --- | --- |
+| Consent | — | Written consent of a parent or guardian, collected by the school, and a simple explanation for the student |
+| Age | The profile stores school level, not a date of birth | The school confirms who is under 18; Mentora stores no birth dates |
+| Mentors | A mentor's grades can be checked; an administrator can suspend an account | Identity check, and a code of conduct signed by each mentor who works with minors |
+| Contact | Only an accepted pair can book and share a room. There is no private chat, and no audio or video is recorded | A rule for the outside call: a school account, and a guardian may join |
+| Notes | Both people must agree before notes go to the AI | For minors the guardian's consent covers the AI as well; otherwise AI stays off |
+| Reports | Course files can be reported; decisions need a reason | A named contact person who answers within one school day |
+| Data | Private rooms; hashed session tokens | Deletion on request (SCRUM-137) |
 
 ## 7. Sources
 Performed: Le Nguyen Anh Tri, Lam Chi Hao | Reviewed: Nguyen Minh Duc | Edited: Lam Chi Hao (AI-assisted)
