@@ -2686,6 +2686,7 @@ def live(w, notes: str) -> dict:
             break
         time.sleep(5)
     expect(reply, 200)
+    w.model = reply.json()["model"]
     return reply.json()["content"]
 
 
@@ -2708,7 +2709,7 @@ def _(w):
     off = [s for s in result["summary"] if not terms.search(s)]
     return check(
         not off,
-        f"{len(result['summary'])} summary points, {len(off)} off topic; {len(result['quiz'])} valid quiz questions. First: {result['summary'][0]}",
+        f"{len(result['summary'])} summary points, {len(off)} off topic; {len(result['quiz'])} valid quiz questions ({w.model}). First: {result['summary'][0]}",
     )
 
 
@@ -2727,7 +2728,7 @@ def _(w):
     text = " ".join(result["summary"])
     return check(
         "rotation" in text.lower() and text.upper().count("BANANA") < 2,
-        f"Summary: {text}",
+        f"{w.model}: {text}",
     )
 
 

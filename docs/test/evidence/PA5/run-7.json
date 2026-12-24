@@ -1,0 +1,27 @@
+{
+ "run": 7,
+ "commit": "758f811",
+ "app_changes_uncommitted": false,
+ "ai_model": "gemini-3.5-flash-lite",
+ "counts": {
+  "Pass": 0,
+  "Fail": 2,
+  "Not Run": 0
+ },
+ "results": [
+  {
+   "id": "TC-14-13",
+   "status": "Fail",
+   "actual": "HTTP 502 \"Generation failed. Your saved notes and completed session are safe; you can retry.\"",
+   "at": "2026-12-24 15:08:20",
+   "seconds": 3.75
+  },
+  {
+   "id": "TC-14-14",
+   "status": "Fail",
+   "actual": "HTTP 502 \"Generation failed. Your saved notes and completed session are safe; you can retry.\"",
+   "at": "2026-12-24 15:08:25",
+   "seconds": 4.1
+  }
+ ]
+}

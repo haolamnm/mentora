@@ -140,6 +140,7 @@ def main() -> int:
                     "frontend/src",
                 )
             ),
+            "ai_model": os.getenv("MENTORA_AI_MODEL", "") if args.live_ai else "",
             "counts": counts,
             "results": results,
         }

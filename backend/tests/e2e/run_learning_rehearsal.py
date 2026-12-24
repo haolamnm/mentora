@@ -62,6 +62,14 @@ if __name__ == "__main__":
             return provider
 
         main.learning.provider_factory = flaky
+    elif os.getenv("MENTORA_REHEARSAL_LIVE_AI") == "1":
+        # Needs approval: the quiz journey with the real service and the key in backend/.env.
+        from dotenv import load_dotenv
+
+        from mentora.ai.adapter import configured_provider
+
+        load_dotenv(BACKEND / ".env", override=False)
+        main.learning.provider_factory = configured_provider
     else:
         main.learning.provider_factory = lambda: TestProvider()
     uvicorn.run(main.app, host="127.0.0.1", port=8039)

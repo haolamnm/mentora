@@ -469,6 +469,50 @@ def test_gemini_adapter_rejects_invalid_or_refused_output(monkeypatch, payload):
         GeminiProvider("private-key", "configured-test-model").generate(NOTES)
 
 
+def _reply(monkeypatch, data):
+    from io import BytesIO
+
+    body = {
+        "candidates": [
+            {
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": json.dumps(data)}]},
+            }
+        ]
+    }
+    sent = []
+
+    def respond(request, timeout):
+        sent.append(json.loads(request.data))
+        return BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr("mentora.ai.adapter.urlopen", respond)
+    return sent
+
+
+@pytest.mark.parametrize("answer", [None, "A sentence taken from the notes."])
+def test_gemini_quiz_answer_is_the_marked_choice(monkeypatch, answer):
+    data = content().model_dump()
+    for item in data["quiz"]:
+        item.pop("answer")
+        if answer:
+            item["answer"] = answer
+    sent = _reply(monkeypatch, data)
+    result = GeminiProvider("private-key", "configured-test-model").generate(NOTES)
+    assert all(q.answer == q.choices[q.correct_index] for q in result.quiz)
+    schema = sent[0]["generationConfig"]["responseJsonSchema"]
+    assert "answer" not in schema["$defs"]["QuizItem"]["properties"]
+
+
+def test_gemini_quiz_answer_that_names_another_choice_is_refused(monkeypatch):
+    data = content().model_dump()
+    item = data["quiz"][0]
+    item["answer"] = item["choices"][(item["correct_index"] + 1) % 4]
+    _reply(monkeypatch, data)
+    with pytest.raises(ProviderError, match="invalid_provider_output"):
+        GeminiProvider("private-key", "configured-test-model").generate(NOTES)
+
+
 def test_learning_rls_hides_private_rows_and_rejects_forged_writes(client):
     import psycopg
 
