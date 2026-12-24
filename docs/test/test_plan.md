@@ -122,7 +122,7 @@ Every arrow has a case in UC-03 or UC-05, and the forbidden arrows are tested to
 ### 3.5 Rules of the campaign
 
 - **Expected results come from the use cases, not from the code.** This is how the campaign found defects that the generated tests had accepted as correct (BUG-06).
-- **AI cases use a scripted provider** with a fixed answer. This makes the application's own duties testable every time: consent, what is sent, input refusal, output validation, failure and retry. Two more cases (TC-14-13, TC-14-14) use the real Gemini service. They cost money and run only with a team member's approval, which Lam Chi Hao gave on 2026-12-24.
+- **AI cases use a scripted provider** with a fixed answer. This makes the application's own duties testable every time: consent, what is sent, input refusal, output validation, failure and retry. Two more cases (TC-14-13, TC-14-14) use the real Gemini service. They use our own key and run only with a team member's approval, which Lam Chi Hao gave on 2026-12-24.
 - **A failure is recorded before it is fixed.** Runs 1 and 3 tested the product before the fixes; every failure became a bug report. Runs 2 and 4 repeated all cases after the fixes, so they are both retest and regression test.
 
 ## 4. Test environment and tools
@@ -143,8 +143,8 @@ To repeat the campaign (about one minute):
 cd frontend && bun run build && cd ..
 uv run --project backend python backend/tests/campaign/run.py                 # all cases, nothing recorded
 uv run --project backend python backend/tests/campaign/run.py --only TC-03    # one use case
-uv run --project backend python backend/tests/campaign/run.py --run 9         # record the run
-uv run --project backend python backend/tests/campaign/quality.py             # non-functional tests, two minutes
+uv run --project backend python backend/tests/campaign/run.py --run 10        # record the run
+uv run --project backend python backend/tests/campaign/quality.py --live-ai   # non-functional tests, three minutes
 (cd backend && uv run pytest -q) && (cd frontend && bun run test)             # development tests
 uv run --project backend python scripts/test_docs.py                          # update the tables in the documents
 ```
@@ -158,7 +158,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Run 1 on `main` (`af7ecb6`), bug reports | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Fixes with regression tests, run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Property, component and non-functional tests; run 3 and quality run 1 before the fixes | 2026-12-24 | Lam Chi Hao (AI-assisted) |
-| Fixes, runs 4 to 8 and quality run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
+| Fixes, runs 4 to 9 and quality runs 2 and 3 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Review of the cases, results and fixes on the pull request | Before merge | Nguyen Pham Tuan Dat |
 | Walk through the cases of the features each member presents | Before the final demo | Every member, as in section 5 of the project plan |
 | Alpha and acceptance test with people (section 9) | Before the final demo | Le Nguyen Anh Tri prepares, every member takes part |

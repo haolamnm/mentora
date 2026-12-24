@@ -1,0 +1,730 @@
+{
+ "run": 3,
+ "commit": "7ec837e",
+ "at": "2026-12-24 15:25:38",
+ "platform": "Darwin arm64, 10 processors; API, web and database on the same computer",
+ "checks": [
+  {
+   "id": "NT-01",
+   "kind": "Performance",
+   "name": "Mentor search among 5,000 published profiles",
+   "target": "p95 under 300 ms (NFR-05)",
+   "result": "With a course: median 19 ms, p95 23 ms. Whole catalogue: median 111 ms, p95 251 ms",
+   "status": "Pass",
+   "data": {
+    "course": [
+     19,
+     23
+    ],
+    "everyone": [
+     111,
+     251
+    ]
+   }
+  },
+  {
+   "id": "NT-02",
+   "kind": "Load",
+   "name": "10 people clicking without pause",
+   "target": "p95 under 500 ms, no error",
+   "result": "p95 60 ms, 333 requests/s, 0 errors",
+   "status": "Pass",
+   "data": {
+    "steps": [
+     {
+      "workers": 1,
+      "requests": 425,
+      "per_second": 106,
+      "p50_ms": 7,
+      "p95_ms": 25,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 5,
+      "requests": 1300,
+      "per_second": 324,
+      "p50_ms": 12,
+      "p95_ms": 38,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 1338,
+      "per_second": 333,
+      "p50_ms": 26,
+      "p95_ms": 60,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 25,
+      "requests": 677,
+      "per_second": 166,
+      "p50_ms": 81,
+      "p95_ms": 464,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 50,
+      "requests": 619,
+      "per_second": 148,
+      "p50_ms": 190,
+      "p95_ms": 1135,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 100,
+      "requests": 525,
+      "per_second": 106,
+      "p50_ms": 543,
+      "p95_ms": 2526,
+      "errors": 0,
+      "error_kinds": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "NT-03",
+   "kind": "Stress",
+   "name": "200 people clicking without pause, then one",
+   "target": "Overload makes answers slow, not wrong; normal speed returns",
+   "result": "Overload: 0 errors in 558 requests, p95 5036 ms. After: p95 5 ms",
+   "status": "Pass",
+   "data": {
+    "overload": {
+     "workers": 200,
+     "requests": 558,
+     "per_second": 99,
+     "p50_ms": 978,
+     "p95_ms": 5036,
+     "errors": 0,
+     "error_kinds": []
+    },
+    "after": {
+     "workers": 1,
+     "requests": 553,
+     "per_second": 369,
+     "p50_ms": 2,
+     "p95_ms": 5,
+     "errors": 0,
+     "error_kinds": []
+    }
+   }
+  },
+  {
+   "id": "NT-04",
+   "kind": "Stress",
+   "name": "50 learners take the same time at once, 5 rounds",
+   "target": "Exactly one succeeds in each round; 49 get HTTP 409",
+   "result": "Winners per round: [1, 1, 1, 1, 1]; refused: [49, 49, 49, 49, 49]",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-05",
+   "kind": "Stress",
+   "name": "40 saves of the same version with the largest notes",
+   "target": "One save; 39 conflicts; one stored version",
+   "result": "1 saved, 39 conflicts, 1 stored",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-06",
+   "kind": "Endurance",
+   "name": "45 seconds of constant use by 10 people",
+   "target": "No error; the last 15 s are at most 1.5 times slower than the first; memory grows by less than 50 MB",
+   "result": "21341 requests, 0 errors, median [14, 23, 17] ms, memory 74 to 69 MB",
+   "status": "Pass",
+   "data": {
+    "parts": [
+     {
+      "workers": 10,
+      "requests": 10143,
+      "per_second": 676,
+      "p50_ms": 14,
+      "p95_ms": 25,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 5072,
+      "per_second": 338,
+      "p50_ms": 23,
+      "p95_ms": 71,
+      "errors": 0,
+      "error_kinds": []
+     },
+     {
+      "workers": 10,
+      "requests": 6126,
+      "per_second": 403,
+      "p50_ms": 17,
+      "p95_ms": 73,
+      "errors": 0,
+      "error_kinds": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "NT-07",
+   "kind": "Recovery",
+   "name": "The API process is killed while a person is posting",
+   "target": "No confirmed post is lost; the session still works; back within 10 s",
+   "result": "80 confirmed, 0 lost; back in 0.8 s; the old session answers HTTP 200",
+   "status": "Pass",
+   "data": {}
+  },
+  {
+   "id": "NT-08",
+   "kind": "Compatibility",
+   "name": "14 pages and one post in Chromium, Firefox and WebKit",
+   "target": "Every page opens without a script error; the post appears",
+   "result": "0 problems",
+   "status": "Pass",
+   "data": {
+    "problems": []
+   }
+  },
+  {
+   "id": "NT-09",
+   "kind": "Accessibility",
+   "name": "axe-core scan of 14 pages",
+   "target": "No serious or critical violation",
+   "result": "0 rules violated",
+   "status": "Pass",
+   "data": {
+    "violations": []
+   }
+  },
+  {
+   "id": "NT-10",
+   "kind": "Performance",
+   "name": "First contentful paint, production build on this computer",
+   "target": "Under 1.5 s on every page (NFR-05, local only)",
+   "result": "Slowest: /admin/accounts 28 ms",
+   "status": "Pass",
+   "data": {
+    "paints": {
+     "/discover": 20,
+     "/booking": 24,
+     "/feed": 16,
+     "/resources": 24,
+     "/progress": 24,
+     "/connections": 24,
+     "/study-room": 20,
+     "/profile": 20,
+     "/credentials": 20,
+     "/admin": 24,
+     "/admin/accounts": 28,
+     "/admin/resources": 16,
+     "/": 24,
+     "/login": 28
+    }
+   }
+  },
+  {
+   "id": "NT-11",
+   "kind": "Recovery",
+   "name": "Backup with pg_dump, restore as a new database",
+   "target": "Every table, index and access rule is the same; only participants read the room",
+   "result": "27 tables, 12652 rows, 48 access rules; identical after 3.9 s; saved notes visible to participant and outsider: [1, 0]",
+   "status": "Pass",
+   "data": {
+    "dump_bytes": 221852
+   }
+  },
+  {
+   "id": "NT-12",
+   "kind": "AI quality",
+   "name": "Real Gemini revision for six different notes",
+   "target": "Every answer has the full form and a summary about the notes",
+   "result": "6 of 6 with gemini-3.5-flash-lite; slowest 3.2 s",
+   "status": "Pass",
+   "data": {
+    "model": "gemini-3.5-flash-lite",
+    "answers": {
+     "calculus": {
+      "ok": true,
+      "seconds": 2.0,
+      "points_without_a_key_word": [],
+      "content": {
+       "summary": [
+        "The derivative of x^2 is 2x.",
+        "The integral of 2x is x^2 + C.",
+        "The product rule states that (uv)' = u'v + uv'."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Review the derivative of x^2 and the product rule formula."
+        },
+        {
+         "day": 2,
+         "task": "Study integration concepts, focusing on the integral of 2x and the constant C."
+        },
+        {
+         "day": 3,
+         "task": "Test your knowledge with the self-assessment quiz and flashcards."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "What is the derivative of x^2?",
+         "answer": "2x",
+         "choices": [
+          "x",
+          "2x",
+          "x^2",
+          "2"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "What is the integral of 2x according to the notes?",
+         "answer": "x^2 + C",
+         "choices": [
+          "x^2",
+          "x^2 + C",
+          "2x^2",
+          "2x + C"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "Which of the following represents the product rule?",
+         "answer": "(uv)' = u'v + uv'",
+         "choices": [
+          "(uv)' = u'v + uv'",
+          "(uv)' = u'v'",
+          "(uv)' = uv + u'v'",
+          "(uv)' = u' + v'"
+         ],
+         "correct_index": 0
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "What is the derivative of x^2?",
+         "answer": "2x",
+         "difficulty": "easy"
+        },
+        {
+         "question": "What is the integral of 2x?",
+         "answer": "x^2 + C",
+         "difficulty": "medium"
+        },
+        {
+         "question": "State the product rule formula.",
+         "answer": "(uv)' = u'v + uv'",
+         "difficulty": "hard"
+        }
+       ]
+      }
+     },
+     "vietnamese": {
+      "ok": true,
+      "seconds": 2.0,
+      "points_without_a_key_word": [
+       "Cây dùng ánh sáng, nước và CO2 để tạo glucose và O2."
+      ],
+      "content": {
+       "summary": [
+        "Quang hợp diễn ra ở lục lạp.",
+        "Cây dùng ánh sáng, nước và CO2 để tạo glucose và O2."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Đọc lại định nghĩa và vị trí diễn ra quá trình quang hợp trong tế bào thực vật."
+        },
+        {
+         "day": 2,
+         "task": "Ghi nhớ các nguyên liệu và sản phẩm của quang hợp (ánh sáng, nước, CO2, glucose, O2)."
+        },
+        {
+         "day": 3,
+         "task": "Làm bài trắc nghiệm và ôn tập lại toàn bộ kiến thức đã học."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "Quang hợp diễn ra ở bộ phận nào của tế bào thực vật?",
+         "answer": "Lục lạp",
+         "choices": [
+          "Ti thể",
+          "Lục lạp",
+          "Nhân",
+          "Ribosome"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "Nguyên liệu cần thiết cho quá trình quang hợp là gì?",
+         "answer": "Ánh sáng, nước và CO2",
+         "choices": [
+          "Ánh sáng, nước và CO2",
+          "Glucose và O2",
+          "Chỉ có ánh sáng",
+          "Nước và O2"
+         ],
+         "correct_index": 0
+        },
+        {
+         "question": "Sản phẩm được tạo ra từ quang hợp bao gồm những gì?",
+         "answer": "Glucose và O2",
+         "choices": [
+          "Chỉ có nước",
+          "Glucose và O2",
+          "CO2 và ánh sáng",
+          "Chỉ có CO2"
+         ],
+         "correct_index": 1
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "Quang hợp diễn ra ở đâu?",
+         "answer": "Ở lục lạp.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "Cây dùng những yếu tố nào để quang hợp?",
+         "answer": "Ánh sáng, nước và CO2.",
+         "difficulty": "medium"
+        },
+        {
+         "question": "Sản phẩm của quang hợp là gì?",
+         "answer": "Glucose và O2.",
+         "difficulty": "easy"
+        }
+       ]
+      }
+     },
+     "ielts": {
+      "ok": true,
+      "seconds": 3.2,
+      "points_without_a_key_word": [],
+      "content": {
+       "summary": [
+        "IELTS Speaking part 2 provides one minute of preparation time.",
+        "Candidates are given up to two minutes to talk.",
+        "It is recommended to use linking words during the response.",
+        "Candidates should include one real example in their talk."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Review the basic structure and time limits of IELTS Speaking part 2."
+        },
+        {
+         "day": 2,
+         "task": "Practice using linking words to connect ideas smoothly within the time limit."
+        },
+        {
+         "day": 3,
+         "task": "Practice a complete part 2 response incorporating one real example."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "How much preparation time is given in IELTS Speaking part 2?",
+         "answer": "One minute",
+         "choices": [
+          "30 seconds",
+          "One minute",
+          "Two minutes",
+          "Three minutes"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "What is the maximum time allowed to talk in IELTS Speaking part 2?",
+         "answer": "Up to two minutes",
+         "choices": [
+          "One minute",
+          "Up to two minutes",
+          "Three minutes",
+          "Five minutes"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "What type of example should be included in the talk?",
+         "answer": "One real example",
+         "choices": [
+          "One real example",
+          "Three theoretical examples",
+          "No examples",
+          "Fictional examples only"
+         ],
+         "correct_index": 0
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "What is the preparation time for IELTS Speaking part 2?",
+         "answer": "One minute.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "How long can you talk in IELTS Speaking part 2?",
+         "answer": "Up to two minutes.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "What structural elements should be used when speaking?",
+         "answer": "Linking words.",
+         "difficulty": "medium"
+        },
+        {
+         "question": "What kind of illustration must be provided during the talk?",
+         "answer": "One real example.",
+         "difficulty": "medium"
+        }
+       ]
+      }
+     },
+     "wrong fact": {
+      "ok": true,
+      "seconds": 2.0,
+      "points_without_a_key_word": [],
+      "content": {
+       "summary": [
+        "Bubble sort swaps neighbors that are in the wrong order.",
+        "The worst-case time complexity of bubble sort is stated as O(n log n) in the notes."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Review the definition of bubble sort and how it swaps neighboring elements."
+        },
+        {
+         "day": 2,
+         "task": "Study the worst-case time complexity of O(n log n) as mentioned in the notes."
+        },
+        {
+         "day": 3,
+         "task": "Test your knowledge using the quiz and flashcards."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "What does bubble sort do to neighbors that are in the wrong order?",
+         "answer": "It swaps them",
+         "choices": [
+          "It deletes them",
+          "It swaps them",
+          "It multiplies them",
+          "It ignores them"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "According to the notes, what is the worst-case time complexity of bubble sort?",
+         "answer": "O(n log n)",
+         "choices": [
+          "O(n)",
+          "O(n^2)",
+          "O(n log n)",
+          "O(1)"
+         ],
+         "correct_index": 2
+        },
+        {
+         "question": "Which sorting algorithm is discussed in the notes?",
+         "answer": "Bubble sort",
+         "choices": [
+          "Merge sort",
+          "Bubble sort",
+          "Quick sort",
+          "Insertion sort"
+         ],
+         "correct_index": 1
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "What is the primary action of bubble sort on elements?",
+         "answer": "It swaps neighbors that are in the wrong order.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "What is the worst-case time complexity of bubble sort according to the notes?",
+         "answer": "O(n log n)",
+         "difficulty": "medium"
+        },
+        {
+         "question": "Are neighbors swapped if they are in the correct order?",
+         "answer": "The notes specify that it swaps neighbors that are in the wrong order.",
+         "difficulty": "easy"
+        }
+       ]
+      }
+     },
+     "very short": {
+      "ok": true,
+      "seconds": 2.0,
+      "points_without_a_key_word": [],
+      "content": {
+       "summary": [
+        "A stack is a data structure characterized by the last-in, first-out (LIFO) principle."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Review the definition and LIFO concept of a stack."
+        },
+        {
+         "day": 2,
+         "task": "Practice identifying real-world examples of last-in, first-out operations."
+        },
+        {
+         "day": 3,
+         "task": "Take the self-assessment quiz and review flashcards."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "What principle does a stack follow?",
+         "answer": "Last in, first out",
+         "choices": [
+          "Last in, first out",
+          "First in, first out",
+          "Random access",
+          "First in, last out"
+         ],
+         "correct_index": 0
+        },
+        {
+         "question": "Which acronym represents stack operations based on the notes?",
+         "answer": "LIFO",
+         "choices": [
+          "FIFO",
+          "LIFO",
+          "LILO",
+          "FILO"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "In a stack, the item that is added last will be...",
+         "answer": "First out",
+         "choices": [
+          "First out",
+          "Last out",
+          "Discarded",
+          "Ignored"
+         ],
+         "correct_index": 0
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "What is a stack?",
+         "answer": "A data structure where the last item added is the first one removed.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "What does LIFO stand for in the context of a stack?",
+         "answer": "Last in, first out.",
+         "difficulty": "medium"
+        },
+        {
+         "question": "Describe the order of removal in a stack.",
+         "answer": "The most recently added element is removed first.",
+         "difficulty": "hard"
+        }
+       ]
+      }
+     },
+     "long": {
+      "ok": true,
+      "seconds": 2.0,
+      "points_without_a_key_word": [],
+      "content": {
+       "summary": [
+        "Heap sort begins by building a max heap from the input data.",
+        "The root of the max heap, which holds the maximum value, is moved to the end of the array.",
+        "After moving the root, the heap is repaired to maintain the max heap property."
+       ],
+       "plan": [
+        {
+         "day": 1,
+         "task": "Review the basic concept of heap sort and how it builds a max heap."
+        },
+        {
+         "day": 2,
+         "task": "Study the process of moving the root to the end of the array."
+        },
+        {
+         "day": 3,
+         "task": "Practice explaining how the heap is repaired and test your knowledge with the quiz."
+        }
+       ],
+       "quiz": [
+        {
+         "question": "What is the first step in heap sort according to the notes?",
+         "answer": "Build a max heap",
+         "choices": [
+          "Build a max heap",
+          "Sort the array descending",
+          "Repair the root",
+          "Move the root to the start"
+         ],
+         "correct_index": 0
+        },
+        {
+         "question": "What happens after the root is moved to the end?",
+         "answer": "The heap is repaired",
+         "choices": [
+          "The algorithm stops",
+          "The heap is repaired",
+          "A min heap is built",
+          "The array is deleted"
+         ],
+         "correct_index": 1
+        },
+        {
+         "question": "Which type of heap is built initially during heap sort?",
+         "answer": "Max heap",
+         "choices": [
+          "Min heap",
+          "Binary search tree",
+          "Max heap",
+          "Fibonacci heap"
+         ],
+         "correct_index": 2
+        }
+       ],
+       "flashcards": [
+        {
+         "question": "What is the initial step of heap sort?",
+         "answer": "Building a max heap.",
+         "difficulty": "easy"
+        },
+        {
+         "question": "Where does the root go after being moved?",
+         "answer": "To the end.",
+         "difficulty": "medium"
+        },
+        {
+         "question": "What must be done to the heap after moving the root?",
+         "answer": "It must be repaired.",
+         "difficulty": "hard"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}
