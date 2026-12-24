@@ -5,7 +5,7 @@ Performed: Nguyen Minh Duc (AI-assisted) | Reviewed: Le Nguyen Anh Tri | Edited:
 
 - `backend/mentora/features/learning/models.py` — `WorkspaceVersion`, `WorkspaceHistory`, `WorkspaceSync`; the snapshot and save contracts are unchanged.
 - `backend/mentora/features/learning/repository.py` — `versions()` returns the timeline with `length(notes)` and a guarded `jsonb_array_length` for the stroke count, ordered newest first.
-- `backend/mentora/features/learning/service.py` — `history()` and `sync()` both reuse `authorized()`, so participation, cancellation and 404 behaviour are identical to the snapshot read.
+- `backend/mentora/features/learning/rooms.py` — `history()` and `sync()` both reuse `authorized()`, so participation, cancellation and 404 behaviour are identical to the snapshot read.
 - `backend/mentora/features/learning/api.py` — `GET /api/workspaces/{id}/versions`, `GET /api/workspaces/{id}/sync?since_version=N`.
 - `backend/tests/test_workspace_sync.py` — 6 cases.
 - `docs/pa4-implementation/api-contracts.md` — history, polling and the review note.

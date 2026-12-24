@@ -66,7 +66,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-09 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-09-01 | One completed session of one hour and one that is only booked. | 1. Read the learner's and the mentor's progress. | Both show 1 session, 1 hour and 1 topic. | Pass |
 | TC-09-02 | A new learner. | 1. Open Progress. | 'Nothing completed yet' with a link to find a mentor. | Pass |

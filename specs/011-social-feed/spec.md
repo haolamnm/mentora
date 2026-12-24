@@ -70,7 +70,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-15 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-15-01 | Two signed-in users. | 1. A learner posts a question in the page. 2. Another user marks it Helpful twice and replies. | The post is shown; the Helpful count is 1 and the reply count is 1. | Pass |
 | TC-15-02 | A learner and a mentor. | 1. The learner posts an offer. 2. The mentor posts an offer. | HTTP 403, then HTTP 201. | Pass |

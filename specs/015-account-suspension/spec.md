@@ -81,7 +81,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-16 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-16-01 | A learner has Sessions open with one future booking. | 1. The administrator finds the learner by email, writes a reason and suspends. 2. The learner reloads. | The notice says 1 future session was cancelled; the learner lands on the sign-in page with the suspension message. | Pass |
 | TC-16-02 | A suspended account linked to a Google account. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. | The sign-in page shows the suspension message; no session is opened. | Pass |

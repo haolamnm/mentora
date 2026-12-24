@@ -121,7 +121,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-12 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-12-01 | A learner and a mentor with an open time. | 1. The learner asks from the connect gate. 2. The mentor accepts in Network. 3. The learner reloads. | The gate says Waiting, then the open time appears. | Pass |
 | TC-12-02 | A pending request. | 1. Ask again. | HTTP 200 with the same request; one row is stored. | Pass |

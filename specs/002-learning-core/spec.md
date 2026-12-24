@@ -71,7 +71,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-05 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-05-01 | Both people's notes are saved. | 1. End session. 2. Confirm. | The wrap-up opens and says Completed; the learner is offered Rate this session. | Pass |
 | TC-05-02 | A new study room. | 1. Choose End session. 2. Send the end request directly. | The page says 'Save some notes first' with no End button; the API answers HTTP 409. | Pass |
@@ -84,7 +84,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-13 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-13-01 | A confirmed booking. | 1. The learner saves a goal. 2. The mentor reads it. 3. The mentor edits it. | HTTP 200, the same goal, then HTTP 403. | Pass |
 | TC-13-02 | A confirmed booking. | 1. Save an empty goal. 2. Save 501 characters. 3. Save 500. | HTTP 422, HTTP 422, HTTP 200. | Pass |
@@ -96,7 +96,7 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-14 -->
 
-| Case | Given | When | Then | Run 8 |
+| Case | Given | When | Then | Run 9 |
 | --- | --- | --- | --- | --- |
 | TC-14-01 | A completed session; both people agreed. The AI provider is a scripted stand-in with a fixed answer; no Gemini call is made. | 1. Generate revision. 2. Answer a quiz question correctly. 3. Flip a flashcard. 4. Reload. | Summary, three-day plan, quiz and flashcards appear with the 'Suggestions to review with your mentor' label; the answer is marked correct; the set is still there after reload. | Pass |
 | TC-14-02 | A completed session; only the learner agreed. The AI provider is a scripted stand-in with a fixed answer; no Gemini call is made. | 1. Send the request. 2. Count provider calls. | HTTP 403; the provider receives nothing. | Pass |
