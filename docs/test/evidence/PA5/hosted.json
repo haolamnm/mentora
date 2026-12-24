@@ -1,0 +1,26 @@
+{
+ "at": "2026-12-24 15:45:05",
+ "site": "https://mentora-vn.vercel.app",
+ "first_request_seconds": 2.07,
+ "reads": {
+  "/api/mentors?goal=AVL%20trees": {
+   "median_ms": 3779,
+   "p95_ms": 3968
+  },
+  "/api/bookings": {
+   "median_ms": 3808,
+   "p95_ms": 4000
+  },
+  "/api/feed": "not in the deployed version",
+  "/api/me": {
+   "median_ms": 1884,
+   "p95_ms": 2259
+  }
+ },
+ "first_contentful_paint_ms": {
+  "/": 432,
+  "/login": 996,
+  "/learn": 1136
+ },
+ "note": "Times include the network between the test computer and the site."
+}

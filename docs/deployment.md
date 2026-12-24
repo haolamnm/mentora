@@ -62,6 +62,9 @@ How startup works: each cold start runs the FastAPI lifespan, which applies only
    `pg_dump -Fc "$DATABASE_URL" -n public -f mentora-backup.dump`
 4. **Restore** into a new, empty database, never over the running one: `pg_restore --no-owner --exit-on-error -d "$NEW_DATABASE_URL" mentora-backup.dump`. NT-11 repeats dump and restore on a local database and compares every table, index and access rule.
 
+5. **Merge so that Vercel deploys.** On the Hobby plan, Vercel blocks a deployment whose commit author is not the owner of the project. This happened when a teammate merged PR #129. After the teammate's approval, the owner merges, or the owner deploys the new `main` with `vercel deploy --prod`. Check with `vercel ls mentora`.
+6. On 2026-12-24 the hosted project had no AI variables and no storage variables. AI is therefore off there, and uploaded files do not last. Add them (table in section 2) before showing these features on the hosted site.
+
 ## 3. Verify (record results below)
 
 1. `https://mentora-vn.vercel.app/api/health` returns `{"status":"ok",...}`.
@@ -88,7 +91,7 @@ The app does not expose its deployment SHA. Check the Vercel deployment before t
 
 - **Services is beta** on Vercel. If the build rejects the config, check the build log first; the fallback is a container host (see PR #50's Dockerfile in git history).
 - **Connections:** on Vercel the API opens one short-lived connection per transaction. Many serverless instances at once can exhaust the Supabase session pooler. Fine for a class demo, not for load. `MENTORA_DB_POOL=1` would let one instance reuse its connection. Try it only after measuring the site without it, and keep it only if the site gets faster without connection errors. A long-running server sets a larger `MENTORA_DB_POOL`: without it, constant use used up the local ports of the test computer (BUG-13).
-- **Cold starts:** the first request after idle took about 8 s (connect to Supabase plus the migration check). Functions ran in `hkg1` (Hong Kong) against a Tokyo database, so no region change was needed.
+- **Cold starts:** the first request after idle took about 8 s (connect to Supabase plus the migration check). The functions run in Tokyo (`hnd1`, set in `vercel.json`), next to the database. Before 2026-12-24 they ran in Washington (`iad1`): `hkg1` in the response header is only the entry point, the second part names the function region. A search then took 3.8 s.
 - **Uploads:** Vercel limits a request to a function to 4.5 MB by default ([limits](https://vercel.com/docs/functions/limitations)), while Mentora accepts course files up to 50 MB. Larger files are expected to fail on the hosted address; this was not tested.
 - Re-check free-tier limits (Vercel Hobby is non-commercial; Supabase Free pauses) before relying on them.
 

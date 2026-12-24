@@ -8,7 +8,7 @@ Done by Lam Chi Hao with Claude Code on 2026-12-24. For each topic: what the cou
 | Process model | Plan §1.3 | Added: comparison and choice of Scrum | — |
 | Agile and Scrum | Plan §1.3, §5; weekly reports; Jira | Sprint 5 entered in Jira late, and each ticket says so; tickets carry their functional group as label; weekly report for Sprint 5 | The review and retrospective are still to be held |
 | Requirements | Vision; use cases §3.5 (25 user stories) | Complete for 9 groups and 16 use cases | — |
-| Non-functional requirements | Vision §6 | Measured for the first time in PA5; backup and restore tested (NT-11) | Hosted performance: the script `hosted.py` is ready, but the free Supabase project is paused |
+| Non-functional requirements | Vision §6 | Measured for the first time in PA5; backup and restore tested (NT-11) | Hosted search is too slow (3.8 s). Cause found and repaired in `vercel.json`; measure again after the merge |
 | Use-case model | Use cases §3.1, §3.4 | One diagram per functional group; include and extend explained | — |
 | System models | Use case (use cases §3), context and components (C4), data (architecture §11), state (test plan §3.4), activity (user flows §2), sequence (architecture §8.3) | Complete | — |
 | Architecture patterns | Architecture §8.1 | Added: client–server and repository, layered inside; why not MVC or pipe and filter | — |
