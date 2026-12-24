@@ -361,7 +361,7 @@ export default function OnboardingPage() {
                 </div>
               </fieldset>
               <label className={o.field}>Link or description
-                <textarea id="field-evidence" rows={3} maxLength={2000} value={evidence} onChange={e => setEvidence(e.target.value)} {...invalid("evidence")}
+                <textarea id="field-evidence" rows={3} maxLength={1000} value={evidence} onChange={e => setEvidence(e.target.value)} {...invalid("evidence")}
                   placeholder="e.g. https://drive.google.com/… (transcript, CS162: A, Spring 2026)" />
                 <span className={o.hint}>A shared link to a PDF or photo works. Say which course and grade it shows.</span>
                 {fieldError("evidence")}

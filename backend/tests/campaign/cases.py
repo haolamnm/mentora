@@ -2844,3 +2844,184 @@ def _(w):
     more.first.click()
     page.get_by_text(f"{key} number 00").first.wait_for()
     return "The button loaded the older posts, including the first."
+
+
+# UC-16 Suspend and restore an account
+
+
+def decide(admin, account, action="suspend", reason="Spam in the study feed."):
+    return admin.post(
+        f"/admin/accounts/{account.id}/status", {"action": action, "reason": reason}
+    )
+
+
+@case(
+    "TC-16-01",
+    "Suspend from the page while the person is using Mentora",
+    "P1",
+    "new",
+    "A learner has Sessions open with one future booking.",
+    "1. The administrator finds the learner by email, writes a reason and suspends. 2. The learner reloads.",
+    "The notice says 1 future session was cancelled; the learner lands on the sign-in page with the suspension message.",
+)
+def _(w):
+    learner, *_ = w.booked()
+    theirs = w.page(learner)
+    theirs.goto(WEB + "/booking")
+    theirs.get_by_test_id("booking").first.wait_for()
+    page = w.page(w.user("admin"))
+    page.goto(WEB + "/admin/accounts")
+    page.get_by_label("Find by name or email").fill(f"{learner.id}@example.test")
+    page.get_by_role("button", name="Search").click()
+    row = page.get_by_test_id("account").filter(has_text=learner.id)
+    row.get_by_role("button", name="Suspend").click()
+    row.get_by_label("Reason").fill("Spam in the study feed.")
+    w.shot(page, "TC-16-01-suspend-form")
+    row.get_by_role("button", name="Suspend account").click()
+    notice = page.get_by_role("status").filter(has_text="is suspended")
+    notice.wait_for()
+    text = notice.inner_text()
+    w.shot(page, "TC-16-01-admin-accounts")
+    theirs.reload()
+    theirs.wait_for_url("**/login?error=suspended")
+    message = alert(theirs)
+    w.shot(theirs, "TC-16-01-suspended-login")
+    return check(
+        "1 future session was cancelled" in text and "suspended" in message,
+        f'"{text}" The learner sees "{message}"',
+    )
+
+
+@case(
+    "TC-16-02",
+    "A suspended person cannot sign in with Google",
+    "P1",
+    "new",
+    f"A suspended account linked to a Google account. {SIGN_IN}",
+    "1. Continue with Google.",
+    "The sign-in page shows the suspension message; no session is opened.",
+)
+def _(w):
+    identity = google(w)
+    person = User("", "", "", "")
+    back = person.get(person.get("/auth/google/start").headers["location"])
+    code = re.search(r"ticket=([^&]+)", back.headers["location"]).group(1)
+    made = person.post("/auth/onboarding", {"ticket": code, "role": "learner"}).json()
+    expect(decide(w.user("admin"), User(made["id"], "", "", "")), 200)
+    w.google.identity = identity
+    page = w.page()
+    page.goto(WEB + "/login")
+    page.get_by_role("button", name="Continue with Google").click()
+    page.wait_for_url("**/login?error=suspended")
+    message = alert(page)
+    status = page.evaluate("fetch('/api/me').then(r => r.status)")
+    return check(status == 401, f'"{message}" Current-account request: HTTP {status}.')
+
+
+@case(
+    "TC-16-03",
+    "A suspended mentor cannot be found or booked",
+    "P1",
+    "new",
+    "A connected learner; the mentor has an open time.",
+    "1. Suspend the mentor. 2. Search the course. 3. Open the profile. 4. List and hold the time.",
+    "0 results, HTTP 404, 0 times and HTTP 404.",
+)
+def _(w):
+    course = f"c{uuid4().hex[:6]}"
+    learner, mentor = w.user(), w.mentor(courses=[course])
+    w.connect(learner, mentor)
+    slot = w.slot(mentor)
+    expect(decide(w.user("admin"), mentor), 200)
+    found = learner.get("/mentors", params={"course": course}).json()["total"]
+    times = len(learner.get("/slots").json())
+    profile = expect(learner.get(f"/mentors/{mentor.id}"), 404)
+    hold = expect(learner.post(f"/slots/{slot}/hold"), 404)
+    return check(
+        found == times == 0, f"{found} results; {profile}; {times} times; {hold}"
+    )
+
+
+@case(
+    "TC-16-04",
+    "Completed sessions survive a suspension",
+    "P1",
+    "new",
+    "A completed session.",
+    "1. Suspend the mentor. 2. The learner opens the room and the progress page data.",
+    "0 sessions are cancelled; the notes and the study hour are kept.",
+)
+def _(w):
+    learner, mentor, _, room = w.completed()
+    reply = decide(w.user("admin"), mentor)
+    expect(reply, 200)
+    n = reply.json()["cancelled_bookings"]
+    notes = learner.get(f"/workspaces/{room}").json()["notes"]
+    done = learner.get("/progress").json()["completed_sessions"]
+    return check(
+        n == 0 and notes and done == 1,
+        f"{n} cancelled; notes readable; {done} completed session.",
+    )
+
+
+@case(
+    "TC-16-05",
+    "Restoring an account",
+    "P1",
+    "new",
+    "A suspended learner whose future session was cancelled.",
+    "1. Restore with a reason. 2. The learner reads their account and bookings.",
+    "The learner is active again; the cancelled session stays cancelled.",
+)
+def _(w):
+    learner, *_ = w.booked()
+    admin = w.user("admin")
+    decide(admin, learner)
+    expect(decide(admin, learner, "restore", "Appeal accepted."), 200)
+    status = learner.get("/me").json()["status"]
+    booking = learner.get("/bookings").json()[0]["status"]
+    return check(
+        (status, booking) == ("active", "cancelled"),
+        f"The account is {status}; the session is {booking}.",
+    )
+
+
+@case(
+    "TC-16-06",
+    "Who may suspend whom",
+    "P1",
+    "new",
+    "A learner, a mentor and two administrators.",
+    "1. The mentor suspends the learner. 2. An administrator suspends the other administrator. 3. An administrator suspends an unknown ID.",
+    "HTTP 403, HTTP 403 and HTTP 404.",
+)
+def _(w):
+    learner, mentor, a, b = w.user(), w.mentor(), w.user("admin"), w.user("admin")
+    return "; ".join(
+        [
+            expect(decide(mentor, learner), 403, "Only administrators"),
+            expect(decide(a, b), 403, "Administrator accounts"),
+            expect(decide(a, User("nobody", "", "", "")), 404),
+        ]
+    )
+
+
+@case(
+    "TC-16-07",
+    "A reason and a real change are required",
+    "P2",
+    "new",
+    "An active learner.",
+    "1. Suspend with a 2-character reason. 2. Restore the active account. 3. Suspend twice.",
+    "HTTP 422, HTTP 409, then HTTP 200 and HTTP 409.",
+)
+def _(w):
+    learner, admin = w.user(), w.user("admin")
+    return "; ".join(
+        [
+            expect(decide(admin, learner, reason="no"), 422),
+            expect(decide(admin, learner, "restore"), 409, "already active"),
+            expect(decide(admin, learner), 200),
+            expect(decide(admin, learner), 409, "already suspended"),
+        ]
+    )

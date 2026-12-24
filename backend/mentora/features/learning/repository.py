@@ -21,6 +21,7 @@ class LearningRepository:
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
             LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
             WHERE p.published AND u.role='mentor'
+              AND NOT account_suspended(u.id)
               AND (%s='' OR %s=ANY(p.courses)) AND (%s='' OR %s=ANY(p.subjects))
               AND (%s='' OR lower(p.school_level)=lower(%s)) ORDER BY p.user_id
             """,
@@ -47,7 +48,8 @@ class LearningRepository:
               coalesce(s.credential_status,'unverified') AS credential_status
             FROM mentor_profiles p JOIN users u ON u.id=p.user_id
             LEFT JOIN mentor_credential_status s ON s.mentor_id=p.user_id
-            WHERE p.user_id=%s AND p.published AND u.role='mentor'""",
+            WHERE p.user_id=%s AND p.published AND u.role='mentor'
+              AND NOT account_suspended(u.id)""",
             (mentor_id,),
         ).fetchone()
 

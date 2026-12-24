@@ -8,7 +8,8 @@ SELECT p.id::text AS id, p.kind, p.body, p.tags, p.created_at,
         SELECT 1 FROM post_helpfuls h
         WHERE h.post_id = p.id AND h.user_id = %s) AS helped_by_me,
        (SELECT count(*) FROM replies r
-        WHERE r.post_id = p.id AND r.removed_at IS NULL) AS reply_count,
+        WHERE r.post_id = p.id AND r.removed_at IS NULL
+          AND NOT account_suspended(r.author_id)) AS reply_count,
        (p.author_id = %s) AS mine,
        CASE WHEN p.kind = 'offer' THEN mentor_next_open(p.author_id) END AS next_open
 FROM posts p
@@ -29,7 +30,7 @@ class FeedRepository:
     def list_posts(self, viewer_id: str, author_id: str, before, limit: int):
         return self.conn.execute(
             f"""{_POST_SELECT}
-            WHERE p.removed_at IS NULL
+            WHERE p.removed_at IS NULL AND NOT account_suspended(p.author_id)
               AND (%s = '' OR p.author_id = %s)
               AND (%s::timestamptz IS NULL OR p.created_at < %s::timestamptz)
             ORDER BY p.created_at DESC, p.id DESC
@@ -40,7 +41,8 @@ class FeedRepository:
     def visible_post(self, post_id: str) -> bool:
         return bool(
             self.conn.execute(
-                "SELECT 1 FROM posts WHERE id = %s::uuid AND removed_at IS NULL",
+                """SELECT 1 FROM posts WHERE id = %s::uuid AND removed_at IS NULL
+                AND NOT account_suspended(author_id)""",
                 (post_id,),
             ).fetchone()
         )
@@ -71,6 +73,7 @@ class FeedRepository:
         return self.conn.execute(
             f"""{_REPLY_SELECT}
             WHERE r.post_id = %s::uuid AND r.removed_at IS NULL
+              AND NOT account_suspended(r.author_id)
             ORDER BY r.created_at ASC, r.id ASC""",
             (viewer_id, post_id),
         ).fetchall()

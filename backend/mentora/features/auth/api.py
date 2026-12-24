@@ -92,7 +92,7 @@ def auth_router(service: AuthService) -> APIRouter:
             }
         if not body.ticket:
             raise HTTPException(422, "Missing onboarding ticket or Supabase session.")
-        result = service.onboard(body.ticket, body.role)
+        result = service.onboard(body.ticket, body.role, body.display_name)
         set_session_cookie(response, result["token"])
         return result["user"]
 

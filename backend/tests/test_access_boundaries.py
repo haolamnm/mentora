@@ -232,3 +232,12 @@ def test_denied_boundaries_do_not_change_stored_rows(client):
     )
     assert client.post(f"/api/workspaces/{workspace_id}/complete").status_code == 404
     assert snapshot() == before
+
+
+def test_nul_characters_are_refused_not_a_server_error(client):
+    login(client)
+    assert client.get("/api/mentors", params={"course": "a\x00"}).status_code == 422
+    post = {"kind": "question", "body": "a\x00b", "tags": []}
+    refused = client.post("/api/posts", json=post)
+    assert refused.status_code == 422
+    assert refused.json()["detail"]["code"] == "invalid_text"

@@ -28,7 +28,8 @@ class BookingRepository:
             WHEN s.held_until>now() AND s.held_by=%s THEN 'held_by_you'
             WHEN s.held_until>now() THEN 'held' ELSE 'available' END AS state,
             CASE WHEN s.held_by=%s AND s.held_until>now() THEN s.held_until ELSE NULL END AS held_until
-            FROM slots s JOIN users u ON u.id=s.mentor_id WHERE s.starts_at>now() {gate} ORDER BY s.starts_at""",
+            FROM slots s JOIN users u ON u.id=s.mentor_id WHERE s.starts_at>now()
+            AND NOT account_suspended(s.mentor_id) {gate} ORDER BY s.starts_at""",
             params,
         ).fetchall()
 

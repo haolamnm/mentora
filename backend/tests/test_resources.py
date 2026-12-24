@@ -443,3 +443,13 @@ def test_admin_remove_deletes_storage_object(client, tmp_path: Path):
 
     login(client)
     assert client.get(f"/api/resources/{resource['id']}/download").status_code == 404
+
+
+def test_download_keeps_a_vietnamese_filename(client, tmp_path: Path):
+    main.resources.storage = LocalResourceStorage(tmp_path)
+    login(client, "mentor-hao")
+    made = upload(client, filename="Đề cương.pdf").json()
+    got = client.get(f"/api/resources/{made['id']}/download")
+    assert got.status_code == 200
+    header = got.headers["content-disposition"]
+    assert "filename*=UTF-8''%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng.pdf" in header

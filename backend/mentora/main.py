@@ -7,6 +7,9 @@ identity, authorization, validation, transactions and provider access.
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from psycopg import DataError
+from psycopg.errors import UntranslatableCharacter
 
 from mentora.core.config import settings
 from mentora.core.db import db, migrate
@@ -47,6 +50,15 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Mentora API", version="0.3.0", lifespan=lifespan)
+
+
+@app.exception_handler(DataError)
+async def unstorable_text(request: Request, error: DataError):
+    """PostgreSQL text cannot hold NUL characters; any other data error is a bug."""
+    if type(error) is not DataError and not isinstance(error, UntranslatableCharacter):
+        raise error
+    message = "The text contains a character that cannot be saved."
+    return JSONResponse({"detail": {"code": "invalid_text", "message": message}}, 422)
 
 
 @app.middleware("http")

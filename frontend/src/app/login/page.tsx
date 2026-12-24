@@ -32,7 +32,8 @@ export default function LoginPage() {
 
   const proceed = useCallback((user: SessionUser, target: string) => {
     if (needsOnboarding(user)) router.replace(`/onboarding?${new URLSearchParams({ next: target })}`);
-    else router.replace(safeNext(target, homeFor(user)));
+    // Without a page to return to, each role starts on its own home.
+    else router.replace(new URLSearchParams(location.search).get("next") ? safeNext(target, homeFor(user)) : homeFor(user));
   }, [router]);
 
   const load = useCallback(async () => {

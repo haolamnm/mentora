@@ -3,8 +3,8 @@
 /**
  * Study feed (specs/011-social-feed). Three columns like a professional network:
  * the viewer (left), the community feed (centre) and mentors to ask (right).
- * The viewer and mentors are real API data. The feed API is not merged yet, so a
- * missing endpoint shows an unavailable state; no posts are invented.
+ * Everything shown is API data. When the feed cannot be read, an unavailable
+ * state is shown; no posts are invented.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,6 +30,9 @@ export default function FeedPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [feedError, setFeedError] = useState("");
+  const [older, setOlder] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [olderError, setOlderError] = useState("");
   const connections = useConnections(user?.id);
   const connected = acceptedMentorIds(connections.items);
 
@@ -45,6 +48,7 @@ export default function FeedPage() {
       try {
         const feed = await getFeed();
         setPosts(feed.items);
+        setOlder(feed.next_before);
       } catch {
         // The rest of the page (identity, network, mentors) still works.
         setFeedError("The study feed service is not available yet.");
@@ -59,7 +63,21 @@ export default function FeedPage() {
 
   const me: Author | null = user && { id: user.id, name: user.name, role: user.role, headline: "", avatar_url: null };
 
-    const learner = user?.role === "learner";
+  async function loadOlder() {
+    if (!older) return;
+    setLoadingOlder(true); setOlderError("");
+    try {
+      const feed = await getFeed({ before: older });
+      setPosts(list => [...list, ...feed.items.filter(p => !list.some(q => q.id === p.id))]);
+      setOlder(feed.next_before);
+    } catch (e) {
+      setOlderError((e as Error).message);
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+  const learner = user?.role === "learner";
   const upsert = (next: Connection) => connections.setItems(list => [next, ...list.filter(c => c.id !== next.id && c.mentor.id !== next.mentor.id)]);
   const network = connections.items.filter(c => c.status === "accepted");
   const waiting = connections.items.filter(c => c.status === "pending");
@@ -127,6 +145,8 @@ export default function FeedPage() {
                 onChange={next => setPosts(list => list.map(p => p.id === next.id ? next : p))}
                 onDelete={gone => setPosts(list => list.filter(p => p.id !== gone.id))} />
                 ))}
+                {olderError && <p role="alert" className={styles.inlineError}>{olderError}</p>}
+                {older && <button type="button" className={styles.older} disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Loading…" : "Show older posts"}</button>}
               </>
             )}
           </main>

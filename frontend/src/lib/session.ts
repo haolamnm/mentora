@@ -59,7 +59,7 @@ export type MentorProfileInput = {
   out_of_scope?: string[];
 };
 
-const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/" };
+const ROLE_HOME: Record<Role, string> = { learner: "/discover", mentor: "/booking", admin: "/admin" };
 
 /** Only same-site absolute paths are allowed as return targets (no open redirects). */
 export function safeNext(value: string | null | undefined, fallback = "/discover"): string {
@@ -96,6 +96,8 @@ export async function loadSession(): Promise<{ user: SessionUser | null; expired
   try {
     return { user: await api<SessionUser>("/me"), expired: false };
   } catch (error) {
+    // The API client is already moving a suspended account to the sign-in page.
+    if (error instanceof ApiError && error.code === "suspended") return { user: null, expired: false };
     if (isUnauthenticated(error)) return { user: null, expired: isExpired(error) };
     throw error;
   }

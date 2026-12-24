@@ -1,6 +1,8 @@
 """Thin HTTP boundary for course resources."""
 
+import re
 from typing import Literal
+from urllib.parse import quote
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
@@ -21,6 +23,13 @@ from mentora.features.resources.models import (
     ResourceRecord,
 )
 from mentora.features.resources.service import ResourceService
+
+
+def _disposition(kind: str, name: str) -> str:
+    """RFC 6266 header. Header values are Latin-1, so the real (client-supplied)
+    name is percent-encoded and ``filename`` carries an ASCII fallback."""
+    ascii_name = re.sub(r'[^ -~]|["\\\\]', "_", name)
+    return f"{kind}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name, safe='')}"
 
 
 def resources_router(service: ResourceService) -> APIRouter:
@@ -60,16 +69,11 @@ def resources_router(service: ResourceService) -> APIRouter:
         user=Depends(current_user),
     ):
         resource, content = service.download(user, resource_id)
-        # The stored name is client-supplied metadata: strip characters that
-        # could break or inject into the Content-Disposition header.
-        filename = (
-            resource["filename"].replace('"', "").replace("\r", "").replace("\n", "")
-        )
         return Response(
             content,
             media_type=resource["content_type"],
             headers={
-                "Content-Disposition": f'{disposition}; filename="{filename}"',
+                "Content-Disposition": _disposition(disposition, resource["filename"]),
                 "X-Content-Type-Options": "nosniff",
             },
         )
