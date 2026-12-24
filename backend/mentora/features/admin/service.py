@@ -22,10 +22,10 @@ class AdminService:
             yield conn
 
     @staticmethod
-    def require_admin(user) -> None:
+    def require_admin(user, action: str = "review credentials") -> None:
         # Non-admins get one flat denial: the queue's existence is not confirmed.
         if user["role"] != "admin":
-            fail(403, "admin_required", "Only administrators can do this.")
+            fail(403, "admin_required", f"Only administrators can {action}.")
 
     def queue(self, user, status: str = "pending"):
         self.require_admin(user)
@@ -60,7 +60,7 @@ class AdminService:
             }
 
     def accounts(self, user, query: str, status: str):
-        self.require_admin(user)
+        self.require_admin(user, "manage accounts")
         with self.db() as conn:
             rows = AdminRepository(conn).accounts(query, status)
         return {"items": rows, "total": len(rows)}
@@ -72,7 +72,7 @@ class AdminService:
         confirmation in progress either finishes before (and is cancelled here) or
         re-checks the mentor afterwards and is refused.
         """
-        self.require_admin(user)
+        self.require_admin(user, "manage accounts")
         suspend = action == "suspend"
         with self.db() as conn:
             repo = AdminRepository(conn)

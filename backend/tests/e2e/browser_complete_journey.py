@@ -65,7 +65,7 @@ def sign_in_context(
 
 
 def draw_stroke(page: Page) -> None:
-    box = page.get_by_role("img", name="Whiteboard drawing area").bounding_box()
+    box = page.get_by_role("application", name="Whiteboard drawing area").bounding_box()
     assert box, "missing whiteboard"
     page.mouse.move(box["x"] + 25, box["y"] + 25)
     page.mouse.down()
