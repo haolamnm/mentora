@@ -1,5 +1,5 @@
-# Defects found by run 1 of the PA5 campaign. scripts/test_docs.py renders this file
-# into test_reports.md and fails when a failed case has no entry here.
+# Defects of the PA5 campaign. scripts/test_docs.py renders this file into
+# test_reports.md and fails when a failed case has no entry here.
 
 [[bug]]
 id = "BUG-01"
@@ -100,3 +100,177 @@ steps = "Create 25 posts; open the feed; look for the first one."
 expected = "A way to load older posts (spec 011, US1)."
 cause = "The API returned a cursor for the next page, but the screen ignored it."
 fix = "'Show older posts' in `frontend/src/app/feed/page.tsx`"
+
+[[bug]]
+id = "BUG-11"
+case = "TC-01-15"
+title = "A sign-in link can send a person to another site"
+severity = "High"
+steps = "While signed in, open `/login?next=/%09/example.com`."
+expected = "The browser stays on Mentora."
+cause = "The check refused addresses that start with `//`. Browsers remove tabs and line breaks from an address, so `/<tab>/example.com` passed the check and then became `//example.com`. A property test with random characters found it; the hand-written case TC-01-12 did not."
+fix = "`safeNext` in `frontend/src/lib/session.ts` refuses every control character; property test in `frontend/tests/lib.test.ts`"
+
+[[bug]]
+id = "BUG-12"
+case = "TC-14-13"
+retest = "TC-14-15"
+title = "A slow AI answer ends as 'Internal Server Error'"
+severity = "Medium"
+steps = "Generate revision with the real Gemini service when its answer takes more than 30 seconds."
+expected = "The server's own limit of 45 seconds applies, and the page gives the reason and a retry."
+cause = "The web server's proxy gave up after 30 seconds, before the API did. The scripted provider answers at once, so only the run with the real service showed it."
+fix = "`proxyTimeout` of 60 seconds in `frontend/next.config.ts`. TC-14-15 repeats the situation with a scripted provider that needs 32 seconds, so the retest does not depend on Google"
+
+[[bug]]
+id = "BUG-13"
+case = "NT-06"
+title = "Constant heavy use ends in connection errors"
+severity = "Medium"
+steps = "Ten people use the API without a pause for 45 seconds."
+expected = "No error."
+cause = "Every transaction opened a new database connection. At about 500 requests per second the test computer had no free local port left after 30 seconds."
+fix = "`MENTORA_DB_POOL` in `core/db.py` reuses connections on a long-running server; `test_db_pool.py`. The hosted app keeps one connection per transaction, because many function instances with idle pools would use up the hosted database's connections"
+
+[[bug]]
+id = "BUG-14"
+case = "NT-01"
+title = "Searching the whole catalogue is slow with 5,000 mentors"
+severity = "Medium"
+steps = "Publish 5,000 profiles; search with a need and no course."
+expected = "95 % of the searches take less than 300 ms (NFR-05)."
+cause = "The query computed the track record and the open times of every mentor, although a page shows at most 50."
+fix = "Ranking reads only what it needs; the full cards are loaded for the page shown (`features/learning/repository.py`, `015_open_slot_totals.sql`)"
+
+[[bug]]
+id = "BUG-15"
+case = "NT-09"
+title = "The spoken name of a time button does not contain its visible text"
+severity = "Low"
+steps = "Scan `/booking` with axe-core."
+expected = "No serious violation."
+cause = "The button shows '09:00 60m' but was named 'Fri 25 Dec, 09:00, 60 minutes, Open', so a person using voice control could not call it by what they see."
+fix = "`components/booking/WeekGrid.tsx`: the name starts with the visible text"
+
+# Failures of an outside service, not of Mentora.
+[[outside]]
+cases = ["TC-14-13", "TC-14-14"]
+reason = "Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times"
+
+# Defects the team met before PA5, from pull requests and commits.
+[[past]]
+id = "PD-01"
+found = "2026-11-14"
+title = "The submission package was larger than the 20 MB limit"
+how = "Building the PA3 package"
+severity = "Medium"
+fix = "`081eac7`"
+guard = "`scripts/package_pa5.py` stops above the limit"
+
+[[past]]
+id = "PD-02"
+found = "2026-11-16"
+title = "The hosted API did not start: a migration expected a column that the shared Supabase database did not have, and two policies called each other"
+how = "Production outage"
+severity = "Critical"
+fix = "PR #75"
+guard = "`test_prod_schema_compat.py`"
+
+[[past]]
+id = "PD-03"
+found = "2026-11-16"
+title = "Pull request #59 would have dropped tables and columns that `main` still used"
+how = "Review (SCRUM-106)"
+severity = "Critical"
+fix = "PR #59 closed without merging"
+guard = "`test_migrate.py`; merged migrations are never edited"
+
+[[past]]
+id = "PD-04"
+found = "2026-11-17"
+title = "A person with an unconfirmed email could take over an existing account, including an administrator's"
+how = "Review against spec 003 (SCRUM-98)"
+severity = "Critical"
+fix = "PR #80"
+guard = "`test_unverified_supabase_email_cannot_link_an_existing_account`"
+
+[[past]]
+id = "PD-05"
+found = "2026-11-17"
+title = "Sign-in failed at a cold start: the migration and a request blocked each other"
+how = "Production log (SCRUM-103)"
+severity = "Critical"
+fix = "PR #95"
+guard = "`test_migrate_contention.py`"
+
+[[past]]
+id = "PD-06"
+found = "2026-11-17"
+title = "The hosted API crashed at import because it created a folder on a read-only disk"
+how = "Production outage"
+severity = "Critical"
+fix = "PR #98"
+guard = "`test_constructing_storage_touches_no_filesystem`"
+
+[[past]]
+id = "PD-07"
+found = "2026-11-17"
+title = "The web build stopped because the Next.js version had a known vulnerability"
+how = "Build security gate (SCRUM-104)"
+severity = "High"
+fix = "PR #93"
+guard = "The build in CI; Dependabot"
+
+[[past]]
+id = "PD-08"
+found = "2026-11-17"
+title = "A proposed search sorted by open times in the database, so the best match could land on a later page"
+how = "Review of PR #69 (SCRUM-109)"
+severity = "High"
+fix = "PR #96"
+guard = "`test_discovery_ordering.py`"
+
+[[past]]
+id = "PD-09"
+found = "2026-11-17"
+title = "Deleting a course file left the file in storage when the deletion failed once"
+how = "Review of PR #79 (SCRUM-108)"
+severity = "Medium"
+fix = "Fixed in PA5: repeating the removal deletes the file"
+guard = "`test_repeating_a_removal_finishes_a_failed_file_deletion`"
+
+[[past]]
+id = "PD-10"
+found = "2026-11-18"
+title = "Several screens had no page heading, no accessible names or no way to recover from an outage"
+how = "Accessibility sweep (SCRUM-95)"
+severity = "Medium"
+fix = "PR #110"
+guard = "`browser_a11y_sweep.py`; NT-09"
+
+[[past]]
+id = "PD-11"
+found = "2026-11-28"
+title = "Names of connected people were empty under row-level security"
+how = "Integration of PR #119"
+severity = "High"
+fix = "`2a3c0db`"
+guard = "`test_connections.py`"
+
+[[past]]
+id = "PD-12"
+found = "2026-11-28"
+title = "An administrator could restore a removed file, and a brief could be changed after the session"
+how = "End-to-end test of all functional groups"
+severity = "High"
+fix = "`851c86d`"
+guard = "`test_removed_resource_cannot_be_restored_or_hidden_by_admin`; TC-11-02, TC-05-03"
+
+[[past]]
+id = "PD-13"
+found = "2026-11-28"
+title = "The PDF builder crashed on a star inside code text"
+how = "Building the PA4 documents"
+severity = "Low"
+fix = "`96b1211`"
+guard = "The `docs` check in CI"

@@ -1,0 +1,922 @@
+{
+ "run": 6,
+ "commit": "fc22ad0",
+ "app_changes_uncommitted": false,
+ "counts": {
+  "Pass": 128,
+  "Fail": 2,
+  "Not Run": 0
+ },
+ "results": [
+  {
+   "id": "TC-01-01",
+   "status": "Pass",
+   "actual": "Mentor search opened; the account is a learner named 'An Pham'.",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.75
+  },
+  {
+   "id": "TC-01-02",
+   "status": "Pass",
+   "actual": "HTTP 201; role mentor, status active.",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.08
+  },
+  {
+   "id": "TC-01-03",
+   "status": "Pass",
+   "actual": "Signed in; /learn opened with no onboarding.",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.31
+  },
+  {
+   "id": "TC-01-04",
+   "status": "Pass",
+   "actual": "HTTP 422 \"Input should be 'learner' or 'mentor'\"; administrators unchanged (1).",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.07
+  },
+  {
+   "id": "TC-01-05",
+   "status": "Pass",
+   "actual": "The page shows \"You cancelled Google sign-in or did not grant consent. Nothing was saved — try again when you are ready.\"",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.32
+  },
+  {
+   "id": "TC-01-06",
+   "status": "Pass",
+   "actual": "HTTP 302 to /login?error=invalid_state; no cookie set.",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.03
+  },
+  {
+   "id": "TC-01-07",
+   "status": "Pass",
+   "actual": "HTTP 409 \"This sign-up expired or was already used. Sign in again.\"",
+   "at": "2026-12-24 14:33:37",
+   "seconds": 0.04
+  },
+  {
+   "id": "TC-01-08",
+   "status": "Pass",
+   "actual": "Step 2 stays open and shows \"Enter the name other people will see.\"",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.32
+  },
+  {
+   "id": "TC-01-09",
+   "status": "Pass",
+   "actual": "\"Your session expired. Sign in again to continue where you left off.\" at /login?next=%2Fbooking%3Fcourse%3Dcs162&reason=expired",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-01-10",
+   "status": "Pass",
+   "actual": "9 requests: /bookings 401, /slots 401, /mentors 401, /connections 401, /progress 401, /reviews/eligible 401, /resources 401, /feed 401, /admin/credentials 401",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.02
+  },
+  {
+   "id": "TC-01-11",
+   "status": "Pass",
+   "actual": "Old cookie: HTTP 401 \"Your session expired. Select your account again.\"; second device: HTTP 200.",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.22
+  },
+  {
+   "id": "TC-01-12",
+   "status": "Pass",
+   "actual": "Opened /discover on Mentora.",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-01-13",
+   "status": "Pass",
+   "actual": "HTTP 302 to /login?error=account_exists",
+   "at": "2026-12-24 14:33:38",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-01-14",
+   "status": "Pass",
+   "actual": "The browser stays on /admin showing 'Skip to content Mentora Admin Find a mentor Resources Admin 60bb Admin Sign out '.",
+   "at": "2026-12-24 14:33:41",
+   "seconds": 2.63
+  },
+  {
+   "id": "TC-01-15",
+   "status": "Pass",
+   "actual": "Opened ['/discover', '/discover'].",
+   "at": "2026-12-24 14:33:42",
+   "seconds": 0.78
+  },
+  {
+   "id": "TC-02-01",
+   "status": "Pass",
+   "actual": "Order correct; (course, need) points [(60, 30), (60, 0)].",
+   "at": "2026-12-24 14:33:42",
+   "seconds": 0.31
+  },
+  {
+   "id": "TC-02-02",
+   "status": "Pass",
+   "actual": "Score 60 before and 70 after publishing.",
+   "at": "2026-12-24 14:33:42",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-02-03",
+   "status": "Pass",
+   "actual": "0 results; HTTP 404 \"Mentor profile not found.\"",
+   "at": "2026-12-24 14:33:42",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-02-04",
+   "status": "Pass",
+   "actual": "The empty state and Start over are shown; course field keeps 'ZZZ999'.",
+   "at": "2026-12-24 14:33:43",
+   "seconds": 0.34
+  },
+  {
+   "id": "TC-02-05",
+   "status": "Pass",
+   "actual": "500 characters: HTTP 200; 501 characters: HTTP 422.",
+   "at": "2026-12-24 14:33:43",
+   "seconds": 0.36
+  },
+  {
+   "id": "TC-02-06",
+   "status": "Pass",
+   "actual": "HTTP 200 with 0 mentors; HTTP 200.",
+   "at": "2026-12-24 14:33:43",
+   "seconds": 0.1
+  },
+  {
+   "id": "TC-02-07",
+   "status": "Pass",
+   "actual": "HTTP 422 \"The text contains a character that cannot be saved.\"",
+   "at": "2026-12-24 14:33:43",
+   "seconds": 0.04
+  },
+  {
+   "id": "TC-02-08",
+   "status": "Pass",
+   "actual": "5 different mentors over 3 pages.",
+   "at": "2026-12-24 14:33:44",
+   "seconds": 0.52
+  },
+  {
+   "id": "TC-02-09",
+   "status": "Pass",
+   "actual": "The card shows \"Grades not checked yet\".",
+   "at": "2026-12-24 14:33:44",
+   "seconds": 0.35
+  },
+  {
+   "id": "TC-02-10",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Mentor profile not found.\"; HTTP 404 \"Mentor profile not found.\"",
+   "at": "2026-12-24 14:33:44",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-02-11",
+   "status": "Pass",
+   "actual": "1 mentor returned, level high_school.",
+   "at": "2026-12-24 14:33:45",
+   "seconds": 0.48
+  },
+  {
+   "id": "TC-03-01",
+   "status": "Pass",
+   "actual": "Booked with links ['Open the study room', 'Add to calendar (.ics)']; the booking is listed after reload.",
+   "at": "2026-12-24 14:33:46",
+   "seconds": 0.92
+  },
+  {
+   "id": "TC-03-02",
+   "status": "Pass",
+   "actual": "HTTP 200; 600 seconds remain.",
+   "at": "2026-12-24 14:33:46",
+   "seconds": 0.45
+  },
+  {
+   "id": "TC-03-03",
+   "status": "Pass",
+   "actual": "Listed as 'held' with no learner name; HTTP 409 \"Another learner is holding this slot. Choose another time.\"",
+   "at": "2026-12-24 14:33:47",
+   "seconds": 0.52
+  },
+  {
+   "id": "TC-03-04",
+   "status": "Pass",
+   "actual": "Five races: [[200, 409], [200, 409], [200, 409], [200, 409], [200, 409]].",
+   "at": "2026-12-24 14:33:48",
+   "seconds": 1.0
+  },
+  {
+   "id": "TC-03-05",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Your hold expired or is not yours. Select the slot again.\"; after a new hold HTTP 201",
+   "at": "2026-12-24 14:33:48",
+   "seconds": 0.56
+  },
+  {
+   "id": "TC-03-06",
+   "status": "Pass",
+   "actual": "Status by length: {2: 422, 3: 201, 160: 201, 161: 422, 'spaces': 422}.",
+   "at": "2026-12-24 14:33:48",
+   "seconds": 0.33
+  },
+  {
+   "id": "TC-03-07",
+   "status": "Pass",
+   "actual": "HTTP 422 \"Value error, Choose a future time including a timezone.\"; HTTP 409 \"This time overlaps your existing availability.\"; HTTP 201",
+   "at": "2026-12-24 14:33:49",
+   "seconds": 0.05
+  },
+  {
+   "id": "TC-03-08",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only mentors can perform this action.\"; HTTP 403 \"Only learners can perform this action.\"",
+   "at": "2026-12-24 14:33:49",
+   "seconds": 0.08
+  },
+  {
+   "id": "TC-03-09",
+   "status": "Pass",
+   "actual": "Not listed; HTTP 404 \"This slot is unavailable.\"; the connect gate is shown.",
+   "at": "2026-12-24 14:33:49",
+   "seconds": 0.21
+  },
+  {
+   "id": "TC-03-10",
+   "status": "Pass",
+   "actual": "The record is 'cancelled'; the other learner's hold: HTTP 200.",
+   "at": "2026-12-24 14:33:49",
+   "seconds": 0.44
+  },
+  {
+   "id": "TC-03-11",
+   "status": "Pass",
+   "actual": "0 Cancel booking button(s); History shown: True.",
+   "at": "2026-12-24 14:33:50",
+   "seconds": 0.29
+  },
+  {
+   "id": "TC-03-12",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Past sessions cannot be cancelled.\"",
+   "at": "2026-12-24 14:33:50",
+   "seconds": 0.1
+  },
+  {
+   "id": "TC-03-13",
+   "status": "Pass",
+   "actual": "0 bookings listed; HTTP 404 \"Booking not found.\"; HTTP 404 \"Confirmed booking not found.\"",
+   "at": "2026-12-24 14:33:50",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-03-14",
+   "status": "Pass",
+   "actual": "DTSTART:20261226T073350Z; after cancelling HTTP 404 \"Confirmed booking not found.\"",
+   "at": "2026-12-24 14:33:50",
+   "seconds": 0.17
+  },
+  {
+   "id": "TC-04-01",
+   "status": "Pass",
+   "actual": "Saved as version 1; after reload the notes return with 1 drawing.",
+   "at": "2026-12-24 14:33:50",
+   "seconds": 0.55
+  },
+  {
+   "id": "TC-04-02",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Workspace not found.\" for all 5 requests",
+   "at": "2026-12-24 14:33:51",
+   "seconds": 0.14
+  },
+  {
+   "id": "TC-04-03",
+   "status": "Pass",
+   "actual": "Conflict panel shown, draft kept, history has 2 versions.",
+   "at": "2026-12-24 14:33:51",
+   "seconds": 0.51
+  },
+  {
+   "id": "TC-04-04",
+   "status": "Pass",
+   "actual": "Status codes [200, 409].",
+   "at": "2026-12-24 14:33:51",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-04-05",
+   "status": "Pass",
+   "actual": "HTTP 200, HTTP 422; the room is at version 1.",
+   "at": "2026-12-24 14:33:51",
+   "seconds": 0.14
+  },
+  {
+   "id": "TC-04-06",
+   "status": "Pass",
+   "actual": "Status codes [200, 422, 422].",
+   "at": "2026-12-24 14:33:52",
+   "seconds": 0.36
+  },
+  {
+   "id": "TC-04-07",
+   "status": "Pass",
+   "actual": "The mentor's notes appeared after 8 seconds.",
+   "at": "2026-12-24 14:34:00",
+   "seconds": 8.45
+  },
+  {
+   "id": "TC-04-08",
+   "status": "Pass",
+   "actual": "HTTP 409 \"The booking was cancelled; workspace access is closed.\"; 1 saved version kept.",
+   "at": "2026-12-24 14:34:00",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-05-01",
+   "status": "Pass",
+   "actual": "The wrap-up shows \"Completed 24 Dec, 14:34\" and Rate this session.",
+   "at": "2026-12-24 14:34:01",
+   "seconds": 0.39
+  },
+  {
+   "id": "TC-05-02",
+   "status": "Pass",
+   "actual": "'Save some notes first' shown, no End button; HTTP 409 \"Save a workspace snapshot before completing the session.\"",
+   "at": "2026-12-24 14:34:01",
+   "seconds": 0.28
+  },
+  {
+   "id": "TC-05-03",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Completed notes are read-only.\"; HTTP 409 \"Completed sessions cannot update the pre-session brief.\"; HTTP 409 \"Completed sessions cannot be cancelled.\"",
+   "at": "2026-12-24 14:34:01",
+   "seconds": 0.19
+  },
+  {
+   "id": "TC-05-04",
+   "status": "Pass",
+   "actual": "HTTP 200; the completion time did not change.",
+   "at": "2026-12-24 14:34:01",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-06-01",
+   "status": "Pass",
+   "actual": "Results 1 then 0; the booking is confirmed.",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.15
+  },
+  {
+   "id": "TC-06-02",
+   "status": "Pass",
+   "actual": "Status codes [200, 422, 422, 422].",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-06-03",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only mentors can publish a teaching profile.\"; HTTP 403 \"Only mentors can submit credentials.\"",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.02
+  },
+  {
+   "id": "TC-06-04",
+   "status": "Pass",
+   "actual": "HTTP 201; HTTP 409 \"That credential type is already awaiting review.\"; HTTP 201",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-06-05",
+   "status": "Pass",
+   "actual": "1,000 characters: HTTP 201; 1,001 characters: HTTP 422.",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-07-01",
+   "status": "Pass",
+   "actual": "Uploaded and listed; download HTTP 200, 51 identical bytes.",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.09
+  },
+  {
+   "id": "TC-07-02",
+   "status": "Pass",
+   "actual": "HTTP 200; attachment; filename=\"__ c__ng _n t_p.pdf\"; filename*=UTF-8''%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng%20%C3%B4n%20t%E1%BA%ADp.pdf",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.08
+  },
+  {
+   "id": "TC-07-03",
+   "status": "Pass",
+   "actual": "HTTP 422 \"Only PDF files are accepted.\"; HTTP 422 \"The file is not a PDF.\"; HTTP 422 \"The file is empty.\"; 0 listed",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.05
+  },
+  {
+   "id": "TC-07-04",
+   "status": "Pass",
+   "actual": "HTTP 201; HTTP 422 \"The file exceeds 50 MB.\"",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.27
+  },
+  {
+   "id": "TC-07-05",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only mentors can manage course resources.\"",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-07-06",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Publish your mentor profile before uploading.\"",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.09
+  },
+  {
+   "id": "TC-07-07",
+   "status": "Pass",
+   "actual": "HTTP 422 \"Select a course from the catalogue.\"; HTTP 422 \"Input should be greater than or equal to 1\"; HTTP 422 \"Input should be less than or equal to 52\"",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.05
+  },
+  {
+   "id": "TC-07-08",
+   "status": "Pass",
+   "actual": "HTTP 201; HTTP 409 \"You have already reported this resource.\"; HTTP 201",
+   "at": "2026-12-24 14:34:02",
+   "seconds": 0.1
+  },
+  {
+   "id": "TC-07-09",
+   "status": "Pass",
+   "actual": "2: 422, 1,001: 422, 1,000: 201.",
+   "at": "2026-12-24 14:34:03",
+   "seconds": 0.07
+  },
+  {
+   "id": "TC-07-10",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Resource not found.\"; HTTP 204; HTTP 404 \"Resource not found.\"",
+   "at": "2026-12-24 14:34:03",
+   "seconds": 0.1
+  },
+  {
+   "id": "TC-08-01",
+   "status": "Pass",
+   "actual": "Saved; averages (5.0, 4.0, 3.0), overall 4.0, 1 review.",
+   "at": "2026-12-24 14:34:03",
+   "seconds": 0.49
+  },
+  {
+   "id": "TC-08-02",
+   "status": "Pass",
+   "actual": "HTTP 409 \"This session already has a review.\"",
+   "at": "2026-12-24 14:34:03",
+   "seconds": 0.14
+  },
+  {
+   "id": "TC-08-03",
+   "status": "Pass",
+   "actual": "Status codes [201, 409]; 1 review stored.",
+   "at": "2026-12-24 14:34:03",
+   "seconds": 0.12
+  },
+  {
+   "id": "TC-08-04",
+   "status": "Pass",
+   "actual": "Status codes [422, 422, 422].",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-08-05",
+   "status": "Pass",
+   "actual": "2,001: HTTP 422; 2,000: HTTP 201.",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-08-06",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Complete the study session before leaving a review.\"",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.09
+  },
+  {
+   "id": "TC-08-07",
+   "status": "Pass",
+   "actual": "HTTP 409 \"A cancelled session cannot be reviewed.\"",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-08-08",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only learners can review a session.\"",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.16
+  },
+  {
+   "id": "TC-08-09",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Booking not found.\"; 0 sessions waiting.",
+   "at": "2026-12-24 14:34:04",
+   "seconds": 0.2
+  },
+  {
+   "id": "TC-08-10",
+   "status": "Pass",
+   "actual": "2 reviews, overall 3.5.",
+   "at": "2026-12-24 14:34:05",
+   "seconds": 0.25
+  },
+  {
+   "id": "TC-09-01",
+   "status": "Pass",
+   "actual": "(sessions, hours, topics): learner (1, 1.0, 1), mentor (1, 1.0, 1).",
+   "at": "2026-12-24 14:34:05",
+   "seconds": 0.17
+  },
+  {
+   "id": "TC-09-02",
+   "status": "Pass",
+   "actual": "'Nothing completed yet' and the mentor-search link are shown.",
+   "at": "2026-12-24 14:34:05",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-09-03",
+   "status": "Pass",
+   "actual": "0 sessions, 0 topics.",
+   "at": "2026-12-24 14:34:05",
+   "seconds": 0.19
+  },
+  {
+   "id": "TC-10-01",
+   "status": "Pass",
+   "actual": "Removed from the queue; 1 audit record; the card shows 'Grades checked'.",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 1.51
+  },
+  {
+   "id": "TC-10-02",
+   "status": "Pass",
+   "actual": "HTTP 409 \"This credential was already reviewed; decisions are not overwritten.\"",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.23
+  },
+  {
+   "id": "TC-10-03",
+   "status": "Pass",
+   "actual": "HTTP 422 \"String should have at least 3 characters\"; the claim is pending.",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-10-04",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only administrators can review credentials.\"; HTTP 403 \"Only administrators can review credentials.\"",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.07
+  },
+  {
+   "id": "TC-11-01",
+   "status": "Pass",
+   "actual": "Hidden: HTTP 404 \"Resource not found.\"; restored: HTTP 200; report resolved.",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.17
+  },
+  {
+   "id": "TC-11-02",
+   "status": "Pass",
+   "actual": "HTTP 200; HTTP 409 \"Removed resources cannot be hidden or restored.\"",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.07
+  },
+  {
+   "id": "TC-11-03",
+   "status": "Pass",
+   "actual": "HTTP 201; HTTP 409 \"That course code or name already exists.\"; HTTP 200; HTTP 422 \"Course code cannot be changed.\"",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-11-04",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only administrators can manage resources.\"; HTTP 403 \"Only administrators can manage resources.\"; HTTP 403 \"Only administrators can manage resources.\"",
+   "at": "2026-12-24 14:34:07",
+   "seconds": 0.09
+  },
+  {
+   "id": "TC-12-01",
+   "status": "Pass",
+   "actual": "The gate said \"Waiting for Mentor 8710 to accept\"; after acceptance the open time is shown.",
+   "at": "2026-12-24 14:34:08",
+   "seconds": 0.68
+  },
+  {
+   "id": "TC-12-02",
+   "status": "Pass",
+   "actual": "HTTP 201, then HTTP 200 with the same ID; 1 request listed.",
+   "at": "2026-12-24 14:34:08",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-12-03",
+   "status": "Pass",
+   "actual": "Status codes [200, 200, 200, 200, 201]; 1 request stored.",
+   "at": "2026-12-24 14:34:08",
+   "seconds": 0.13
+  },
+  {
+   "id": "TC-12-04",
+   "status": "Pass",
+   "actual": "First 'declined', then 1 request, 'pending'.",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-12-05",
+   "status": "Pass",
+   "actual": "HTTP 409 \"This connection request has already been answered.\"",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-12-06",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Connection not found.\"; HTTP 404 \"Connection not found.\"",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.16
+  },
+  {
+   "id": "TC-12-07",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only learners can ask mentors to connect.\"; HTTP 403 \"Only learners can ask mentors to connect.\"",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.09
+  },
+  {
+   "id": "TC-12-08",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Mentor not found.\"; HTTP 404 \"Mentor not found.\"",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.06
+  },
+  {
+   "id": "TC-12-09",
+   "status": "Pass",
+   "actual": "501: HTTP 422; 500: HTTP 201.",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.07
+  },
+  {
+   "id": "TC-12-10",
+   "status": "Pass",
+   "actual": "HTTP 204; HTTP 404 \"This slot is unavailable.\"; the booking is confirmed.",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.21
+  },
+  {
+   "id": "TC-12-11",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Slot not found.\"; 0 bookings.",
+   "at": "2026-12-24 14:34:09",
+   "seconds": 0.14
+  },
+  {
+   "id": "TC-13-01",
+   "status": "Pass",
+   "actual": "Saved; the mentor reads 'Pass the midterm'; edit: HTTP 403 \"Only the learner can edit the brief.\"",
+   "at": "2026-12-24 14:34:10",
+   "seconds": 0.16
+  },
+  {
+   "id": "TC-13-02",
+   "status": "Pass",
+   "actual": "Status codes [422, 422, 200].",
+   "at": "2026-12-24 14:34:10",
+   "seconds": 0.15
+  },
+  {
+   "id": "TC-13-03",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Booking not found.\"",
+   "at": "2026-12-24 14:34:10",
+   "seconds": 0.17
+  },
+  {
+   "id": "TC-14-01",
+   "status": "Pass",
+   "actual": "All four parts and the label are shown (3 plan days); the answer is marked correct; the set survives reload.",
+   "at": "2026-12-24 14:34:10",
+   "seconds": 0.6
+  },
+  {
+   "id": "TC-14-02",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Both participants must consent before notes are sent to AI.\"; 0 provider calls.",
+   "at": "2026-12-24 14:34:11",
+   "seconds": 0.14
+  },
+  {
+   "id": "TC-14-03",
+   "status": "Pass",
+   "actual": "The provider received: ['Heaps: sift down after pop.'].",
+   "at": "2026-12-24 14:34:11",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-14-04",
+   "status": "Pass",
+   "actual": "The failure panel and 'Study without AI' are shown; the retry produced a revision set.",
+   "at": "2026-12-24 14:34:11",
+   "seconds": 0.68
+  },
+  {
+   "id": "TC-14-05",
+   "status": "Pass",
+   "actual": "HTTP 502 \"Generation failed. Your saved notes and completed session are safe; you can retry.\"; 0 sets stored; notes at version 1.",
+   "at": "2026-12-24 14:34:12",
+   "seconds": 0.28
+  },
+  {
+   "id": "TC-14-06",
+   "status": "Pass",
+   "actual": "3 times HTTP 422 \"Revision is unavailable. Saved notes and completion are unchanged.\"; 0 provider calls.",
+   "at": "2026-12-24 14:34:12",
+   "seconds": 0.52
+  },
+  {
+   "id": "TC-14-07",
+   "status": "Pass",
+   "actual": "Status codes [422, 422, 422]; 0 requests reached the provider.",
+   "at": "2026-12-24 14:34:13",
+   "seconds": 0.59
+  },
+  {
+   "id": "TC-14-08",
+   "status": "Pass",
+   "actual": "HTTP 200",
+   "at": "2026-12-24 14:34:13",
+   "seconds": 0.19
+  },
+  {
+   "id": "TC-14-09",
+   "status": "Pass",
+   "actual": "Three times HTTP 200; then HTTP 429 \"Wait a minute before requesting more revision attempts.\"",
+   "at": "2026-12-24 14:34:13",
+   "seconds": 0.29
+  },
+  {
+   "id": "TC-14-10",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Source or consent changed during generation. Output was discarded.\"; 0 sets stored.",
+   "at": "2026-12-24 14:34:14",
+   "seconds": 0.23
+  },
+  {
+   "id": "TC-14-11",
+   "status": "Pass",
+   "actual": "HTTP [200, 200]; 1 provider call.",
+   "at": "2026-12-24 14:34:14",
+   "seconds": 0.19
+  },
+  {
+   "id": "TC-14-12",
+   "status": "Pass",
+   "actual": "HTTP 409 \"Complete the session before generating revision assets.\"",
+   "at": "2026-12-24 14:34:14",
+   "seconds": 0.15
+  },
+  {
+   "id": "TC-14-13",
+   "status": "Fail",
+   "actual": "HTTP 503 \"Generation failed. Your saved notes and completed session are safe; you can retry.\"",
+   "at": "2026-12-24 14:35:19",
+   "seconds": 65.53
+  },
+  {
+   "id": "TC-14-14",
+   "status": "Fail",
+   "actual": "HTTP 503 \"Generation failed. Your saved notes and completed session are safe; you can retry.\"",
+   "at": "2026-12-24 14:35:43",
+   "seconds": 23.24
+  },
+  {
+   "id": "TC-14-15",
+   "status": "Pass",
+   "actual": "HTTP 200 after more than 32 seconds.",
+   "at": "2026-12-24 14:36:16",
+   "seconds": 32.88
+  },
+  {
+   "id": "TC-15-01",
+   "status": "Pass",
+   "actual": "Shown; 1 Helpful, 1 reply.",
+   "at": "2026-12-24 14:36:17",
+   "seconds": 1.03
+  },
+  {
+   "id": "TC-15-02",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Learners post questions; mentors can also post offers and tips.\"; HTTP 201",
+   "at": "2026-12-24 14:36:17",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-15-03",
+   "status": "Pass",
+   "actual": "Status codes [201, 422, 422].",
+   "at": "2026-12-24 14:36:17",
+   "seconds": 0.12
+  },
+  {
+   "id": "TC-15-04",
+   "status": "Pass",
+   "actual": "HTTP 404 \"Post not found.\"; HTTP 200; HTTP 404 \"Post not found.\"",
+   "at": "2026-12-24 14:36:17",
+   "seconds": 0.24
+  },
+  {
+   "id": "TC-15-05",
+   "status": "Pass",
+   "actual": "Shown as text; the page title is still 'Mentora'.",
+   "at": "2026-12-24 14:36:17",
+   "seconds": 0.29
+  },
+  {
+   "id": "TC-15-06",
+   "status": "Pass",
+   "actual": "The button loaded the older posts, including the first.",
+   "at": "2026-12-24 14:36:18",
+   "seconds": 1.12
+  },
+  {
+   "id": "TC-16-01",
+   "status": "Pass",
+   "actual": "\"Learner 99b2 is suspended. 1 future session was cancelled.\" The learner sees \"This account is suspended. Contact the Mentora team if you think this is a mistake.\"",
+   "at": "2026-12-24 14:36:19",
+   "seconds": 0.74
+  },
+  {
+   "id": "TC-16-02",
+   "status": "Pass",
+   "actual": "\"This account is suspended. Contact the Mentora team if you think this is a mistake.\" Current-account request: HTTP 401.",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.35
+  },
+  {
+   "id": "TC-16-03",
+   "status": "Pass",
+   "actual": "0 results; HTTP 404 \"Mentor profile not found.\"; 0 times; HTTP 404 \"This slot is unavailable.\"",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.19
+  },
+  {
+   "id": "TC-16-04",
+   "status": "Pass",
+   "actual": "0 cancelled; notes readable; 1 completed session.",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.28
+  },
+  {
+   "id": "TC-16-05",
+   "status": "Pass",
+   "actual": "The account is active; the session is cancelled.",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.18
+  },
+  {
+   "id": "TC-16-06",
+   "status": "Pass",
+   "actual": "HTTP 403 \"Only administrators can manage accounts.\"; HTTP 403 \"Administrator accounts cannot be suspended here.\"; HTTP 404 \"Account not found.\"",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.11
+  },
+  {
+   "id": "TC-16-07",
+   "status": "Pass",
+   "actual": "HTTP 422 \"String should have at least 3 characters\"; HTTP 409 \"This account is already active.\"; HTTP 200; HTTP 409 \"This account is already suspended.\"",
+   "at": "2026-12-24 14:36:20",
+   "seconds": 0.05
+  }
+ ]
+}

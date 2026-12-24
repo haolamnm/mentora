@@ -1,4 +1,4 @@
-"""Render the PA5 test cases, results and bug list into docs/test/*.md.
+"""Render the PA5 test cases, results and bug list into docs/test/*.md and specs/*/spec.md.
 
 The Markdown keeps its hand-written text; only the parts between
 ``<!-- generated: name -->`` and ``<!-- /generated -->`` are replaced, so the tables
@@ -20,12 +20,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "backend" / p) for p in ("tests/campaign", "tests", "")]
 
 import cases  # noqa: E402, F401 - registers every case
+from details import DETAILS  # noqa: E402
 from harness import CASES  # noqa: E402
 
 EVIDENCE = ROOT / "docs/test/evidence/PA5"
-RUNS = [json.loads((EVIDENCE / f"run-{n}.json").read_text("utf-8")) for n in (1, 2)]
+
+
+def load(prefix: str) -> list[dict]:
+    files = sorted(EVIDENCE.glob(f"{prefix}-*.json"), key=lambda p: int(p.stem.split("-")[1]))
+    return [json.loads(p.read_text("utf-8")) for p in files]
+
+
+RUNS, QUALITY = load("run"), load("quality")
 RESULTS = [{r["id"]: r for r in run["results"]} for run in RUNS]
-BUGS = tomllib.loads((EVIDENCE / "bugs.toml").read_text("utf-8"))["bug"]
+CHECKS = [{c["id"]: c | {"actual": c["result"], "at": q["at"]} for c in q["checks"]} for q in QUALITY]
+DEFECTS = tomllib.loads((EVIDENCE / "bugs.toml").read_text("utf-8"))
+BUGS, OUTSIDE = DEFECTS["bug"], DEFECTS["outside"]
 FEATURES = {
     "UC-01": "Sign in, onboard and sign out",
     "UC-02": "Discover and compare mentors",
@@ -63,12 +73,46 @@ def status(run: int, case_id: str) -> str:
     return RESULTS[run].get(case_id, {}).get("status", "—")
 
 
-def case_tables() -> str:
+def case_cards() -> str:
+    """One formal card per case; the actual result comes from the last run."""
     parts = []
     for uc, name in FEATURES.items():
-        rows = [[c.id, f"{c.title} ({c.priority})", c.given, c.steps, c.expected] for c in of(uc)]
-        parts += [f"### {uc} {name}", table(["ID", "Title (priority)", "Precondition", "Steps", "Expected result"], rows)]
+        parts.append(f"### {uc} {name}")
+        for c in of(uc):
+            kind, about, data = DETAILS[c.id]
+            last = RESULTS[-1][c.id]
+            rows = [
+                ["Description", f"{about}."],
+                ["Type and priority", f"{kind}, {c.priority}"],
+                ["Related use case", f"{uc} {name}"],
+                ["Precondition", c.given],
+                ["Input data", data],
+                ["Test steps", c.steps],
+                ["Expected output", c.expected],
+                ["Actual output", last["actual"]],
+                ["Status", f"{last['status']} (run {RUNS[-1]['run']}, {last['at']})"],
+            ]
+            parts.append(table([c.id, c.title], rows))
     return "\n\n".join(parts)
+
+
+def types() -> str:
+    rows, total = [], Counter()
+    for uc, name in FEATURES.items():
+        n = Counter(DETAILS[c.id][0] for c in of(uc))
+        total += n
+        rows.append([f"{uc} {name}", n["Positive"], n["Negative"], n["Boundary"], sum(n.values())])
+    rows.append(["Total", total["Positive"], total["Negative"], total["Boundary"], sum(total.values())])
+    return table(["Use case", "Positive", "Negative", "Boundary", "All"], rows)
+
+
+def quality() -> str:
+    head = ["ID", "Kind", "Test", "Target", *(f"Run {q['run']}" for q in QUALITY)]
+    rows = []
+    for id, last in CHECKS[-1].items():
+        cells = [f"{r[id]['status']}. {r[id]['result']}" for r in CHECKS]
+        rows.append([id, last["kind"], last["name"], last["target"], *cells])
+    return table(head, rows)
 
 
 def origins() -> str:
@@ -91,25 +135,23 @@ def runs() -> str:
     for run in RUNS:
         times = [r["at"] for r in run["results"] if r["at"]]
         n = run["counts"]
-        rows.append([run["run"], run["commit"], f"{min(times)} to {max(times)[11:]}", sum(n.values()), n["Pass"], n["Fail"], n["Not Run"]])
+        rows.append(
+            [run["run"], run["commit"], f"{min(times)} to {max(times)[11:]}", sum(n.values()), n["Pass"], n["Fail"], n["Not Run"]]
+        )
     return table(["Run", "Commit", "Executed (UTC+7)", "Cases", "Pass", "Fail", "Not run"], rows)
 
 
 def summary() -> str:
-    rows, total = [], Counter()
-    for uc, name in FEATURES.items():
-        n = Counter({"cases": len(of(uc))})
-        for c in of(uc):
-            for run in (0, 1):
-                n[run, status(run, c.id)] += 1
-        total += n
-        rows.append([f"{uc} {name}", *counts(n)])
-    rows.append([f"Total: {len(FEATURES)} features", *counts(total)])
-    return table(["Feature", "Cases", "Run 1 pass", "Run 1 fail", "Run 2 pass", "Run 2 fail", "Not run"], rows)
+    def cells(cases) -> list:
+        out = [len(cases)]
+        for run in range(len(RUNS)):
+            n = Counter(status(run, c.id) for c in cases)
+            out.append(f"{n['Pass']} / {n['Fail']}")
+        return [*out, sum(status(-1, c.id) == "Not Run" for c in cases)]
 
-
-def counts(n: Counter) -> list[int]:
-    return [n["cases"], n[0, "Pass"], n[0, "Fail"], n[1, "Pass"], n[1, "Fail"], n[1, "Not Run"]]
+    rows = [[f"{uc} {name}", *cells(of(uc))] for uc, name in FEATURES.items()]
+    rows.append([f"Total: {len(FEATURES)} features", *cells(CASES)])
+    return table(["Feature", "Cases", *(f"Run {r['run']} pass / fail" for r in RUNS), "Not run at the end"], rows)
 
 
 def record() -> str:
@@ -117,11 +159,23 @@ def record() -> str:
     for uc, name in FEATURES.items():
         rows = []
         for c in of(uc):
-            r = RESULTS[1][c.id]
-            actual = r["actual"] or "Not executed: it needs the paid Gemini service."
-            rows.append([c.id, r["at"][:10] or "—", status(0, c.id), r["status"], actual])
-        parts += [f"### {uc} {name}", table(["ID", "Date", "Run 1", "Run 2", "Actual result in run 2"], rows)]
+            r = RESULTS[-1][c.id]
+            rows.append([c.id, r["at"][:10], *(status(n, c.id) for n in range(len(RUNS))), r["actual"]])
+        head = ["ID", "Date", *(f"Run {r['run']}" for r in RUNS), f"Actual result in run {RUNS[-1]['run']}"]
+        parts += [f"### {uc} {name}", table(head, rows)]
     return "\n\n".join(parts)
+
+
+def scenarios(uc: str) -> str:
+    rows = [[c.id, c.given, c.steps, c.expected, RESULTS[-1][c.id]["status"]] for c in of(uc)]
+    return table(["Case", "Given", "When", "Then", f"Run {RUNS[-1]['run']}"], rows)
+
+
+def history(case_id: str) -> list[tuple[str, dict]]:
+    """Every recorded result of a case or quality check, oldest first."""
+    if case_id.startswith("NT-"):
+        return [(f"quality run {q['run']}", r[case_id]) for q, r in zip(QUALITY, CHECKS) if case_id in r]
+    return [(f"run {q['run']}", r[case_id]) for q, r in zip(RUNS, RESULTS) if case_id in r]
 
 
 def bug_index() -> str:
@@ -130,48 +184,69 @@ def bug_index() -> str:
 
 
 def bug_status(bug: dict) -> str:
-    return "Closed" if status(1, bug["case"]) == "Pass" else "Open"
+    return "Closed" if history(bug.get("retest", bug["case"]))[-1][1]["status"] == "Pass" else "Open"
 
 
 def bug_details() -> str:
     parts = []
     for b in BUGS:
-        first, last = RESULTS[0][b["case"]], RESULTS[1][b["case"]]
+        results = history(b["case"])
+        (found, first) = next(r for r in results if r[1]["status"] == "Fail")
+        (retest, last) = history(b.get("retest", b["case"]))[-1]
         rows = [
-            ["Failed case", f"{b['case']}, run 1, {first['at']}"],
+            ["Failed case", f"{b['case']}, {found}, {first['at']}"],
             ["Severity and status", f"{b['severity']}, {bug_status(b)}"],
             ["Steps to reproduce", b["steps"]],
             ["Expected result", b["expected"]],
             ["Actual result", first["actual"]],
             ["Cause", b["cause"]],
             ["Fix and regression test", b["fix"]],
-            ["Retest", f"Run 2, {last['at']}: {last['status']}. {last['actual']}"],
+            ["Retest", f"{b.get('retest', b['case'])}, {retest}, {last['at']}: {last['status']}. {last['actual']}"],
         ]
         parts += [f"### {b['id']}: {b['title']}", table(["Field", "Value"], rows)]
     return "\n\n".join(parts)
 
 
-BLOCKS = {f.__name__: f for f in (case_tables, origins, coverage, runs, summary, record, bug_index, bug_details)}
+def outside() -> str:
+    rows = []
+    for o in OUTSIDE:
+        for case_id in o["cases"]:
+            bad = [(name, r["actual"]) for name, r in history(case_id) if r["actual"].startswith("HTTP 503")]
+            names = ", ".join(name.removeprefix("run ") for name, _ in bad)
+            rows.append([case_id, f"Runs {names}: {bad[-1][1]}", o["reason"]])
+    return table(["Case", "Results", "Why this is not a Mentora defect"], rows)
+
+
+def past_defects() -> str:
+    head = ["ID", "Found", "Defect", "How it was found", "Severity", "Fix", "Test that guards it now"]
+    return table(head, [[d[k] for k in ("id", "found", "title", "how", "severity", "fix", "guard")] for d in DEFECTS["past"]])
+
+
+BLOCKS = {
+    f.__name__: f
+    for f in (case_cards, types, origins, coverage, runs, summary, record, quality, bug_index, bug_details, outside, past_defects)
+}
 
 
 def main() -> int:
-    failed = {i for run in RESULTS for i, r in run.items() if r["status"] == "Fail"}
-    if missing := failed - {b["case"] for b in BUGS}:
+    explained = {b["case"] for b in BUGS}
+    failed = {i for run in (*RESULTS, *CHECKS) for i, r in run.items() if r["status"] == "Fail"}
+    if missing := failed - explained - {c for o in OUTSIDE for c in o["cases"]}:
         sys.exit(f"Failed cases without a bug report: {sorted(missing)}")
-    if set(RESULTS[1]) != {c.id for c in CASES}:
-        sys.exit("run-2.json does not cover the current cases; execute run 2 again")
+    if not set(RESULTS[-1]) == {c.id for c in CASES} == set(DETAILS):
+        sys.exit("The last run or details.py does not cover the current cases")
     stale = []
-    for name in ("test_cases", "test_reports"):
-        path = ROOT / f"docs/test/{name}.md"
+    documents = [ROOT / f"docs/test/{name}.md" for name in ("test_cases", "test_reports")]
+    for path in documents + sorted(ROOT.glob("specs/*/spec.md")):
         old = path.read_text("utf-8")
         new = re.sub(
-            r"(<!-- generated: (\w+) -->\n).*?(\n<!-- /generated -->)",
-            lambda m: f"{m[1]}\n{BLOCKS[m[2]]()}\n{m[3]}",
+            r"(<!-- generated: (\w+)(?: (UC-\d\d))? -->\n).*?(\n<!-- /generated -->)",
+            lambda m: f"{m[1]}\n{scenarios(m[3]) if m[3] else BLOCKS[m[2]]()}\n{m[4]}",
             old,
             flags=re.S,
         )
         if new != old:
-            stale.append(path.name)
+            stale.append(path.relative_to(ROOT).as_posix())
             if "--check" not in sys.argv:
                 path.write_text(new, "utf-8")
     print("Changed:" if "--check" not in sys.argv else "Stale:", stale or "nothing")

@@ -25,7 +25,8 @@ The campaign answers four questions:
 
 | Not tested | Reason |
 | --- | --- |
-| Load, penetration and formal accessibility certification | Not a course requirement; the keyboard and 390 px checks in `backend/tests/e2e/browser_a11y_sweep.py` cover the basics |
+| Penetration test and accessibility certification by an outside expert | Beyond a course project. Misuse cases, an axe-core scan and `browser_a11y_sweep.py` cover the basics |
+| Load on the hosted address | It would use up the shared free quota. Load, stress and endurance are measured on the test computer |
 | Google's own sign-in page | External. A stand-in answers as Google would; the rest of the sign-in flow is real |
 | Hosted Supabase Storage and Realtime | The campaign uses local storage and polling. `backend/tests/e2e/prod_smoke.py` checks the hosted address without writing data |
 | Homework, reminders, payments, chat | Not in the product; see *Future scope* in the use cases |
@@ -55,16 +56,74 @@ UC-01, 02, 03, 07, 08, 12 and 14 have at least ten cases each. The brief asks fo
 ## 3. Test approach
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-| Level | Tool | Purpose |
-| --- | --- | --- |
-| API and database tests | pytest, 24 modules in `backend/tests/` | Rules, transactions, concurrency and row-level security; run in CI on every pull request |
-| Browser journeys | Playwright, `backend/tests/e2e/` | Long journeys with several people |
-| **System test campaign** | `backend/tests/campaign/` | The cases in `test_cases.md`, executed over HTTP and in Chromium, with the actual result recorded per case |
+### 3.1 Levels and stages
+
+The course names three stages: development testing, release testing and user testing. The table shows what each one means for Mentora.
+
+| Stage | Level | Tool | What it proves |
+| --- | --- | --- | --- |
+| Development | Unit | `frontend/tests/lib.test.ts`, `backend/tests/test_ai_source.py` | One rule at a time: return address, onboarding limits, AI input check |
+| Development | Component | `frontend/tests/components.test.tsx` | One screen part with its states and messages |
+| Development | Interface and integration | pytest in `backend/tests/` on a real PostgreSQL; `frontend/tests/api.test.ts` | API, service, repository and database work together: transactions, locks, row-level security |
+| Development | Property-based | `backend/tests/test_properties.py` (Hypothesis), `frontend/tests/lib.test.ts` (fast-check) | A rule holds for hundreds of generated inputs. One test plays random sequences of hold, confirm, cancel and expiry against the database |
+| Release | System, requirements-based | `backend/tests/campaign/` | The cases in `test_cases.md`: black box, through the web address |
+| Release | Scenario | `backend/tests/e2e/` (Playwright) | Long journeys with several people |
+| Release | Performance, load, stress, endurance, recovery, compatibility, accessibility | `backend/tests/campaign/quality.py` | The non-functional requirements in the vision document, section 6 |
+| Release | Regression | The complete suite, in CI and before each recorded run | Earlier fixes still hold |
+| User | Alpha, beta, acceptance | People, with the protocol in section 9 | The product helps real users. **Not done yet**; no result is claimed |
+
+### 3.2 Design techniques
+
+| Technique | Use in Mentora |
+| --- | --- |
+| Equivalence partitioning | One case per group of inputs that the product treats alike (section 3.3) |
+| Boundary value analysis | The last allowed and the first refused value of each limit; the type *Boundary* in the case list |
+| Decision table | Role and state decide the result: learner, mentor, administrator, outsider; open, held, booked, completed, cancelled |
+| State transition | Hold → confirm → complete or cancel; request → accept → remove; active → suspended → active (section 3.4) |
+| Misuse cases and error guessing | Forged roles, replayed links, script in a post, instructions to the AI inside notes, two clicks at once |
+| Guideline-based | Empty, very long and Vietnamese input; the same request twice; the outside service is down |
+
+Each case has one type. *Positive*: valid use works. *Negative*: invalid use or a failure is handled. *Boundary*: values at a limit.
+
+### 3.3 Partitions and boundaries
+
+| Input | Valid partition | Invalid partitions | Boundaries tested | Cases |
+| --- | --- | --- | --- | --- |
+| Display name | 1–80 characters | Empty, spaces only, longer | 80, 81 | TC-01-08, `lib.test.ts` |
+| Search need | 0–500 characters | Longer; NUL character | 500, 501 | TC-02-05, TC-02-07 |
+| Session topic | 3–160 characters after trimming | Shorter, longer, spaces only | 2, 3, 160, 161 | TC-03-06 |
+| Hold | Not older than ten minutes | Expired; held by someone else | End of the hold | TC-03-02, TC-03-05 |
+| Open time | In the future, no overlap | Past, overlapping | An adjacent time is allowed | TC-03-07 |
+| Notes | Up to 12,000 characters | Longer | 12,000, 12,001 | TC-04-05 |
+| Whiteboard | Up to 200 elements, inside the edges | More elements; outside | 200, 201; 1.01 | TC-04-06 |
+| Evidence | 3–1,000 characters | Shorter, longer | 1,000, 1,001 | TC-06-05 |
+| Course file | PDF, 1 byte to 50 MB | Other type, renamed text, empty, larger | 52,428,800 and 52,428,801 bytes | TC-07-03, TC-07-04 |
+| Week of a file | 1–52 | 0, 53 | 0, 53 | TC-07-07 |
+| Rating | 1–5 | Missing, 0, 6 | 0, 6 | TC-08-04 |
+| Connection message | Up to 500 characters | Longer | 500, 501 | TC-12-09 |
+| AI requests | 3 per minute and room | A fourth | 3, 4 | TC-14-09 |
+| Post | 1–2,000 characters, up to 5 tags | Longer, 6 tags | 2,000, 2,001; 6 | TC-15-03 |
+
+### 3.4 States of a booking
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open: mentor publishes
+    Open --> Held: connected learner holds
+    Held --> Open: ten minutes pass, or released
+    Held --> Booked: confirm with a topic
+    Booked --> Open: learner cancels before the start
+    Booked --> Completed: participant ends the session
+    Completed --> [*]
+```
+
+Every arrow has a case in UC-03 or UC-05, and the forbidden arrows are tested too: cancel after completion (TC-03-11), confirm after expiry (TC-03-05), save after the end (TC-05-03).
+
+### 3.5 Rules of the campaign
 
 - **Expected results come from the use cases, not from the code.** This is how the campaign found defects that the generated tests had accepted as correct (BUG-06).
-- **Techniques:** boundary values (for example 160 and 161 characters), decision tables for role and state, simultaneous requests for races, and misuse cases for access control.
-- **AI cases use a scripted provider** with a fixed answer. This makes the application's own duties testable every time: consent, what is sent, input refusal, output validation, failure and retry. It says nothing about the quality of Gemini's text. Two separate cases (TC-14-13, TC-14-14) cover the real service; they cost money and run only after a team member approves.
-- **Two runs.** Run 1 tests `main` before any fix. Every failure becomes a bug report. Run 2 repeats all cases after the fixes, so it is both retest and regression test.
+- **AI cases use a scripted provider** with a fixed answer. This makes the application's own duties testable every time: consent, what is sent, input refusal, output validation, failure and retry. Two more cases (TC-14-13, TC-14-14) use the real Gemini service. They cost money and run only with a team member's approval, which Lam Chi Hao gave on 2026-12-24.
+- **A failure is recorded before it is fixed.** Runs 1 and 3 tested the product before the fixes; every failure became a bug report. Runs 2 and 4 repeated all cases after the fixes, so they are both retest and regression test.
 
 ## 4. Test environment and tools
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
@@ -74,7 +133,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Web | Next.js 16 production build on `127.0.0.1:3039` |
 | API | FastAPI on `127.0.0.1:8039`, Python 3.14 |
 | Database | PostgreSQL 17 from `compose.yaml`; the disposable database `mentora_s4_browser_test`, never the demo database |
-| Browser | Chromium (Playwright), 1280 × 900 |
+| Browser | Chromium (Playwright), 1280 × 900; Firefox and WebKit for the compatibility test |
 | Data | Synthetic accounts created by each case, so the cases are independent of each other |
 | Time | Stored in UTC, reported in Vietnam time (UTC+7) |
 
@@ -84,7 +143,9 @@ To repeat the campaign (about one minute):
 cd frontend && bun run build && cd ..
 uv run --project backend python backend/tests/campaign/run.py                 # all cases, nothing recorded
 uv run --project backend python backend/tests/campaign/run.py --only TC-03    # one use case
-uv run --project backend python backend/tests/campaign/run.py --run 2         # record the run
+uv run --project backend python backend/tests/campaign/run.py --run 7         # record the run
+uv run --project backend python backend/tests/campaign/quality.py             # non-functional tests, two minutes
+(cd backend && uv run pytest -q) && (cd frontend && bun run test)             # development tests
 uv run --project backend python scripts/test_docs.py                          # update the tables in the documents
 ```
 
@@ -96,9 +157,11 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Review of the generated tests, design of the cases | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Run 1 on `main` (`af7ecb6`), bug reports | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Fixes with regression tests, run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
+| Property, component and non-functional tests; run 3 and quality run 1 before the fixes | 2026-12-24 | Lam Chi Hao (AI-assisted) |
+| Fixes, runs 4 to 6 and quality run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Review of the cases, results and fixes on the pull request | Before merge | Nguyen Pham Tuan Dat |
 | Walk through the cases of the features each member presents | Before the final demo | Every member, as in section 5 of the project plan |
-| Real Gemini cases | After approval of the paid call | Lam Chi Hao |
+| Alpha and acceptance test with people (section 9) | Before the final demo | Le Nguyen Anh Tri prepares, every member takes part |
 
 The project plan first gave the campaign to Van Phu Duc and Nguyen Pham Tuan Dat. The table shows who did the work.
 
@@ -136,6 +199,27 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 
 | Risk | Response |
 | --- | --- |
-| The scripted AI provider hides problems of the real service | Said clearly in the report; two cases for the real service are ready to run |
+| The scripted AI provider hides problems of the real service | Two cases use the real service. They found BUG-12 |
 | Cases and fixes were written with the same AI tool, so both can share a blind spot | Expected results come from the use cases; a teammate reviews; members walk through the cases by hand |
 | Local results differ from the hosted product | Known differences are listed in section 6 of the report |
+
+## 9. User testing protocol
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+User testing needs people who did not build the feature. This section is the plan; results are added only after a session took place.
+
+| Step | Who | Where | What they do |
+| --- | --- | --- | --- |
+| Alpha | Team members, each on a feature that someone else built | Local build | Tasks 1–5 below, thinking aloud; the owner watches and does not help |
+| Beta | Three to five students outside the team | Hosted address with demo accounts, no real personal data | Tasks 1–4 alone, then three questions |
+| Acceptance | The team, with the lecturer at the final demo | Demo computer | The two journeys of the demo script |
+
+| Task | Done when |
+| --- | --- |
+| 1. Find a mentor for a topic you are stuck on and ask to connect | The request is listed as waiting |
+| 2. Book a time and write what you want to work on | The session is under Upcoming |
+| 3. Write a note together and end the session | The wrap-up page opens |
+| 4. Create revision and answer one question | An answer is marked |
+| 5. As a mentor, offer three times next week | Three open times are visible |
+
+For each task, write down: done alone, done with help or not done; the time; the first place where the person hesitated. Afterwards ask: What was confusing? What would you miss? Would you use it before your next exam, and why? A problem that stops a person becomes a bug report. The acceptance test passes when both journeys work without a workaround.
