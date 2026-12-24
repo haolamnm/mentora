@@ -129,6 +129,7 @@ def main():
         hao.get_by_test_id("incoming-request").filter(
             has_text="Minh Tran (demo)"
         ).get_by_role("button", name="Decline").click()
+        expect(hao.get_by_role("status")).to_contain_text("Declined Minh Tran (demo).")
         minh.reload()
         expect(minh.get_by_test_id("connect-gate")).to_have_attribute(
             "data-state", "declined"
