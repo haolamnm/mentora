@@ -1,8 +1,8 @@
-# Lessons from PA1–PA3 feedback
+# Lessons from PA1–PA4 feedback
 
 This is our retrospective on the TA feedback for Group 09 and for other groups in the same class. Each rule says what was marked down and how this repository now prevents it. `scripts/doccheck.py` enforces the rules marked **[checked]** in CI (workflow `Docs`).
 
-Our scores were PA1 30/30, PA2 46/60 and PA3 71/90. In every PA, part of the deduction was a PA2 or PA3 comment that had not been fixed. The TA re-reads earlier feedback, so every comment must be closed and listed in `Changes.md`.
+Our scores were PA1 30/30, PA2 46/60, PA3 71/90 and PA4 90/90. In PA2 and PA3, part of the deduction was a PA2 or PA3 comment that had not been fixed. The TA re-reads earlier feedback, so every comment must be closed and listed in `Changes.md`.
 
 ## How the work is read
 
@@ -79,3 +79,25 @@ Our scores were PA1 30/30, PA2 46/60 and PA3 71/90. In every PA, part of the ded
     - Penalised: "source code not submitted (only a GitHub link)" and "no demo video for one feature".
     - `scripts/package_pa4.py` builds the zip from an allowlist and lists anything missing.
 15. **Screenshots must be plentiful, focused and captioned.** Two groups were penalised for few screenshots, and another for unfocused survey screenshots with no description. Rule: one caption per screenshot, cropped to the subject.
+
+## Lessons from other groups' PA4 feedback
+
+Our PA4 had no deduction. These comments went to other groups in the class; we check ourselves against them.
+
+| Comment to another group | Our check |
+| --- | --- |
+| The C4 diagram shows parts that do not exist: a WebSocket gateway, JWT, Redis, e-mail | Every box in the architecture document names a file or a service in use. The WebSocket to Supabase Realtime is real |
+| Containers, frontend components or system boundaries are missing; external systems drawn inside | Levels 1 to 3 for backend and frontend, with the boundary; Google, Gemini and Supabase are outside |
+| The AI provider is not shown | Gemini is in the context, container and deployment diagrams |
+| Spec Kit was added after the code, on the day of submission; no task was ticked | Our late parts say that they are late. New features start with a specification (`specs/015-account-suspension/`) |
+| `tasks.md` is not kept up to date | Ticked in the same pull request as the work |
+| Passwords in the code; no README | Secrets only in environment variables, scanned on every pull request; README at the root |
+| The administrator page does not look like one | Own area with tabs for credentials, resources and accounts |
+| `Changes.md` does not cover the current PA or the use cases | One part per PA, one section per document |
+| A planned feature is described as built, or the other way round | *Future scope* in the use cases, compared with the code at each PA |
+| Data is deleted too early | Cancelled bookings, notes and decisions stay in the database |
+| Automatic expiry does not tell people; a pending request cannot be withdrawn | The hold shows its remaining time. A learner can withdraw a request. Notifications are not built and are in the backlog |
+| Too much red in the interface | Red is used for errors, the last minute of a hold and actions that cannot be undone |
+| The demo skips parts of a feature | The demo script follows three complete journeys |
+| Markdown and PDF differ; reports without PDF | **[checked]** by `doccheck.py` |
+| Few commits by some members | Visible in `git shortlog`; every member presents their own part |
