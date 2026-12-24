@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 127.0.0.1 --port 3039",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3039",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "bun test tests"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fast-check": "4.11.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

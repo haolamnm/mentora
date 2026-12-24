@@ -5,6 +5,7 @@ or ``new`` when no generated test covered it.
 """
 
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
@@ -374,6 +375,26 @@ def _(w):
         page.url.startswith(WEB + "/admin"),
         f"The browser stays on {page.url.removeprefix(WEB)} showing '{text}'.",
     )
+
+
+@case(
+    "TC-01-15",
+    "Control characters cannot hide another site in the return address",
+    "P1",
+    "new",
+    "Signed in as a learner.",
+    "1. Open /login?next=/%09/example.com. 2. Open /login?next=/%0D/example.com.",
+    "The browser stays on Mentora both times.",
+)
+def _(w):
+    seen = []
+    for hidden in ("%09", "%0D"):
+        page = w.page(w.user())
+        page.route("**://example.com/**", lambda route: route.fulfill(body="outside"))
+        page.goto(WEB + f"/login?next=/{hidden}/example.com")
+        page.wait_for_url(lambda url: "/login" not in url)
+        seen.append(page.url.removeprefix(WEB))
+    return check(all(u.startswith("/") for u in seen), f"Opened {seen}.")
 
 
 # UC-02 Discover and compare mentors
@@ -2659,7 +2680,11 @@ def live(w, notes: str) -> dict:
 
     learner, _, _, room = w.agreed(notes)
     main.learning.provider_factory = configured_provider
-    reply = w.revise(learner, room)
+    for _ in range(3):  # a busy provider answers 503 and the page tells people to retry
+        reply = w.revise(learner, room)
+        if reply.status_code != 503:
+            break
+        time.sleep(5)
     expect(reply, 200)
     return reply.json()["content"]
 

@@ -49,7 +49,7 @@ Open http://127.0.0.1:3039/learn and pick a demo account (`learner-tri`, `learne
 
 ```bash
 cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
-cd frontend && bun run lint && bun run build
+cd frontend && bun run lint && bun run test && bun run build
 uv run scripts/doccheck.py        # course deliverables (after editing docs: uv run --with reportlab python scripts/md2pdf.py)
 ```
 
