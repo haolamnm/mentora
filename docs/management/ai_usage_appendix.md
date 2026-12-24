@@ -146,3 +146,5 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Paid service | With the approval of Lam Chi Hao, two test cases and one browser journey called the real Gemini service on the free tier. `gemini-3.8-flash` and Gemma 4 were overloaded; `gemini-3.5-flash-lite` answered |
 | What the AI did not do | It did not write the reflections of members, invent dates or attendance of meetings, or approve anything |
 | Human check | Lam Chi Hao gave the facts about December; the reviewer checks the pull request |
+
+**Follow-up on the same day.** Lam Chi Hao checked a list of 12 proposals and answered each one. After that, Claude Code split the learning service, added NT-11 and NT-12, wrote the rules for learners under 18 and the Sprint 5 weekly report from the facts given, and moved the late-entry note in Jira from a label to the ticket text.

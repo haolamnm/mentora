@@ -108,7 +108,7 @@ The dates are taken from Jira. A sprint "closed" on a later date when its review
 | Sprint 4 (PA4 - Five-Day Complete App Build) | 2026-11-15 | 2026-11-19 | 2026-12-24 | All nine groups end to end, C4 architecture and deployment, PA4 evidence |
 | Sprint 5 (PA5 - Test, Demo, Reflection) | 2026-12-03 | 2026-12-31 | Active | Test campaign, final demo, reflective report, final package |
 
-Sprint 3's Jira name still says "Auth FG". The group actually delivered in PA3 was booking, as `Changes.md` records. The work of Sprint 5 began in the week of 3 December, but the team created the sprint in Jira only on 24 December and entered the earlier work afterwards. Those tickets carry the label `backfilled-2026-12-24`. The unfinished Sprint 4 tickets whose code is merged moved to In Review on the same day.
+Sprint 3's Jira name still says "Auth FG". The group actually delivered in PA3 was booking, as `Changes.md` records. The work of Sprint 5 began in the week of 3 December, but the team created the sprint in Jira only on 24 December and entered the earlier work afterwards. The description of each of those tickets says that it was entered late. Labels name the functional group (`FG1-authentication` to `FG9-resources-admin`). The unfinished Sprint 4 tickets whose code is merged moved to In Review on the same day.
 
 ### 3.2 Build plan
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
@@ -297,7 +297,7 @@ The account of the weeks comes from Lam Chi Hao on 24 December. Pull requests an
 | --- | --- | --- |
 | 1, about 3–9 Dec | UI and UX. Le Nguyen Anh Tri polished the screens, and the others tried them and gave feedback face to face. Nguyen Pham Tuan Dat finished the study feed | PR #129; the feedback was spoken, so GitHub has no record of it |
 | 2, about 10–16 Dec | The team checked the system as a whole: functional and non-functional requirements, functional groups, test cases, specifications, hosting. A quieter week | SCRUM-114, SCRUM-115 |
-| 3 and 4, from 17 Dec | Final examinations, so little work until the team met on 23 December. Decisions: record a demo video, and collect the input of every member for the reflective report | PR #130; SCRUM-116 to SCRUM-131 |
+| 3 and 4, from 17 Dec | Final examinations, so little work until the team met on 23 December. All five members were present at the meetings of this sprint. Decisions on 23 December: record a demo video, and collect the input of every member for the reflective report | PR #130; SCRUM-116 to SCRUM-131 |
 
 ### 5.2 Sprint 5 backlog
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

@@ -97,6 +97,9 @@ def collect() -> list[str]:
 
 def gaps() -> list[str]:
     found = [f"{pattern}: {why}" for pattern, why in REQUIRED.items() if not any(ROOT.glob(pattern))]
+    for report in ROOT.glob("docs/management/weekly_reports/*_PA5.md"):
+        if "## Sprint 5 Review" not in report.read_text("utf-8"):
+            found.append(f"{report.relative_to(ROOT)}: no Sprint 5 Review and retrospective yet")
     appendix = (ROOT / "docs/management/ai_usage_appendix.md").read_text("utf-8")
     pa5 = appendix.partition("## PA5")[2]
     found += [

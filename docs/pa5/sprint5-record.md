@@ -1,6 +1,6 @@
 # Sprint 5: what we know about the meetings
 
-Written on 2026-12-24 from the account of the team lead. This is a working file, not the weekly report. The team held meetings in December without writing minutes, so nothing here claims more than what was reported. When each member has answered in their GitHub issue, move the facts to `docs/management/weekly_reports/2026-12-31_PA5.md` in the format of the PA4 report and delete this file.
+Written on 2026-12-24 from the account of the team lead. This is a working file, not the weekly report. The team held meetings in December without writing minutes, so nothing here claims more than what was reported. All five members were present at every meeting; nobody was absent (Lam Chi Hao, 2026-12-24). When each member has answered in their GitHub issue, add the facts to `docs/management/weekly_reports/2026-12-24_PA5.md` and delete this file.
 
 ## What was reported
 
@@ -15,8 +15,8 @@ Written on 2026-12-24 from the account of the team lead. This is a working file,
 
 | Meeting | Facts to collect |
 | --- | --- |
-| Week 1 and week 2 | The date, where, who was there |
-| 23 December | Where, start and end, who was there |
+| Week 1 and week 2 | The day, and where |
+| 23 December | Where, start and end |
 | All | For each member: done, next, obstacles |
 
 ## Agenda for the review and retrospective (45 minutes)

@@ -41,6 +41,9 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
+- `vision_document.md` §6.5: rules for learners under 18. `docs/deployment.md`: backup, restore and waking the database.
+- `weekly_reports/2026-12-24_PA5.md`: meetings of Sprint 5.
+- `features/learning/service.py` is split into one module per functional group; behaviour is unchanged.
 - `project_plan.md`: choice of process, staffing, Gantt chart, milestones, Sprint 5, risk register with monitoring.
 - `ai_usage_appendix.md`: PA5 declaration.
 - `team_contract.md`: status of the PA5 period.

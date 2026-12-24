@@ -6,6 +6,7 @@
 
 **From Lam Chi Hao**
 - In the first week of the last sprint the team sat together, and feedback on the screens was given face to face, not on Jira or GitHub.
+- The ideas came from people. The team sat together to choose the features and to work out the system design. We did not simply give an AI a vague prompt and take what came back. We still need to sit together like this.
 - We did the work, but we did not keep the records carefully.
 - Examinations made the last weeks quiet. In the meeting on 23 December everyone agreed to work again until the end.
 
@@ -50,19 +51,19 @@ Lam Chi Hao: "I admit that we could not have built this app fully without AI age
 
 ### 3.2 Scorecard
 
-From 1 (poor) to 5 (very good). **Claude Code proposed these numbers** from what Lam Chi Hao said and from the repository. It scores itself here, so the team must check and change them after question 3. They are opinions, not measurements. The tools did not get the same tasks, so the table does not prove that one is better.
+From 1 (poor) to 5 (very good). The scores for Gemini 4 Neon and the documents score of Claude Code come from Lam Chi Hao. Claude Code proposed the other numbers, also for itself, and Lam Chi Hao left them as they are. The team compares them with the answers to question 3. They are opinions, not measurements. The tools did not get the same tasks, so the table does not prove that one is better.
 
 | Tool | Used for (evidence) | Follows the plan | Code works at first | Thinks of quality requirements | Documents | Overall |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Claude Code with Claude Opus and Sonnet | Architecture, integration, UI, tests (commit trailers; PRs #45–#122, #130) | 5 | 4 | 3 | 4 | 4 |
+| Claude Code with Claude Opus and Sonnet | Architecture, integration, UI, tests (commit trailers; PRs #45–#122, #130) | 5 | 4 | 3 | 3 | 4 |
 | Codex CLI | Jira plan and documents in Sprints 3 and 4 | 3 | 3 | 2 | 3 | 3 |
+| Google Antigravity with Gemini 4 Neon | Interface work (PRs #119, #120 name Antigravity) | 5 | 5 | 5 | 4 | 5 |
 | OpenCode with DeepSeek | Features in Sprint 4 | 2 | 3 | 1 | 2 | 2 |
 
-**Gemini 4 Neon.** Lam Chi Hao names it, next to Opus, as a model that matched what we expected. It still needs scores, and the tool and tasks it was used for. Our own API key cannot call it: the free tier has a limit of zero.
-
-One more tool, Google Antigravity (PRs #119, #120), needs a score from the member who used it.
+Mentora itself does not use Gemini 4 Neon: the free tier of our API key has a limit of zero for it.
 
 **Reasons given**
+- Lam Chi Hao likes Gemini 4 Neon most: "it is just really nice".
 - Claude Code matched what we expected best. It kept to the plan over long tasks.
 - Codex did not fit our way of working well.
 - A member who used OpenCode with DeepSeek reported that it does not follow the plan well and misses many non-functional requirements.
