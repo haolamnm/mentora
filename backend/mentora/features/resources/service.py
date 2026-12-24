@@ -90,11 +90,11 @@ class ResourceService:
             resource = repo.owned(resource_id, user["id"])
             if not resource:
                 fail(404, "resource_not_found", "Resource not found.")
-            if resource["status"] == "removed":
-                return {"id": resource_id, "status": "removed"}
-            removed = repo.remove(resource_id, user["id"])
-        self.storage.delete(removed["storage_key"])
-        return {"id": removed["id"], "status": "removed"}
+            if resource["status"] != "removed":
+                repo.remove(resource_id, user["id"])
+        # Also on a repeated request: the first one may have failed here (SCRUM-108).
+        self.storage.delete(resource["storage_key"])
+        return {"id": resource_id, "status": "removed"}
 
     def report(self, user, resource_id: UUID, reason: str):
         with self.transaction(user) as conn:
