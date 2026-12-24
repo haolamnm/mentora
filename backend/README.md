@@ -48,7 +48,7 @@ HTTP request
 | `mentora/features/connections/` | FG2: learner requests, mentor accept/decline, remove; the booking gate's source of truth |
 | `mentora/features/learning/` | FG2/4/5: discovery + stored profile details, workspace notes/whiteboard versions, consent, AI revision assets |
 | `mentora/ai/adapter.py` | `RevisionProvider` Protocol, `GeminiProvider`, `configured_provider()` (needs `MENTORA_AI_PROVIDER=gemini`) |
-| `migrations/` | `001_baseline.sql` (PA3), then additive `NNN_*.sql`; FG2 additions are `010`–`012` |
+| `migrations/` | `001_baseline.sql` (PA3), then additive `NNN_*.sql`; FG2 additions are `010`–`012`, the study feed is `013`, account suspension is `014` |
 
 ## Adding a functional group
 

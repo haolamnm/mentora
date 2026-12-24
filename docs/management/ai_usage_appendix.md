@@ -114,3 +114,21 @@ Shared rules held throughout:
 - Provider keys stay in ignored `.env` files.
 - The paid Gemini tests in `backend/tests/live/` run only with human approval.
 - No AI tool approves a pull request or appears as a reviewer.
+
+## PA5 (Sprint 5) AI usage declaration — 2026-12-24
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+This section records the AI use behind the PA5 pull request. Other members add their own PA5 use, or declare that they used none, before the final package is built.
+
+| Item | Record |
+| --- | --- |
+| Member | Lam Chi Hao |
+| Tool, version, platform | Claude Code CLI 2.1.358 with Claude Opus 5.6, macOS |
+| Access time | 2026-12-24, from 12:35 (UTC+7) |
+| Prompt, quoted in full | "finish the rest of PA5 for me pls, checkout main pull latest code and work that e2e" |
+| Purpose | Complete the technical part of PA5: tests, fixes, documents, package |
+| Content the AI generated | The campaign in `backend/tests/campaign/`, its cases and expected results; the fixes for BUG-01, BUG-03, BUG-04 and BUG-06 to BUG-10; account suspension with its spec, plan and tasks; the test plan and report; the PA5 revisions listed in `Changes.md`; a draft demo script |
+| How results were obtained | The AI ran the campaign, pytest, lint, build and browser journeys on the student's computer. The recorded results are the output of those runs |
+| What the AI did not do | It did not call the paid Gemini service, write the reflective report or any member's reflection, record meetings, or approve anything |
+| Human check | The reviewer named above checks this work on the pull request before it is merged |
+

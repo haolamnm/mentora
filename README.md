@@ -7,24 +7,26 @@ Connecting students in grades 10-12 and at university with peer mentors by subje
 
 Course project for Introduction to Software Engineering (`CSC13002`, class `24C04`), Faculty of Information Technology, VNU-HCM University of Science.
 
-## Current product (PA4)
+## Current product (PA5)
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 All nine functional groups now run end to end: a Next.js client (`frontend/`) calls a FastAPI server (`backend/`), which stores data in PostgreSQL with row-level security.
 
 | FG | What works | Route |
 | --- | --- | --- |
-| FG1 Authentication | Google sign-in through Supabase Auth, onboarding with a learner or mentor role, sign-out, admin role | `/login`, `/onboarding` |
-| FG2 Discovery | Need-first mentor search with explainable matching, stored mentor profiles and track record, connect-before-book | `/discover`, `/mentors/[id]`, `/connections` |
+| FG1 Authentication | Google sign-in through Supabase Auth, onboarding with a learner or mentor role, sign-out, admin role, account suspension | `/login`, `/onboarding`, `/admin/accounts` |
+| FG2 Discovery | Need-first mentor search with explainable matching, stored mentor profiles and track record, connect-before-book, study feed | `/discover`, `/mentors/[id]`, `/connections`, `/feed` |
 | FG3 Booking | Mentor availability, ten-minute holds, confirmation, cancellation, history, calendar file | `/booking` |
 | FG4 Workspace | Shared notes and whiteboard with saved versions, conflict recovery, focus room with live presence | `/study-room` |
 | FG5 Meowtor | Structured session brief before the session; Gemini runs server-side only | `/study-room` |
 | FG6 Revision | Consented AI summary, quiz and flashcards generated from the session notes | `/post-session` |
 | FG7 Reviews | Three ratings and written feedback after a completed session, mentor reputation | `/reviews` |
 | FG8 Progress | All-time study hours, completed sessions and session history | `/progress` |
-| FG9 Resources | Course resource upload, preview, download, reporting and admin moderation | `/resources`, `/admin` |
+| FG9 Resources | Course resource upload, preview, download, reporting and admin moderation | `/resources`, `/admin/resources` |
 
-The two functional groups graded in PA4 are **FG1 Authentication** (`specs/003-auth-identity/`) and **FG2 Discovery** (`specs/009-connected-discovery-auth-ui/`, `specs/004-mentor-profile/`, `specs/008-mentor-connections/`). The architecture is described in [software_architecture_document.md](docs/analysis-and-design/software_architecture_document.md), and the changes since PA3 are listed in [Changes.md](Changes.md).
+The two functional groups graded in PA4 are **FG1 Authentication** (`specs/003-auth-identity/`) and **FG2 Discovery** (`specs/009-connected-discovery-auth-ui/`, `specs/004-mentor-profile/`, `specs/008-mentor-connections/`). The architecture is described in [software_architecture_document.md](docs/analysis-and-design/software_architecture_document.md), and the changes since PA4 are listed in [Changes.md](Changes.md).
+
+PA5 adds a system-test campaign of 128 cases over 16 use cases: [test plan](docs/test/test_plan.md), [test cases](docs/test/test_cases.md), [results and bug reports](docs/test/test_reports.md).
 
 Run it locally on Windows, macOS or Linux:
 
@@ -66,7 +68,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | :--- | :--- | :--- | :--- | :--- |
 | `project_proposal.md` | `docs/management/` | Tri Le, Hao Lam | Hao Lam | PA1 Project Proposal: 3 roles, 9 functional groups, Mentor vs LLM boundaries |
 | `vision_document.md` | `docs/requirements/` | Tri Le, Hao Lam | Hao Lam | Problem statement, 9 functional groups, non-functional requirements |
-| `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 4 user personas, high-level use case model, 5 core specifications |
+| `use_cases.md` | `docs/requirements/` | Duc Nguyen | Hao Lam | 4 user personas, high-level use case model, 5 core specifications at PA1; 16 use cases today |
 | `existing_app_survey.md` | `docs/management/` | Dat Nguyen | Hao Lam | Wyzant and Preply teardowns, comparative matrix, adopted UX patterns |
 | `project_plan.md` | `docs/management/` | Duc Van, Dat Nguyen | Hao Lam | 4-sprint WBS schedule, Mermaid Gantt timeline, 5-point risk matrix |
 | `team_contract.md` | `docs/management/` | Duc Van | Hao Lam | Team governance, 4h SLA, Meet and Messenger comms, conflict tiers |
@@ -76,9 +78,9 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | `ai_usage_appendix.md` | `docs/management/` | Team (All) | Hao Lam | Tool audit log, prompt history, student account verification |
 | `software_architecture_document.md` | `docs/analysis-and-design/` | Hao Lam | Dat Nguyen | 3-tier architecture, system layers, PostgreSQL RLS, relational ERD |
 | `ui_design.md` | `docs/analysis-and-design/` | Tri Le | Hao Lam | Design tokens, WCAG 2.1 AA palette, 5 screen layout wireframes |
-| `test_plan.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Test levels (unit, integration, E2E), schedule, coverage targets |
-| `test_cases.md` | `docs/test/` | Dat Nguyen, Duc Van | Hao Lam | Test cases for auth, course search, slot booking, AI prompt guards |
-| `test_reports.md` | `docs/test/` | Duc Van, Dat Nguyen | Hao Lam | Sprint 1 execution results, build script benchmarks, zero defects |
+| `test_plan.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Scope, approach, environment, test data, entry and exit criteria |
+| `test_cases.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Dat Nguyen, Duc Van | Dat Nguyen | 128 system test cases for the 16 use cases; review of the generated tests |
+| `test_reports.md` | `docs/test/` | Hao Lam (AI-assisted); PA1 edition: Duc Van, Dat Nguyen | Dat Nguyen | Two executed runs, ten bug reports, remaining risks |
 
 ## Developing
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

@@ -1,3 +1,45 @@
+# PA5 changes from PA4
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+The PA4 changes follow below, from *PA4 changes from PA3*. No PA4 feedback from the TA was available in the repository when this list was written.
+
+## Product changes in PA5
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Change | Where |
+| --- | --- |
+| New: an administrator can suspend and restore an account (UC-16). PA4 had promised it for PA5 | `specs/015-account-suspension/`, `/admin/accounts`, `014_account_status.sql` |
+| New since the PA4 package: the study feed works end to end (UC-15, PR #129). PA5 added a way to reach older posts | `specs/011-social-feed/`, `/feed` |
+| Ten defects found by the test campaign and fixed | `docs/test/test_reports.md` §4 |
+
+## Test documents (`docs/test/`)
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+- `test_plan.md`, `test_cases.md` and `test_reports.md` were rewritten. The PA1 versions described 82 cases for an earlier product idea; none had been executed.
+- 128 cases now cover all 16 use cases. Seven use cases have ten or more.
+- All generated tests were reviewed. One had a wrong expected result (evidence length), and two browser journeys were out of date.
+
+## Use cases, vision and architecture
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+- `use_cases.md`: UC-15 and UC-16 added; suspension and the feed moved out of *Future scope*; UC-01 2b now quotes the exact messages; UC-01 4d added; UC-10 2a corrected (the buttons are not disabled, the row shows a message).
+- `vision_document.md`: FG1 and FG2 list the new use cases.
+- `software_architecture_document.md`: the suspension check, its SQL function and the audit table.
+- `ui_design.md`: the feed is described as built.
+- `api-contracts.md`: account routes; the evidence limit is 1,000 characters, as in the use case.
+
+## Management documents
+
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+- `project_plan.md` §3.2 and §5.1: state of the PA5 work.
+- `ai_usage_appendix.md`: PA5 declaration.
+- `team_contract.md`: status of the PA5 period.
+
 # PA4 changes from PA3
 
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

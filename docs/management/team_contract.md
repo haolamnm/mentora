@@ -68,7 +68,7 @@ Performed: Van Phu Duc | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (A
   | PA2 | 2026-10-17 to 2026-11-06 | Completed; Jira Sprint 2 ran 2026-10-20 to 2026-10-27 and closed 2026-11-05 |
   | PA3 | 2026-11-07 to 2026-11-27 | Completed; Jira Sprint 3 ran 2026-11-05 to 2026-11-12 and closed 2026-11-15 |
   | PA4 | 2026-11-28 to 2026-12-18 | In progress; Jira Sprint 4 planned 2026-11-15 to 2026-11-19, still active on 2026-11-28 |
-  | PA5 | 2026-12-19 to 2026-12-31 | Not started; Sprint 5 is created in Jira at its planning meeting |
+  | PA5 | 2026-12-19 to 2026-12-31 | In progress: the test campaign ran on 2026-12-24 (`docs/test/test_reports.md`) |
 
 ---
 

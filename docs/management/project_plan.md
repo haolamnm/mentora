@@ -86,7 +86,7 @@ Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen 
 | B2 — learning core | 2026-11-15 | Matching, workspace and revision core (PR #43) | Backend tests in CI |
 | B3 — connected app | 2026-11-16 → 2026-11-19 | Sign-in, discovery, booking, workspace, revision, reviews, progress, resources, admin screens (PR #44–#116) | CI `backend` and `frontend` jobs, Playwright journeys in `backend/tests/e2e/` |
 | B4 — PA4 release candidate | 2026-11-28 | Server connection gate, stored mentor profiles, whiteboard v2, UI system (PR #118–#122) | CI plus the integrated acceptance run SCRUM-101 on this revision |
-| B5 — PA5 final | Sprint 5 | Defect fixes from the test campaign and the final demo build | PA5 test execution report and demo |
+| B5 — PA5 final | 2026-12-24 | Fixes for the ten defects of the test campaign, account suspension (UC-16) | `docs/test/test_reports.md`: run 2, 126 of 128 cases passed, 2 not run |
 
 ## 4. Sprint 4 backlog and progress
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
@@ -207,7 +207,18 @@ PA5 (`docs/pa5/pa5-2026.md`) is worth 130 points: the test plan and test cases (
 | FG8 and FG9 fixes | Nguyen Pham Tuan Dat | Van Phu Duc | Merged fixes with regression tests |
 | Reflective report and final package | All members, each writing their own contribution paragraph | Rotation | `PA5-Group09.zip` |
 
-The PA5 due dates are set at Sprint 5 planning, entered in Jira, and copied into this table in the same pull request.
+### 5.1 Status on 2026-12-24
+
+| Work package | Status |
+| --- | --- |
+| Test plan, cases, execution, bug report | Done, in review. Lam Chi Hao did this work with AI assistance instead of the planned owners |
+| Defect fixes for all functional groups | Done, in review: ten bugs closed, each retested |
+| Account suspension, promised in PA4 | Done, in review: `specs/015-account-suspension/` |
+| Demo script | Draft in `docs/pa5/demo-script.md`; the team confirms the speakers and rehearses |
+| Two test cases on the real Gemini service | Open: they need approval of a paid call |
+| Reflective report | Open: each member writes their own part |
+| Sprint 5 meetings and Jira sprint | Open: recorded by the team |
+| Final package | `scripts/package_pa5.py` builds it and lists what is still missing |
 
 ## 6. Deliverables
 Performed: Van Phu Duc, Nguyen Pham Tuan Dat, Lam Chi Hao | Reviewed: Le Nguyen Anh Tri | Edited: Lam Chi Hao (AI-assisted)
