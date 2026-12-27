@@ -46,6 +46,13 @@ class BookingService:
             ) from None
         return {"id": slot_id}
 
+    @staticmethod
+    def _refuse_overlap(repo, learner_id, slot):
+        if repo.learner_is_busy(learner_id, slot["starts_at"], slot["ends_at"]):
+            raise HTTPException(
+                409, "You already have a session at this time. Choose another time."
+            )
+
     def hold_slot(self, user, slot_id):
         require_role(user, "learner")
         with self.db() as conn:
@@ -71,6 +78,7 @@ class BookingService:
                 raise HTTPException(
                     409, "Another learner is holding this slot. Choose another time."
                 )
+            self._refuse_overlap(repo, user["id"], slot)
             # A hold is private to its learner and expires using database time.
             return {"slot_id": slot_id, **repo.hold(slot_id, user["id"])}
 
@@ -94,6 +102,8 @@ class BookingService:
                 )
             if repo.is_booked(body.slot_id):
                 raise HTTPException(409, "This slot was just booked.")
+            repo.lock_learner(user["id"])
+            self._refuse_overlap(repo, user["id"], slot)
             booking_id = str(uuid4())
             act_as(conn, user["id"])
             repo.insert_booking(

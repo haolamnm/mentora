@@ -1,6 +1,6 @@
 """Request schemas (Pydantic) for the booking HTTP boundary."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -28,4 +28,6 @@ class SlotInput(BaseModel):
     def future_date(cls, value):
         if value.tzinfo is None or value <= datetime.now(timezone.utc):
             raise ValueError("Choose a future time including a timezone.")
+        if value > datetime.now(timezone.utc) + timedelta(days=365):
+            raise ValueError("Choose a time within the next 12 months.")
         return value
