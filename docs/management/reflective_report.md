@@ -16,6 +16,8 @@ In the first week of Sprint 5 (3–9 December) the whole team sat together, trie
 
 The earlier milestones went smoothly for me because we had few exams. The hardest time is now, because I also have to study for my finals.
 
+My best week was 16–22 November: 17 of my pull requests were merged, including the study room, the booking week grid and mentor comparison. We should have started PA5 in early December, before we had to study for finals.
+
 **Nguyen Minh Duc** ([#133](https://github.com/haolamnm/mentora/issues/133)):
 
 The best week for me was the first week of Sprint 5 (around 3-9 December). The whole team sat together, tried the new screens and gave feedback face to face. Tri collected the feedback and polished the UI. The hardest week was the middle of December, because of final exams, so little work happened until 23 December. Next time I would create the Jira sprint and write meeting notes earlier, since the Sprint 5 sprint was only created on 24 December.
@@ -43,6 +45,8 @@ Performed: Lam Chi Hao, Le Nguyen Anh Tri, Nguyen Minh Duc, Nguyen Pham Tuan Dat
 **Le Nguyen Anh Tri** ([#131](https://github.com/haolamnm/mentora/issues/131)):
 
 It helped with connections (008). The spec and API contract were written on 16–18 November, before the backend on 28 November, so the main rule was already clear: a mentor must accept before a learner can book. For the UI polish (#120), I did not write a separate spec. We checked it with screenshots and browser tests instead.
+
+It did not help with the social feed. I wrote a spec and a mock UI on 15 November, but the feature was deferred on 28 November. The spec described how to build it, but did not help us decide whether we should build it then.
 
 **Nguyen Minh Duc** ([#133](https://github.com/haolamnm/mentora/issues/133)):
 
@@ -135,6 +139,8 @@ Our suggestions come from this project's own experience:
 **Le Nguyen Anh Tri** ([#131](https://github.com/haolamnm/mentora/issues/131)):
 
 The last PA came at the same time as my final exams, and that made it the hardest part of the course for me.
+
+I would drop the final written exam and keep only the oral exam. Preparing for both at the same time is too much.
 
 **Nguyen Minh Duc** ([#133](https://github.com/haolamnm/mentora/issues/133)):
 

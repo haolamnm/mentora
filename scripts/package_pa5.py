@@ -32,7 +32,7 @@ INCLUDE = (
     "backend/", "frontend/", "specs/", "scripts/", ".specify/",
     "docs/requirements/", "docs/analysis-and-design/", "docs/test/", "docs/pa4-implementation/", "docs/assets/",
     "docs/management/", "docs/deployment", "docs/pa5/demo-script",
-    "README.", "Changes.", "AGENTS.md", "compose.yaml", ".mailmap", ".gitignore", ".env.example", ".python-version",
+    "README.", "Changes.", "AGENTS.md", "compose.yaml", "vercel.json", ".mailmap", ".gitignore", ".env.example", ".python-version",
 )  # fmt: skip
 EXCLUDE = ("docs/management/sprint4/", "docs/management/master-plan/", "docs/management/MASTER_PLAN", "frontend/screenshots/", "frontend/README.pdf")
 IMAGES = {".png", ".jpg", ".jpeg", ".svg", ".webp"}
