@@ -166,10 +166,10 @@ def format_inline(source):
     result = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', result)
     result = re.sub(r'\*(.*?)\*', r'<i>\1</i>', result)
     result = result.replace('BREAKTOKENEND', '<br/>')
-    for index, code in enumerate(codes):
-        result = result.replace(f'CODETOKEN{index}END', code)
     for index, link in enumerate(replacements):
         result = result.replace(f'LINKTOKEN{index}END', link)
+    for index, code in enumerate(codes):
+        result = result.replace(f'CODETOKEN{index}END', code)
     return result
 
 def column_widths(cells, total):
