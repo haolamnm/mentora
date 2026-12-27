@@ -2,6 +2,19 @@
 
 **Team working copy.** Edited from the lead’s December 24 account and the four GitHub responses. Keep this copy out of Moodle until the members have checked their own wording and the team has recorded the actual editor and reviewer for each section. The issue-135 sections have been rewritten by the author and are no longer draft. The scorecard is a personal assessment.
 
+## Verification status · 2026-12-27
+
+Checked against the GitHub issue comments and the repository on 2026-12-27. The final version being prepared is `docs/management/reflective_report.md`.
+
+| Source | Status | Use in the final report |
+| --- | --- | --- |
+| #131 Le Nguyen Anh Tri | Partial: comment posted 24 December; three answers are still coming per #141 (best week and what the team should change, a feature where Spec Kit did not help, and a suggestion for the course) | Posted answers quoted in sections 1 to 5; the three missing answers stay open in #131 until Tri adds them |
+| #133 Nguyen Minh Duc | Author's own reply, complete; the section 1 wording now matches the comment ("Tri collected the feedback and polished the UI") | Quoted in sections 1 to 5 |
+| #135 Van Phu Duc | Author's own rewrite posted 2026-12-27 15:29 UTC in Vietnamese; translated for the English report | Quoted in sections 1 to 5 |
+| #137 Nguyen Pham Tuan Dat | Author's own reply; facts checked against git and docs | Quoted in sections 1 to 5 |
+| Lead's 24 December account | Section 5 paragraph is edited from that account and stays for Lam Chi Hao to confirm | Team synthesis uses the account facts; the paragraph is reproduced for him to confirm |
+| Section credits in the final report | Performed by all five members; edited by Nguyen Pham Tuan Dat (AI-assisted); reviewer Lam Chi Hao | Lam Chi Hao's review is requested before merge; Van Phu Duc is an author now that his text is included |
+
 ## 1. Team experience
 
 The team sat together to try the screens and give feedback during the first week of Sprint 5. Those conversations helped us choose features and work out the system design. The decisions were harder to trace later because we did not record them carefully. Final examinations interrupted the sprint, and the team agreed on 23 December to finish the remaining work.
@@ -12,7 +25,7 @@ The earlier milestones went smoothly for me because we had few exams. The hardes
 
 **Contributor 2** ([#133](https://github.com/haolamnm/mentora/issues/133))
 
-The best week for me was the first week of Sprint 5 (around 3-9 December). The whole team sat together, tried the new screens and gave feedback face to face. the UI lead collected the feedback and polished the UI. The hardest week was the middle of December, because of final exams, so little work happened until 23 December. Next time I would create the Jira sprint and write meeting notes earlier, since the Sprint 5 sprint was only created on 24 December.
+The best week for me was the first week of Sprint 5 (around 3-9 December). The whole team sat together, tried the new screens and gave feedback face to face. Tri collected the feedback and polished the UI. The hardest week was the middle of December, because of final exams, so little work happened until 23 December. Next time I would create the Jira sprint and write meeting notes earlier, since the Sprint 5 sprint was only created on 24 December.
 
 **Contributor 3** ([#135](https://github.com/haolamnm/mentora/issues/135))
 

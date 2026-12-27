@@ -99,7 +99,7 @@ These scenarios are the executed system test cases, so they show what the produc
 | Case | Given | When | Then | Run 10 |
 | --- | --- | --- | --- | --- |
 | TC-06-01 | A published mentor with a confirmed booking. | 1. Untick Published. 2. Search. 3. Read the booking. | The profile leaves the search; the booking stays confirmed. | Pass |
-| TC-06-02 | Signed in as a mentor. | 1. Save a headline of 120 and of 121 characters. 2. Save 21 courses. 3. Save an empty tag. | HTTP 200, then HTTP 422 three times. | Pass |
+| TC-06-02 | Signed in as a mentor. | 1. Save a headline of 120 and of 121 characters. 2. Save 21 courses. 3. Save a course that is only a space. | HTTP 200, then HTTP 422 three times. | Pass |
 | TC-06-03 | Signed in as a learner. | 1. Save a teaching profile. 2. Submit a credential. | HTTP 403 both times. | Pass |
 | TC-06-04 | Signed in as a mentor. | 1. Submit a degree claim twice. 2. Submit a certificate claim. | HTTP 201, HTTP 409, HTTP 201. | Pass |
 | TC-06-05 | Signed in as a mentor. | 1. Submit evidence of 1,000 characters. 2. Submit 1,001 for another kind. | HTTP 201, then HTTP 422 (UC-06 step 2: 3–1,000 characters). | Pass |
