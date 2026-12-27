@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { SESSION_EVENT, getSession, signOut, type Role, type SessionUser } from "@/lib/session";
 import { grotesk } from "@/lib/fonts";
-import { useConnections } from "@/lib/use-connections";
+import { useUnreadCount } from "@/lib/use-connections";
 
 type NavLink = { label: string; href: string; also?: string[] };
 const SESSIONS: NavLink = { label: "Sessions", href: "/learn", also: ["/study-room", "/post-session", "/reviews"] };
@@ -40,9 +40,8 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [busy, setBusy] = useState(false);
-  // Mentors see how many learners are waiting for an answer, like a network inbox.
-  const inbox = useConnections(user?.role === "mentor" ? user.id : null);
-  const waiting = inbox.items.filter(c => c.status === "pending").length;
+  // Mentors see how many unread connection requests are waiting — polled every 10 s.
+  const unread = useUnreadCount(user?.role === "mentor");
   useEffect(() => {
     let alive = true;
     const refresh = () => { getSession().then(value => { if (alive) setUser(value); }).catch(() => undefined); };
@@ -74,8 +73,8 @@ function ConnectedNavbar({ pathname }: { pathname: string }) {
                 <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined}
                   className={`whitespace-nowrap px-3 py-1.5 rounded-[5px] border transition-colors duration-150 active:translate-y-px ${current ? "bg-[#FFE45C] text-[#18223B] border-[#18223B] shadow-[2px_2px_0_#2346D5]" : "border-transparent text-[#5B6680] hover:text-[#18223B] hover:bg-[#EEF1F7]"} ${focus}`}>
                   {link.label}
-                  {link.href === "/connections" && waiting > 0 && (
-                    <span data-testid="network-badge" aria-label={`, ${waiting} new request${waiting === 1 ? "" : "s"}`} className="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#2346D5] text-white text-[11px] font-bold tabular-nums align-[1px]">{waiting}</span>
+                  {link.href === "/connections" && unread > 0 && (
+                    <span data-testid="network-badge" aria-label={`, ${unread} new request${unread === 1 ? "" : "s"}`} className="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#2346D5] text-white text-[11px] font-bold tabular-nums align-[1px]">{unread}</span>
                   )}
                 </Link>
               );
