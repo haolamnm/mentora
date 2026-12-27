@@ -51,6 +51,10 @@ export async function deletePost(post: Post) {
   await api(`/posts/${post.id}`, "DELETE");
 }
 
+export async function deleteReply(reply: Reply) {
+  await api(`/replies/${reply.id}`, "DELETE");
+}
+
 /** Kinds a role may post (mirrors the contract; the server enforces it). */
 export function kindsFor(role: string): PostKind[] {
   return role === "mentor" ? ["question", "offer", "tip"] : ["question"];

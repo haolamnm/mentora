@@ -19,6 +19,13 @@ export const cancelBooking = (id: string) => api<{ id: string; status: "cancelle
 export const publishSlot = (starts_at: string, duration_minutes: number) => api<{ id: string }>("/slots", "POST", { starts_at, duration_minutes });
 export const calendarHref = (id: string) => `/api/bookings/${encodeURIComponent(id)}/calendar`;
 
+export type SessionPhase = "now" | "upcoming" | "past";
+/** Where a session belongs in "Your sessions". One that was ended is past, even before its booked time. */
+export function sessionPhase(b: Pick<Booking, "starts_at" | "ends_at" | "completed">, now: number): SessionPhase {
+  if (b.completed || new Date(b.ends_at).getTime() < now) return "past";
+  return new Date(b.starts_at).getTime() - 15 * 60_000 <= now ? "now" : "upcoming";
+}
+
 export const minutesOf = (slot: { starts_at: string; ends_at: string }) =>
   Math.round((new Date(slot.ends_at).getTime() - new Date(slot.starts_at).getTime()) / 60_000);
 

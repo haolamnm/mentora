@@ -10,15 +10,13 @@ import { useEffect, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
 import StudySkeleton from "@/components/StudySkeleton";
 import styles from "@/components/study/study.module.css";
-import { listBookings, type Booking } from "@/lib/booking-api";
+import { listBookings, sessionPhase, type Booking, type SessionPhase } from "@/lib/booking-api";
 import { grotesk } from "@/lib/fonts";
 import { isUnauthenticated, loadSession, loginHref, needsOnboarding, type SessionUser } from "@/lib/session";
 import { sessionWhen } from "@/lib/use-study-session";
 import { roomHref } from "@/lib/workspace-api";
 
-type Phase = "now" | "upcoming" | "past";
-const phaseOf = (b: Booking, now: number): Phase =>
-  new Date(b.ends_at).getTime() < now ? "past" : new Date(b.starts_at).getTime() - 15 * 60_000 <= now ? "now" : "upcoming";
+const REFRESH_MS = 30_000;
 
 function startsIn(b: Booking, now: number): string {
   const minutes = Math.round((new Date(b.starts_at).getTime() - now) / 60_000);
@@ -60,6 +58,17 @@ export default function SessionsPage() {
     return () => { alive = false; };
   }, [router]);
 
+  // Keep the groups and "Starts in …" true while the page stays open, and pick up new bookings.
+  useEffect(() => {
+    if (status !== "ready") return;
+    let alive = true;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      listBookings().then(items => { if (alive) setBookings(items.filter(b => b.status === "confirmed")); }).catch(() => undefined);
+    }, REFRESH_MS);
+    return () => { alive = false; clearInterval(timer); };
+  }, [status]);
+
   if (status !== "ready" || !user) {
     return (
       <div className={`${styles.list} ${grotesk.className}`}>
@@ -73,10 +82,10 @@ export default function SessionsPage() {
   }
 
   const isMentor = user.role === "mentor";
-  const groups: { phase: Phase; title: string; items: Booking[] }[] = [
-    { phase: "now", title: "Happening now", items: bookings.filter(b => phaseOf(b, now) === "now") },
-    { phase: "upcoming", title: "Coming up", items: bookings.filter(b => phaseOf(b, now) === "upcoming") },
-    { phase: "past", title: "Earlier sessions", items: bookings.filter(b => phaseOf(b, now) === "past").reverse() },
+  const groups: { phase: SessionPhase; title: string; items: Booking[] }[] = [
+    { phase: "now", title: "Happening now", items: bookings.filter(b => sessionPhase(b, now) === "now") },
+    { phase: "upcoming", title: "Coming up", items: bookings.filter(b => sessionPhase(b, now) === "upcoming") },
+    { phase: "past", title: "Earlier sessions", items: bookings.filter(b => sessionPhase(b, now) === "past").reverse() },
   ];
 
   return (
