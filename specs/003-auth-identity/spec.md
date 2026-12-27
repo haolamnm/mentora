@@ -95,16 +95,16 @@ These scenarios are the executed system test cases, so they show what the produc
 
 | Case | Given | When | Then | Run 10 |
 | --- | --- | --- | --- | --- |
-| TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Enter a landing question and continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Check the original need, edit it and finish. | A learner account named 'An Pham' exists and mentor search opens. | Pass |
+| TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Enter a landing question and continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Check the original need, edit it and finish. | Step 4 shows the exact landing question. A learner account named 'An Pham' exists and mentor search opens with the edited need. | Pass |
 | TC-01-02 | A valid sign-up ticket. | 1. Finish onboarding with the mentor role. 2. Read the current account. | HTTP 201; the account has the mentor role and is active. | Pass |
 | TC-01-03 | An account created earlier with the same Google account. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. | The user is signed in without the onboarding steps. | Pass |
 | TC-01-04 | A valid sign-up ticket. | 1. Send the onboarding request with role 'admin'. 2. Count administrators before and after. | The request is refused and no administrator is created. | Pass |
 | TC-01-05 | Signed out. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. 2. Refuse consent at Google. | The sign-in page says the person cancelled and nothing was saved. | Pass |
 | TC-01-06 | A sign-in attempt that already succeeded. | 1. Open the same Google callback address again. | Return to the sign-in page with an error; no session cookie is set. | Pass |
 | TC-01-07 | A sign-up ticket that was already used. | 1. Finish onboarding again with the same ticket. | HTTP 409 "This sign-up expired or was already used." | Pass |
-| TC-01-08 | On onboarding step 2. | 1. Clear the display name. 2. Continue. | The step stays open and shows "Enter the name other people will see." | Pass |
+| TC-01-08 | On onboarding step 2. | 1. Replace the display name with spaces. 2. Continue. | The step stays open and shows "Enter the name other people will see." | Pass |
 | TC-01-09 | A session that expired. | 1. Open /booking?course=cs162. | The sign-in page says the session expired and keeps the address as the return target. | Pass |
-| TC-01-10 | Signed out. | 1. Request bookings, slots, mentors, connections, progress, reviews, resources and the feed. | Every request answers HTTP 401. | Pass |
+| TC-01-10 | Signed out. | 1. Request bookings, slots, mentors, connections, progress, reviews, resources, the feed and the credential queue. | Every request answers HTTP 401. | Pass |
 | TC-01-11 | Signed in on two devices. | 1. Choose Sign out on the first. 2. Reuse its old cookie. 3. Use the second device. | The old cookie answers HTTP 401; the second device stays signed in. | Pass |
 | TC-01-12 | Signed in. | 1. Open /login?next=//example.com. | The browser stays on Mentora. | Pass |
 | TC-01-13 | An account linked to Google account A. | 1. Sign in with Google account B that reports the same email. | Return to the sign-in page with account_exists; no session. | Pass |

@@ -8,6 +8,7 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from fakes import content
@@ -60,7 +61,7 @@ def ticket(w: World) -> str:
     "refined: test_auth.py::test_new_google_account_completes_server_owned_onboarding",
     f"A Google account Mentora has never seen, named 'Nguyễn Văn An'. {SIGN_IN}",
     "1. Enter a landing question and continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Check the original need, edit it and finish.",
-    "A learner account named 'An Pham' exists and mentor search opens.",
+    "Step 4 shows the exact landing question. A learner account named 'An Pham' exists and mentor search opens with the edited need.",
 )
 def _(w):
     page = w.page()
@@ -81,13 +82,17 @@ def _(w):
     field = page.locator("#field-need")
     if field.input_value() != goal:
         raise Mismatch("The landing question was lost during onboarding")
-    field.fill("AVL rotations before my midterm")
+    need = "AVL rotations before my midterm"
+    field.fill(need)
     page.locator("button[type=submit]").click()
     page.wait_for_url("**/discover**")
     account = me(page)
+    searched = parse_qs(urlsplit(page.url).query).get("goal", [""])[0]
     return check(
-        account["name"] == "An Pham" and account["role"] == "learner",
-        f"Mentor search opened; the account is a {account['role']} named '{account['name']}'.",
+        account["name"] == "An Pham"
+        and account["role"] == "learner"
+        and searched == need,
+        f"The landing question was kept; mentor search opened for '{searched}'; the account is a {account['role']} named '{account['name']}'.",
     )
 
 
@@ -232,7 +237,7 @@ def _(w):
     "P2",
     "new",
     "On onboarding step 2.",
-    "1. Clear the display name. 2. Continue.",
+    "1. Replace the display name with spaces. 2. Continue.",
     'The step stays open and shows "Enter the name other people will see."',
 )
 def _(w):
@@ -281,7 +286,7 @@ def _(w):
     "P1",
     "refined: test_booking.py::test_authentication_required",
     "Signed out.",
-    "1. Request bookings, slots, mentors, connections, progress, reviews, resources and the feed.",
+    "1. Request bookings, slots, mentors, connections, progress, reviews, resources, the feed and the credential queue.",
     "Every request answers HTTP 401.",
 )
 def _(w):
@@ -1136,7 +1141,7 @@ def _(w):
     codes = [
         w.save(learner, room, 0, "n", [text(i) for i in range(200)]).status_code,
         w.save(learner, room, 1, "n", [text(i) for i in range(201)]).status_code,
-        w.save(learner, room, 1, "n", [text(0, 1.2)]).status_code,
+        w.save(learner, room, 1, "n", [text(0, 1.01)]).status_code,
     ]
     return check(codes == [200, 422, 422], f"Status codes {codes}.")
 
@@ -1314,7 +1319,7 @@ def _(w):
     "P2",
     "refined: test_profiles.py::test_detail_fields_are_bounded",
     "Signed in as a mentor.",
-    "1. Save a headline of 120 and of 121 characters. 2. Save 21 courses. 3. Save an empty tag.",
+    "1. Save a headline of 120 and of 121 characters. 2. Save 21 courses. 3. Save a course that is only a space.",
     "HTTP 200, then HTTP 422 three times.",
 )
 def _(w):
@@ -2476,7 +2481,12 @@ def _(w):
     "Exactly the saved notes; no name, email or brief.",
 )
 def _(w):
-    learner, _, _, room = w.agreed("Heaps: sift down after pop.")
+    learner, mentor, booking, room = w.booked()
+    expect(learner.put(f"/bookings/{booking}/brief", {"goal": "Pass the midterm"}), 200)
+    expect(w.save(learner, room, 0, "Heaps: sift down after pop."), 200)
+    expect(mentor.post(f"/workspaces/{room}/complete"), 200)
+    for person in (learner, mentor):
+        expect(person.put(f"/workspaces/{room}/ai-consent", {"allowed": True}), 200)
     expect(w.revise(learner, room), 200)
     return check(
         w.ai.calls == ["Heaps: sift down after pop."],
