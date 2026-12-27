@@ -1,7 +1,7 @@
 // Unit and property tests of the browser-side rules (no network, no browser).
 import { describe, expect, test } from "bun:test";
 import fc from "fast-check";
-import { minutesOf, offsetFromHold } from "@/lib/booking-api";
+import { minutesOf, offsetFromHold, sessionPhase } from "@/lib/booking-api";
 import { hasFilters, queryFromSearch, queryToParams } from "@/lib/discovery-api";
 import { fold, wordsFromNeed } from "@/lib/fit-reasons";
 import { addTags, learnerDestination, looksLikeCourse, splitHelpTags, TAG_LIMIT, validateNeed, validateWho } from "@/lib/onboarding";
@@ -9,6 +9,23 @@ import { homeFor, loginHref, safeNext } from "@/lib/session";
 import { trustLevel } from "@/lib/trust";
 
 const HOME = "https://mentora.example";
+
+describe("where a session is listed", () => {
+  const at = Date.parse("2026-12-28T07:00:00Z");
+  const session = (from: number, completed = false) => ({
+    starts_at: new Date(at + from * 60_000).toISOString(), ends_at: new Date(at + (from + 60) * 60_000).toISOString(), completed,
+  });
+  test("follows the clock, with the room open 15 minutes early", () => {
+    expect(sessionPhase(session(16), at)).toBe("upcoming");
+    expect(sessionPhase(session(15), at)).toBe("now");
+    expect(sessionPhase(session(-59), at)).toBe("now");
+    expect(sessionPhase(session(-61), at)).toBe("past");
+  });
+  test("an ended session is past, even before its booked time", () => {
+    expect(sessionPhase(session(600, true), at)).toBe("past");
+    expect(sessionPhase(session(-10, true), at)).toBe("past");
+  });
+});
 
 describe("return address after sign-in", () => {
   test("keeps an internal address and refuses the known external forms", () => {

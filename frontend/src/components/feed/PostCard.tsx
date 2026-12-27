@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import Avatar from "@/components/discovery/Avatar";
-import { KIND_TEXT, addReply, deletePost, getReplies, setHelpful, type Author, type Post, type Reply } from "@/lib/feed-api";
+import { KIND_TEXT, addReply, deletePost, deleteReply, getReplies, setHelpful, type Author, type Post, type Reply } from "@/lib/feed-api";
 import styles from "./feed.module.css";
 
 const VN_TIME = { timeZone: "Asia/Ho_Chi_Minh" } as const;
@@ -67,6 +67,16 @@ export default function PostCard({ post, me, canBook, connect, onChange, onDelet
     finally { setBusy(false); }
   }
 
+  async function removeReply(item: Reply) {
+    setError("");
+    try {
+      await deleteReply(item);
+      const list = (replies ?? []).filter(r => r.id !== item.id);
+      setReplies(list);
+      onChange({ ...post, reply_count: list.length });
+    } catch (e) { setError((e as Error).message); }
+  }
+
   async function remove() {
     setError("");
     try { await deletePost(post); onDelete(post); }
@@ -118,7 +128,7 @@ export default function PostCard({ post, me, canBook, connect, onChange, onDelet
             <div key={item.id} className={styles.reply}>
               <Avatar id={item.author.id} name={item.author.name} url={item.author.avatar_url} size={32} />
               <div>
-                <p className={styles.replyWho}><AuthorLink author={item.author}>{item.author.name}</AuthorLink> <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time></p>
+                <p className={styles.replyWho}><AuthorLink author={item.author}>{item.author.name}</AuthorLink> <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>{item.mine && <button type="button" className={styles.replyDelete} aria-label="Delete your reply" onClick={() => void removeReply(item)}>Delete</button>}</p>
                 <p>{item.body}</p>
               </div>
             </div>

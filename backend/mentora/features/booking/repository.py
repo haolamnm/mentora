@@ -53,6 +53,26 @@ class BookingRepository:
             ).fetchone()
         )
 
+    def lock_learner(self, learner_id):
+        """One confirmation at a time per learner, so two mentors cannot be booked at once."""
+        self.conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtext('learner-bookings'), hashtext(%s))",
+            (learner_id,),
+        )
+
+    def learner_is_busy(self, learner_id, starts_at, ends_at):
+        """A confirmed, unfinished session of this learner overlaps the given time."""
+        return bool(
+            self.conn.execute(
+                """SELECT 1 FROM bookings b JOIN slots s ON s.id=b.slot_id
+                WHERE b.learner_id=%s AND b.status='confirmed'
+                  AND s.starts_at<%s AND s.ends_at>%s
+                  AND NOT EXISTS (SELECT 1 FROM workspaces w
+                    WHERE w.booking_id=b.id AND w.completed_at IS NOT NULL)""",
+                (learner_id, ends_at, starts_at),
+            ).fetchone()
+        )
+
     def hold(self, slot_id, user_id):
         return self.conn.execute(
             "UPDATE slots SET held_by=%s, held_until=now()+interval '10 minutes' WHERE id=%s RETURNING held_until",

@@ -22,7 +22,7 @@ const TRUST_LEVELS = [
   { key: "reviewed", label: "Well reviewed", rule: "3+ reviews, average 4.0 or higher" },
   { key: "trusted", label: "Trusted mentor", rule: "10+ reviews, average 4.5 or higher" },
 ];
-const EXAMPLES = ["AVL rotations before my exam", "Đạo hàm lớp 12", "IELTS speaking part 2", "My first React app"];
+const EXAMPLES = ["AVL rotations before my exam", "Đạo hàm lớp 12", "IELTS speaking part 2", "Recursion, step by step"];
 
 export default function Landing() {
   const router = useRouter();

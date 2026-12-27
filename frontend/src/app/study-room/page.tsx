@@ -200,7 +200,7 @@ export default function StudyRoomPage() {
 
   async function refreshLatest() {
     if (!ws) return;
-    if (dirty && !window.confirm("Load the newest saved version? Your unsaved changes will be copied below the notes.")) return;
+    if (dirty && !window.confirm("Load the newest saved version? Your unsaved notes will be copied below the editor. Unsaved drawing on the board will be replaced.")) return;
     await run(async () => {
       const latest = await getWorkspace(ws.id);
       if (dirty) setLeftover(notes);
@@ -280,7 +280,7 @@ export default function StudyRoomPage() {
           <div className={styles.conflict} role="alert" data-testid="save-conflict">
             <div>
               <strong>Version {conflict.latest.current_version} was saved while you were editing.</strong>
-              <span>Your draft is safe. Load their version (your draft stays below to copy from), or save yours as the next version. Every version is kept.</span>
+              <span>Your draft is safe. Load their version (your notes stay below to copy from, but your unsaved drawing is replaced), or save yours as the next version. Every version is kept.</span>
             </div>
             <div className={styles.conflictActions}>
               <button type="button" onClick={loadTheirs}>Load their version</button>
@@ -320,7 +320,7 @@ export default function StudyRoomPage() {
           </div>
           {tab === "write" && !ws.completed_at ? (
             <>
-              <textarea aria-label="Shared notes" className={styles.notes} ref={el => { if (el) notesBox.current = el; }} onScroll={onNotesScroll} value={notes} maxLength={NOTES_LIMIT} disabled={readOnly}
+              <textarea aria-label="Shared notes" className={styles.notes} ref={el => { if (el) notesBox.current = el; }} onScroll={onNotesScroll} value={notes} maxLength={NOTES_LIMIT} readOnly={readOnly}
                 placeholder={"# What we covered\n- Balance factor = height(left) − height(right)\n\n```cpp\nNode* rotateRight(Node* y) { … }\n```\n\nInline maths: $O(\\log n)$"}
                 onChange={e => setNotes(e.target.value)} />
               <p className={styles.hint}><span>Markdown, code blocks and $LaTeX$ show formatted in Preview.</span><span>{notes.length.toLocaleString()}/{NOTES_LIMIT.toLocaleString()}</span></p>

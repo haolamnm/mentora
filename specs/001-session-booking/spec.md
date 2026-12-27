@@ -88,7 +88,7 @@ A mentor publishes future open times of 30 to 120 minutes (60 by default). Overl
 - **FR-002**: The system MUST reject a slot that overlaps another open time of the same mentor (PostgreSQL exclusion constraint).
 - **FR-003**: The system MUST show a learner only future slots of mentors with whom the learner has an accepted connection, plus slots the learner currently holds.
 - **FR-004**: The system MUST let only learners hold a slot, for 10 minutes measured by database time, and MUST reject a hold on a slot that is booked or held by another learner.
-- **FR-005**: The system MUST confirm a booking only for the learner who holds an unexpired hold and still has an accepted connection, and MUST store at most one confirmed booking per slot.
+- **FR-005**: The system MUST confirm a booking only for the learner who holds an unexpired hold and still has an accepted connection, and MUST store at most one confirmed booking per slot. It MUST refuse a time that overlaps another confirmed, unfinished session of the same learner.
 - **FR-006**: The system MUST validate the topic (3–160 characters after trimming) and notes (at most 2,000 characters) before storing a booking.
 - **FR-007**: The system MUST create the study workspace in the same transaction as the confirmed booking.
 - **FR-008**: The system MUST restrict reading bookings to their learner and mentor with row-level security, and MUST answer other users with 404.
