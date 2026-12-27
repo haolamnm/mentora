@@ -31,7 +31,7 @@ Versions are the resolved versions in `frontend/bun.lock`, `backend/uv.lock`, `b
 
 | Layer | Technology | Version | Used for |
 | --- | --- | --- | --- |
-| Frontend framework | Next.js (App Router), React, TypeScript | 16.4.6, 19.3.0, 5.9.3 | All screens under `frontend/src/app/`; `/api/...` rewrite to the API |
+| Frontend framework | Next.js (App Router), React, TypeScript | 16.4.6, 19.3.0, 7.1.2 (ESLint and `next build` use the TypeScript 6.0.3 API) | All screens under `frontend/src/app/`; `/api/...` rewrite to the API |
 | Frontend tooling | Bun, ESLint | 1.4.4 (CI), 9 | Install, lint, build |
 | Browser auth and realtime client | `@supabase/supabase-js` | 2.119.0 | Google sign-in through Supabase Auth (PKCE), focus-room presence channel |
 | Backend framework | Python, FastAPI, Pydantic, Uvicorn | 3.14, 0.162.7, 2.14.3, 0.54.0 | HTTP API, validation, OpenAPI at `/docs` |

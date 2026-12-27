@@ -175,7 +175,7 @@ The browser talks only to the Mentora API, except for the Google sign-in redirec
 
 | Layer | Implementation |
 | --- | --- |
-| Frontend | Next.js 16.4.6, React 19.3.0, TypeScript 5, Tailwind CSS 4; Bun |
+| Frontend | Next.js 16.4.6, React 19.3.0, TypeScript 7, Tailwind CSS 4; Bun |
 | API | Python 3.14, FastAPI, Pydantic, psycopg; uv |
 | Persistence | PostgreSQL 17 (local) and Supabase PostgreSQL (hosted), with row-level security and idempotent migrations |
 | Identity | Supabase Auth with Google; server-side Google OAuth fallback; local demo sessions only when explicitly enabled |
