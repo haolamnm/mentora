@@ -54,7 +54,7 @@ Priorities: P1 breaks a core journey, privacy or AI safety; P2 breaks a rule or 
 UC-01, 02, 03, 07, 08, 12 and 14 have at least ten cases each. The brief asks for five such use cases.
 
 ## 3. Test approach
-Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted), Le Nguyen Anh Tri (AI-assisted)
 
 ### 3.1 Levels and stages
 
@@ -74,13 +74,23 @@ The course names three stages: development testing, release testing and user tes
 
 The course distinction between verification and validation matters here. Checking that a ten-minute hold expires verifies a specified rule. Asking a learner to find and book a suitable mentor without coaching would validate that the workflow meets a real need. The protocol in section 9 describes that study. An automated journey alone cannot establish usability.
 
+The release checks run in three places, and each one leaves something open:
+
+| Check | What it covers | What it does not cover |
+| --- | --- | --- |
+| Local campaign, `backend/tests/campaign/run.py` | Every case in `test_cases.md` on the production build with an empty database. Google is always a stand-in; Gemini is one too, except in TC-14-13 and TC-14-14 | The hosted services, and whether people find the product easy to use |
+| Browser rehearsal, `backend/tests/e2e/browser_complete_journey.py` | One long journey through all nine functional groups with four people, also at a width of 390 px | Most limits and refusals. The AI provider is a stand-in |
+| Hosted checks, `backend/tests/e2e/prod_smoke.py` and `backend/tests/campaign/hosted.py` | The public address answers, refuses a write from another site, and how long reads take | They save no study data, so they do not prove booking or upload on the hosted site |
+
+None of these is user testing. That needs people outside the team and is planned in section 9.
+
 ### 3.2 Design techniques
 
 The examples below connect the techniques in the Software Testing lecture (week 9, Sommerville chapter 8) to observable outcomes. The use cases supply the expected behaviour before execution.
 
 | Technique | Example | Evidence to inspect |
 | --- | --- | --- |
-| Requirements-based system test | TC-01-01 starts with a question before sign-in | Step three must preserve the exact text. A new name and an edited need must still reach discovery. |
+| Requirements-based system test | TC-01-01 starts with a question before sign-in | The last onboarding step must show the exact text. The new name must be saved, and mentor search must open with the edited need. |
 | Interface and concurrency test | TC-03-04 races two learners for one time | One successful hold and one conflict per race. Checking only a single user's calendar would miss a double booking. |
 | State transition test | TC-03-05 lets a hold expire | The previous holder cannot confirm and the time becomes available again. |
 | Partition and boundary testing | TC-07-04 uploads files at and over the limit | The local server accepts the limit and refuses the larger input. Repeat separately for hosted infrastructure. |
@@ -105,7 +115,8 @@ Each case has one type. *Positive*: valid use works. *Negative*: invalid use or 
 | Input | Valid partition | Invalid partitions | Boundaries tested | Cases |
 | --- | --- | --- | --- | --- |
 | Display name | 1–80 characters | Empty, spaces only, longer | 80, 81 | TC-01-08, `lib.test.ts` |
-| Search need | 0–500 characters | Longer; NUL character | 500, 501 | TC-02-05, TC-02-07 |
+| Search need | 0–500 characters | Longer | 500, 501 | TC-02-05 |
+| Search course | Any text; an unknown course gives an empty result | NUL character | None | TC-02-04, TC-02-07 |
 | Session topic | 3–160 characters after trimming | Shorter, longer, spaces only | 2, 3, 160, 161 | TC-03-06 |
 | Hold | Not older than ten minutes | Expired; held by someone else | End of the hold | TC-03-02, TC-03-05 |
 | Open time | In the future, no overlap | Past, overlapping | An adjacent time is allowed | TC-03-07 |
@@ -141,7 +152,7 @@ Every arrow has a case in UC-03 or UC-05, and the forbidden arrows are tested to
 - **A failure is recorded before it is fixed.** Runs 1 and 3 tested the product before the fixes; every failure became a bug report. Runs 2 and 4 repeated all cases after the fixes, so they are both retest and regression test.
 
 ## 4. Test environment and tools
-Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted), Le Nguyen Anh Tri (AI-assisted)
 
 | Item | Value |
 | --- | --- |
@@ -158,14 +169,14 @@ To repeat the campaign (about one minute):
 cd frontend && bun run build && cd ..
 uv run --project backend python backend/tests/campaign/run.py                 # all cases, nothing recorded
 uv run --project backend python backend/tests/campaign/run.py --only TC-03    # one use case
-uv run --project backend python backend/tests/campaign/run.py --run 10        # record the run
+uv run --project backend python backend/tests/campaign/run.py --run 11        # record the next run; never reuse a number
 uv run --project backend python backend/tests/campaign/quality.py --live-ai   # non-functional tests, three minutes
 (cd backend && uv run pytest -q) && (cd frontend && bun run test)             # development tests
 uv run --project backend python scripts/test_docs.py                          # update the tables in the documents
 ```
 
 ## 5. Schedule and responsibilities
-Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted), Le Nguyen Anh Tri (AI-assisted)
 
 | Step | Date | Responsible |
 | --- | --- | --- |
@@ -174,6 +185,8 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Fixes with regression tests, run 2 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Property, component and non-functional tests; run 3 and quality run 1 before the fixes | 2026-12-24 | Lam Chi Hao (AI-assisted) |
 | Fixes, runs 4 to 9 and quality runs 2 and 3 | 2026-12-24 | Lam Chi Hao (AI-assisted) |
+| Run 10 after the rehearsal fixes | 2026-12-27 | Lam Chi Hao (AI-assisted) |
+| Check of this plan and of all 130 cases against the executed code; automated browser walk from sign-in to booking | 2026-12-27 | Le Nguyen Anh Tri (AI-assisted) |
 | Review of the cases, results and fixes on the pull request | Before merge | Nguyen Pham Tuan Dat |
 | Walk through the cases of the features each member presents | Before the final demo | Every member, as in section 5 of the project plan |
 | Alpha and acceptance test with people (section 9) | Before the final demo | Le Nguyen Anh Tri prepares, every member takes part |
