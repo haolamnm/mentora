@@ -6,7 +6,7 @@ import psycopg
 
 from mentora.core.db import act_as
 from mentora.core.errors import fail
-from mentora.features.connections.models import ConnectionInput
+from mentora.features.connections.models import ConnectionInput, UnreadCount
 from mentora.features.connections.repository import ConnectionRepository
 
 
@@ -50,9 +50,18 @@ class ConnectionService:
                 rows = repo.list_for_learner(user["id"])
             elif user["role"] == "mentor":
                 rows = repo.list_for_mentor(user["id"])
+                repo.mark_viewed(user["id"])
             else:
                 return []
             return [_to_record(row) for row in rows]
+
+    def unread_count(self, user) -> UnreadCount:
+        if user["role"] != "mentor":
+            return UnreadCount(unread=0)
+        with self.db() as conn:
+            act_as(conn, user["id"])
+            repo = ConnectionRepository(conn)
+            return UnreadCount(unread=repo.count_unread(user["id"]))
 
     def request_connection(self, user, body: ConnectionInput) -> tuple[dict, bool]:
         if user["role"] != "learner":

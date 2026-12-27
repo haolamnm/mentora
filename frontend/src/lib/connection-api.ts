@@ -71,3 +71,10 @@ export const STATUS_TEXT: Record<ConnectionStatus, string> = {
   accepted: "Connected",
   declined: "Not available",
 };
+
+/** How many pending connection requests the signed-in mentor has not yet viewed.
+ *  Returns 0 for learners and administrators (server-enforced). */
+export async function getUnreadCount(): Promise<number> {
+  const data = await api<{ unread: number }>("/connections/unread");
+  return data.unread;
+}

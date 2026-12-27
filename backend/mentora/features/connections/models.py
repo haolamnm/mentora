@@ -29,3 +29,7 @@ class ConnectionInput(BaseModel):
     mentor_id: str = Field(min_length=1, max_length=128)
     message: str = Field(default="", max_length=500)
     course: str = Field(default="", max_length=100)
+
+
+class UnreadCount(BaseModel):
+    unread: int

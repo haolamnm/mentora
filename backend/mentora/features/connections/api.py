@@ -3,12 +3,20 @@
 from fastapi import APIRouter, Depends, Response
 
 from mentora.core.security import current_user
-from mentora.features.connections.models import ConnectionInput, ConnectionRecord
+from mentora.features.connections.models import (
+    ConnectionInput,
+    ConnectionRecord,
+    UnreadCount,
+)
 from mentora.features.connections.service import ConnectionService
 
 
 def connections_router(service: ConnectionService) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["Connections"])
+
+    @router.get("/connections/unread", response_model=UnreadCount)
+    def get_unread_count(user=Depends(current_user)):
+        return service.unread_count(user)
 
     @router.get("/connections", response_model=list[ConnectionRecord])
     def list_connections(user=Depends(current_user)):
