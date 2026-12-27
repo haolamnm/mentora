@@ -7,7 +7,7 @@
 .inner{max-width:1120px;margin:0 auto}
 
 .page button,.page .button{font:inherit;font-size:14px;font-weight:700;border-radius:5px;padding:11px 18px;cursor:pointer;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
-.page button:hover:not(:disabled),.page .button:hover{background:#EEF1F7}
+.page button:hover:not(:disabled),.page .button:hover:not(:disabled){background:#EEF1F7}
 .page button:active:not(:disabled),.page .button:active{transform:translateY(1px)}
 .page .primary{background:var(--pen);border-color:var(--pen);color:#fff}
 .page .primary:hover:not(:disabled){background:var(--pen-dark)}
