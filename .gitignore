@@ -38,3 +38,6 @@ scratch/
 *.tsbuildinfo
 backend/.env
 .claude/skills
+
+# Local runtime uploads (never commit exported PDFs)
+backend/var/
