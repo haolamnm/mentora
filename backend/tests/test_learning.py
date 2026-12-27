@@ -650,3 +650,20 @@ def test_bookings_list_marks_a_completed_session(client):
         assert row["completed"] is True
     login(client)
     assert client.post(f"/api/bookings/{bid}/cancel").status_code == 409
+
+
+def test_demo_passcode_gates_provider(client, monkeypatch):
+    _, wid = ready(client)
+    provider = TestProvider()
+    main.learning.provider_factory = lambda: provider
+    monkeypatch.setenv("MENTORA_AI_DEMO_PASSCODE", "fixture-only")
+    url = f"/api/workspaces/{wid}/revisions"
+    payload = {"request_id": str(uuid4()), "source_version": 1}
+    for headers in ({}, {"X-Demo-Passcode": "wrong"}):
+        denied = client.post(url, json=payload, headers=headers)
+        assert denied.status_code == 403
+        assert denied.json()["detail"]["code"] == "demo_passcode_required"
+    assert provider.calls == []
+    result = client.post(url, json=payload, headers={"X-Demo-Passcode": "fixture-only"})
+    assert result.status_code == 200
+    assert provider.calls == [NOTES]

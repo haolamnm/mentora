@@ -50,8 +50,8 @@ async function request<T>(
   return data as T;
 }
 
-export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const headers = await authHeaders();
+export async function api<T>(path: string, method = "GET", body?: unknown, extraHeaders?: Record<string, string>): Promise<T> {
+  const headers = { ...extraHeaders, ...await authHeaders() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   return request<T>(path, method, headers, body === undefined ? undefined : JSON.stringify(body));
 }

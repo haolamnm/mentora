@@ -1,6 +1,8 @@
 """FG5 and FG6: AI revision from the saved notes of a completed session."""
 
 import hashlib
+import os
+import secrets
 
 from psycopg.types.json import Jsonb
 
@@ -12,7 +14,7 @@ from mentora.features.learning.repository import LearningRepository
 
 
 class RevisionService(LearningBase):
-    def generate(self, workspace_id, user, body):
+    def generate(self, workspace_id, user, body, *, passcode=""):
         request_id = body.request_id
         with self.transaction(user) as conn:
             repo = LearningRepository(conn)
@@ -31,6 +33,15 @@ class RevisionService(LearningBase):
                 )
             if workspace["current_version"] != body.source_version:
                 fail(409, "stale_source", "Select the current saved note version.")
+            expected = os.getenv("MENTORA_AI_DEMO_PASSCODE", "")
+            if expected and not secrets.compare_digest(
+                passcode.encode(), expected.encode()
+            ):
+                fail(
+                    403,
+                    "demo_passcode_required",
+                    "Enter the team passcode to generate revision.",
+                )
             prior = conn.execute(
                 "SELECT * FROM revision_requests WHERE id=%s", (request_id,)
             ).fetchone()

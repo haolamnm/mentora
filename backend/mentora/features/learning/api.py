@@ -1,6 +1,6 @@
 """Thin HTTP boundary. Teammates can consume the generated /openapi.json contract."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 
 from mentora.core.security import current_user
 from mentora.features.learning.models import (
@@ -106,7 +106,12 @@ def learning_router(service: LearningService) -> APIRouter:
         return service.complete(workspace_id, user)
 
     @router.post("/workspaces/{workspace_id}/revisions", response_model=SavedRevision)
-    def revision(workspace_id: str, body: RevisionInput, user=Depends(current_user)):
-        return service.generate(workspace_id, user, body)
+    def revision(
+        workspace_id: str,
+        body: RevisionInput,
+        x_demo_passcode: str = Header(default=""),
+        user=Depends(current_user),
+    ):
+        return service.generate(workspace_id, user, body, passcode=x_demo_passcode)
 
     return router

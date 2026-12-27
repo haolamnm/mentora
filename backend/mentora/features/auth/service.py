@@ -50,7 +50,7 @@ class AuthService:
             "demo": settings.demo_auth,
         }
 
-    def start(self) -> str:
+    def start(self, discovery_query: str | None = None) -> str:
         """Create a single-use CSRF state and return the provider authorize URL."""
         provider = self.provider_factory()
         if not provider.configured:
@@ -63,7 +63,7 @@ class AuthService:
         with self.db() as conn:
             repo = AuthRepository(conn)
             repo.prune()
-            repo.create_state(hash_token(state))
+            repo.create_state(hash_token(state), discovery_query=discovery_query)
         return provider.authorize_url(state)
 
     def _exchange(self, provider, code: str):
@@ -97,6 +97,7 @@ class AuthService:
             if known:
                 return {
                     "kind": "session",
+                    "discovery_query": spent["discovery_query"],
                     "token": self._issue_session(repo, known),
                     "user": self.public_user(known),
                 }
@@ -118,6 +119,7 @@ class AuthService:
                 )
                 return {
                     "kind": "session",
+                    "discovery_query": spent["discovery_query"],
                     "token": self._issue_session(repo, existing),
                     "user": self.public_user(existing),
                 }
@@ -131,6 +133,7 @@ class AuthService:
             )
             return {
                 "kind": "onboarding",
+                "discovery_query": spent["discovery_query"],
                 "ticket": ticket,
                 "email": identity.email,
                 "display_name": identity.name,

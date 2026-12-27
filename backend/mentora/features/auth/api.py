@@ -4,6 +4,8 @@ Two identity sources exist: Google OAuth (target product) and the synthetic demo
 accounts kept behind ``MENTORA_DEMO_AUTH=1`` for local rehearsal only.
 """
 
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from fastapi.responses import RedirectResponse
 
@@ -52,8 +54,11 @@ def auth_router(service: AuthService) -> APIRouter:
         }
 
     @router.get("/auth/google/start")
-    def google_start():
-        return RedirectResponse(service.start(), status_code=302)
+    def google_start(next: str = ""):
+        query = (
+            next.removeprefix("/discover?") if next.startswith("/discover?") else None
+        )
+        return RedirectResponse(service.start(query), status_code=302)
 
     @router.get("/auth/google/callback")
     def google_callback(code: str = "", state: str = "", error: str = ""):
@@ -69,12 +74,17 @@ def auth_router(service: AuthService) -> APIRouter:
             return RedirectResponse(
                 f"{settings.app_url}/login?error={code_name}", status_code=302
             )
+        query = result["discovery_query"]
+        target = f"/discover?{query}" if query else "/learn"
         if result["kind"] == "onboarding":
+            params = {"ticket": result["ticket"]}
+            if query:
+                params["next"] = target
             return RedirectResponse(
-                f"{settings.app_url}/onboarding?ticket={result['ticket']}",
+                f"{settings.app_url}/onboarding?{urlencode(params)}",
                 status_code=302,
             )
-        response = RedirectResponse(f"{settings.app_url}/learn", status_code=302)
+        response = RedirectResponse(f"{settings.app_url}{target}", status_code=302)
         set_session_cookie(response, result["token"])
         return response
 

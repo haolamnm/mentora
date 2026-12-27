@@ -21,3 +21,5 @@ Human peer PR approval remains required; no unverified integration is marked Don
 - [x] P5-1 Refuse Vietnamese homework, exam and injection requests (BUG-09)
 - [x] P5-2 Let the web server wait longer than the AI timeout (BUG-12)
 - [x] P5-3 Alternative flows of UC-05, UC-13 and UC-14 executed as system tests
+
+- [x] Require the configured team passcode before paid revision calls, in addition to both consents (test_demo_passcode_gates_provider).
