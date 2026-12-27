@@ -66,7 +66,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 ## 3. Execution record
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-The date is the date of the final run. The other runs were executed on the same day; their times are in `evidence/PA5/`. A dash means that the case did not exist in that run.
+The date is the date of the final run. Runs 1–9 took place on 24 December and run 10 on 27 December 2026. Exact times are in `evidence/PA5/`. A dash means that the case did not exist in that run.
 
 <!-- generated: record -->
 
