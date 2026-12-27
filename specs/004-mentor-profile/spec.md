@@ -45,7 +45,7 @@ Written on 2026-12-24 from the merged code and the PA5 test cases. The text abov
 - **FR-001**: Biography up to 2,000 characters, headline 120, experience 1,000; up to 20 courses and 20 subjects of 1–100 characters; up to 20 scope statements of 1–200; up to 10 languages of 1–60.
 - **FR-002**: Tags are stored once, in lower case. Scope statements keep their spelling.
 - **FR-003**: Only a published profile of an active mentor is visible to others. Everything else answers 404.
-- **FR-004**: Ranking gives 60 points for the course, up to 30 for words shared with the need and 10 for open times. Every match is ranked before the page is cut.
+- **FR-004**: Ranking gives 60 points for the course, up to 30 for words shared with the need and 10 for open times. Accents, plurals and filler words do not change the result, and common Vietnamese study terms match their English names. Every match is ranked before the page is cut.
 - **FR-005**: Each card shows the reasons and a credential state that comes from an administrator's decision.
 - **FR-006**: The track record counts completed sessions only. A new mentor shows zero.
 - **FR-007**: Search answers in less than 300 ms for 95 % of requests with 5,000 published profiles (NFR-05).
