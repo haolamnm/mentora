@@ -93,9 +93,9 @@ These scenarios are the executed system test cases, so they show what the produc
 
 <!-- generated: scenarios UC-01 -->
 
-| Case | Given | When | Then | Run 9 |
+| Case | Given | When | Then | Run 10 |
 | --- | --- | --- | --- | --- |
-| TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Describe a need and finish. | A learner account named 'An Pham' exists and mentor search opens. | Pass |
+| TC-01-01 | A Google account Mentora has never seen, named 'Nguyễn Văn An'. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Enter a landing question and continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Check the original need, edit it and finish. | A learner account named 'An Pham' exists and mentor search opens. | Pass |
 | TC-01-02 | A valid sign-up ticket. | 1. Finish onboarding with the mentor role. 2. Read the current account. | HTTP 201; the account has the mentor role and is active. | Pass |
 | TC-01-03 | An account created earlier with the same Google account. Google sign-in is answered by a stand-in for Google's consent screen. | 1. Continue with Google. | The user is signed in without the onboarding steps. | Pass |
 | TC-01-04 | A valid sign-up ticket. | 1. Send the onboarding request with role 'admin'. 2. Count administrators before and after. | The request is refused and no administrator is created. | Pass |

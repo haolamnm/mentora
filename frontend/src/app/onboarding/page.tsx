@@ -123,6 +123,11 @@ export default function OnboardingPage() {
       const target = safeNext(params.get("next"));
       const suppliedTicket = params.get("ticket") ?? "";
       setNext(target);
+      const destination = new URL(target, location.origin);
+      if (destination.pathname === "/discover") {
+        setNeed(destination.searchParams.get("goal") ?? "");
+        setCourse(destination.searchParams.get("course") ?? "");
+      }
       setTicket(suppliedTicket);
       if (suppliedTicket) {
         if (!alive) return;
@@ -200,7 +205,7 @@ export default function OnboardingPage() {
     try {
       const school = level === "high_school" || level === "university" ? level : null;
       const destination = role === "learner" ? learnerDestination(next, need, course) : next;
-      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: school, display_name: displayName.trim(), next: destination, ticket: ticket || undefined });
+      const result = await completeOnboarding({ role: role as SelfServiceRole, school_level: school, display_name: displayName.trim(), next: role === "learner" ? undefined : destination, ticket: ticket || undefined });
       if (role === "mentor") {
         const { courses, subjects } = splitHelpTags(tags);
         await saveMentorProfile({ bio: bio.trim(), courses, subjects, school_level: school ?? "", published: publish });

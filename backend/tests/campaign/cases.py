@@ -59,19 +59,29 @@ def ticket(w: World) -> str:
     "P1",
     "refined: test_auth.py::test_new_google_account_completes_server_owned_onboarding",
     f"A Google account Mentora has never seen, named 'Nguyễn Văn An'. {SIGN_IN}",
-    "1. Continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Describe a need and finish.",
+    "1. Enter a landing question and continue with Google. 2. Choose 'I'm stuck on something'. 3. Change the display name to 'An Pham'. 4. Check the original need, edit it and finish.",
     "A learner account named 'An Pham' exists and mentor search opens.",
 )
 def _(w):
     page = w.page()
-    begin_onboarding(w, page)
+    google(w)
+    page.goto(WEB + "/")
+    goal = "AVL trees & rotations before Friday?"
+    page.get_by_test_id("landing-need").get_by_label("What are you stuck on?").fill(
+        goal
+    )
+    page.get_by_role("button", name="Find my mentor").click()
+    page.get_by_role("button", name="Continue with Google").click()
     page.get_by_text("I'm stuck on something").or_(
         page.get_by_text("I’m stuck on something")
     ).first.click()
     page.get_by_role("button", name="Continue").click()
     page.get_by_label("Display name").fill("An Pham")
     page.get_by_role("button", name="Continue").click()
-    page.locator("textarea").first.fill("AVL rotations before my midterm")
+    field = page.locator("#field-need")
+    if field.input_value() != goal:
+        raise Mismatch("The landing question was lost during onboarding")
+    field.fill("AVL rotations before my midterm")
     page.locator("button[type=submit]").click()
     page.wait_for_url("**/discover**")
     account = me(page)

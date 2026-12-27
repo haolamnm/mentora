@@ -7,6 +7,7 @@
  * the notes; saved suggestions reopen after refresh.
  */
 import Link from "next/link";
+import { ApiError } from "@/lib/api";
 import { useState } from "react";
 import NotesPreview from "@/components/study/NotesPreview";
 import Whiteboard from "@/components/study/Whiteboard";
@@ -94,6 +95,8 @@ export default function WrapUpPage() {
   const [busy, setBusy] = useState<"" | "consent" | "generate">("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [passcode, setPasscode] = useState("");
+  const [locked, setLocked] = useState(false);
   const [failure, setFailure] = useState<{ message: string; requestId: string } | null>(null);
 
   if (status === "loading") return <div className={`${styles.wrap} ${grotesk.className}`}><p className={styles.loading} aria-busy="true">Loading the wrap-up…</p></div>;
@@ -135,10 +138,17 @@ export default function WrapUpPage() {
     const requestId = crypto.randomUUID();
     setBusy("generate"); setError(""); setNotice(""); setFailure(null);
     try {
-      const revision = await generateRevision(ws, requestId);
+      const revision = await generateRevision(ws, requestId, passcode);
+      setPasscode("");
       setWorkspace({ ...ws, revisions: [revision, ...ws.revisions.filter(r => r.request_id !== revision.request_id)] });
       setNotice("Revision suggestions saved. They stay here after refresh.");
-    } catch (e) { setFailure({ message: (e as Error).message, requestId }); }
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "demo_passcode_required") {
+        setLocked(true);
+        setPasscode("");
+        setError(e.message);
+      } else setFailure({ message: (e as Error).message, requestId });
+    }
     finally { setBusy(""); }
   }
 
@@ -193,7 +203,12 @@ export default function WrapUpPage() {
               <li className={mine ? styles.yes : undefined}>{mine ? "✓" : "○"} You {mine ? "agreed" : "have not agreed yet"}</li>
               <li className={theirs ? styles.yes : undefined}>{theirs ? "✓" : "○"} {partner.name} {theirs ? "agreed" : "has not agreed yet"}</li>
             </ul>
-            <button type="button" className={styles.primary} disabled={!ready || !!busy} onClick={() => void generate()}>
+            {locked && <label className={styles.consent}>
+              Team passcode
+              <input type="password" autoComplete="off" value={passcode} disabled={!!busy}
+                onChange={event => setPasscode(event.target.value)} />
+            </label>}
+            <button type="button" className={styles.primary} disabled={(locked && !passcode) || !ready || !!busy} onClick={() => void generate()}>
               {busy === "generate" ? "Meowtor is reading your notes…" : latest ? "Generate again" : "Generate revision"}
             </button>
             <p className={styles.small}>

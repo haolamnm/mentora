@@ -42,3 +42,5 @@ Open: Google sign-in and onboarding against the real S4-05 backend; human peer P
 
 - [x] P5-1 The name of a time button contains its visible text (BUG-15)
 - [x] P5-2 14 pages checked with axe-core and in three browsers (NT-08, NT-09)
+
+- [x] P5-3 Keep the original discovery question editable through first sign-in (TC-01-01).

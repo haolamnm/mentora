@@ -17,10 +17,12 @@ class AuthRepository:
         )
         self.conn.execute("DELETE FROM sessions WHERE expires_at < now()")
 
-    def create_state(self, token_hash: str, minutes: int = 10) -> None:
+    def create_state(
+        self, token_hash: str, minutes: int = 10, discovery_query: str | None = None
+    ) -> None:
         self.conn.execute(
-            "INSERT INTO oauth_states(token_hash,expires_at) VALUES (%s,now()+make_interval(mins=>%s))",
-            (token_hash, minutes),
+            "INSERT INTO oauth_states(token_hash,expires_at,discovery_query) VALUES (%s,now()+make_interval(mins=>%s),%s)",
+            (token_hash, minutes, discovery_query),
         )
 
     def consume_state(self, token_hash: str):
@@ -28,7 +30,7 @@ class AuthRepository:
         return self.conn.execute(
             """UPDATE oauth_states SET used_at=now()
             WHERE token_hash=%s AND used_at IS NULL AND expires_at>now()
-            RETURNING token_hash""",
+            RETURNING token_hash, discovery_query""",
             (token_hash,),
         ).fetchone()
 

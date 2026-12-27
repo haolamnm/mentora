@@ -72,7 +72,22 @@ The course names three stages: development testing, release testing and user tes
 | Release | Regression | The complete suite, in CI and before each recorded run | Earlier fixes still hold |
 | User | Alpha, beta, acceptance | People, with the protocol in section 9 | The product helps real users. **Not done yet**; no result is claimed |
 
+The course distinction between verification and validation matters here. Checking that a ten-minute hold expires verifies a specified rule. Asking a learner to find and book a suitable mentor without coaching would validate that the workflow meets a real need. The protocol in section 9 describes that study. An automated journey alone cannot establish usability.
+
 ### 3.2 Design techniques
+
+The examples below connect the techniques in the Software Testing lecture (week 9, Sommerville chapter 8) to observable outcomes. The use cases supply the expected behaviour before execution.
+
+| Technique | Example | Evidence to inspect |
+| --- | --- | --- |
+| Requirements-based system test | TC-01-01 starts with a question before sign-in | Step three must preserve the exact text. A new name and an edited need must still reach discovery. |
+| Interface and concurrency test | TC-03-04 races two learners for one time | One successful hold and one conflict per race. Checking only a single user's calendar would miss a double booking. |
+| State transition test | TC-03-05 lets a hold expire | The previous holder cannot confirm and the time becomes available again. |
+| Partition and boundary testing | TC-07-04 uploads files at and over the limit | The local server accepts the limit and refuses the larger input. Repeat separately for hosted infrastructure. |
+| Fault injection and recovery | TC-14-04 substitutes a provider outage | The saved work remains usable, the manual path stays open and a retry can succeed. |
+| Defect testing and regression | TC-14-13 and TC-14-14 exercise a real model | Check the topic and answer choices, then add an instruction inside the notes. A valid response shape alone cannot establish factual accuracy. |
+
+### 3.2.1 Selecting inputs
 
 | Technique | Use in Mentora |
 | --- | --- |
