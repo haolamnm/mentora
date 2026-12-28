@@ -22,12 +22,12 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 - **Run 2** repeated the cases after the fixes and added UC-16, which was built between the runs. Two cases for the real Gemini service were not executed.
 - **Run 3** added TC-01-15 and the real Gemini service, before the next fixes. It found BUG-11 and BUG-12.
 - **Runs 4 and 5** followed the fixes. **Run 6** added TC-14-15.
-- **Run 7** repeated only the two cases for the real Gemini service, with the lighter model `gemini-3.5-flash-lite`. The first model, `gemini-3.8-flash`, had been overloaded in every earlier attempt (section 4.2). The lighter model answered, and showed BUG-16.
+- **Run 7** repeated only the two cases for the real Gemini service, with the lighter model `gemini-3.5-flash-lite`. The first model, `gemini-3.8-flash`, had been overloaded in every earlier attempt (incident `EXT-01` in [`bug_report.md`](bug_report.md)). The lighter model answered, and showed `BUG-16` on both `TC-14-13` and `TC-14-14`.
 - **Run 8** followed that fix. All 130 cases pass, with real answers from Gemini.
 - **Run 9** repeats all cases after the learning service was split into one module per functional group. All pass.
-- **Run 10** repeated all 130 cases on 27 December with Codex. TC-01-01 now checks the question before and after sign-in. The empty question found during rehearsal was fixed in 6326e94. Both live cases used Gemini 3.5 Flash-Lite. The other provider scenarios use controlled responses.
+- **Run 10** repeated all 130 cases on 27 December against application commit `6326e94` (`run-10.json` records `cc0173f` because a doc-only spec PDF commit landed 96 seconds into the run). `TC-01-01` now checks the discovery question before and after sign-in after the rehearsal fix (`RH-01`). Both live cases (`TC-14-13`, `TC-14-14`) used Gemini 3.5 Flash-Lite; the other provider scenarios use controlled responses.
 - The branch was rewritten once to name the co-authors. The table shows the present commit ids; `evidence/PA5/commits.toml` maps them to the recorded ones.
-- **Quality runs 1 and 2** measured the non-functional requirements before and after the fixes. Three checks failed in run 1; they are BUG-13 to BUG-15. All pass in run 2. **Quality run 3** adds a backup and restore test and real AI answers for six kinds of notes. All pass. Other programs were using the same computer during run 3, so its load and search times are higher than in run 2.
+- **Separate non-functional quality campaign (24 December).** Quality runs 1 and 2 measured the non-functional requirements before and after the fixes; three checks failed in quality run 1 (`BUG-13` to `BUG-15`) and all passed in quality run 2. Quality run 3 added backup/restore (`NT-11`) and six live AI note checks (`NT-12`); all passed. Run 10 on 27 December repeated the 130 functional cases and did not re-run the 24 December quality campaign.
 
 Runs 1–9 were executed by the scripts in `backend/tests/campaign/`, started by Lam Chi Hao with Claude Code. The scripts compare each result with the expected one and record what they observed. The raw records are in `evidence/PA5/`.
 
@@ -55,10 +55,21 @@ Run 10 · 27 December 2026
 | UC-15 Take part in the study feed | 6 | 6 | 0 | 0 |
 | UC-16 Suspend and restore an account | 7 | 7 | 0 | 0 |
 | All 16 use cases | 130 | 130 | 0 | 0 |
+
+## Defect summary
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+| Category | Total | Critical | High | Medium | Low | Open | Closed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PA5 campaign defects (`BUG-01`–`BUG-16`) | 16 | 0 | 5 | 7 | 4 | 0 | 16 |
+| 27 December rehearsal defect (`RH-01`) | 1 | 0 | 0 | 1 | 0 | 0 | 1 |
+| Pre-PA5 historical defects (`PD-01`–`PD-13`) | 13 | 5 | 4 | 3 | 1 | 0 | 13 |
+| External provider incident (`EXT-01`, outside Mentora) | 1 | 0 | 0 | 1 | 0 | 0 | 1 |
+
 ## Automated checks on the final code
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-On 27 December the backend suite passed 354 tests and the frontend suite passed 29. The browser journey covered all nine functional groups and a 390 px viewport. Coverage below belongs to the earlier measurement.
+On 28 December the final code passed 368 backend tests (`ruff check`, `ruff format --check`, `pytest`) and 31 frontend tests (`bun run lint`, `bun run test`, `bun run build`) after PR #153 added Vietnamese matching and double-booking overlap guards. On 27 December the browser journey covered all nine functional groups and a 390 px viewport. Coverage below belongs to the 24 December measurement.
 
 | Check | Result on 2026-12-24 |
 | --- | --- |
@@ -88,7 +99,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Criterion | Status |
 | --- | --- |
 | Every P1 and P2 case executed, or the reason given | Met: 130 of 130 executed |
-| Every failed case linked to a bug report | Met. Ten cases failed in run 1 and two in run 3 because of Mentora; each has a bug report. TC-14-13 and TC-14-14 also failed because of Google in runs 3 to 6 (section 4.2), and in run 7 because of BUG-16 |
+| Every failed case linked to a bug report | Met. Ten cases failed in run 1 and two in run 3 because of Mentora; each has a bug report. `TC-14-13` and `TC-14-14` also failed because of Google in runs 3 to 6 (`EXT-01` in `bug_report.md`), and in run 7 because of `BUG-16` |
 | No open bug of High severity | Met |
 | Each fix retested, all other cases still pass | Met in runs 8, 9 and 10 |
 | Approval by a teammate | Decided by the reviewer on the pull request |

@@ -6,8 +6,11 @@ This is the PA5 plan for system testing of Mentora. It replaces the PA1 plan (ve
 | Document | Content |
 | --- | --- |
 | This plan | What is tested, how, by whom, and when testing may start and stop |
-| [`test_cases.md`](test_cases.md) | The test cases and the review of the tests generated in PA3 and PA4 |
-| [`test_reports.md`](test_reports.md) | Execution record, summary per feature and bug reports |
+| [`test_cases.md`](test_cases.md) | The 130 test cases and the review of the tests generated in PA3 and PA4 |
+| [`test_execution_results.md`](test_execution_results.md) | Run 10 execution log for all 130 cases (ID, timestamp, status, actual result) |
+| [`bug_report.md`](bug_report.md) | PA5 defects (`BUG-01`–`BUG-16`), rehearsal defect (`RH-01`), external provider incident (`EXT-01`) and pre-PA5 defects (`PD-01`–`PD-13`) |
+| [`test_summary_report.md`](test_summary_report.md) | Campaign run history, per-feature pass/fail summary, automated checks, remaining risks and exit criteria |
+| [`test_reports.md`](test_reports.md) | Combined report with runs 1–10, non-functional quality campaign (`NT-01`–`NT-12`), screenshots and full defect log |
 
 ## 1. Objectives and scope
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)

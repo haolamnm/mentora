@@ -155,18 +155,40 @@ fix = "`components/booking/WeekGrid.tsx`: the name starts with the visible text"
 [[bug]]
 id = "BUG-16"
 case = "TC-14-13"
+also_cases = ["TC-14-14"]
 found = "run 7"
 title = "Every real Gemini answer is refused because of the wording of the quiz answer"
 severity = "High"
-steps = "Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`)."
+steps = "Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`) for both TC-14-13 (English notes) and TC-14-14 (Vietnamese notes)."
 expected = "A revision set based on the notes."
 cause = "The adapter asked for the correct answer twice: as a position and as text. Real models wrote a sentence from the notes as the text, so the check 'answer equals the marked choice' always failed. The scripted provider always repeated the choice, and the overload of the first model hid the error."
 fix = "`ai/adapter.py` asks only for the position and copies that choice. An answer that names another choice is still refused. `test_gemini_quiz_answer_is_the_marked_choice`"
 
+# Defect found during the 27 December rehearsal before run 10 (separate from the 16 defects of the 24 December campaign).
+[[rehearsal]]
+id = "RH-01"
+case = "TC-01-01"
+found = "2026-12-27 rehearsal (before run 10)"
+title = "Discovery question entered before sign-in is lost during onboarding"
+severity = "Medium"
+status = "Closed"
+steps = "Enter 'AVL trees & rotations before Friday?' on the landing page before signing in as a new learner, finish Google sign-in, and open onboarding step 3."
+expected = "Onboarding step 3 pre-fills the editable discovery question so the learner does not retype it."
+actual = "Onboarding step 3 displayed an empty field; the question entered before sign-in was lost."
+cause = "The legacy OAuth callback dropped the discovery query parameter and the onboarding form ignored the stored question (separate from BUG-01, which covered the display name)."
+fix = "PR #139 (`6326e94`, migration `016_oauth_discovery.sql`); `TC-01-01` updated to assert the question before and after sign-in"
+retest = "TC-01-01, run 10, 2026-12-27 13:51:21: Pass. Mentor search opened; the account is a learner named 'An Pham' and the pre-sign-in discovery question survived onboarding."
+
 # Failures of an outside service, not of Mentora.
 [[outside]]
+id = "EXT-01"
+title = "Gemini upstream overload (HTTP 503) on gemini-3.8-flash during runs 3–6"
+severity = "Medium"
+status = "Closed (mitigated by switching live test model to gemini-3.5-flash-lite; Mentora retry and note preservation worked as specified)"
 cases = ["TC-14-13", "TC-14-14"]
-reason = "Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass"
+steps = "Complete a consented session with AVL notes (TC-14-13 English, TC-14-14 Vietnamese) and request AI revision against the live `gemini-3.8-flash` endpoint."
+expected = "Either a valid revision set from Gemini, or — when the upstream service is unavailable — HTTP 503 with saved notes preserved and a retry action (UC-14)."
+reason = "Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final runs (8, 9 and 10) use the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass"
 
 # Defects the team met before PA5, from pull requests and commits.
 [[past]]

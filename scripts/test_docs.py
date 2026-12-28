@@ -37,6 +37,7 @@ CHECKS = [{c["id"]: c | {"actual": c["result"], "at": q["at"]} for c in q["check
 DEFECTS = tomllib.loads((EVIDENCE / "bugs.toml").read_text("utf-8"))
 COMMITS = tomllib.loads((EVIDENCE / "commits.toml").read_text("utf-8"))
 BUGS, OUTSIDE = DEFECTS["bug"], DEFECTS["outside"]
+REHEARSAL = DEFECTS.get("rehearsal", [])
 FEATURES = {
     "UC-01": "Sign in, onboard and sign out",
     "UC-02": "Discover and compare mentors",
@@ -179,43 +180,86 @@ def history(case_id: str) -> list[tuple[str, dict]]:
     return [(f"run {q['run']}", r[case_id]) for q, r in zip(RUNS, RESULTS) if case_id in r]
 
 
+def bug_cases(bug: dict) -> list[str]:
+    return [bug["case"], *bug.get("also_cases", [])]
+
+
 def bug_index() -> str:
-    rows = [[b["id"], b["case"], b["title"], b["severity"], bug_status(b)] for b in BUGS]
+    rows = [[b["id"], ", ".join(bug_cases(b)), b["title"], b["severity"], bug_status(b)] for b in BUGS]
     return table(["Bug", "Failed case", "Description", "Severity", "Status"], rows)
 
 
 def bug_status(bug: dict) -> str:
-    return "Closed" if history(bug.get("retest", bug["case"]))[-1][1]["status"] == "Pass" else "Open"
+    targets = [bug["retest"]] if "retest" in bug else bug_cases(bug)
+    return "Closed" if all(history(case_id)[-1][1]["status"] == "Pass" for case_id in targets) else "Open"
 
 
 def bug_details() -> str:
     parts = []
     for b in BUGS:
-        results = history(b["case"])
-        (found, first) = next(r for r in results if r[1]["status"] == "Fail" and r[0] == b.get("found", r[0]))
-        (retest, last) = history(b.get("retest", b["case"]))[-1]
+        failed_parts, actual_parts, retest_parts = [], [], []
+        for case_id in bug_cases(b):
+            results = history(case_id)
+            (found, first) = next(r for r in results if r[1]["status"] == "Fail" and r[0] == b.get("found", r[0]))
+            failed_parts.append(f"{case_id}, {found}, {first['at']}")
+            actual_parts.append(first["actual"] if len(bug_cases(b)) == 1 else f"{case_id}: {first['actual']}")
+            retest_id = b.get("retest", case_id) if case_id == b["case"] else case_id
+            (retest, last) = history(retest_id)[-1]
+            retest_parts.append(f"{retest_id}, {retest}, {last['at']}: {last['status']}. {last['actual']}")
         rows = [
-            ["Failed case", f"{b['case']}, {found}, {first['at']}"],
+            ["Failed case", "; ".join(failed_parts)],
             ["Severity and status", f"{b['severity']}, {bug_status(b)}"],
             ["Steps to reproduce", b["steps"]],
             ["Expected result", b["expected"]],
-            ["Actual result", first["actual"]],
+            ["Actual result", "; ".join(actual_parts)],
             ["Cause", b["cause"]],
             ["Fix and regression test", b["fix"]],
-            ["Retest", f"{b.get('retest', b['case'])}, {retest}, {last['at']}: {last['status']}. {last['actual']}"],
+            ["Retest", "; ".join(retest_parts)],
         ]
         parts += [f"### {b['id']}: {b['title']}", table(["Field", "Value"], rows)]
     return "\n\n".join(parts)
 
 
+def rehearsal_defects() -> str:
+    parts = []
+    for r in REHEARSAL:
+        rows = [
+            ["Case and discovery", f"{r['case']}, {r['found']}"],
+            ["Severity and status", f"{r['severity']}, {r['status']}"],
+            ["Steps to reproduce", r["steps"]],
+            ["Expected result", r["expected"]],
+            ["Actual result", r["actual"]],
+            ["Cause", r["cause"]],
+            ["Fix", r["fix"]],
+            ["Retest", r["retest"]],
+        ]
+        parts += [f"### {r['id']}: {r['title']}", table(["Field", "Value"], rows)]
+    return "\n\n".join(parts)
+
+
 def outside() -> str:
     rows = []
+    cards = []
     for o in OUTSIDE:
+        incident_id = o.get("id", "EXT-01")
+        actuals = []
         for case_id in o["cases"]:
-            bad = [(name, r["actual"]) for name, r in history(case_id) if r["actual"].startswith("HTTP 503")]
-            names = ", ".join(name.removeprefix("run ") for name, _ in bad)
-            rows.append([case_id, f"Runs {names}: {bad[-1][1]}", o["reason"]])
-    return table(["Case", "Results", "Why this is not a Mentora defect"], rows)
+            bad = [(name, r["at"], r["actual"]) for name, r in history(case_id) if r["actual"].startswith("HTTP 503")]
+            names = ", ".join(name.removeprefix("run ") for name, _, _ in bad)
+            rows.append([incident_id, case_id, f"Runs {names}: {bad[-1][2]}", o["reason"]])
+            actuals.append(f"{case_id} (runs {names}, e.g. {bad[0][1]}): {bad[-1][2]}")
+        if "title" in o:
+            card_rows = [
+                ["Cases and runs", "; ".join(actuals)],
+                ["Severity and status", f"{o['severity']}, {o['status']}"],
+                ["Steps to reproduce", o["steps"]],
+                ["Expected result", o["expected"]],
+                ["Actual result", "; ".join(actuals)],
+                ["Why outside Mentora", o["reason"]],
+            ]
+            cards += [f"#### {incident_id}: {o['title']}", table(["Field", "Value"], card_rows)]
+    summary_table = table(["Incident", "Case", "Results", "Why this is not a Mentora defect"], rows)
+    return "\n\n".join([summary_table, *cards])
 
 
 def past_defects() -> str:
@@ -225,19 +269,19 @@ def past_defects() -> str:
 
 BLOCKS = {
     f.__name__: f
-    for f in (case_cards, types, origins, coverage, runs, summary, record, quality, bug_index, bug_details, outside, past_defects)
+    for f in (case_cards, types, origins, coverage, runs, summary, record, quality, bug_index, bug_details, rehearsal_defects, outside, past_defects)
 }
 
 
 def main() -> int:
-    explained = {b["case"] for b in BUGS}
+    explained = {case_id for b in BUGS for case_id in bug_cases(b)}
     failed = {i for run in (*RESULTS, *CHECKS) for i, r in run.items() if r["status"] == "Fail"}
     if missing := failed - explained - {c for o in OUTSIDE for c in o["cases"]}:
         sys.exit(f"Failed cases without a bug report: {sorted(missing)}")
     if not set(RESULTS[-1]) == {c.id for c in CASES} == set(DETAILS):
         sys.exit("The last run or details.py does not cover the current cases")
     stale = []
-    documents = [ROOT / f"docs/test/{name}.md" for name in ("test_cases", "test_reports")]
+    documents = [ROOT / f"docs/test/{name}.md" for name in ("test_cases", "test_reports", "bug_report", "test_summary_report")]
     for path in documents + sorted(ROOT.glob("specs/*/spec.md")):
         old = path.read_text("utf-8")
         new = re.sub(
