@@ -15,7 +15,9 @@ AI use since 28 November: Since 28 November, I used OpenCode with DeepSeek V4.1 
 
 ## Contributor 3 · #136
 
-AI use since 28 November: I used Claude Code (Kiro CLI, model Auto/Claude Sonnet) on 2026-12-25 to draft this script from repository evidence. I checked the talking points against `backend/mentora/ai/adapter.py`, `backend/mentora/features/learning/rooms.py`, `backend/mentora/features/learning/revisions.py` and `backend/mentora/features/reviews/models.py`. I will speak in my own words in the recording.
+AI use since 28 November: I used Claude Code (Kiro CLI, model Auto/Claude Sonnet) on 2026-12-25 to draft my demo script from repository evidence. I checked the talking points against `backend/mentora/ai/adapter.py`, `backend/mentora/features/learning/rooms.py`, `backend/mentora/features/learning/revisions.py` and `backend/mentora/features/reviews/models.py`. I will speak in my own words in the recording.
+
+On 2026-12-27 I used Claude Code (Kiro CLI, model Auto) again to review the PA5 test execution document against run-10.json (issue #142) and to rewrite the reflection sections originally marked as draft in the working copy. All numerical claims were verified against the JSON and the git log before being written.
 
 ## Contributor 4 · #138
 

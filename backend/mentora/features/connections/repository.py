@@ -101,3 +101,19 @@ class ConnectionRepository:
                 (learner_id, mentor_id),
             ).fetchone()
         )
+
+    def count_unread(self, mentor_id: str) -> int:
+        row = self.conn.execute(
+            """SELECT COUNT(*) AS n FROM connections
+            WHERE mentor_id = %s AND status = 'pending' AND viewed_by_mentor_at IS NULL""",
+            (mentor_id,),
+        ).fetchone()
+        return row["n"] if row else 0
+
+    def mark_viewed(self, mentor_id: str) -> None:
+        self.conn.execute(
+            """UPDATE connections
+            SET viewed_by_mentor_at = now()
+            WHERE mentor_id = %s AND status = 'pending' AND viewed_by_mentor_at IS NULL""",
+            (mentor_id,),
+        )

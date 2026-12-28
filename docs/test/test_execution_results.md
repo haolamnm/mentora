@@ -1,7 +1,9 @@
 # Test execution results
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-Run 10 · 27 December 2026 · UTC+7 · commit 6326e94. All 130 cases ran against the local Next.js, FastAPI and PostgreSQL stack. The Google consent screen was simulated. TC-14-13 and TC-14-14 called Gemini 3.5 Flash-Lite. See test_reports.md for runs 1–9 and the separate quality campaign.
+Run 10 · 27 December 2026 · UTC+7 · application commit 6326e94 (fix(demo): preserve discovery goals and gate paid revision calls). All 130 cases ran against the local Next.js, FastAPI and PostgreSQL stack. The Google consent screen was simulated. TC-14-13 and TC-14-14 called Gemini 3.5 Flash-Lite. The other provider scenarios used controlled responses. See test_reports.md for runs 1–9 and the separate quality campaign.
+
+The raw evidence file (evidence/PA5/run-10.json) records commit `cc0173f` because a documentation-only commit refreshing spec PDFs landed 96 seconds into the run, between TC-01 and TC-04. That commit made no change to application code. The application under test throughout the run was `6326e94`.
 
 | Case | Date and time | Status | Actual result |
 | --- | --- | --- | --- |
