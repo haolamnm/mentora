@@ -1,0 +1,12 @@
+.chat { margin: 16px 0 0; padding: 14px 18px; background: #fff; border: 2px solid #1a2238; border-radius: 6px; color: #1a2238; }
+.chat strong { color: #2b46cc; }
+.chat ul { display: grid; gap: 8px; max-height: 280px; overflow-y: auto; margin: 14px 0; padding: 0; list-style: none; }
+.chat li { justify-self: start; max-width: 80%; padding: 8px 14px; background: #f4f5f9; border-radius: 14px; }
+.chat li[data-role="learner"] { justify-self: end; background: #2b46cc; color: #fff; }
+.chat form { display: flex; gap: 8px; margin-bottom: 8px; }
+.chat input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #c9cddd; border-radius: 6px; font: inherit; }
+.chat button { padding: 10px 20px; border: 0; border-radius: 6px; background: #2b46cc; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.chat button:disabled { opacity: .5; cursor: default; }
+.chat small { color: #5c647c; }
+.chat button.skip { background: transparent; color: #5c647c; }
+.chat summary { cursor: pointer; font-weight: 700; color: #2b46cc; }
