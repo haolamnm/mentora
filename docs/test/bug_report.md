@@ -1,6 +1,11 @@
 # Bug Report
 Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
+This report lists every defect found during the PA5 system-test campaign (`BUG-01`–`BUG-16`), the separate rehearsal defect fixed before run 10 (`RH-01`), the external Gemini provider overload incident (`EXT-01`), and earlier sprint defects (`PD-01`–`PD-13`). The original 16-defect campaign count stays tied to the 24 December campaign; `RH-01` is recorded separately. All product defects are closed and verified in run 10 or quality run 3.
+
+## 1. PA5 campaign defects (BUG-01 to BUG-16)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
 <!-- generated: bug_index -->
 
 | Bug | Failed case | Description | Severity | Status |
@@ -20,7 +25,7 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | BUG-13 | NT-06 | Constant heavy use ends in connection errors | Medium | Closed |
 | BUG-14 | NT-01 | Searching the whole catalogue is slow with 5,000 mentors | Medium | Closed |
 | BUG-15 | NT-09 | The spoken name of a time button does not contain its visible text | Low | Closed |
-| BUG-16 | TC-14-13 | Every real Gemini answer is refused because of the wording of the quiz answer | High | Closed |
+| BUG-16 | TC-14-13, TC-14-14 | Every real Gemini answer is refused because of the wording of the quiz answer | High | Closed |
 
 <!-- /generated -->
 
@@ -225,33 +230,71 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 
 | Field | Value |
 | --- | --- |
-| Failed case | TC-14-13, run 7, 2026-12-24 15:08:20 |
+| Failed case | TC-14-13, run 7, 2026-12-24 15:08:20; TC-14-14, run 7, 2026-12-24 15:08:25 |
 | Severity and status | High, Closed |
-| Steps to reproduce | Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`). |
+| Steps to reproduce | Generate revision with a real Gemini model that is available (`gemini-3.5-flash-lite`) for both TC-14-13 (English notes) and TC-14-14 (Vietnamese notes). |
 | Expected result | A revision set based on the notes. |
-| Actual result | HTTP 502 "Generation failed. Your saved notes and completed session are safe; you can retry." |
+| Actual result | TC-14-13: HTTP 502 "Generation failed. Your saved notes and completed session are safe; you can retry."; TC-14-14: HTTP 502 "Generation failed. Your saved notes and completed session are safe; you can retry." |
 | Cause | The adapter asked for the correct answer twice: as a position and as text. Real models wrote a sentence from the notes as the text, so the check 'answer equals the marked choice' always failed. The scripted provider always repeated the choice, and the overload of the first model hid the error. |
 | Fix and regression test | `ai/adapter.py` asks only for the position and copies that choice. An answer that names another choice is still refused. `test_gemini_quiz_answer_is_the_marked_choice` |
-| Retest | TC-14-13, run 10, 2026-12-27 13:52:35: Pass. 5 summary points, 0 off topic; 4 valid quiz questions (gemini-3.5-flash-lite). First: An AVL tree is a specific type of binary search tree. |
+| Retest | TC-14-13, run 10, 2026-12-27 13:52:35: Pass. 5 summary points, 0 off topic; 4 valid quiz questions (gemini-3.5-flash-lite). First: An AVL tree is a specific type of binary search tree.; TC-14-14, run 10, 2026-12-27 13:52:38: Pass. gemini-3.5-flash-lite: An AVL tree is a binary search tree. The balance factor is defined as the left height minus the right height. The balance factor must be -1, 0, or 1. A single rotation takes constant time and preserves in-order key order. A left-right case requires two rotations. |
 
 <!-- /generated -->
 
-### 4.1 Summary by severity
+## 2. Rehearsal defect found before run 10 (RH-01)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
-BUG-07, BUG-08, BUG-09, BUG-11 and BUG-16 were of High severity. All five are closed.
+During the 27 December demo rehearsal, a separate `TC-01-01` defect was found and fixed before run 10. It is tracked here as `RH-01` so the original 16-defect campaign register (`BUG-01`–`BUG-16`) keeps its original scope.
 
-### 4.2 Failures outside Mentora
+<!-- generated: rehearsal_defects -->
+
+### RH-01: Discovery question entered before sign-in is lost during onboarding
+
+| Field | Value |
+| --- | --- |
+| Case and discovery | TC-01-01, 2026-12-27 rehearsal (before run 10) |
+| Severity and status | Medium, Closed |
+| Steps to reproduce | Enter 'AVL trees & rotations before Friday?' on the landing page before signing in as a new learner, finish Google sign-in, and open onboarding step 3. |
+| Expected result | Onboarding step 3 pre-fills the editable discovery question so the learner does not retype it. |
+| Actual result | Onboarding step 3 displayed an empty field; the question entered before sign-in was lost. |
+| Cause | The legacy OAuth callback dropped the discovery query parameter and the onboarding form ignored the stored question (separate from BUG-01, which covered the display name). |
+| Fix | PR #139 (`6326e94`, migration `016_oauth_discovery.sql`); `TC-01-01` updated to assert the question before and after sign-in |
+| Retest | TC-01-01, run 10, 2026-12-27 13:51:21: Pass. Mentor search opened; the account is a learner named 'An Pham' and the pre-sign-in discovery question survived onboarding. |
+
+<!-- /generated -->
+
+## 3. Summary by severity
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
+
+- **PA5 campaign (`BUG-01`–`BUG-16`):** 16 defects — 5 High (`BUG-07`, `BUG-08`, `BUG-09`, `BUG-11`, `BUG-16`), 7 Medium (`BUG-01`, `BUG-03`, `BUG-05`, `BUG-10`, `BUG-12`, `BUG-13`, `BUG-14`), 4 Low (`BUG-02`, `BUG-04`, `BUG-06`, `BUG-15`). All 16 are closed.
+- **27 December rehearsal (`RH-01`):** 1 Medium defect, closed and retested in run 10.
+- **Pre-PA5 historical (`PD-01`–`PD-13`):** 13 defects — 5 Critical, 4 High, 3 Medium, 1 Low. All 13 are closed.
+
+## 4. External service incidents (outside Mentora)
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 <!-- generated: outside -->
 
-| Case | Results | Why this is not a Mentora defect |
-| --- | --- | --- |
-| TC-14-13 | Runs 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
-| TC-14-14 | Runs 3, 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final run uses the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
+| Incident | Case | Results | Why this is not a Mentora defect |
+| --- | --- | --- | --- |
+| EXT-01 | TC-14-13 | Runs 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final runs (8, 9 and 10) use the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
+| EXT-01 | TC-14-14 | Runs 3, 4, 5, 6: HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final runs (8, 9 and 10) use the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
+
+#### EXT-01: Gemini upstream overload (HTTP 503) on gemini-3.8-flash during runs 3–6
+
+| Field | Value |
+| --- | --- |
+| Cases and runs | TC-14-13 (runs 4, 5, 6, e.g. 2026-12-24 14:26:03): HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry."; TC-14-14 (runs 3, 4, 5, 6, e.g. 2026-12-24 14:21:47): HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." |
+| Severity and status | Medium, Closed (mitigated by switching live test model to gemini-3.5-flash-lite; Mentora retry and note preservation worked as specified) |
+| Steps to reproduce | Complete a consented session with AVL notes (TC-14-13 English, TC-14-14 Vietnamese) and request AI revision against the live `gemini-3.8-flash` endpoint. |
+| Expected result | Either a valid revision set from Gemini, or — when the upstream service is unavailable — HTTP 503 with saved notes preserved and a retry action (UC-14). |
+| Actual result | TC-14-13 (runs 4, 5, 6, e.g. 2026-12-24 14:26:03): HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry."; TC-14-14 (runs 3, 4, 5, 6, e.g. 2026-12-24 14:21:47): HTTP 503 "Generation failed. Your saved notes and completed session are safe; you can retry." |
+| Why outside Mentora | Google answered 503 'This model is currently experiencing high demand' or did not answer within 45 seconds. Mentora kept the notes and offered a retry, as UC-14 says. From run 4 the cases retry up to three times. The final runs (8, 9 and 10) use the lighter model `gemini-3.5-flash-lite`, which answers on the free tier; both cases pass |
 
 <!-- /generated -->
 
-### 4.3 Defects met before PA5
+## 5. Defects met before PA5
+Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: Lam Chi Hao (AI-assisted)
 
 The team also found defects during the earlier sprints. This list comes from pull requests, commits and Jira. The last column names the test that would find the defect today.
 

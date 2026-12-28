@@ -178,6 +178,19 @@ Performed: Lam Chi Hao (AI-assisted) | Reviewed: Nguyen Pham Tuan Dat | Edited: 
 | Human checks | Lam Chi Hao rejected the first versions of the guide and asked for corrections. Lam Chi Hao asked the AI to merge PR #145 and PR #146 after human teammates had approved them. The reviewer checks this entry on its pull request |
 | What the AI did not do | It did not approve a pull request, write a member's reflection, or record a meeting that did not take place |
 
+### 2026-12-28 — Final PA5 testing reconciliation, Sprint 5 review record and packaging
+
+| Item | Record |
+| --- | --- |
+| Member | Lam Chi Hao |
+| Tool, version, platform | Google Antigravity, macOS |
+| Access time | 2026-12-28, evening (UTC+7) |
+| Prompts, quoted in part | "finalize everything and make the final ready to submit for me"; "most important - Testing document: Test plan, Test case, Test execution results, Bug report, Test summary report. - Reflective Report." |
+| Purpose | Reconcile the remaining #142 and #143 testing document items (`test_execution_results.md`, `bug_report.md`, `test_summary_report.md`, `test_reports.md`, `test_plan.md`, `bugs.toml`), record the Sprint 5 Review and Retrospective from the team lead's account, rebuild PDFs, verify all checks and build `PA5-Group09.zip` |
+| Content the AI generated | Updates to `scripts/test_docs.py`, `docs/test/evidence/PA5/bugs.toml`, `docs/test/*.md`, `docs/management/weekly_reports/2026-12-24_PA5.md`, this entry, rebuilt PDFs and the final archive build |
+| Human checks | Lam Chi Hao supplied the Sprint 5 Review and Retrospective facts and chose which items to include; automated checks (`test_docs.py --check`, `doccheck.py`, backend/frontend suites, `package_pa5.py --check-only`) were run on the result; a human teammate reviews the pull request |
+| What the AI did not do | It did not approve a pull request, alter historical evidence JSON files, or invent meetings or member reflections |
+
 **Rehearsal narration (rehearsal only).** AI-generated English practice narration, music and effects were produced with a sound tool recorded as "Sound" in the source notes; its version is not stated. They are rehearsal material only: they are not a product feature, are not part of the final product, and are not used in the demo recording, where each member speaks with their own voice. No API keys, passcodes or other secrets are reproduced in this appendix.
 
 ## PA5 (Sprint 5) member AI usage declarations — 2026-11-28 to 2026-12-27
@@ -193,3 +206,4 @@ The rows below copy each member's own declaration in GitHub issues #132, #134, #
 | Nguyen Pham Tuan Dat | OpenCode with DeepSeek V4.1 Flash | 2026-12-26 | Not written down in #137 | Draft his answers to the five reflection questions from repository evidence | Draft of the #137 reply; scored the tool 3/5 for following the plan, 3/5 for quality requirements, and no code was written | Checked the facts against git and the documents. The tool first suggested writing "did not use any AI tools", which became untrue once he used it |
 | Nguyen Pham Tuan Dat | OpenCode with DeepSeek V4.1 Flash | 2026-12-26 | Not written down in #138 | Help draft the #138 demo comment from repository evidence | Draft of the #138 demo comment | Checked the facts against git, the pull requests and the documents; he will use his own words in the recording |
 | Van Phu Duc | Claude Code (Kiro CLI, model Auto / Claude Sonnet) | 2026-12-25 | Not written down in #136 | Draft his demo script from repository evidence | Draft demo script in #136; his reflection comment in #135 carries the same draft notice and is not used as his final answer | Checked the talking points against `backend/mentora/ai/adapter.py`, `backend/mentora/features/learning/rooms.py`, `backend/mentora/features/learning/revisions.py` and `backend/mentora/features/reviews/models.py`; he will speak in his own words in the recording |
+| Van Phu Duc | Kiro CLI (Auto model) | 2026-12-27 | Not written down in PR #150 | Compare all 130 rows of `evidence/PA5/run-10.json` against `test_execution_results.md` and draft the commit-discrepancy clarification (#142) | Verification counts and the `6326e94` vs `cc0173f` note in PR #150 | Verified every count and row against `evidence/PA5/run-10.json` and `git log` |
