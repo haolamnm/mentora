@@ -11,6 +11,8 @@ from mentora.features.learning.models import (
     CredentialInput,
     CredentialList,
     CredentialRecord,
+    IntakeInput,
+    IntakeReply,
     MentorProfile,
     MentorResults,
     NotesInput,
@@ -28,6 +30,14 @@ from mentora.features.learning.service import LearningService
 
 def learning_router(service: LearningService) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["Learning core"])
+
+    @router.post("/intake/chat", response_model=IntakeReply)
+    def intake(
+        body: IntakeInput,
+        user=Depends(current_user),
+        x_demo_passcode: str = Header(default=""),
+    ):
+        return service.intake(user, body, passcode=x_demo_passcode)
 
     @router.get("/mentors", response_model=MentorResults)
     def discover(

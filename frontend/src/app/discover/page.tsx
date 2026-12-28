@@ -14,7 +14,9 @@ import RequestsPile from "@/components/discovery/RequestsPile";
 import MentorCard from "@/components/discovery/MentorCard";
 import MentorTile from "@/components/discovery/MentorTile";
 import g from "@/components/discovery/grid.module.css";
+import IntakeChat from "@/components/discovery/IntakeChat";
 import NeedCard from "@/components/discovery/NeedCard";
+import RecentNeeds, { useRecentNeeds } from "@/components/discovery/RecentNeeds";
 import styles from "@/components/discovery/discovery.module.css";
 import { grotesk } from "@/lib/fonts";
 import {
@@ -41,6 +43,8 @@ export default function DiscoverPage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [query, setQuery] = useState<DiscoveryQuery | null>(null);
+  const [seed, setSeed] = useState(""); // the typed need Meowtor follows up on
+  const { needs, remember } = useRecentNeeds(user?.id);
   const [items, setItems] = useState<MentorResult[]>([]);
   const [total, setTotal] = useState(0);
   const [index, setIndex] = useState(0);
@@ -246,7 +250,9 @@ export default function DiscoverPage() {
     <div className={`${styles.page} ${grotesk.className}`}>
       <div className={styles.inner}>
         <h1 className={styles.srOnly}>Find a mentor</h1>
-        {query && <NeedCard key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={search} />}
+        {query && <NeedCard key={JSON.stringify(query)} initial={query} busy={status === "loading"} onSearch={next => { setSeed(next.goal.trim()); remember(next.goal.trim()); search(next); }} />}
+        {query && user?.role === "learner" && <IntakeChat key={seed} seed={seed} onNeed={goal => { remember(seed, goal); search({ ...query, goal }); }} />}
+        {query && user?.role === "learner" && <RecentNeeds needs={needs} onPick={goal => search({ ...query, goal })} />}
 
         <p className={styles.srOnly} role="status" aria-live="polite">{announcement}</p>
 
