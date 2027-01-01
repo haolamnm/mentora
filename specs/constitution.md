@@ -6,8 +6,8 @@
 **Author:** Hao Lam, Tri Le  
 **Review:** Duc Nguyen, Dat Nguyen  
 **Edit:** Duc Van  
-**Version:** 1.0  
-**Effective Date:** 2026-10-21  
+**Version:** 1.1  
+**Effective Date:** 2026-10-21 (v1.0); amended 2026-11-28 (v1.1, see §5)  
 **Status:** Active Governance Baseline  
 
 ---
@@ -58,18 +58,18 @@ This document serves as the permanent, non-negotiable **Constitution** for Mento
 
 - **Rule 5.1:** All student session notes, study briefs, direct messages, and booking records must be protected by PostgreSQL Row-Level Security (RLS) policies. No user may read another user's private session data without explicit mutual room enrollment.
 - **Rule 5.2:** Zero personal student notes or identifiable academic data shall be fed into public model training corpuses.
-- **Rule 5.3:** System architecture must maintain $0/month operational costs for student maintenance, leveraging Cloudflare Pages/Workers, DigitalOcean GitHub Student Pack credits, and Cloudflare R2 zero-egress asset storage.
+- **Rule 5.3:** System architecture must keep operating costs at $0/month for student maintenance by staying within the free tiers of Vercel (web and API) and Supabase (PostgreSQL, Auth, Storage, Realtime). Paid AI calls run only server-side, rate-limited per workspace, and the product keeps working when the AI is unavailable.
 
 ---
 
 ## 3. Technology Stack Boundaries
 *Author: Hao Lam | Review: Duc Nguyen | Edit: Tri Le*
 
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript 7, Tailwind CSS 4.
-- **Backend Services:** Python FastAPI REST API with Pydantic validation, edge deployment via Cloudflare.
-- **Database & Auth:** Supabase PostgreSQL with strict Row-Level Security (RLS) policies, Google OAuth SSO.
-- **Real-Time Engine:** Lightweight WebSocket / CRDT synchronization for collaborative notes and vector whiteboard.
-- **AI Engine:** LLM model API via edge proxy with structured JSON output enforcement.
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4, built with Bun.
+- **Backend Services:** Python FastAPI REST API with Pydantic validation and psycopg, deployed as a Vercel Python service next to the web app.
+- **Database & Auth:** Supabase PostgreSQL with strict Row-Level Security (RLS) policies; Google sign-in through Supabase Auth (no passwords stored).
+- **Collaboration:** Versioned saves with conflict detection (HTTP 409) and polling for shared notes and the whiteboard; Supabase Realtime only for focus-room presence. Simultaneous co-editing (CRDT) is out of scope.
+- **AI Engine:** Google Gemini behind a server-side Adapter (`backend/mentora/ai/adapter.py`) with structured JSON output validation; keys never reach the browser.
 
 ---
 
@@ -78,3 +78,10 @@ This document serves as the permanent, non-negotiable **Constitution** for Mento
 
 - This Constitution supersedes all individual component designs or ad-hoc prompt experiments.
 - Amendments require unanimous approval by all 5 members of Group 09 (Lam Chi Hao, Nguyen Pham Tuan Dat, Nguyen Minh Duc, Van Phu Duc, Le Nguyen Anh Tri) and must be documented in the repository via a formal pull request.
+
+---
+
+## 5. Amendment record
+*Author: Lam Chi Hao (AI-assisted) | Review: Le Nguyen Anh Tri, Nguyen Minh Duc, Nguyen Pham Tuan Dat, Van Phu Duc | Edit: Lam Chi Hao (AI-assisted)*
+
+- **v1.1 (2026-11-28):** §3 and Rule 5.3 now describe the stack the team actually built and deployed in Sprint 4: Vercel instead of Cloudflare Pages/Workers, Supabase Storage instead of Cloudflare R2, versioned saves with conflict detection instead of WebSocket/CRDT, and Gemini behind a server-side adapter instead of an edge proxy. Principles 1–5 are unchanged. Per §4 the amendment takes effect when all five members have approved its pull request.
